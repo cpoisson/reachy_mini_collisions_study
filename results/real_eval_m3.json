@@ -1,0 +1,379 @@
+{
+ "amazed1": {
+  "label": "no hit",
+  "worst_mesh_mm": 15.772309966720032,
+  "worst_simple_mm": 15.854034184805993,
+  "worst_q": [
+   -0.007271069992723641,
+   -0.002846544708047438,
+   0.00421623873131452,
+   -0.41552436333913223,
+   0.14645552114589422,
+   -0.097342626120649
+  ],
+  "mesh_at_max_roll": 16.30918546268778,
+  "mesh_at_min_z": 22.26597572439303,
+  "target_min_mesh": 15.541402089961853,
+  "flags": {
+   "simple": false,
+   "mesh": false,
+   "table_simple": false,
+   "table_mesh": false
+  },
+  "correct": {
+   "simple": true,
+   "mesh": true,
+   "table_simple": true,
+   "table_mesh": true
+  },
+  "max_joint_err_deg": 20.92194186246431
+ },
+ "curious1": {
+  "label": "no hit",
+  "worst_mesh_mm": 12.704825277191222,
+  "worst_simple_mm": 3.294341681451743,
+  "worst_q": [
+   -0.01654067541453023,
+   0.013544717745805237,
+   0.0029202071682498387,
+   -0.09101644977315682,
+   -0.08468994222863113,
+   0.6085107103458037
+  ],
+  "mesh_at_max_roll": 16.022605497407604,
+  "mesh_at_min_z": 21.059747320420122,
+  "target_min_mesh": 11.214729580148708,
+  "flags": {
+   "simple": false,
+   "mesh": false,
+   "table_simple": false,
+   "table_mesh": false
+  },
+  "correct": {
+   "simple": true,
+   "mesh": true,
+   "table_simple": true,
+   "table_mesh": true
+  },
+  "max_joint_err_deg": 15.370740915931783
+ },
+ "dance2": {
+  "label": "hit",
+  "worst_mesh_mm": -1.721584428606352,
+  "worst_simple_mm": -3.6726888184479836,
+  "worst_q": [
+   0.007056623010850218,
+   -0.012372506437405466,
+   0.003149867056767036,
+   -0.47160726073066034,
+   0.0866793603357503,
+   -0.1843937719754674
+  ],
+  "mesh_at_max_roll": 16.49684958649166,
+  "mesh_at_min_z": 1.62672836217083,
+  "target_min_mesh": -5.0569304261207915,
+  "flags": {
+   "simple": true,
+   "mesh": true,
+   "table_simple": true,
+   "table_mesh": true
+  },
+  "correct": {
+   "simple": true,
+   "mesh": true,
+   "table_simple": true,
+   "table_mesh": true
+  },
+  "max_joint_err_deg": 41.95884876586814
+ },
+ "dance3": {
+  "label": "hit",
+  "worst_mesh_mm": -1.1371327682389893,
+  "worst_simple_mm": -4.087266331988808,
+  "worst_q": [
+   0.0075457449360998565,
+   -0.010661392355255367,
+   -0.012928025870743015,
+   -0.043143727716813116,
+   0.15358685564781127,
+   -0.21153910502631218
+  ],
+  "mesh_at_max_roll": 9.812118763146362,
+  "mesh_at_min_z": 8.983335297991724,
+  "target_min_mesh": -3.2525359820115365,
+  "flags": {
+   "simple": true,
+   "mesh": true,
+   "table_simple": true,
+   "table_mesh": true
+  },
+  "correct": {
+   "simple": true,
+   "mesh": true,
+   "table_simple": true,
+   "table_mesh": true
+  },
+  "max_joint_err_deg": 25.396903783975677
+ },
+ "downcast1": {
+  "label": "no hit",
+  "worst_mesh_mm": 7.5022089163462224,
+  "worst_simple_mm": 1.3876789543510544,
+  "worst_q": [
+   -0.016826840086124856,
+   0.0013701399965569694,
+   -0.015652020841949523,
+   0.11198187611177599,
+   0.4590655099700638,
+   -0.03607764443562708
+  ],
+  "mesh_at_max_roll": 13.802066509941069,
+  "mesh_at_min_z": 7.9697442289033695,
+  "target_min_mesh": 7.930998410910471,
+  "flags": {
+   "simple": true,
+   "mesh": false,
+   "table_simple": true,
+   "table_mesh": false
+  },
+  "correct": {
+   "simple": false,
+   "mesh": true,
+   "table_simple": false,
+   "table_mesh": true
+  },
+  "max_joint_err_deg": 17.224502903161625
+ },
+ "dying1": {
+  "label": "HEAVY hit",
+  "worst_mesh_mm": -6.800044527038315,
+  "worst_simple_mm": -9.632071368305168,
+  "worst_q": [
+   0.002573337745684866,
+   0.005808651835479799,
+   -0.025221707468217086,
+   0.3362751630542159,
+   0.32336626074797836,
+   -0.0013317966370424983
+  ],
+  "mesh_at_max_roll": 4.166405256263235,
+  "mesh_at_min_z": -0.49867997226861815,
+  "target_min_mesh": -37.9870607669957,
+  "flags": {
+   "simple": true,
+   "mesh": true,
+   "table_simple": true,
+   "table_mesh": true
+  },
+  "correct": {
+   "simple": true,
+   "mesh": true,
+   "table_simple": true,
+   "table_mesh": true
+  },
+  "max_joint_err_deg": 55.50866832290221
+ },
+ "fear1": {
+  "label": "hit",
+  "worst_mesh_mm": 3.521093003907422,
+  "worst_simple_mm": 2.033530262798323,
+  "worst_q": [
+   0.004118461641031838,
+   0.000330694453685645,
+   0.000595831715374473,
+   -0.43700971946002787,
+   -0.42669930285437174,
+   0.28267069897347474
+  ],
+  "mesh_at_max_roll": 5.706593527641846,
+  "mesh_at_min_z": 20.845719043693062,
+  "target_min_mesh": 7.825771978893803,
+  "flags": {
+   "simple": true,
+   "mesh": false,
+   "table_simple": true,
+   "table_mesh": false
+  },
+  "correct": {
+   "simple": true,
+   "mesh": false,
+   "table_simple": true,
+   "table_mesh": false
+  },
+  "max_joint_err_deg": 19.316218339508833
+ },
+ "lonely1": {
+  "label": "hit",
+  "worst_mesh_mm": 0.7216507645603748,
+  "worst_simple_mm": 0.0,
+  "worst_q": [
+   -0.013346690459198078,
+   0.0013569533328352027,
+   -0.013032028412000324,
+   0.3943935528520058,
+   0.39933571315974503,
+   0.20681621500478214
+  ],
+  "mesh_at_max_roll": 0.7977312248785953,
+  "mesh_at_min_z": 0.7915653981926561,
+  "target_min_mesh": -3.6812256156765724,
+  "flags": {
+   "simple": true,
+   "mesh": true,
+   "table_simple": true,
+   "table_mesh": true
+  },
+  "correct": {
+   "simple": true,
+   "mesh": true,
+   "table_simple": true,
+   "table_mesh": true
+  },
+  "max_joint_err_deg": 16.681512172750317
+ },
+ "proud3": {
+  "label": "no hit",
+  "worst_mesh_mm": 7.964657422059158,
+  "worst_simple_mm": 6.0443193035483365,
+  "worst_q": [
+   -0.0059654790112322175,
+   -0.006376797668079627,
+   -0.009557886490212969,
+   0.0936114181997294,
+   -0.17542191256328366,
+   -0.2147303937058952
+  ],
+  "mesh_at_max_roll": 15.018110582509154,
+  "mesh_at_min_z": 9.78333458476052,
+  "target_min_mesh": 10.485781978968184,
+  "flags": {
+   "simple": false,
+   "mesh": false,
+   "table_simple": false,
+   "table_mesh": false
+  },
+  "correct": {
+   "simple": true,
+   "mesh": true,
+   "table_simple": true,
+   "table_mesh": true
+  },
+  "max_joint_err_deg": 39.23083084371755
+ },
+ "relief1": {
+  "label": "no hit",
+  "worst_mesh_mm": 7.424650211695551,
+  "worst_simple_mm": 9.965344881443553,
+  "worst_q": [
+   -0.004107406225282934,
+   -0.009186134514780633,
+   -0.02040408669038027,
+   0.0713853706005696,
+   0.15378389048687313,
+   0.027869735754446564
+  ],
+  "mesh_at_max_roll": 12.453199347023912,
+  "mesh_at_min_z": 8.707217800028392,
+  "target_min_mesh": 8.77320422093311,
+  "flags": {
+   "simple": false,
+   "mesh": false,
+   "table_simple": false,
+   "table_mesh": false
+  },
+  "correct": {
+   "simple": true,
+   "mesh": true,
+   "table_simple": true,
+   "table_mesh": true
+  },
+  "max_joint_err_deg": 14.516783131272511
+ },
+ "side_peekaboo": {
+  "label": "slight hit",
+  "worst_mesh_mm": -0.24479416928268727,
+  "worst_simple_mm": -2.9067754238396497,
+  "worst_q": [
+   -0.0031019721168908457,
+   0.013562572223525691,
+   -0.025365744145931537,
+   0.04505903030131447,
+   0.3587589057209246,
+   -0.01679341428403085
+  ],
+  "mesh_at_max_roll": 0.9212865343971103,
+  "mesh_at_min_z": 1.0447940777020985,
+  "target_min_mesh": -2.335057139875419,
+  "flags": {
+   "simple": true,
+   "mesh": true,
+   "table_simple": true,
+   "table_mesh": true
+  },
+  "correct": {
+   "simple": true,
+   "mesh": true,
+   "table_simple": true,
+   "table_mesh": true
+  },
+  "max_joint_err_deg": 38.47255342112383
+ },
+ "waiting": {
+  "label": "no hit",
+  "worst_mesh_mm": -4.781721360559567,
+  "worst_simple_mm": -1.2619799073734355,
+  "worst_q": [
+   -0.02261001667546365,
+   0.0022902216006388996,
+   -0.04610167407278903,
+   0.0235842080893839,
+   0.5430780931816246,
+   -0.012094535925503939
+  ],
+  "mesh_at_max_roll": 20.98030429099781,
+  "mesh_at_min_z": -4.781721360559567,
+  "target_min_mesh": -4.872848891289427,
+  "flags": {
+   "simple": true,
+   "mesh": true,
+   "table_simple": true,
+   "table_mesh": true
+  },
+  "correct": {
+   "simple": false,
+   "mesh": false,
+   "table_simple": false,
+   "table_mesh": false
+  },
+  "max_joint_err_deg": 80.33830699582488
+ },
+ "welcoming2": {
+  "label": "no hit",
+  "worst_mesh_mm": 9.903649766245262,
+  "worst_simple_mm": 8.239467354087184,
+  "worst_q": [
+   0.003934547593914472,
+   -0.00805377155030713,
+   -0.019646360073224123,
+   0.034173899907960076,
+   -0.10538912365782749,
+   0.10089988886914861
+  ],
+  "mesh_at_max_roll": 14.85123790317135,
+  "mesh_at_min_z": 10.858183283984765,
+  "target_min_mesh": 10.059818260924072,
+  "flags": {
+   "simple": false,
+   "mesh": false,
+   "table_simple": false,
+   "table_mesh": false
+  },
+  "correct": {
+   "simple": true,
+   "mesh": true,
+   "table_simple": true,
+   "table_mesh": true
+  },
+  "max_joint_err_deg": 20.035247109082114
+ }
+}

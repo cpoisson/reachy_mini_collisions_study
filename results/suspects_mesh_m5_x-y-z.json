@@ -1,0 +1,212 @@
+{
+ "dance:headbanger_combo": {
+  "min_d_mm": -2.5521116763196816,
+  "t_min": 5.64,
+  "q_min": [
+   0.0,
+   0.0,
+   -0.013728617589313817,
+   0.0,
+   -0.5116963929315517,
+   0.0
+  ],
+  "frac_unsafe": 0.19469026548672566,
+  "unreachable": 0.18805309734513273,
+  "table_flagged": 88,
+  "proxy_flagged": 88,
+  "n_unsafe": 88,
+  "table_extra_flags": 3,
+  "wobble_min_d_mm": -15.287012308738706,
+  "first_unsafe_t": 0.34,
+  "first_table_flag_t": 0.32
+ },
+ "emo:helpful1": {
+  "min_d_mm": 1.1768563904096034,
+  "t_min": 1.02,
+  "q_min": [
+   -0.008348087162639036,
+   -0.002692056783387254,
+   0.00135,
+   0.2717215296706005,
+   -0.044803941000690184,
+   0.8417000606818369
+  ],
+  "frac_unsafe": 0.06048387096774194,
+  "unreachable": 0.0,
+  "table_flagged": 15,
+  "proxy_flagged": 15,
+  "n_unsafe": 15,
+  "table_extra_flags": 0,
+  "wobble_min_d_mm": -14.706363194072713,
+  "first_unsafe_t": 0.9400000000000001,
+  "first_table_flag_t": 0.9400000000000001
+ },
+ "emo:no_excited1": {
+  "min_d_mm": 8.597110788554586,
+  "t_min": 2.08,
+  "q_min": [
+   -0.004281768851974267,
+   -0.012248877846491202,
+   -0.004885,
+   0.08108425159405924,
+   -0.060150648923321226,
+   0.7894307153050577
+  ],
+  "frac_unsafe": 0.0,
+  "unreachable": 0.0,
+  "table_flagged": 0,
+  "proxy_flagged": 0,
+  "n_unsafe": 0,
+  "table_extra_flags": 0,
+  "wobble_min_d_mm": -8.06820316227245,
+  "first_unsafe_t": null,
+  "first_table_flag_t": null
+ },
+ "emo:cheerful1": {
+  "min_d_mm": 15.149493989918568,
+  "t_min": 0.78,
+  "q_min": [
+   -0.010750242910511916,
+   -0.008407890541924791,
+   0.02,
+   0.4457450001515218,
+   -0.11766331585757706,
+   0.5869773204515644
+  ],
+  "frac_unsafe": 0.0,
+  "unreachable": 0.7705882352941177,
+  "table_flagged": 0,
+  "proxy_flagged": 0,
+  "n_unsafe": 0,
+  "table_extra_flags": 0,
+  "wobble_min_d_mm": 1.5209427230365333,
+  "first_unsafe_t": null,
+  "first_table_flag_t": null
+ },
+ "emo:curious1": {
+  "min_d_mm": 11.810149677301201,
+  "t_min": 10.200000000000001,
+  "q_min": [
+   -0.005424795466065719,
+   0.028732428563408158,
+   0.00514,
+   0.2853527946128956,
+   -0.0709607574795148,
+   -0.8256280067226769
+  ],
+  "frac_unsafe": 0.0,
+  "unreachable": 0.10016155088852989,
+  "table_flagged": 0,
+  "proxy_flagged": 0,
+  "n_unsafe": 0,
+  "table_extra_flags": 0,
+  "wobble_min_d_mm": 0.5970118843363703,
+  "first_unsafe_t": null,
+  "first_table_flag_t": null
+ },
+ "emo:dying1": {
+  "min_d_mm": -38.026451450661554,
+  "t_min": 4.74,
+  "q_min": [
+   0.01276780811396483,
+   -0.005366754043644432,
+   -0.025841,
+   0.502949794218014,
+   0.39269876483553534,
+   0.4681474396118504
+  ],
+  "frac_unsafe": 0.6242038216560509,
+  "unreachable": 0.0,
+  "table_flagged": 196,
+  "proxy_flagged": 196,
+  "n_unsafe": 196,
+  "table_extra_flags": 2,
+  "wobble_min_d_mm": -52.09051255327465,
+  "first_unsafe_t": 1.72,
+  "first_table_flag_t": 0.62
+ },
+ "emo:dance2": {
+  "min_d_mm": -5.092530928392774,
+  "t_min": 10.38,
+  "q_min": [
+   0.007691971938373423,
+   -0.007273479751760902,
+   0.00156,
+   -0.512615253109036,
+   0.09094665252926859,
+   -0.2152234739077867
+  ],
+  "frac_unsafe": 0.03467561521252797,
+  "unreachable": 0.07046979865771812,
+  "table_flagged": 31,
+  "proxy_flagged": 31,
+  "n_unsafe": 31,
+  "table_extra_flags": 1,
+  "wobble_min_d_mm": -22.937523899877924,
+  "first_unsafe_t": 10.200000000000001,
+  "first_table_flag_t": 10.200000000000001
+ },
+ "emo:dance3": {
+  "min_d_mm": -3.541932345095182,
+  "t_min": 7.42,
+  "q_min": [
+   0.012988862654760923,
+   -0.0087218182127213,
+   -0.011723,
+   -0.08728549026446439,
+   0.10526142587145726,
+   -0.2552869819009663
+  ],
+  "frac_unsafe": 0.020042194092827006,
+  "unreachable": 0.0,
+  "table_flagged": 19,
+  "proxy_flagged": 19,
+  "n_unsafe": 19,
+  "table_extra_flags": 4,
+  "wobble_min_d_mm": -19.772011088492892,
+  "first_unsafe_t": 0.5,
+  "first_table_flag_t": 0.5
+ },
+ "dance:side_peekaboo": {
+  "min_d_mm": -6.384780269112092,
+  "t_min": 2.88,
+  "q_min": [
+   0.0,
+   -0.004223984639999992,
+   -0.03436802048000001,
+   0.0,
+   -0.23573562096901934,
+   0.0
+  ],
+  "frac_unsafe": 0.4182825484764543,
+  "unreachable": 0.0,
+  "table_flagged": 453,
+  "proxy_flagged": 453,
+  "n_unsafe": 453,
+  "table_extra_flags": 16,
+  "wobble_min_d_mm": -21.88886026250763,
+  "first_unsafe_t": 0.38,
+  "first_table_flag_t": 0.36
+ },
+ "emo:waiting": {
+  "min_d_mm": -4.568526628757787,
+  "t_min": 0.14000000000000004,
+  "q_min": [
+   -0.02229571117490507,
+   0.002064810936917262,
+   -0.04523499999999999,
+   0.017833316096649298,
+   0.5321204260459069,
+   -0.012875425457388899
+  ],
+  "frac_unsafe": 0.9659090909090909,
+  "unreachable": 0.0,
+  "table_flagged": 510,
+  "proxy_flagged": 510,
+  "n_unsafe": 510,
+  "table_extra_flags": 1,
+  "wobble_min_d_mm": -21.350422082141613,
+  "first_unsafe_t": -0.24,
+  "first_table_flag_t": -0.25999999999999995
+ }
+}

@@ -1,0 +1,114 @@
+{
+ "meta": {
+  "machine": "arm64",
+  "processor": "arm",
+  "python": "3.12.12"
+ },
+ "results": {
+  "b  AnalyticalKinematics.ik (Rust, daemon default)": {
+   "median_us": 3.084,
+   "p99_us": 4.25,
+   "n": 20000
+  },
+  "b' AnalyticalKinematics.ik (no auto body yaw)": {
+   "median_us": 1.917,
+   "p99_us": 2.708,
+   "n": 20000
+  },
+  "c  table 4D z,r,p,yaw 5mm/5deg linear: check": {
+   "median_us": 10.25,
+   "p99_us": 14.625,
+   "n": 20000
+  },
+  "c  table 4D z,r,p,yaw 5mm/5deg cellmin: check": {
+   "median_us": 3.0,
+   "p99_us": 4.125,
+   "n": 20000
+  },
+  "c  table 4D z,r,p,yaw 5mm/5deg linear: check+project (8 bisections if unsafe)": {
+   "median_us": 83.916,
+   "p99_us": 108.58341999999993,
+   "n": 20000
+  },
+  "c  table 4D z,r,p,yaw 5mm/5deg project only (unsafe inputs)": {
+   "median_us": 79.792,
+   "p99_us": 103.916,
+   "n": 5000
+  },
+  "c  table 5D x,z,r,p,yaw linear: check": {
+   "median_us": 18.625,
+   "p99_us": 28.33481999999987,
+   "n": 20000
+  },
+  "c  table 5D x,z,r,p,yaw cellmin: check": {
+   "median_us": 3.166,
+   "p99_us": 4.292,
+   "n": 20000
+  },
+  "c  table 5D x,z,r,p,yaw linear: check+project (8 bisections if unsafe)": {
+   "median_us": 18.625,
+   "p99_us": 195.79241999999994,
+   "n": 20000
+  },
+  "c  table 5D x,z,r,p,yaw project only (unsafe inputs)": {
+   "median_us": 160.458,
+   "p99_us": 199.375,
+   "n": 3066
+  },
+  "c  table 6D x,y,z,r,p,yaw linear: check": {
+   "median_us": 37.833,
+   "p99_us": 52.50040999999993,
+   "n": 20000
+  },
+  "c  table 6D x,y,z,r,p,yaw cellmin: check": {
+   "median_us": 3.458,
+   "p99_us": 4.75,
+   "n": 20000
+  },
+  "c  table 6D x,y,z,r,p,yaw linear: check+project (8 bisections if unsafe)": {
+   "median_us": 37.625,
+   "p99_us": 387.1682499999998,
+   "n": 20000
+  },
+  "c  table 6D x,y,z,r,p,yaw project only (unsafe inputs)": {
+   "median_us": 332.958,
+   "p99_us": 385.5552200000001,
+   "n": 1460
+  },
+  "d  proxy capsule vs 893 spheres (numpy)": {
+   "median_us": 30.042,
+   "p99_us": 43.375,
+   "n": 20000
+  },
+  "x  exact coal distance, simple model": {
+   "median_us": 21.333,
+   "p99_us": 30.62542000000001,
+   "n": 5000
+  },
+  "x  exact coal distance, mesh model": {
+   "median_us": 30.75,
+   "p99_us": 49.294080000000044,
+   "n": 5000
+  },
+  "e  MLP 4-64-64-1 forward (numpy, cost only)": {
+   "median_us": 6.542,
+   "p99_us": 10.125419999999933,
+   "n": 20000
+  },
+  "a' Placo IK, no collision": {
+   "median_us": 250.0,
+   "p99_us": 385.209,
+   "n": 5000
+  },
+  "a  Placo IK + self-collision constraint": {
+   "median_us": 265.125,
+   "p99_us": 399.42324000000013,
+   "n": 5000
+  },
+  "a+ Placo IK+collision + compute_collision(5mm)": {
+   "median_us": 459.292,
+   "p99_us": 670.1719899999999,
+   "n": 3000
+  }
+ }
+}

@@ -1,0 +1,72 @@
+margin 3.0 mm, first 3 s of each gesture, clearances in mm
+gesture         anchor            mesh simple t@min   pose@min x,y,z mm / r,p,relyaw deg  table  flag +wobble
+success1        neutral            7.7    7.1  1.24        -9, -13, -16 /    2,  -1,   6    7.0     -    -4.3
+success1        face down-left     5.4    6.2  1.22        -9, -12, -16 /    2,   9,  26    4.2     -   -13.5
+success1        face down-right    7.4    7.0  1.24        -9, -13, -16 /    2,   9, -14    6.8     -    -9.4
+laughing2       neutral           17.8   19.6  2.54        -3, -12,   3 /   10,  13,   2   17.2     -     0.1
+laughing2       face down-left     4.3    7.4  2.54        -3, -12,   3 /   12,  23,  22    4.0     -   -13.0
+laughing2       face down-right   11.6    9.7  2.54        -3, -12,   3 /   12,  23, -18   11.0     -    -2.5
+grateful1       neutral            9.1   12.8  0.86        -5, -10, -10 /    3,   6,  22    8.5     -    -7.6
+grateful1       face down-left    -3.0   -4.2  0.86        -5, -10, -10 /    4,  16,  42   -3.6  FLAG   -19.8
+grateful1       face down-right    8.0    0.4  1.60        -4, -10,  -7 /    5,  13, -28    7.4     -    -9.0
+loving1         neutral           11.1   10.4  3.00        -4,   9,   1 /    1,  16, -23   10.6     -    -4.0
+loving1         face down-left     3.7    2.9  2.18        -9,   4,   0 /   -2,  26,  34    3.4     -   -11.9
+loving1         face down-right   -0.5   -4.7  3.00        -4,   9,   1 /   -2,  26, -44   -1.0  FLAG   -14.8
+surprised1      neutral           12.8   13.4  1.74        19, -20,   7 /   -2,  -4,  -7   12.1     -    -0.8
+surprised1      face down-left    10.7   13.7  1.74        19, -20,   7 /   -4,   5,  13   10.1     -    -1.6
+surprised1      face down-right    4.2    1.5  1.64        19, -22,   7 /   -4,   5, -27    3.7     -    -6.9
+amazed1         neutral           15.4   19.3  0.74        -4,  -1,   7 /  -27,   5,  -4   15.1     -    -3.7
+amazed1         face down-left    18.4   11.4  0.70        -4,  -1,   7 /  -27,  15,  16   17.0     -     2.0
+amazed1         face down-right   -1.8   -3.7  0.74        -4,  -1,   7 /  -27,  15, -24   -2.0  FLAG   -20.6
+downcast1       neutral            7.9    5.7  3.00       -17,  -0, -14 /    3,  22,  -2    7.2     -    -3.9
+downcast1       face down-left    -3.4   -8.8  2.24       -11,  -1, -16 /    6,  32,  20   -4.5  FLAG   -25.3
+downcast1       face down-right   -3.8  -11.4  2.24       -11,  -1, -16 /    6,  32, -20   -4.3  FLAG   -22.4
+fear1           neutral            7.2    5.0  0.44         7,   1,   2 /  -23, -23,  18    6.7     -    -8.5
+fear1           face down-left     7.3   -3.0  0.52        11,   1,   4 /  -23, -13,  39    7.4     -    -7.5
+fear1           face down-right   11.4   10.7  1.54        19, -10,   8 /  -19, -13,  -3   10.8     -    -3.3
+disgusted1      neutral            8.6    6.3  2.22       -12,  -1,   0 /   -4, -22,   2    8.0     -    -2.8
+disgusted1      face down-left    11.1    9.7  2.22       -12,  -1,   0 /   -4, -13,  22   10.4     -     0.4
+disgusted1      face down-right   11.1   10.8  0.12       -12,   4,  -4 /    3,   0, -22   10.6     -     0.5
+irritated1      neutral            8.9   10.5  0.88         4, -12,   4 /   10,  17,  11    8.4     -    -6.5
+irritated1      face down-left    -3.6   -1.4  0.88         4, -12,   4 /   13,  26,  32   -4.0  FLAG   -19.3
+irritated1      face down-right    3.7    2.3  0.76         2,  -6,   5 /   11,  32, -16    3.1     -    -9.7
+rage1           neutral           18.4   19.0  1.38        -2,   8,   9 /    8,  18,  -4   17.8     -     4.8
+rage1           face down-left     7.3    6.9  2.52        -4,  12,  10 /    5,  27,  23    6.9     -   -11.5
+rage1           face down-right   10.2    9.3  1.38        -2,   8,   9 /    7,  28, -24    9.7     -    -2.7
+no1             neutral           16.4   16.1  2.06        -4,  -1,   3 /    4,  15,  -9   15.8     -     0.8
+no1             face down-left     5.7    6.9  1.84        -5,  -7,   1 /    6,  21,  26    5.4     -   -12.5
+no1             face down-right    6.7    3.1  1.66        -5,  -1,   2 /    5,  25, -29    6.2     -    -7.8
+yes1            neutral           16.1   17.8  2.48        11, -10,  20 /    1,  22,  -7   15.4     -     5.1
+yes1            face down-left    10.4   13.2  2.48        11, -10,  20 /   -1,  32,  13   10.1     -    -0.6
+yes1            face down-right    9.0    9.2  2.48        11, -10,  20 /   -1,  32, -27    8.4     -    -0.9
+understanding2  neutral           24.1   25.3  2.04       -15,  -3,  11 /    7,   3,   2   23.4     -    13.9
+understanding2  face down-left    14.0   14.8  1.58       -11, -15,  13 /    9,  31,  23   13.5     -    -2.4
+understanding2  face down-right   15.4   12.0  1.28        -9,  -9,  10 /    6,  27, -20   15.0     -     0.4
+thoughtful2     neutral           11.8    8.5  2.70        -5,  -0,  -0 /   -6, -21,   2   11.1     -    -1.4
+thoughtful2     face down-left    13.4   11.1  2.24        -6,   1,  -0 /   -6, -11,  22   12.9     -     1.3
+thoughtful2     face down-right   16.4   15.0  1.74        -8,   2,   0 /   -6, -10, -19   15.6     -     5.3
+uncertain1      neutral           24.2   26.1  3.00         1,   6,   6 /    1,   0, -10   23.7     -    10.2
+uncertain1      face down-left    12.3   13.8  2.38         1,   2,   6 /    5,   8,  25   11.7     -    -4.5
+uncertain1      face down-right   14.4   12.3  3.00         1,   6,   6 /   -1,  10, -30   13.8     -    -1.1
+welcoming2      neutral            9.9    9.1  2.04         4,  -7, -20 /    2,  -6,   6    7.7     -    -8.1
+welcoming2      face down-left    -4.5   -1.3  2.04         4,  -7, -20 /    3,   4,  26   -4.7  FLAG   -21.7
+welcoming2      face down-right    1.2   -1.0  1.60         5,  -6, -19 /    2,   3, -17    0.5  FLAG   -17.0
+helpful1        neutral            1.2   -4.7  1.02        -8,  -3,   1 /   16,  -3,  48    1.2  FLAG   -14.7
+helpful1        face down-left    -9.5  -17.0  1.00        -8,  -3,   1 /   17,   7,  68   -9.8  FLAG   -21.9
+helpful1        face down-right   -1.7   -4.2  1.64        -7,   5,   1 /  -18,  12, -33   -2.1  FLAG   -18.2
+relief1         neutral            8.7   11.7  2.38        -3,  -8, -21 /    4,   6,   1    6.1     -    -9.6
+relief1         face down-left    -4.5   -2.5  2.38        -3,  -8, -21 /    4,  16,  21   -5.1  FLAG   -22.7
+relief1         face down-right   -1.7   -7.0  2.26        -3,  -8, -21 /    4,  15, -19   -2.1  FLAG   -20.9
+calming1        neutral            6.1   10.6  2.24       -23,  -3,  -5 /   -0,   1,   0    5.6     -    -3.2
+calming1        face down-left     8.7   12.2  2.24       -23,  -3,  -5 /   -0,  11,  20    8.3     -    -0.2
+calming1        face down-right    8.8   13.3  2.24       -23,  -3,  -5 /   -0,  11, -20    8.2     -    -0.2
+resigned1       neutral           14.2   14.9  2.62        -5, -12,  -2 /    6,  16,   4   13.6     -    -3.0
+resigned1       face down-left     1.8    2.4  2.62        -5, -12,  -2 /    7,  26,  25    1.0  FLAG   -16.4
+resigned1       face down-right    6.3    2.0  2.62        -5, -12,  -2 /    7,  26, -15    5.8     -    -9.5
+success2        neutral           24.0   24.9  1.48        -4, -12,  11 /  -20,   5,   1   23.1     -     3.2
+success2        face down-left    17.9   12.9  1.20        -3,  -1,   6 /   -2,   9,  25   17.1     -     1.6
+success2        face down-right    5.4    1.8  1.48        -4, -12,  11 /  -22,  15, -19    5.6     -   -13.2
+
+neutral anchor: flagged by mesh: ['helpful1']
+flagged only with wobble: ['success1', 'laughing2', 'grateful1', 'loving1', 'surprised1', 'amazed1', 'downcast1', 'fear1', 'disgusted1', 'irritated1', 'no1', 'thoughtful2', 'welcoming2', 'relief1', 'calming1', 'resigned1']
+table false-safe (mesh flags, table passes): []

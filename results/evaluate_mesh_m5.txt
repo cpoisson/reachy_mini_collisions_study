@@ -1,0 +1,20 @@
+model=mesh  margin=5.0 mm  GT unsafe/reachable: test 89.5%, motion 12.0%; unreachable frames in motion 6.6%
+candidate                                     delta |  test FS  test FU | motion FS motion FU worst FS d | raw FS(d=0)
+table mesh_x-y-z-roll-pitch-yaw_8-10-5-5-5-5 linear   0.34 |    0.01%    6.05% |     0.00%     0.91%          - |      0.44%
+table mesh_x-y-z-roll-pitch-yaw_8-10-5-5-5-5 cellmin   0.00 |    0.00%   59.68% |     0.00%    18.68%          - |      0.00%
+table mesh_x-y-z-roll-pitch-yaw_8-20-2.5-2.5-2.5-10 linear   0.72 |    0.00%    9.38% |     0.00%     1.38%          - |      0.89%
+table mesh_x-y-z-roll-pitch-yaw_8-20-2.5-2.5-2.5-10 cellmin   0.00 |    0.00%   51.61% |     0.00%    17.74%          - |      0.00%
+proxy capsule+spheres                          0.00 |    0.00%   67.84% |     0.00%    19.56%          - |      0.00%
+
+Suspects (mesh model, table=table mesh_x-y-z-roll-pitch-yaw_8-20-2.5-2.5-2.5-10 linear delta=0.72, proxy delta=0.00); t<0 = 0.6 s entry blend from neutral
+motion                    dur  min d  t@min      pose@min x,y,z mm / r,p,y deg unsafe unreach tbl flags prx flags tbl minpred +wobble min d
+dance:headbanger_combo    8.4   -2.6   5.64       0,   0, -14 /    0, -29,   0    19%     19%     88/88     88/88        -3.3         -15.3
+emo:helpful1              4.3    1.2   1.02      -8,  -3,   1 /   16,  -3,  48     6%      0%     15/15     15/15         0.9         -14.7
+emo:no_excited1           4.5    8.6   2.08      -4, -12,  -5 /    5,  -3,  45     0%      0%       0/0       0/0         6.9          -8.1
+emo:cheerful1             2.8   15.1   0.78     -11,  -8,  20 /   26,  -7,  34     0%     77%       0/0       0/0        16.6           1.5
+emo:curious1             11.8   11.8  10.20      -5,  29,   5 /   16,  -4, -47     0%     10%       0/0       0/0        11.2           0.6
+emo:dying1                5.7  -38.0   4.74      13,  -5, -26 /   29,  22,  27    62%      0%   196/196   196/196       -37.1         -52.1
+emo:dance2               17.3   -5.1  10.38       8,  -7,   2 /  -29,   5, -12     3%      7%     31/31     31/31        -4.8         -22.9
+emo:dance3               18.3   -3.5   7.42      13,  -9, -12 /   -5,   6, -15     2%      0%     19/19     19/19        -4.6         -19.8
+dance:side_peekaboo      21.0   -6.4   2.88       0,  -4, -34 /    0, -14,   0    42%      0%   453/453   453/453        -7.1         -21.9
+emo:waiting               9.9   -4.6   0.14     -22,   2, -45 /    1,  30,  -1    97%      0%   510/510   510/510        -7.4         -21.4

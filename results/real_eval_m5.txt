@@ -1,0 +1,112 @@
+margin 5.0 mm; clearances in mm (simple / mesh); rel pose = present head pose in the rotating body frame
+
+amazed1        [no hit]  70 frames
+  worst (mesh) frame t= 2.46s x  -7 y  -3 z  +4 r -24 p  +8 relyaw  -6  simple   17.8  mesh   15.8  table_mesh   15.4
+  max |roll|  frame          x  -6 y  -3 z  +6 r -29 p  +5 relyaw  -2  simple   19.5  mesh   16.3
+  min z       frame          x  -2 y  +2 z  -1 r  -0 p  -0 relyaw  -1  simple   23.4  mesh   22.3
+  min over targets (commanded): simple   19.5  mesh   15.5; frames mesh<margin 0%; max |rel yaw| 9 deg; max joint track err 20.9 deg (secondary)
+  flags: simple=pass(ok)  mesh=pass(ok)  table_simple=pass(ok)  table_mesh=pass(ok)
+
+curious1       [no hit]  187 frames
+  worst (mesh) frame t= 2.79s x -17 y +14 z  +3 r  -5 p  -5 relyaw +35  simple   15.1  mesh   12.7  table_mesh   12.4
+  max |roll|  frame          x  -6 y +16 z  +3 r +17 p  -3 relyaw -16  simple    7.0  mesh   16.0
+  min z       frame          x  -1 y  -1 z  -2 r  +1 p  +0 relyaw  -1  simple   23.3  mesh   21.1
+  min over targets (commanded): simple   -1.6  mesh   11.2; frames mesh<margin 0%; max |rel yaw| 50 deg; max joint track err 15.4 deg (secondary)
+  flags: simple=FLAG(WRONG)  mesh=pass(ok)  table_simple=FLAG(WRONG)  table_mesh=pass(ok)
+
+dance2         [hit]  271 frames
+  worst (mesh) frame t=10.41s x  +7 y -12 z  +3 r -27 p  +5 relyaw -11  simple   -2.6  mesh   -1.7  table_mesh   -1.5
+  max |roll|  frame          x  +1 y  +8 z  +6 r +33 p  -0 relyaw  -6  simple    8.8  mesh   16.5
+  min z       frame          x +10 y +15 z  -6 r -12 p +10 relyaw  -2  simple    6.5  mesh    1.6
+  min over targets (commanded): simple   -4.1  mesh   -5.1; frames mesh<margin 6%; max |rel yaw| 47 deg; max joint track err 42.0 deg (secondary)
+  flags: simple=FLAG(ok)  mesh=FLAG(ok)  table_simple=FLAG(ok)  table_mesh=FLAG(ok)
+
+dance3         [hit]  286 frames
+  worst (mesh) frame t= 8.61s x  +8 y -11 z -13 r  -2 p  +9 relyaw -12  simple   -2.9  mesh   -1.1  table_mesh   -1.4
+  max |roll|  frame          x  -0 y +10 z  +1 r -32 p  -5 relyaw  -8  simple   13.5  mesh    9.8
+  min z       frame          x  +5 y  +5 z -14 r  -9 p  +2 relyaw  +5  simple   11.7  mesh    9.0
+  min over targets (commanded): simple   -5.4  mesh   -3.3; frames mesh<margin 4%; max |rel yaw| 39 deg; max joint track err 25.4 deg (secondary)
+  flags: simple=FLAG(ok)  mesh=FLAG(ok)  table_simple=FLAG(ok)  table_mesh=FLAG(ok)
+
+downcast1      [no hit]  108 frames
+  worst (mesh) frame t= 3.74s x -17 y  +1 z -16 r  +6 p +26 relyaw  -2  simple    7.2  mesh    7.5  table_mesh    7.2
+  max |roll|  frame          x -19 y  +0 z  +1 r +13 p +13 relyaw  -5  simple   17.5  mesh   13.8
+  min z       frame          x -12 y  +2 z -16 r  +7 p +27 relyaw  -3  simple    1.9  mesh    8.0
+  min over targets (commanded): simple    5.7  mesh    7.9; frames mesh<margin 0%; max |rel yaw| 6 deg; max joint track err 17.2 deg (secondary)
+  flags: simple=FLAG(WRONG)  mesh=pass(ok)  table_simple=FLAG(WRONG)  table_mesh=pass(ok)
+
+dying1         [HEAVY hit]  99 frames
+  worst (mesh) frame t= 3.63s x  +3 y  +6 z -25 r +19 p +19 relyaw  -0  simple   -6.9  mesh   -6.8  table_mesh   -6.8
+  max |roll|  frame          x  -8 y  +6 z  -4 r +33 p -17 relyaw +10  simple    4.4  mesh    4.2
+  min z       frame          x  +4 y +27 z -30 r  -9 p -13 relyaw -14  simple   -7.6  mesh   -0.5
+  min over targets (commanded): simple  -35.1  mesh  -38.0; frames mesh<margin 77%; max |rel yaw| 23 deg; max joint track err 55.5 deg (secondary)
+  flags: simple=FLAG(ok)  mesh=FLAG(ok)  table_simple=FLAG(ok)  table_mesh=FLAG(ok)
+
+fear1          [hit]  71 frames
+  worst (mesh) frame t= 1.20s x  +4 y  +0 z  +1 r -25 p -24 relyaw +16  simple    2.0  mesh    3.5  table_mesh    3.5
+  max |roll|  frame          x  +5 y  -3 z  +5 r -32 p -21 relyaw +15  simple    3.8  mesh    5.7
+  min z       frame          x  -1 y  -0 z  -2 r  +1 p  +1 relyaw  -1  simple   23.1  mesh   20.8
+  min over targets (commanded): simple    5.8  mesh    7.8; frames mesh<margin 3%; max |rel yaw| 18 deg; max joint track err 19.3 deg (secondary)
+  flags: simple=FLAG(ok)  mesh=FLAG(ok)  table_simple=FLAG(ok)  table_mesh=FLAG(ok)
+
+lonely1        [hit]  143 frames
+  worst (mesh) frame t= 8.19s x -13 y  +1 z -13 r +23 p +23 relyaw +12  simple    5.3  mesh    0.7  table_mesh    0.8
+  max |roll|  frame          x -13 y  +2 z -13 r +23 p +23 relyaw +11  simple    5.3  mesh    0.8
+  min z       frame          x -13 y  +1 z -13 r +23 p +23 relyaw +12  simple    5.4  mesh    0.8
+  min over targets (commanded): simple    0.6  mesh   -3.7; frames mesh<margin 20%; max |rel yaw| 39 deg; max joint track err 16.7 deg (secondary)
+  flags: simple=FLAG(ok)  mesh=FLAG(ok)  table_simple=FLAG(ok)  table_mesh=FLAG(ok)
+
+proud3         [no hit]  69 frames
+  worst (mesh) frame t= 3.50s x  -6 y  -6 z -10 r  +5 p -10 relyaw -12  simple    6.0  mesh    8.0  table_mesh    7.6
+  max |roll|  frame          x  -6 y  -3 z  +9 r  -8 p -27 relyaw +11  simple   12.2  mesh   15.0
+  min z       frame          x  -3 y  -5 z -10 r  +7 p  -9 relyaw -10  simple    7.7  mesh    9.8
+  min over targets (commanded): simple    8.8  mesh   10.5; frames mesh<margin 0%; max |rel yaw| 18 deg; max joint track err 39.2 deg (secondary)
+  flags: simple=pass(ok)  mesh=pass(ok)  table_simple=pass(ok)  table_mesh=pass(ok)
+
+relief1        [no hit]  91 frames
+  worst (mesh) frame t= 3.12s x  -4 y  -9 z -20 r  +4 p  +9 relyaw  +2  simple   10.0  mesh    7.4  table_mesh    5.9
+  max |roll|  frame          x -13 y  -5 z  -8 r  +6 p +12 relyaw  +2  simple   18.6  mesh   12.5
+  min z       frame          x  -4 y  -8 z -21 r  +4 p  +6 relyaw  +1  simple   11.6  mesh    8.7
+  min over targets (commanded): simple   11.7  mesh    8.8; frames mesh<margin 0%; max |rel yaw| 3 deg; max joint track err 14.5 deg (secondary)
+  flags: simple=pass(ok)  mesh=pass(ok)  table_simple=pass(ok)  table_mesh=pass(ok)
+
+side_peekaboo  [slight hit]  55 frames
+  worst (mesh) frame t= 3.73s x  -3 y +14 z -25 r  +3 p +21 relyaw  -1  simple   -2.9  mesh   -0.2  table_mesh   -0.8
+  max |roll|  frame          x  -4 y +25 z -16 r  +4 p +25 relyaw  -1  simple   -1.1  mesh    0.9
+  min z       frame          x  -1 y  +3 z -36 r  +0 p +12 relyaw  -1  simple   -1.3  mesh    1.0
+  min over targets (commanded): simple   -4.8  mesh   -2.3; frames mesh<margin 20%; max |rel yaw| 2 deg; max joint track err 38.5 deg (secondary)
+  flags: simple=FLAG(ok)  mesh=FLAG(ok)  table_simple=FLAG(ok)  table_mesh=FLAG(ok)
+
+waiting        [no hit]  164 frames
+  worst (mesh) frame t= 0.26s x -23 y  +2 z -46 r  +1 p +31 relyaw  -1  simple   -1.3  mesh   -4.8  table_mesh   -6.8
+  max |roll|  frame          x  -1 y  +1 z  -2 r  +2 p  +1 relyaw  -2  simple   23.2  mesh   21.0
+  min z       frame          x -23 y  +2 z -46 r  +1 p +31 relyaw  -1  simple   -1.3  mesh   -4.8
+  min over targets (commanded): simple   -0.5  mesh   -4.9; frames mesh<margin 99%; max |rel yaw| 2 deg; max joint track err 80.3 deg (secondary)
+  flags: simple=FLAG(WRONG)  mesh=FLAG(WRONG)  table_simple=FLAG(WRONG)  table_mesh=FLAG(WRONG)
+
+welcoming2     [no hit]  84 frames
+  worst (mesh) frame t= 2.20s x  +4 y  -8 z -20 r  +2 p  -6 relyaw  +6  simple    9.5  mesh    9.9  table_mesh    7.9
+  max |roll|  frame          x  -1 y -12 z  -7 r  +8 p -11 relyaw  +3  simple   13.2  mesh   14.9
+  min z       frame          x  +3 y  -8 z -20 r  +3 p  -7 relyaw  +5  simple    8.3  mesh   10.9
+  min over targets (commanded): simple    9.2  mesh   10.1; frames mesh<margin 0%; max |rel yaw| 10 deg; max joint track err 20.0 deg (secondary)
+  flags: simple=pass(ok)  mesh=pass(ok)  table_simple=pass(ok)  table_mesh=pass(ok)
+
+summary (margin 5.0 mm): move, label, worst simple / mesh clearance, verdicts
+  amazed1        no hit     simple   15.9  mesh   15.8  simple:ok mesh:ok table_simple:ok table_mesh:ok
+  curious1       no hit     simple    3.3  mesh   12.7  simple:WRONG mesh:ok table_simple:WRONG table_mesh:ok
+  dance2         hit        simple   -3.7  mesh   -1.7  simple:ok mesh:ok table_simple:ok table_mesh:ok
+  dance3         hit        simple   -4.1  mesh   -1.1  simple:ok mesh:ok table_simple:ok table_mesh:ok
+  downcast1      no hit     simple    1.4  mesh    7.5  simple:WRONG mesh:ok table_simple:WRONG table_mesh:ok
+  dying1         HEAVY hit  simple   -9.6  mesh   -6.8  simple:ok mesh:ok table_simple:ok table_mesh:ok
+  fear1          hit        simple    2.0  mesh    3.5  simple:ok mesh:ok table_simple:ok table_mesh:ok
+  lonely1        hit        simple    0.0  mesh    0.7  simple:ok mesh:ok table_simple:ok table_mesh:ok
+  proud3         no hit     simple    6.0  mesh    8.0  simple:ok mesh:ok table_simple:ok table_mesh:ok
+  relief1        no hit     simple   10.0  mesh    7.4  simple:ok mesh:ok table_simple:ok table_mesh:ok
+  side_peekaboo  slight hit simple   -2.9  mesh   -0.2  simple:ok mesh:ok table_simple:ok table_mesh:ok
+  waiting        no hit     simple   -1.3  mesh   -4.8  simple:WRONG mesh:WRONG table_simple:WRONG table_mesh:WRONG
+  welcoming2     no hit     simple    8.2  mesh    9.9  simple:ok mesh:ok table_simple:ok table_mesh:ok
+  simple        correct on 10/13 labelled moves
+  mesh          correct on 12/13 labelled moves
+  table_simple  correct on 10/13 labelled moves
+  table_mesh    correct on 12/13 labelled moves
+  mesh separation: max over hits 3.5 mm, min over no-hits -4.8 mm

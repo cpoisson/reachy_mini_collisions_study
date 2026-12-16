@@ -1,0 +1,137 @@
+{
+ "table mesh_x-y-z-roll-pitch-yaw_8-10-5-5-5-5 linear": {
+  "delta": 0.3394552713966725,
+  "test": {
+   "fs": 0.0001177440244907571,
+   "fu": 0.06048387096774194,
+   "fs_n": 1,
+   "worst_fs_mm": 4.990548427280088,
+   "n_unsafe": 8493,
+   "n_safe": 992
+  },
+  "motion": {
+   "fs": 0.0,
+   "fu": 0.009128493467835291,
+   "fs_n": 0,
+   "worst_fs_mm": null,
+   "n_unsafe": 4135,
+   "n_safe": 30235
+  },
+  "motion_raw": {
+   "fs": 0.004353083434099154,
+   "fu": 0.0017198610881428808,
+   "fs_n": 18,
+   "worst_fs_mm": 4.472995979187914,
+   "n_unsafe": 4135,
+   "n_safe": 30235
+  }
+ },
+ "table mesh_x-y-z-roll-pitch-yaw_8-10-5-5-5-5 cellmin": {
+  "delta": 0.0,
+  "test": {
+   "fs": 0.0,
+   "fu": 0.5967741935483871,
+   "fs_n": 0,
+   "worst_fs_mm": null,
+   "n_unsafe": 8493,
+   "n_safe": 992
+  },
+  "motion": {
+   "fs": 0.0,
+   "fu": 0.18683644782536796,
+   "fs_n": 0,
+   "worst_fs_mm": null,
+   "n_unsafe": 4135,
+   "n_safe": 30235
+  },
+  "motion_raw": {
+   "fs": 0.0,
+   "fu": 0.18683644782536796,
+   "fs_n": 0,
+   "worst_fs_mm": null,
+   "n_unsafe": 4135,
+   "n_safe": 30235
+  }
+ },
+ "table mesh_x-y-z-roll-pitch-yaw_8-20-2.5-2.5-2.5-10 linear": {
+  "delta": 0.7207157209165544,
+  "test": {
+   "fs": 0.0,
+   "fu": 0.09375,
+   "fs_n": 0,
+   "worst_fs_mm": null,
+   "n_unsafe": 8493,
+   "n_safe": 992
+  },
+  "motion": {
+   "fs": 0.0,
+   "fu": 0.013791962956838101,
+   "fs_n": 0,
+   "worst_fs_mm": null,
+   "n_unsafe": 4135,
+   "n_safe": 30235
+  },
+  "motion_raw": {
+   "fs": 0.00894800483675937,
+   "fu": 0.0023482718703489334,
+   "fs_n": 37,
+   "worst_fs_mm": 4.359844048434684,
+   "n_unsafe": 4135,
+   "n_safe": 30235
+  }
+ },
+ "table mesh_x-y-z-roll-pitch-yaw_8-20-2.5-2.5-2.5-10 cellmin": {
+  "delta": 0.0,
+  "test": {
+   "fs": 0.0,
+   "fu": 0.5161290322580645,
+   "fs_n": 0,
+   "worst_fs_mm": null,
+   "n_unsafe": 8493,
+   "n_safe": 992
+  },
+  "motion": {
+   "fs": 0.0,
+   "fu": 0.1773772118405821,
+   "fs_n": 0,
+   "worst_fs_mm": null,
+   "n_unsafe": 4135,
+   "n_safe": 30235
+  },
+  "motion_raw": {
+   "fs": 0.0,
+   "fu": 0.1773772118405821,
+   "fs_n": 0,
+   "worst_fs_mm": null,
+   "n_unsafe": 4135,
+   "n_safe": 30235
+  }
+ },
+ "proxy capsule+spheres": {
+  "delta": 0.0,
+  "test": {
+   "fs": 0.0,
+   "fu": 0.6784274193548387,
+   "fs_n": 0,
+   "worst_fs_mm": null,
+   "n_unsafe": 8493,
+   "n_safe": 992
+  },
+  "motion": {
+   "fs": 0.0,
+   "fu": 0.19563419877625268,
+   "fs_n": 0,
+   "worst_fs_mm": null,
+   "n_unsafe": 4135,
+   "n_safe": 30235
+  },
+  "motion_raw": {
+   "fs": 0.0,
+   "fu": 0.19563419877625268,
+   "fs_n": 0,
+   "worst_fs_mm": null,
+   "n_unsafe": 4135,
+   "n_safe": 30235
+  }
+ }
+}
