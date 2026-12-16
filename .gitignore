@@ -1,0 +1,13 @@
+# environments / caches
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+.DS_Store
+.cache/
+# large generated binaries (rebuild with ./build_all.sh and trajectories.py)
+results/table_*.npz
+results/trajectories.npz
+# robot session logs written by record_limits.py / verify_slow.py
+*.jsonl
