@@ -1,0 +1,66 @@
+# Plugging safeshell into the reachy_mini daemon (E1)
+
+**Short answer: it plugs in easily.** Pollen's daemon composes the final head pose in one function, `Backend.update_target_head_joints_from_ik`. That function adds face tracking and the speech wobble to the target, then calls IK. The function is the same in 1.15.1 and 1.16.0, and every pose-space command reaches the motors through it, from the control-loop thread only. A filter placed just before the IK call sees what the motors will be asked to do, offsets included. That is position (b): inputs → daemon (+tracking/wobble) → **safeshell** → IK → motors. The upstream change is 85 added lines in 3 files, with nothing removed, and the hook is off by default. It was run in Pollen's mockup simulation on a Mac, in log mode and then in enforce mode, with both versions. The robot was not used.
+
+## Where the hook goes
+
+| | 1.15.1 | 1.16.0 |
+|---|---|---|
+| Final pose composed, then IK | `daemon/backend/abstract.py:602` `update_target_head_joints_from_ik`: tracking blend `:627`, wobble `:641`, **IK `:644`** | `daemon/backend/abstract.py:431`: tracking `:456`, wobble `:470`, **IK `:473`** |
+| Called by (control loop) | `robot/backend.py:244` (after `step_head_tracking()` `:238`), `mockup_sim/backend.py:110`, `mujoco/backend.py:243` | `robot/backend.py:246` (tracking `:240`), `mockup_sim/backend.py:110`, `mujoco/backend.py:243` |
+| Pose-space commands | `set_target_head_pose` `abstract.py:650`, `set_target_body_yaw` `:665`; WS commands in `abstract.py:1747` (`process_command`) | `abstract.py:479`, `:494`; WS commands moved to `daemon/commands.py:178` |
+| Joint-space paths (bypass IK) | `set_target_head_joint_positions` `abstract.py:682`, `goto_joint_positions` `:1026`→`:1079`, WS `set_head_joints` `:1752`, torque-on pin `robot/backend.py:348` | `abstract.py:511`, `:863`→`:916`, `commands.py:183`, `robot/backend.py:350` |
+| Motor write (position (c) gate) | `robot/backend.py:203` `set_stewart_platform_position` in `_update` | `robot/backend.py:205` |
+
+**Threads and rate.** The backend loop runs in its own thread, started in `Daemon.start`, at 50 Hz on the robot (`robot/backend.py:70`) and in the mockup (`mockup_sim/backend.py:71`). Targets are written without a lock by the asyncio threads (WebSocket, REST and `play_move` tasks). The IK and the hook run only in the loop thread, so the filter state needs no lock. On the robot, each tick first writes the joints computed on the previous tick, then reads the motors, steps tracking and runs IK, so a filtered pose reaches the motors one tick later. `ik_required` is set by every pose, body-yaw, offset or tracking update and is cleared only by the joint-space setters (`:692`/`:521`) and the torque setter (`:878`/`:715`). In practice IK, and therefore the hook, runs on every tick after the first pose target: 2,108 to 2,126 hook calls per run below, each matched by exactly one IK call.
+
+**Automatic body yaw** is resolved inside IK: `AnalyticalKinematics.ik` calls the Rust `inverse_kinematics_safe` (`kinematics/analytical_kinematics.py:85`), which may change the body yaw to keep the head–body yaw within 65° and the body within 160°. The body yaw given to IK is a request. The filter has to resolve it with the same IK call before it checks clearance, and the native v1 filter does that.
+
+## The patch
+
+`upstream/daemon_pose_filter_hook.patch` (1.16.0) and `upstream/daemon_pose_filter_hook_v1.15.1.patch` contain the same code, with context adapted to each version. Each applies cleanly with `git apply` to its tag and passes Pollen's ruff 0.12 configuration and mypy.
+
+- `abstract.py`: a `PoseFilter` type, `(head_pose, body_yaw, monotonic_time) -> (head_pose, body_yaw)`, and `load_pose_filter("module:factory", mode)`. It adds `Backend.set_pose_filter(filter, mode)` and three lines before the IK call. In **log** mode the filter is called, its output is discarded and its errors are logged. In **enforce** mode the output goes to IK. A filter error raises `ValueError`, so the loop keeps the previous joints, as it already does when IK fails.
+- `daemon.py` and `app/main.py`: `--pose-filter module:factory` and `--pose-filter-mode off|log|enforce` (default off). They are stored on `Daemon`, so the filter is installed again after a daemon restart. If the filter fails to load, the daemon start fails (state `error`). The daemon never runs without a filter it was asked to use. Checked with an unknown geometry profile.
+
+The adapter is `reachy_collision/daemon_hook.py` (`make_filter`). It runs one step of the native v1 filter per tick, with IK, joint limits, clearance, projection, segment check and gate all in Rust, bounded by `max_queries=256`. Settings come from the environment: `SAFESHELL_PROFILE` (`pollen-coarse` or `rim60`; an unknown value refuses to start), `SAFESHELL_MARGIN_MM` (default 5) and `SAFESHELL_MAX_QUERIES`. It logs one summary line every 5 s and reseeds itself after a gap of more than 100 ms, which happens when a joint-space command stopped IK.
+
+```bash
+git apply upstream/daemon_pose_filter_hook.patch          # in a reachy_mini 1.16.0 checkout, then pip install -e .
+pip install -e native/                                    # reachy_collision_native (maturin)
+reachy-mini-daemon --pose-filter reachy_collision.daemon_hook:make_filter --pose-filter-mode log
+```
+
+The v2 filter (predicted measured pose, rods, shaping) is not used here. It needs the request 140 ms ahead, which the daemon has for a recorded move but not for a `set_target` stream. It costs about 6 ms per tick on average in Python on the Mac, with p99 up to 0.11 s, which is too slow for a 20 ms tick. It would need a native port and a look-ahead input to the hook.
+
+## Simulation run (Mac, `--mockup-sim --no-media`)
+
+`tools/e1_daemon_sim.py run` starts the patched daemon on a private port, with mDNS off, telemetry off and a throwaway HOME. It plays the same scenario in off, log and enforce modes:
+
+- a `set_target` stream at 50 Hz over `/ws/sdk`: a roll sweep of ±28° with the head 12 mm lower;
+- the same stream with speech offsets sent through the daemon's own `set_speech_offsets` command, plus a face-tracking aim (pitch 10°, yaw 20°, weight 0.5) injected into the backend, because the mockup has no camera;
+- `dying1` through the recorded-move REST endpoint, with a constant wobble offset;
+- an idle constant target.
+
+The results are in `results/e1_daemon_sim_v1.15.1/report.txt` and `results/e1_daemon_sim_v1.16.0/report.txt`.
+
+- **The hook sees the offsets.** Between the raw `set_target` pose and the hook input, the tracking and wobble offsets reach up to 6.0 mm / 21° in the stream and 4.0 mm / 3° in dying1. In off mode the stream reaches −1.3 mm clearance only because of the offsets: it is +1.9 mm without them.
+- **Enforce filters the IK input.** IK received exactly the hook output on every tick (0.000 mm difference, 2,123–2,126 ticks). Minimum clearance, before → after the filter: stream 1.9 → 5.0–5.1 mm, stream with offsets −1.3 → 5.0–5.1 mm, dying1 with wobble −40.6 → 5.2–5.6 mm. In log mode IK received the unfiltered pose (0.000 mm difference) and the clearance stayed at −41.5 mm on dying1.
+- **Overhead.** The hook costs 27–66 µs per tick at the median, 87–777 µs at p99, and at most 1.3 ms (one 4.5 ms outlier, 1.16.0 log idle). The figures include the Python call, which is about 30 µs above the bare native step. The control loop has the same rate and jitter with and without the hook. Off mode: 43.2–43.8 Hz, interval sd 1.5–3.1 ms, p99 25.0–25.9 ms. Log and enforce: 42.9–44.1 Hz, sd 1.6–3.6 ms, p99 24.9–27.8 ms. Maxima of 47–83 ms occur in every mode, mostly when dying1 starts, so they come from the daemon or the Mac, not the hook. The mockup's `time.sleep` loop runs at about 43.5 Hz rather than 50 Hz on macOS, with or without the hook.
+- On daemon start, the wake-up from the sleep pose begins inside the margin (−7.9 mm on the coarse meshes). The filter lets the head out with non-decreasing clearance, so it changes all 214 ticks of the first 5 s. The output stays below the margin (2.8 mm at least) until the head has left that region; the stream that follows was kept at 5.0 mm or more.
+
+## What stays uncovered, and the risks
+
+- **Joint-space paths** (`set_head_joints`, `goto_joint_positions`, the torque-on pin, `/ws/raw/write`) skip IK and the hook. Covering them is position (c): a gate on the joints at the motor write (`robot/backend.py:203`/`:205`), using FK and clearance. It needs a FK that is stateless or seeded from the present pose, plus a hold-or-slide policy in joint space. This is not done.
+- **No move identity.** The hook does not know which move is playing, so the allowlist for retract poses (sleep, wake-up, `waiting`) cannot apply. The sleep and wake-up moves are slowed near the shell.
+- **Seeding.** The filter is seeded from the first request, or after a joint-space gap, because the hook does not receive the present pose. A start inside the margin is then trusted as the starting point.
+- **CM4 cost is not measured.** At about 10× the Mac, the median would be about 0.3–0.5 ms and p99 up to about 8 ms on dying1, inside a 20 ms tick that also does motor I/O. The robot backend writes the motors before IK, so a slow tick delays the next write rather than corrupting it. Measure it in S4 and lower `max_queries` if needed.
+- **Targets, not measured poses.** v1 checks the commanded pose. Measured overshoot (fear1, downcast1) needs the margin, or v2's prediction.
+- **Version skew.** The patch is per version. The adapter imports the daemon's own `reachy_mini` kinematics data, so it follows the installed version.
+
+## What to propose to Pollen (E3)
+
+1. The hook as above: generic, off by default, about 85 lines, with no safeshell code in the daemon. Ask whether they prefer a Python entry-point group (`reachy_mini.pose_filters`) to a `module:factory` flag. Ask also for a config-file key, so the desktop app and the systemd unit can set it.
+2. Two inputs to the filter: the present head pose and body yaw, for seeding, and the name of the playing move, for retract allowlists and logs. Both are already available in the backend.
+3. A matching joint-space hook at the motor write (position (c)), or routing `set_head_joints` through FK, so no path bypasses the check.
+4. Tests against their mockup backend (log, enforce, failing filter, restart). This prototype checked the same cases by hand.
