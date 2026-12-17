@@ -234,12 +234,12 @@ def main():
     ap.add_argument("--url", default=DEFAULT_URL, help=f"daemon origin (default {DEFAULT_URL})")
     ap.add_argument("--port", type=int, default=7860)
     ap.add_argument("--python-filter", action="store_true", help="use the Python filter even if the native one imports")
-    ap.add_argument("--no-say", action="store_true", help="do not announce runs aloud")
+    ap.add_argument("--say", action="store_true", help="announce runs aloud on the Mac (off by default)")
     args = ap.parse_args()
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
     print("Computing offline checker verdicts...", flush=True)
     verdicts = {g: checker_verdicts(RISKY + TYPICAL, g) for g in GEOMETRIES}
-    c = Controller(args.url, use_native=not args.python_filter, announce=(lambda _: None) if args.no_say else say)
+    c = Controller(args.url, use_native=not args.python_filter, announce=say if args.say else (lambda _: None))
     build(c, verdicts).launch(server_name="127.0.0.1", server_port=args.port, css=CSS, js=JS)
 
 

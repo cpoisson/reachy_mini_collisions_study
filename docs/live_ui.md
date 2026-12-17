@@ -10,7 +10,7 @@ cd native && maturin develop --release   # optional: the native filter (else the
 HF_HUB_OFFLINE=1 python -m demo.live_ui --url http://<robot-ip>:8000
 ```
 
-The page is served on `http://127.0.0.1:7860` only. Options: `--port`, `--python-filter`, `--no-say`.
+The page is served on `http://127.0.0.1:7860` only. Options: `--port`, `--python-filter`, `--say`.
 Keep the robot in view, no app running, and the independent stop ready in a terminal:
 `python stop_now.py --execute --url http://<robot-ip>:8000`.
 
