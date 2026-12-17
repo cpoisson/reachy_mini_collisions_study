@@ -4,6 +4,18 @@ Status: v3. Not started.
 
 All findings in this repo come from **one robot with one shell**. They do not imply protection on other units.
 
+## Status (updated 2026-12-17)
+
+| Ticket | State | Notes |
+|---|---|---|
+| #1 A1 core library | in progress | branch `a1-b2a-core-filter`; first task is the target body-yaw fix |
+| #7 B2a reference filter | in progress | same branch; also exports the S0 trajectories to `demo/s0/` |
+| #2 A1b refined rim geometry | in progress | offline, `geometry/`; Pollen's retract poses used as known-safe checks |
+| #6 A3 native prototype | done, not merged | branch `a3-native`: parity vs coal 0.00003 mm, ~10 µs per check on the Mac (3–4× faster than coal), aarch64 wheel built and tested in an emulated container; no robot timing yet |
+| #5 A7 safe test tooling | done, under review | branch `a7-safe-tooling`: monitor ≥ 50 Hz, stale-telemetry abort, cancel-then-hold, checked retreat, S0 player with a strict schema; 13 loopback tests pass; independent safety review running |
+| #10 S0 early robot demo | waiting | needs the S0 trajectories (#7), the A7 review, and the daemon restarted (it was found stopped) |
+| Deformed tilt cone | closed, ruled out | passes up to ~1,300 of 20,000 held-out poses under the margin; see `results/tilt_cone_v2.txt` |
+
 ## Context
 
 - The daemon (1.15.1, AnalyticalKinematics) clamps only yaw (relative head–body 65°, body 160°). It has no roll/pitch/z envelope and no speed limit. Face tracking and wobble offsets are added daemon-side, after the app's `set_target` and before IK.
