@@ -246,3 +246,11 @@ Two-rate architecture: a validated-pose safety tier at ≤50 Hz and an interpola
 | `record_limits.py`, `verify_slow.py` | robot procedures (written, not yet run) |
 | `data/played_2026-12-16/` | 13 labelled real-world runs + `play.py` |
 | `results/` | text/JSON outputs, small proxies; tables are rebuilt by `build_all.sh` |
+
+## Licence
+
+- Code, documentation and data produced by this study: [Apache 2.0](LICENSE).
+- Meshes derived from or copied from Pollen Robotics' Reachy Mini design files (`geometry/` meshes, `presentation/assets/visual/`): Creative Commons BY-SA-NC, following Pollen Robotics' licence for its hardware design files. See [geometry/LICENSE.md](geometry/LICENSE.md) and [presentation/assets/visual/LICENSE.md](presentation/assets/visual/LICENSE.md).
+- Motion data from the `pollen-robotics/reachy-mini-emotions-library` dataset: Apache 2.0, as published by Pollen Robotics.
+- The Archivo font in `presentation/assets/fonts/`: SIL Open Font License, see `OFL.txt` there.
+

@@ -3,6 +3,7 @@ requires = ["maturin>=1.7,<2"]
 build-backend = "maturin"
 
 [project]
+license = "Apache-2.0"
 name = "reachy_collision_native"
 version = "0.1.0"
 requires-python = ">=3.12"

@@ -3,6 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
+license = "Apache-2.0"
 name = "reachy-collision"
 version = "0.1.0"
 description = "Head/shell clearance (GJK/EPA on convex pieces) and a reference safety filter for Reachy Mini"
