@@ -57,7 +57,6 @@ def frames(path):
 def job(path):
     import coal
 
-    from reachy_collision.geometry import HEAD_Z_OFFSET
     from reachy_collision.kinematics import Kinematics
     from reachy_collision.rod_lip import RodLip
     from reachy_collision.rods import Capsule
