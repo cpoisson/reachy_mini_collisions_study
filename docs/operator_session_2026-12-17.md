@@ -79,3 +79,4 @@ Sides are given from the robot's point of view.
 |---|---|
 | side_to_side_sway | touches slightly on the robot's right side |
 | dance3 | touches slightly with the robot's left cheek |
+| dance2 | touches very slightly, rod side, towards the back |

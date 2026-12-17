@@ -32,8 +32,8 @@ A running journal of the study: what was done, what was decided, what is open. N
 
 ## 2026-12-17, late evening: rods
 
-- **The rod approach-speed rule fixed most rod contacts.** side_to_side_sway still grazes slightly on the robot's right side (rod 5 side). dance3 grazes slightly with the robot's left cheek: a head contact, in the front-left region.
-- **Both are light and one-sided,** which suggests regional or per-rod asymmetry, not a model error. The next tuning is per side: the rod 5 margin and the front-left head bias. Parameters only, so that the native port (in progress) can take them as config.
+- **The rod approach-speed rule fixed most rod contacts.** side_to_side_sway still grazes slightly on the robot's right side (rod 5 side). dance3 grazes slightly with the robot's left cheek: a head contact, in the front-left region. dance2 grazes very slightly with a rod towards the back (back lip, rods 3/4).
+- **Both are light and one-sided,** which suggests regional or per-rod asymmetry, not a model error. The next tuning is per side: the rod 5 margin, the back rods (3/4), and the front-left head bias. Parameters only, so that the native port (in progress) can take them as config.
 
 ## 2026-12-17, evening: filter v2 on the robot
 
