@@ -30,6 +30,11 @@ A running journal of the study: what was done, what was decided, what is open. N
   - helpful1 (head, right cheek with base rotation) is untouched by this change.
   - go_away1 still reads −0.0 mm on the rods. calming1 is pinned on the back lip (velocity correlation 0.10).
 
+## 2026-12-17, late evening: rods
+
+- **The rod approach-speed rule fixed most rod contacts.** side_to_side_sway still grazes slightly on the robot's right side (rod 5 side). dance3 grazes slightly with the robot's left cheek: a head contact, in the front-left region.
+- **Both are light and one-sided,** which suggests regional or per-rod asymmetry, not a model error. The next tuning is per side: the rod 5 margin and the front-left head bias. Parameters only, so that the native port (in progress) can take them as config.
+
 ## 2026-12-17, evening: filter v2 on the robot
 
 - **Fixed:** lonely1, fear1, headbanger_combo. mini-deep-sleep perfect; waiting almost perfect, with a slight tremor going down (the gentle-approach speed limit probably chatters near the shell).

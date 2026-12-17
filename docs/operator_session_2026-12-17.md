@@ -70,3 +70,12 @@ These are the 13 labelled runs of the README, plus the operator's first reports:
 | dance2 | way better, the rods slightly touch |
 | side_to_side_sway | still touches side to side |
 | dance3 | only the rods now, slightly, at the back (the head contact is gone) |
+
+## Retest with the rod approach-speed rule (filter v2, 1×)
+
+Sides are given from the robot's point of view.
+
+| Move | With filter v2, rod approach-speed rule |
+|---|---|
+| side_to_side_sway | touches slightly on the robot's right side |
+| dance3 | touches slightly with the robot's left cheek |
