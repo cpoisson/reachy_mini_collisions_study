@@ -14,3 +14,5 @@ results/trajectories.npz
 # live contact labels are the ground-truth set: keep them
 !data/labels_live.jsonl
 *.egg-info/
+# local study videos and shareable exports
+/data/videos/
