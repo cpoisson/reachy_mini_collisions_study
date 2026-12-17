@@ -52,6 +52,8 @@ Mac = Apple M2 Pro. Robot = Raspberry Pi CM4 (Cortex-A72), measured under the li
 | c. projection, 6D, 8 bisections (unsafe ticks only) | 333 µs | 2.6 ms | 13 % | – |
 | d. capsule + 900 shell spheres (numpy) | 30 µs | 320 µs | 1.6 % | 20 KB |
 | e. MLP 4-64-64-1 forward (cost only) | 6.5 µs | 75 µs | 0.4 % | 20 KB |
+| plane filter: lowest head-hull vertex (32 v) vs a shell plane ([review](docs/proposal_plane_filter.md)) | 5.3 µs | ~60 µs (est.) | 0.3 % | 1 KB |
+| GJK: full head hull vs 7 convex shell pieces ([review](docs/proposal_plane_filter.md)) | 16 µs | ~180 µs (est.) | 0.9 % | 0.1 MB |
 
 Robot/Mac ratio ≈ 8–14×. Placo, coal, rust-kinematics and numpy all have aarch64 wheels.
 
@@ -68,6 +70,10 @@ Real-motion frames: all 88 emotions + all dances at 50 Hz, 36,815 frames. Margin
 | 4D (z,r,p,yaw; x,y bounded) @3 mm | 0 | 0.00 % | **68.9 %** | 0 / 85.7 % |
 | capsule + spheres proxy (mesh) | 0 | 0.00 % | 19.6 % | 0 / 67.8 % |
 | capsule + spheres proxy (Placo primitives, vs primitives) | 0.06 | 0.00 % | 0.05 % | 0 / 1.5 % |
+| plane filter, 32-vertex hull (plane calibrated at z = 131.6 mm) | – | 0.00 % | **84.6 %** | 0 / 93.8 % |
+| GJK full head hull vs 7 shell pieces | 0.04 | 0.00 % | **0.05 %** | 0 / 0.7 % |
+
+Real labels at a 5 mm margin: plane filter 6/13 (9/13 at best when fitted to the labels); GJK full hull 12/13, like the 6D table. Contact is lateral, against the inner rim wall, not under the head (see the [plane-filter review](docs/proposal_plane_filter.md)).
 
 Clearance sensitivity near the envelope (median |∂d/∂q|, mesh): z 0.79 mm/mm, roll 0.56 mm/°, x 0.56 mm/mm, pitch 0.32 mm/°, yaw 0.23 mm/°, y 0.09 mm/mm (`results/sensitivity.json`). Roll, z, pitch and x dominate. x cannot be bounded away. A 4D table that takes the worst case over x/y loses most of the usable range. Shifting resolution from yaw/y to roll/pitch/z did not help: the uniform 5 mm/5° grid with multilinear interpolation is already within 0.34 mm.
 
@@ -84,7 +90,7 @@ Clearance sensitivity near the envelope (median |∂d/∂q|, mesh): z 0.79 mm/mm
 
 - **Compute is not the discriminator.** Everything except Placo costs ≤2 % of a tick on the CM4. Placo IK + collision costs 18–31 % of the tick and only models the shell with four primitives. Those primitives disagree with reality (downcast1 and waiting are falsely flagged; overall 10/13 at 5 mm).
 - **The table is the cheapest option only in its nearest-cell form** (31 µs on the robot), and that form loses 19 % of real motion. The accurate form needs all 6 dims (multilinear, 33 MB, 294 µs in pure Python). That is no faster than an exact coal distance on the coarse meshes (≈0.4 ms), which needs no table, no δ and no rebuild when the geometry is calibrated.
-- **Recommendation:** run an exact mesh distance on the final pose (after tracking and wobble), with a 5 mm margin plus region-wise calibration from hand-guided contacts. Use the 6D table, 5 mm/5° grid with multilinear interpolation, only if a native (Rust) implementation is wanted for projection. Each bisection or gradient step is then sub-µs, and the table is a pure function of the calibrated model.
+- **Recommendation (updated after the [plane-filter review](docs/proposal_plane_filter.md)):** GJK between the full head hull and the 7 convex shell pieces is the cheapest accurate check measured: 16 µs on the Mac, about 1 % of a tick on the CM4 (estimated), 0.05 % range lost. More generally: run an exact mesh distance on the final pose (after tracking and wobble), with a 5 mm margin plus region-wise calibration from hand-guided contacts. Use the 6D table, 5 mm/5° grid with multilinear interpolation, only if a native (Rust) implementation is wanted for projection. Each bisection or gradient step is then sub-µs, and the table is a pure function of the calibrated model.
 
 ## Manual limit sampling vs model calibration
 
@@ -114,6 +120,7 @@ python fit_proxy.py --model simple && python fit_proxy.py --model mesh
 python evaluate.py --model mesh --margin 5 --only x-y-z
 python real_eval.py --margin 5 --mesh-delta 0.34   # 13 labelled real-world moves
 python gestures_eval.py && python tilt_cone.py && python project_eval.py
+python fit_plane.py --n 32 && python fit_plane.py --n 70 && python plane_eval.py --margin 5   # plane-filter review
 OMP_NUM_THREADS=1 python bench.py --json results/bench_mac.json
 ./robot_bench.sh                       # optional: CPU-only bench on the robot in a throwaway /tmp venv, cleaned afterwards
 ```
@@ -139,12 +146,19 @@ In `update_target_head_joints_from_ik`, after the tracking blend and `compose_wo
 
 Apply the same check to the joint-space paths (`set_target_head_joint_positions`, `goto_joint_positions`) via analytic FK. Log every clamp. Phase 2 (a dynamic envelope) only if slow verification shows it is needed.
 
+## Future work
+
+Two-rate architecture: a validated-pose safety tier at ≤50 Hz and an interpolation-only tier at ~100 Hz. See [docs/future_work.md](docs/future_work.md).
+
 ## Files
 
 | file | role |
 |---|---|
 | `common.py`, `motions.py` | geometry (coal), Rust IK reachability, pose conventions, motion loaders |
-| `envelope.py` | runtime candidates (table, proxy, projection) |
+| `envelope.py` | runtime candidates (table, proxy, hull/plane filter, projection) |
+| `fit_plane.py`, `plane_eval.py` | plane-filter proposal: reduced head hull, shell half-spaces, evaluation |
+| `docs/proposal_plane_filter.md` | review of the plane-filter proposal |
+| `docs/future_work.md` | two-rate safety / interpolation tiers |
 | `build_table.py`, `build_all.sh`, `fit_proxy.py` | precompute |
 | `evaluate.py`, `real_eval.py`, `gestures_eval.py`, `tilt_cone.py`, `project_eval.py`, `sensitivity.py`, `check_model.py` | analysis |
 | `bench.py`, `robot_bench.sh` | timing |
