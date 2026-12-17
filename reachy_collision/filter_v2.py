@@ -1,0 +1,666 @@
+"""Filter v2: head/shell + Stewart rods, on the PREDICTED measured pose, with a short preview of the request.
+
+Python, run offline on a whole library move (the live UI precomputes it at startup). See docs/filter_v2.md.
+
+Per tick k (50 Hz), with the request known ``preview_s`` ahead:
+
+1. **Effective request**, as in v1: joint-saturated when out of the joint limits. When the IK has no
+   solution, the last reachable head pose is kept in the body frame while the body yaw follows the request
+   (no jump when the request becomes reachable again). Everything below is in the rotating body frame.
+2. **Shaping (look-ahead).** First, per request frame, the smallest weighted correction of the six head axes
+   (x, y, z, roll, pitch, yaw; metric ``weights`` per mm and per degree) that keeps the target at
+   ``head_target_mm``. Then, ``shape_rounds`` times, the shaped sequence is run through the tracking model
+   (``predict_move``) and every frame whose predicted measured pose is below the margins (regional head
+   margin, rod lip) gets the correction of that predicted pose, applied ``lead`` ticks earlier. The weights
+   keep y and head yaw (expressive) and prefer z, roll, pitch; an axis that would move further from neutral
+   costs ``exaggerate_weight`` times more (reduce, never exaggerate). Corrections are spread by a taper over
+   ``preview_s`` ahead and ``release_s`` behind (per axis, the largest weighted correction), so the output
+   starts to deviate before the request becomes unsafe and rejoins it smoothly. Online this needs the
+   request ``preview_s`` ahead.
+3. **Gate.** The shaped candidate, rate-limited from the last output (at most ``speed_factor`` x the move's
+   own peak steps, body frame and world frame, with a release floor), is accepted if: IK and joint limits;
+   head target clearance >= ``head_target_mm`` with a displacement-bound segment check from the last
+   output; and the **predicted measured poses** (tracking model of results/overshoot_model.json, fed with the
+   outputs already sent, the candidate, then the candidate held) at every tick of the next ``horizon_s``
+   and at steady state keep head >= ``head_target_mm`` + bias(region) and rods >= ``rod_margin_mm``.
+   Checking the candidate held makes holding the last output (nearly) always acceptable. Otherwise: the
+   candidate projected onto the gate's own constraint (slide along the boundary), then bisection from the
+   last output, then hold. From inside the margins the slack may not decrease.
+4. **Retract poses** (``allow_tags``: Pollen's mini-deep-sleep, sleep, waiting, toc-toc-toc): never held up.
+   The request is followed with the gentle-approach rule (G6) instead of the margins: below ``g6_ref_mm`` of
+   clearance the approach speed is at most ``g6_rate_per_s`` x the clearance still to go to the request's
+   own clearance (never below ``g6_creep_mm_s``), and inside ``g6_band_mm`` the tangential speed of the
+   closest head point is at most ``g6_tangential_mm_s``.
+
+Geometry: rim60 + exact head hull for the head (native parry queries when ``reachy_collision_native`` is
+importable, else coal), and the cheap rim-lip rod test (``reachy_collision.rod_lip``).
+"""
+
+from __future__ import annotations
+
+import importlib
+import json
+import math
+import sys
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+
+from .filter import KNOWN_SAFE_RETRACT
+from .frames import body_to_world, interpolate, pose_delta, pose_from_xyzrpy, world_to_body, xyzrpy_from_pose
+from .kinematics import Kinematics
+from .rod_lip import LipRadii, RodLip
+
+ROOT = Path(__file__).resolve().parents[1]
+MODEL_PATH = ROOT / "results/overshoot_model.json"
+SCALE = np.array([1e3, 1e3, 1e3, 180 / math.pi, 180 / math.pi, 180 / math.pi])  # axes -> mm, deg
+JOINTS = ("body_yaw", "stewart_1", "stewart_2", "stewart_3", "stewart_4", "stewart_5", "stewart_6")
+
+# Bias of the predicted head clearance per shell region (azimuth of the head witness point in the body frame,
+# 0 = front, 90 = left), from the operator's labelled v1 runs (docs/filter_v2.md): the predicted minimum
+# of runs that touched there. Interpolated linearly in azimuth.
+BLEND_DEG = 7.5
+HEAD_BIAS_MM = {0: 2.6, 45: 4.9, 90: 3.0, 135: 6.7, 180: 5.6, 225: 5.6, 270: 3.0, 315: 3.0}
+
+
+@dataclass
+class V2Config:
+    rate_hz: float = 50.0
+    head_target_mm: float = 3.0  # head-shell margin on targets; the predicted pose adds the regional bias
+    head_bias_mm: dict = field(default_factory=lambda: dict(HEAD_BIAS_MM))
+    rod_margin_mm: float = 0.15  # rod-lip margin on the predicted poses (0.13 mm = lip model vs mesh)
+    rods: bool = True
+    predict: bool = True
+    horizon_s: float = 0.14
+    preview_s: float = 0.14
+    release_s: float = 0.14
+    weights: tuple = (1.0, 4.0, 1.0, 1.0, 1.0, 10.0)  # x y z [1/mm^2], roll pitch yaw [1/deg^2]
+    exaggerate_weight: float = 10.0
+    proj_iters: int = 8
+    overshoot_mm: float = 0.3
+    speed_factor: float = 1.2  # output step <= this x the move's peak step (plan check allows 1.25)
+    release_mm_s: float = 25.0
+    release_deg_s: float = 30.0
+    bisect_iters: int = 6
+    seg_step_mm: float = 0.5
+    seg_max_samples: int = 32
+    allow_tags: tuple = KNOWN_SAFE_RETRACT
+    g6_ref_mm: float = 5.0
+    g6_rate_per_s: float = 4.0
+    g6_creep_mm_s: float = 3.0
+    g6_band_mm: float = 2.0
+    g6_tangential_mm_s: float = 10.0
+    floor_tol_mm: float = 0.05
+    library_caps: tuple = (1.578940 * 1.1, 34.906585 * 1.1)  # m/s, rad/s (demo/play_filtered.py)
+    shape_rounds: int = 3
+    limit_tol_rad: float = 1e-3
+
+
+# ------------------------------------------------------------------------------------------ tracking model
+def step_response(d, w, z, tau):
+    """Unit step response of a dead time ``d`` then a second-order lag (w, z) at times ``tau`` [s]."""
+    t = np.maximum(np.asarray(tau, float) - d, 0.0)
+    if abs(z - 1.0) < 1e-6:
+        g = 1 - np.exp(-w * t) * (1 + w * t)
+    elif z < 1:
+        wd = w * math.sqrt(1 - z * z)
+        g = 1 - np.exp(-z * w * t) * (np.cos(wd * t) + z / math.sqrt(1 - z * z) * np.sin(wd * t))
+    else:
+        r = math.sqrt(z * z - 1)
+        s1, s2 = -w * (z - r), -w * (z + r)
+        g = 1 - (s2 * np.exp(s1 * t) - s1 * np.exp(s2 * t)) / (s2 - s1)
+    return np.where(np.asarray(tau) > d, g, 0.0)
+
+
+class Tracking:
+    """Measured Stewart joints predicted from the joint targets sent (results/overshoot_model.json)."""
+
+    def __init__(self, path=MODEL_PATH, dt=0.02, memory_s=0.6, horizon_ticks=7):
+        doc = json.loads(Path(path).read_text())
+        self.K = np.asarray(doc["static"]["K"], float)
+        self.b = np.asarray(doc["static"]["b"], float)
+        self.M = int(round(memory_s / dt))
+        self.H = horizon_ticks
+        n = np.arange(self.M + self.H + 1) * dt
+        self.G = np.array([step_response(**doc["joints"][j], tau=n) for j in JOINTS[1:]])  # (6, M+H+1)
+
+    def static(self, y):
+        return y + y @ self.K.T + self.b
+
+    def predict(self, hist, q_new):
+        """Predicted measured joints (H+1, 6): ticks k+1..k+H after sending q_new at tick k and holding it,
+        then steady state. ``hist`` (M, 6): joint targets of ticks k-M..k-1 (oldest first)."""
+        Q = np.vstack([hist, q_new])  # ticks k-M..k
+        dq = np.diff(Q, axis=0)  # steps at ticks k-M+1..k, (M, 6)
+        lag = np.arange(self.M - 1, -1, -1)  # ticks since each step, at tick k
+        out = np.empty((self.H + 1, 6))
+        for j in range(1, self.H + 1):
+            g = self.G[:, lag + j].T  # (M, 6)
+            out[j - 1] = Q[0] + np.sum(dq * g, axis=0)
+        out[self.H] = q_new
+        return self.static(out)
+
+
+# ------------------------------------------------------------------------------------------ head geometry
+def _native_glue():
+    try:
+        sys.path.insert(0, str(ROOT / "native"))
+        return importlib.import_module("glue")
+    except ImportError:
+        return None
+    finally:
+        sys.path.remove(str(ROOT / "native"))
+
+
+class HeadShell:
+    """rim60 + exact head hull: (signed mm, head witness (body frame), normal (body frame)) of a body pose."""
+
+    def __init__(self, geometry="rim60", use_native=True):
+        glue = _native_glue() if use_native else None
+        self.backend = "coal"
+        if glue is not None:
+            try:
+                self._f = glue.build_filter(geometry)
+                self.backend = "native (parry)"
+            except Exception:  # noqa: BLE001 - fall back to coal
+                glue = None
+        if glue is None:
+            from .envelope import Envelope
+
+            self._env = Envelope(geometry)
+        from .geometry import get_profile
+
+        self.head_r_mm = get_profile(geometry).head_radius_m() * 1e3
+
+    def contact(self, T_body):
+        if self.backend != "coal":
+            mm, w, n = self._f.contact_body(np.ascontiguousarray(T_body, float))
+            return mm, np.asarray(w), np.asarray(n)
+        c = self._env.clearance_body(T_body)
+        return c.signed_mm, c.witness_head, c.normal
+
+    def contacts(self, T_body, within_mm):
+        """[(signed mm, head witness)] for every shell piece within ``within_mm`` of the minimum."""
+        if self.backend != "coal":
+            return [(mm, np.asarray(w)) for mm, w, _ in self._f.contacts_body(np.ascontiguousarray(T_body, float),
+                                                                               within_mm)]
+        return [(c.signed_mm, c.witness_head) for c in self._env.contacts_body(T_body, within_mm)]
+
+
+def world_caps(steps, dt, cfg=None):
+    """Per-tick caps (translation [m], rotation [rad]) of the output's world head pose: speed_factor x the
+    request's peak step, but at least the release floor (so a request that never rotates can still be
+    corrected by a small rotation), and below the library caps. ``steps``: [(m, rad)] of the request."""
+    cfg = cfg or V2Config()
+    t = max(max(s[0] for s in steps) * cfg.speed_factor, cfg.release_mm_s * 1e-3 * dt)
+    r = max(max(s[1] for s in steps) * cfg.speed_factor, math.radians(cfg.release_deg_s) * dt)
+    return min(t, cfg.library_caps[0] * dt * 0.98), min(r, cfg.library_caps[1] * dt * 0.98)
+
+
+# ------------------------------------------------------------------------------------------ the filter
+@dataclass
+class V2Tick:
+    pose: np.ndarray  # world head pose to send
+    body_yaw: float  # body yaw to send
+    body_pose: np.ndarray  # body-frame head pose (at the resolved body yaw)
+    request_body_pose: np.ndarray
+    cls: str  # ordinary | shaped | bisected | held | allowed | g6
+    modified: bool
+    target_head_mm: float
+    target_rod_mm: float
+    pred_head_slack_mm: float
+    pred_rod_mm: float
+    slack_mm: float
+    request_head_mm: float
+    request_rod_mm: float
+    unreachable: bool = False
+    limit_clamped: bool = False
+    cost_s: float = 0.0
+
+
+@dataclass
+class _Eval:
+    T: np.ndarray  # body pose
+    q: np.ndarray  # 6 Stewart targets
+    head: float
+    head_w: np.ndarray
+    head_n: np.ndarray
+    rod: float
+    pred_head: float  # min predicted (head clearance - regional margin)
+    pred_rod: float
+    slack: float
+
+
+class FilterV2:
+    def __init__(self, config: V2Config | None = None, *, use_native=True, model_path=MODEL_PATH):
+        self.cfg = config or V2Config()
+        self.kin = Kinematics(automatic_body_yaw=True)
+        self.kin0 = Kinematics(automatic_body_yaw=False)
+        self.head = HeadShell("rim60", use_native)
+        self.lip = RodLip(LipRadii(), self.kin0)
+        dt = 1.0 / self.cfg.rate_hz
+        self.track = Tracking(model_path, dt, horizon_ticks=max(1, int(round(self.cfg.horizon_s * self.cfg.rate_hz))))
+        az = np.array(sorted(self.cfg.head_bias_mm))
+        self._bias_az = np.r_[az, az[0] + 360]
+        self._bias = np.r_[[self.cfg.head_bias_mm[a] for a in az], self.cfg.head_bias_mm[az[0]]]
+        xs, ys = [], []
+        for c, v in zip(az, self._bias[:-1]):
+            xs += [c - 22.5 + BLEND_DEG, c + 22.5 - BLEND_DEG]
+            ys += [v, v]
+        xs, ys = np.array(xs), np.array(ys)
+        self._blend_az = np.r_[xs[-1] - 360, xs, xs[0] + 360]
+        self._blend = np.r_[ys[-1], ys, ys[0]]
+        self.fk_failures = 0
+        self.model_path = Path(model_path)
+
+    # ---------------------------------------------------------------- clearances
+    def bias(self, witness):
+        """Regional bias at the azimuth of a head witness point: the value of its 45-degree sector, blended
+        linearly with the neighbour within ``BLEND_DEG`` of a sector border."""
+        a = math.degrees(math.atan2(witness[1], witness[0])) % 360
+        return float(np.interp(a, self._blend_az, self._blend))
+
+    def regional(self, T_body):
+        """(min head clearance [mm], regional slack = min over the pieces near the minimum of clearance -
+        head_target_mm - bias(region of the piece's witness), azimuth [deg] of the worst one). The pieces
+        within the bias spread are all used: when the head is pinched between two walls, which witness a
+        single query returns is arbitrary."""
+        spread = float(self._bias.max() - self._bias.min()) + 0.1
+        best = (math.inf, math.inf, math.nan)
+        for mm, w in self.head.contacts(T_body, spread):
+            s = mm - self.cfg.head_target_mm - self.bias(w)
+            if s < best[1]:
+                best = (min(best[0], mm), s, math.degrees(math.atan2(w[1], w[0])) % 360)
+            else:
+                best = (min(best[0], mm), best[1], best[2])
+        return best
+
+    def ik6(self, T_body):
+        j = self.kin0.ik(T_body, 0.0)
+        return j[1:] if np.all(np.isfinite(j)) else None
+
+    def fk6(self, q6, *seeds):
+        """Body-frame pose of six Stewart joints (Newton from each seed in turn), checked by an IK round trip
+        (the iteration can converge to another branch far from the seed); None if every seed fails."""
+        for seed in seeds:
+            if seed is None:
+                continue
+            for iters in (6, 20):
+                F = self.kin0.fk(np.r_[0.0, q6], seed, iters=iters)
+                if np.all(np.isfinite(F)):
+                    q = self.ik6(F)
+                    if q is not None and float(np.max(np.abs(q - q6))) < 5e-3:
+                        return F
+        self.fk_failures += 1
+        return None
+
+    def rod_mm(self, T, q6):
+        if not self.cfg.rods:
+            return math.inf
+        return self.lip.clearance_mm(T, q6)
+
+    def target_slack(self, T):
+        """Head target slack of a commanded body pose (NaN out of IK reach)."""
+        if self.ik6(T) is None:
+            return math.nan
+        return self.head.contact(T)[0] - self.cfg.head_target_mm
+
+    def predicted_slack(self, P):
+        """Slack of a predicted measured body pose: regional head slack and rod-lip slack."""
+        q = self.ik6(P)
+        if q is None:
+            return math.nan
+        s = self.regional(P)[1]
+        if self.cfg.rods:
+            s = min(s, self.lip.clearance_mm(P, q) - self.cfg.rod_margin_mm)
+        return s
+
+    def correction(self, a, slack_of=None):
+        """Weighted projection: correction (scaled axes) that brings the slack of pose ``a`` (scaled axes)
+        to +overshoot_mm. ``slack_of`` is target_slack (default) or predicted_slack."""
+        cfg = self.cfg
+        slack_of = slack_of or self.target_slack
+        f = lambda x: slack_of(pose_from_xyzrpy(*(x / SCALE)))  # noqa: E731
+        s = f(a)
+        if not math.isfinite(s) or s >= 0:
+            return np.zeros(6)
+        d = np.zeros(6)
+        w0 = getattr(self, "_weights", np.array(cfg.weights, float))
+        eps = 0.05
+        for _ in range(cfg.proj_iters):
+            x = a + d
+            g = np.array([(f(x + e) - s) / eps for e in np.eye(6) * eps])
+            if not np.all(np.isfinite(g)) or np.linalg.norm(g) < 1e-6:
+                break
+            w = w0.copy()
+            exag = (np.sign(g) == np.sign(x)) & (np.abs(x) > 1e-3)  # moving further from neutral
+            w[exag] *= cfg.exaggerate_weight
+            step = g / w
+            d = d + (-s + cfg.overshoot_mm) * step / float(g @ step)
+            s = f(a + d)
+            if not math.isfinite(s):
+                d = d * 0.5
+                s = f(a + d)
+            if s >= 0:
+                break
+        return d
+
+    def _taper(self, corr, lead=0):
+        """Per axis, the largest of the corrections within preview_s ahead and release_s behind, weighted
+        down linearly with the distance (``lead`` ticks earlier: the prediction lags the command)."""
+        cfg = self.cfg
+        n = len(corr)
+        pf = int(round(cfg.preview_s * cfg.rate_hz))
+        pb = int(round(cfg.release_s * cfg.rate_hz))
+        env = np.zeros_like(corr)
+        for i in np.where(np.any(corr != 0, axis=1))[0]:
+            c = max(0, i - lead)
+            for j in range(max(0, c - pf), min(n, c + pb + 1)):
+                wgt = 1.0 - abs(c - j) / ((pf if j < c else pb) + 1)
+                v = wgt * corr[i]
+                m = np.abs(v) > np.abs(env[j])
+                env[j][m] = v[m]
+        return env
+
+    # ---------------------------------------------------------------- whole move
+    def run(self, heads, body_yaws, tag=None):
+        """Filter a move (world head poses (n,4,4), body yaws (n,)) at rate_hz. Returns a list of V2Tick."""
+        cfg = self.cfg
+        n = len(heads)
+        dt = 1.0 / cfg.rate_hz
+        allowed = tag in cfg.allow_tags
+        # 1. effective requests (body frame, resolved body yaw)
+        req_T, req_by, req_send, flags = [], [], [], []
+        last = None
+        for H, by in zip(heads, body_yaws):
+            H = np.array(H, float)
+            U, _, Vt = np.linalg.svd(H[:3, :3])
+            H[:3, :3] = U @ Vt
+            j = self.kin.ik(H, float(by))
+            clamped = unreachable = False
+            if not np.all(np.isfinite(j)):
+                # No IK solution: the daemon would keep its last joints, then jump when the request becomes
+                # reachable again. v2 keeps the last reachable head pose in the body frame instead, and lets
+                # the body yaw follow the request, so the output never jumps.
+                unreachable = True
+                if last is not None:
+                    Tb_last = world_to_body(last[0], float(last[2][0]))
+                    H2 = body_to_world(Tb_last, float(by))
+                    j2 = self.kin.ik(H2, float(by))
+                    H, j = (H2, j2) if np.all(np.isfinite(j2)) else (last[0], last[2])
+                    if not np.all(np.isfinite(j2)):
+                        by = last[1]
+            elif not self.kin.within_limits(j):
+                F = self.kin.fk(self.kin.clamp(j), H)
+                if np.all(np.isfinite(F)):
+                    H, clamped = F, True
+                    j = self.kin.ik(H, float(by))
+            if np.all(np.isfinite(j)):
+                last = (H, float(by), j)
+            byr = float(j[0]) if np.all(np.isfinite(j)) else float(by)
+            req_T.append(world_to_body(H, byr))
+            req_by.append(byr)
+            req_send.append(float(by))
+            flags.append((unreachable, clamped))
+        A = np.array([xyzrpy_from_pose(T) * SCALE for T in req_T])
+        # peak request steps (body frame, where the output is rate-limited)
+        steps = [pose_delta(a, b) for a, b in zip(req_T, req_T[1:])] or [(0.0, 0.0)]
+        cap_mm = max(max(s[0] for s in steps) * 1e3 * cfg.speed_factor, cfg.release_mm_s * dt)
+        cap_deg = max(max(math.degrees(s[1]) for s in steps) * cfg.speed_factor, cfg.release_deg_s * dt)
+        # world-frame caps: the live UI refuses a filtered plan faster than 1.25x the request's own peak speeds
+        # (translation, rotation of the world head pose) or than the library caps
+        Wr = []
+        for H in heads:
+            H = np.array(H, float)
+            U, _, Vt = np.linalg.svd(H[:3, :3])
+            H[:3, :3] = U @ Vt
+            Wr.append(H)
+        wsteps = [pose_delta(a, b) for a, b in zip(Wr, Wr[1:])] or [(0.0, 0.0)]
+        self._wcaps = world_caps(wsteps, dt, cfg)
+        self._weights = np.array(cfg.weights, float)
+        # 2. shaping (look-ahead): targets first, then the predicted measured poses of the shaped sequence
+        D = A.copy()
+        if not allowed:
+            D = A + self._taper(np.array([self.correction(a) for a in A]))
+            if cfg.predict:
+                lead = 2  # ticks: dead time and lag between a command and the pose it produces
+                for _ in range(cfg.shape_rounds):
+                    pred = predict_move(self, [pose_from_xyzrpy(*(d / SCALE)) for d in D])
+                    bad = [k for k in range(n) if pred["poses"][k] is not None
+                           and not (pred["head_slack"][k] >= 0 and pred["rod"][k] >= cfg.rod_margin_mm)]
+                    if not bad:
+                        break
+                    corr = np.zeros_like(A)
+                    for k in bad:
+                        Pk = xyzrpy_from_pose(pred["poses"][k]) * SCALE
+                        corr[k] = self.correction(Pk, self.predicted_slack)
+                    D = D + self._taper(corr, lead)
+            for k in range(n):  # the blend itself may need a touch-up on the target
+                if np.any(D[k] != A[k]):
+                    D[k] = D[k] + self.correction(D[k])
+        # 3. per tick gate
+        out = []
+        hist = None
+        prev, prev_by = None, None
+        for k in range(n):
+            t0 = time.perf_counter()
+            by, by_send = req_by[k], req_send[k]
+            Tr = req_T[k]
+            Td = pose_from_xyzrpy(*(D[k] / SCALE))
+            if prev is None:
+                ev = self._evaluate(Td, None, allowed) or self._evaluate(Tr, None, allowed)
+                q0 = ev.q if ev else self.ik6(Tr)
+                hist = np.tile(q0, (self.track.M, 1))
+                ev = self._evaluate(ev.T, hist, allowed) if ev else None
+                acc, cls = ev, "ordinary"
+            else:
+                self._prev_world, self._by = body_to_world(prev.T, prev_by), by
+                acc, cls = self._tick(prev, Td, hist, allowed, cap_mm, cap_deg, by, k, req_T)
+            if acc is None:  # out of reach on the first frame: send the request
+                acc = _Eval(Tr, self.ik6(Tr), *self.head.contact(Tr), math.inf, math.inf, math.inf, math.inf)
+            hist = np.vstack([hist[1:], acc.q])
+            prev, prev_by = acc, by
+            Wp = body_to_world(acc.T, by)
+            dl, da = pose_delta(acc.T, Tr)
+            modified = dl > 1e-7 or da > 1e-7
+            if cls == "ordinary" and modified:
+                cls = "shaped"
+            rh, _, _ = self.head.contact(Tr)
+            q_r = self.ik6(Tr)
+            rr = self.rod_mm(Tr, q_r) if q_r is not None else math.nan
+            out.append(V2Tick(Wp, by_send, acc.T, Tr, cls, bool(modified), acc.head, acc.rod, acc.pred_head,
+                              acc.pred_rod, acc.slack, rh, rr, flags[k][0], flags[k][1], time.perf_counter() - t0))
+        return out
+
+    def _evaluate(self, T, hist, allowed):
+        """Clearances of a candidate body pose; predicted ones when ``hist`` is given and not allowed."""
+        cfg = self.cfg
+        q = self.ik6(T)
+        if q is None or not Kinematics.within_limits(np.r_[0.0, q], cfg.limit_tol_rad):
+            return None
+        c, w, nrm = self.head.contact(T)
+        rod = self.rod_mm(T, q)
+        ph, pr = math.inf, math.inf
+        if cfg.predict and hist is not None and not allowed:
+            P = None
+            for qp in self.track.predict(hist, q):
+                P = self.fk6(qp, P, T)
+                if P is None:
+                    continue
+                ph = min(ph, self.regional(P)[1])
+                if cfg.rods:
+                    pr = min(pr, self.lip.clearance_mm(P, qp))
+        slack = min(c - cfg.head_target_mm, ph, pr - cfg.rod_margin_mm)
+        return _Eval(T, q, c, w, nrm, rod, ph, pr, slack)
+
+    def _rate_limit(self, Ta, Tb, cap_mm, cap_deg):
+        """Largest step from Ta toward Tb within the body-frame caps (per tick) and the world-frame caps of
+        the plan check (at this tick's body yaw, from the last world pose sent)."""
+        def within(T):
+            dl, da = pose_delta(Ta, T)
+            if dl * 1e3 > cap_mm * (1 + 1e-9) or math.degrees(da) > cap_deg * (1 + 1e-9):
+                return False
+            wl, wa = pose_delta(self._prev_world, body_to_world(T, self._by))
+            return wl <= self._wcaps[0] * (1 + 1e-9) and wa <= self._wcaps[1] * (1 + 1e-9)
+
+        if within(Tb):
+            return Tb
+        lo, hi = 0.0, 1.0
+        for _ in range(12):
+            mid = 0.5 * (lo + hi)
+            if within(interpolate(Ta, Tb, mid)):
+                lo = mid
+            else:
+                hi = mid
+        return interpolate(Ta, Tb, lo)
+
+    def _segment_ok(self, prev: _Eval, cand: _Eval, floor):
+        """Head target slack on the segment prev -> cand (displacement bound, then samples)."""
+        cfg = self.cfg
+        dl, da = pose_delta(prev.T, cand.T)
+        D = dl * 1e3 + self.head.head_r_mm * da
+        sa = prev.head - cfg.head_target_mm
+        sb = cand.head - cfg.head_target_mm
+        if 0.5 * (sa + sb - D) >= floor or D < 1e-9:
+            return True
+        m = min(cfg.seg_max_samples, max(2, math.ceil(D / cfg.seg_step_mm)))
+        for i in range(1, m):
+            Ti = interpolate(prev.T, cand.T, i / m)
+            c, _, _ = self.head.contact(Ti)
+            s = c - cfg.head_target_mm
+            if s < floor - (cfg.floor_tol_mm if floor < 0 else 0.0):
+                return False
+        return True
+
+    def _tick(self, prev: _Eval, Td, hist, allowed, cap_mm, cap_deg, by, k, req_T):
+        cfg = self.cfg
+        Tc = self._rate_limit(prev.T, Td, cap_mm, cap_deg)
+        limited = Tc is not Td
+        if allowed:
+            return self._g6(prev, Tc, hist, req_T[k]), "allowed"
+        floor = 0.0 if prev.slack >= 0 else prev.slack  # from inside, the slack may not decrease
+
+        def ok(T):
+            e = self._evaluate(T, hist, False)
+            if e is None or e.slack < floor or not self._segment_ok(prev, e, floor):
+                return None
+            return e
+
+        e = ok(Tc)
+        if e is not None:
+            return e, "ordinary" if not limited else "shaped"
+        # slide: project the candidate onto the gate's own constraint (predicted poses with the candidate
+        # held), so the output moves along the boundary instead of stopping on it
+        def gate_slack(T):
+            ev = self._evaluate(T, hist, False)
+            return ev.slack - max(floor, 0.0) if ev is not None else math.nan
+
+        d = self.correction(xyzrpy_from_pose(Tc) * SCALE, gate_slack)
+        target = Tc
+        if np.any(d):
+            Tp = self._rate_limit(prev.T, pose_from_xyzrpy(*(xyzrpy_from_pose(Tc) + d / SCALE)), cap_mm, cap_deg)
+            e = ok(Tp)
+            if e is not None:
+                return e, "projected"
+            target = Tp
+        lo, best = 0.0, None
+        hi = 1.0
+        for _ in range(cfg.bisect_iters):
+            mid = 0.5 * (lo + hi)
+            e = ok(interpolate(prev.T, target, mid))
+            if e is not None:
+                lo, best = mid, e
+            else:
+                hi = mid
+        if best is not None:
+            return best, "bisected"
+        held = self._evaluate(prev.T, hist, False) or prev
+        return held, "held"
+
+    def _g6(self, prev: _Eval, Tc, hist, Tr):
+        """Retract poses: follow the request with the gentle-approach limits (never held up)."""
+        cfg = self.cfg
+        dt = 1.0 / cfg.rate_hz
+        c_goal, _, _ = self.head.contact(Tr)
+
+        def fine(T):
+            e = self._evaluate(T, None, True)
+            if e is None:
+                return None
+            c0, c1 = min(prev.head, prev.rod), min(e.head, e.rod)
+            if c1 < c0 and c1 < cfg.g6_ref_mm:
+                v = max(cfg.g6_creep_mm_s, cfg.g6_rate_per_s * max(c0 - c_goal, 0.0))
+                if c0 - c1 > v * dt + 1e-9:
+                    return None
+            if min(c0, c1) < cfg.g6_band_mm:
+                p = prev.head_w
+                R = T[:3, :3] @ prev.T[:3, :3].T
+                dp = R @ (p - prev.T[:3, 3]) + T[:3, 3] - p
+                n = prev.head_n
+                tang = (dp - (dp @ n) * n) * 1e3
+                if float(np.linalg.norm(tang)) > cfg.g6_tangential_mm_s * dt + 1e-9:
+                    return None
+            return e
+
+        e = fine(Tc)
+        if e is not None:
+            return e
+        lo, best = 0.0, None
+        hi = 1.0
+        for _ in range(cfg.bisect_iters + 2):
+            mid = 0.5 * (lo + hi)
+            e = fine(interpolate(prev.T, Tc, mid))
+            if e is not None:
+                lo, best = mid, e
+            else:
+                hi = mid
+        if best is None:  # creep: the smallest step toward the request still moves
+            best = self._evaluate(interpolate(prev.T, Tc, 2.0 ** -(cfg.bisect_iters + 2)), None, True) or prev
+        return best
+
+
+def filter_move(move, config: V2Config | None = None, *, use_native=True, tag=None):
+    """Run filter v2 on a ``reachy_collision.moves.Trajectory``. Returns (filter, ticks)."""
+    cfg = config or V2Config()
+    dt = np.diff(move.t)
+    if len(dt):
+        cfg.rate_hz = 1.0 / float(np.median(dt))
+    f = FilterV2(cfg, use_native=use_native)
+    return f, f.run(move.head, move.body_yaw, tag or move.name)
+
+
+def predict_move(f: FilterV2, body_poses):
+    """Predicted measured poses of a commanded sequence of body-frame head poses (sent at rate_hz from rest
+    on the first one). Returns a dict of per-tick arrays: ``head`` clearance [mm], ``azimuth`` of the head
+    witness [deg, body frame, 0 = front, 90 = left], ``head_slack`` (clearance - head_target_mm -
+    bias(azimuth)), ``rod`` lip clearance [mm], and the predicted ``poses``; NaN where the IK or FK fails."""
+    cfg = f.cfg
+    n = len(body_poses)
+    Q = np.full((n, 6), np.nan)
+    for k, T in enumerate(body_poses):
+        q = f.ik6(T)
+        if q is not None:
+            Q[k] = q
+    ok = np.all(np.isfinite(Q), axis=1)
+    out = {key: np.full(n, np.nan) for key in ("head", "azimuth", "head_slack", "rod")}
+    out["poses"] = [None] * n
+    if not ok.any():
+        return out
+    for k in range(n):  # an unreachable command: the daemon keeps its last joints
+        if not ok[k]:
+            Q[k] = Q[k - 1] if k else Q[int(np.argmax(ok))]
+    dt = 1.0 / cfg.rate_hz
+    joints = json.loads(f.model_path.read_text())["joints"]
+    g = np.array([step_response(**joints[j], tau=np.arange(n) * dt) for j in JOINTS[1:]])
+    dQ = np.diff(Q, axis=0, prepend=Q[:1])
+    Y = f.track.static(Q[0] + np.column_stack([np.convolve(dQ[:, i], g[i])[:n] for i in range(6)]))
+    for k in range(n):
+        F = f.fk6(Y[k], out["poses"][k - 1] if k else None, body_poses[k])
+        out["poses"][k] = F
+        if F is None:
+            continue
+        out["head"][k], out["head_slack"][k], out["azimuth"][k] = f.regional(F)
+        out["rod"][k] = f.lip.clearance_mm(F, Y[k])
+    return out

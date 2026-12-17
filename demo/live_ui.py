@@ -2,8 +2,9 @@
 
     python -m demo.live_ui [--url http://<robot-ip>:8000] [--port 7860] [--advanced]
 
-The default page plays a move original, filtered, or both at 1x (and optimized, or original then optimized,
-when demo/s0/<move>.optimized.json exists); --advanced gives every control.
+The default page plays a move original, filtered (filter v2, the default; or v1 for comparison), or original
+then filtered at 1x (and optimized, or original then optimized, when demo/s0/<move>.optimized.json exists);
+--advanced gives every control.
 
 Served on localhost only. Pressing Play moves the robot; see docs/live_ui.md.
 """
@@ -259,10 +260,12 @@ def build(c: Controller, verdicts: dict):
 def simple_status(c: Controller):
     run = c.run
     done, total = c.precomputed
-    cache = "" if done >= total else f" (preparing filtered moves {done}/{total})"
+    cache = "" if done >= total else f" (preparing filtered moves {done}/{total}; filter v2 first)"
     if run is None or (run.done and not c.busy):
         return f"Ready.{cache}"
-    kind = "optimized" if run.settings.optimized else "filtered" if run.settings.filter_on else "original"
+    st = run.settings
+    kind = ("optimized" if st.optimized else "filtered (v2)" if st.v2 else "filtered (v1)" if st.filter_on
+            else "original")
     tick = f", tick {run.tick}/{run.total_ticks - 1}" if run.stream_start is not None else ""
     return f"{run.settings.move} {kind}: {run.phase}{tick}{cache}"
 
@@ -270,13 +273,18 @@ def simple_status(c: Controller):
 def build_simple(c: Controller):
     choices = RISKY + TYPICAL
     with gr.Blocks(title="Reachy Mini: before / after the filter") as demo:
-        gr.Markdown(f"### Reachy Mini: before / after the collision filter\nRobot `{c.url}`, 1×, filter "
-                    "pollen-coarse 8 mm. **The buttons move the robot.** STOP or Escape: cancel and hold.")
+        gr.Markdown(f"### Reachy Mini: before / after the collision filter\nRobot `{c.url}`, 1×. Filtered (v2): "
+                    "rim60 + Stewart rods, checked on the predicted measured pose, gentle approach on retract "
+                    "poses. Filtered (v1): pollen-coarse 8 mm per tick, for comparison. "
+                    "**The buttons move the robot.** STOP or Escape: cancel and hold.")
         move = gr.Dropdown(choices, value=choices[0], label="Move")
         with gr.Row():
             original = gr.Button("Original", variant="secondary", elem_classes="big-btn")
-            filtered = gr.Button("Filtered", variant="primary", elem_classes="big-btn")
-            both = gr.Button("Original then filtered", variant="primary", elem_classes="big-btn")
+            filtered = gr.Button("Filtered (v2)", variant="primary", elem_classes="big-btn")
+            both = gr.Button("Original then filtered (v2)", variant="primary", elem_classes="big-btn")
+        with gr.Row():
+            filtered_v1 = gr.Button("Filtered (v1)", variant="secondary", elem_classes="big-btn")
+            both_v1 = gr.Button("Original then filtered (v1)", variant="secondary", elem_classes="big-btn")
         # Shown only when demo/s0/<move>.optimized.json exists (offline whole-move optimisation).
         has_opt = c.has_optimized(choices[0])
         with gr.Row():
@@ -299,6 +307,8 @@ def build_simple(c: Controller):
         original.click(go("original"), move, status, queue=False)
         filtered.click(go("filtered"), move, status, queue=False)
         both.click(go("both"), move, status, queue=False)
+        filtered_v1.click(go("filtered_v1"), move, status, queue=False)
+        both_v1.click(go("both_v1"), move, status, queue=False)
         optimized.click(go("optimized"), move, status, queue=False)
         both_opt.click(go("both_optimized"), move, status, queue=False)
 

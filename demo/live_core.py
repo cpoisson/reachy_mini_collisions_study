@@ -56,8 +56,12 @@ BACK_OFF_MM = 4.0
 # Simple page: fixed settings, no gate, measured abort off (monitor and log only).
 SIMPLE = dict(geometry="pollen-coarse", margin_mm=8.0, speed=1.0, abort_mm=DEFAULT_ABORT_MM, monitor_only=True,
               accept_contact=True)
+# "filtered" is filter v2 (docs/filter_v2.md): rim60 + rods, on the predicted measured pose, retract poses
+# with the gentle approach. "filtered_v1" is the per-tick pollen-coarse 8 mm filter, kept for comparison.
 SIMPLE_MODES = {"original": ("original",), "filtered": ("filtered",), "both": ("original", "filtered"),
+                "filtered_v1": ("filtered_v1",), "both_v1": ("original", "filtered_v1"),
                 "optimized": ("optimized",), "both_optimized": ("original", "optimized")}
+V2_GEOMETRY = "rim60"
 # Offline-optimised moves (tools/optimize_trajectory.py): demo/s0/<move>.optimized.json, checked against their
 # own geometry and margin (at least this one) before play.
 OPTIMIZED_DIR = ROOT / "demo/s0"
@@ -89,10 +93,13 @@ class Settings:
     speed: float = 0.25
     accept_contact: bool = False
     optimized: bool = False  # play demo/s0/<move>.optimized.json (filter_on must be True)
+    v2: bool = False  # filter v2 (reachy_collision.filter_v2) instead of the per-tick filter (filter_on must be True)
 
     def validate(self):
         if self.optimized and not self.filter_on:
             raise ValueError("an optimized move is a filtered move: filter_on must be True")
+        if self.v2 and (not self.filter_on or self.optimized):
+            raise ValueError("filter v2 is a filtered move: filter_on must be True and optimized False")
         if self.geometry not in GEOMETRIES:
             raise ValueError(f"unknown geometry {self.geometry!r}")
         if self.speed not in SPEEDS:
@@ -187,6 +194,8 @@ def announcement(s: Settings) -> str:
     mode = f"filtered, {s.margin_mm:g} millimetres" if s.filter_on else "original, unfiltered"
     if s.optimized:
         mode = "optimized"
+    elif s.v2:
+        mode = "filtered, version 2"
     guard = "monitor only" if s.monitor_only else f"abort at {s.abort_mm:g}"
     return f"{name}, {mode}, {speed}, {guard}"
 
@@ -259,6 +268,53 @@ def run_filter(move, geometry, margin_mm, *, use_native=True):
     return (*result, backend, time.perf_counter() - start)
 
 
+def v2_speed_caps(traj):
+    """Filtered-vs-original speed caps for a v2 plan: 1.25x the original's peak speeds, as for any filtered
+    plan, but at least filter v2's release floor (25 mm/s, 30 deg/s: the speed at which the filter may
+    correct a move that never translates or never rotates, e.g. side_to_side_sway). Body yaw: unchanged."""
+    from reachy_collision.filter_v2 import V2Config
+
+    cfg = V2Config()
+    lin, rot, yaw = speed_caps(traj)
+    return (max(lin, cfg.release_mm_s * 1e-3 * FILTER_SPEED_FACTOR / cfg.speed_factor),
+            max(rot, math.radians(cfg.release_deg_s) * FILTER_SPEED_FACTOR / cfg.speed_factor), yaw)
+
+
+def run_filter_v2(move, *, use_native=True):
+    """Filter v2 on a library move (Python; native head distances when available).
+    Returns (poses, body yaws, modified flags, backend, seconds, allowed)."""
+    from reachy_collision.filter_v2 import filter_move
+
+    start = time.perf_counter()
+    f, ticks = filter_move(move, use_native=use_native)
+    return ([t.pose for t in ticks], [t.body_yaw for t in ticks], [t.modified for t in ticks],
+            f"filter v2 (Python, head {f.head.backend})", time.perf_counter() - start, move.name in f.cfg.allow_tags)
+
+
+def prepare_v2(s: Settings, move, clearance, requested, *, use_native=True, clearance_factory=None) -> Plan:
+    """Filter v2 plan, checked offline: rim60 (its own geometry) at its 3 mm target margin on every frame and
+    segment (retract poses: never below their own deepest frame), the library speed cap and at most 1.25x
+    the original's speeds; then, as for an optimized plan, every streamed segment with the monitor's
+    geometry at the plan's own minimum minus 0.1 mm."""
+    from reachy_collision.filter_v2 import V2Config
+
+    poses, yaws, modified, backend, seconds, allowed = run_filter_v2(move, use_native=use_native)
+    traj = as_trajectory(move.name, "filtered", move.t, poses, yaws, move.antennas or [None] * len(move))
+    own = (clearance_factory or default_clearance)(V2_GEOMETRY)
+    own_mm = [clearance_mm(own, x) for x in traj.targets]
+    if allowed:  # G6: Pollen's retract poses go below the margin by design; never deeper than their plan
+        own_threshold = min(own_mm) - FILTER_PLAN_TOL_MM
+    else:
+        own_threshold = min(V2Config().head_target_mm - FILTER_PLAN_TOL_MM, own_mm[0] - START_INSIDE_TOL_MM)
+    check_plan(traj, own, s.speed, own_threshold, v2_speed_caps(requested))
+    planned = [clearance_mm(clearance, x) for x in traj.targets]
+    plan = min(planned) - FILTER_PLAN_TOL_MM
+    check_plan(traj, clearance, s.speed, plan)
+    req_mm = [clearance_mm(clearance, x) for x in requested.targets]
+    return Plan(traj, planned, req_mm, int(sum(modified)), len(traj.targets), backend, seconds,
+                planned[0] - START_INSIDE_TOL_MM, plan)
+
+
 def load_optimized(directory, move):
     """(trajectory, filter metadata, modified frames) of <directory>/<move>.optimized.json, schema-checked."""
     path = Path(directory) / f"{move}.optimized.json"
@@ -291,6 +347,8 @@ def prepare(s: Settings, move, clearance, *, use_native=True, optimized_dir=OPTI
         req_mm = [clearance_mm(clearance, x) for x in requested.targets]
         return Plan(traj, planned, req_mm, n_modified, len(traj.targets), "offline optimiser", 0.0,
                     min(s.margin_mm, planned[0] - START_INSIDE_TOL_MM), plan)
+    if s.v2:
+        return prepare_v2(s, move, clearance, requested, use_native=use_native, clearance_factory=clearance_factory)
     if s.filter_on:
         poses, yaws, modified, backend, seconds = run_filter(move, s.geometry, s.margin_mm, use_native=use_native)
         traj = as_trajectory(move.name, "filtered", move.t, poses, yaws, move.antennas or [None] * len(move))
@@ -456,7 +514,7 @@ class Controller:
     # ------------------------------------------------------------------ plan cache and the simple page
     @staticmethod
     def _plan_key(s: Settings):
-        return (s.move, s.filter_on, s.optimized, s.geometry, float(s.margin_mm), float(s.speed))
+        return (s.move, s.filter_on, s.optimized, s.v2, s.geometry, float(s.margin_mm), float(s.speed))
 
     def has_optimized(self, move: str) -> bool:
         return bool(move) and (self.optimized_dir / f"{move}.optimized.json").exists()
@@ -483,13 +541,14 @@ class Controller:
         """Background: cache the simple page's plans; yields to any running operation."""
         def work():
             clearance = self.clearance_factory(SIMPLE["geometry"])
-            jobs = [(m, f, False) for m in moves for f in filter_modes]
-            jobs += [(m, True, True) for m in moves if self.has_optimized(m)]
-            for i, (move, filter_on, optimized) in enumerate(jobs):
+            jobs = [(m, True, False, True) for m in moves]  # filter v2 first: the default filtered mode
+            jobs += [(m, f, False, False) for m in moves for f in filter_modes]
+            jobs += [(m, True, True, False) for m in moves if self.has_optimized(m)]
+            for i, (move, filter_on, optimized, v2) in enumerate(jobs):
                 while self.busy:
                     time.sleep(0.2)
                 try:
-                    self.plan_for(Settings(move, filter_on, optimized=optimized, **SIMPLE), clearance)
+                    self.plan_for(Settings(move, filter_on, optimized=optimized, v2=v2, **SIMPLE), clearance)
                 except Exception:
                     pass  # cached refusal, shown when pressed
                 self.precomputed = (i + 1, len(jobs))
@@ -504,7 +563,7 @@ class Controller:
             raise ValueError(f"mode must be one of {list(SIMPLE_MODES)}")
         if "optimized" in SIMPLE_MODES[mode] and not self.has_optimized(move):
             raise SafetyError(f"no optimized trajectory for {move}")
-        parts = [Settings(move, kind != "original", optimized=kind == "optimized", **SIMPLE)
+        parts = [Settings(move, kind != "original", optimized=kind == "optimized", v2=kind == "filtered", **SIMPLE)
                  for kind in SIMPLE_MODES[mode]]
         for p in parts:
             p.validate()
@@ -520,7 +579,7 @@ class Controller:
     def _open_part(self, s: Settings, run=None):
         self.log_dir.mkdir(parents=True, exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-        suffix = f"{s.move}_{'opt' if s.optimized else 'on' if s.filter_on else 'off'}"
+        suffix = f"{s.move}_{'opt' if s.optimized else 'v2' if s.v2 else 'on' if s.filter_on else 'off'}"
         path, n = self.log_dir / f"{stamp}_{suffix}.jsonl", 2
         while path.exists():
             path, n = self.log_dir / f"{stamp}-{n}_{suffix}.jsonl", n + 1
@@ -548,8 +607,10 @@ class Controller:
         share = 100 * (m.get("ticks_modified") or 0) / max(1, m.get("filter_frames") or 1)
         if run.settings.optimized:
             line = f"optimized: min clearance {mm}, {share:.0f} % of ticks modified by the offline optimiser"
+        elif run.settings.v2:
+            line = f"filtered (v2): min clearance {mm}, {share:.0f} % of ticks modified by the filter"
         elif run.settings.filter_on:
-            line = f"filtered: min clearance {mm}, {share:.0f} % of ticks modified by the filter"
+            line = f"filtered (v1): min clearance {mm}, {share:.0f} % of ticks modified by the filter"
         else:
             line = f"original: min clearance {mm}, 0 % of ticks modified (unfiltered)"
         if run.aborted:
@@ -663,7 +724,7 @@ class Controller:
                 raise SafetyError("operator stop before motion")
             self.announce(announcement(parts[0]) if len(parts) == 1 else
                           f"{announcement(parts[0]).split(',')[0]}, original then "
-                          f"{'optimized' if parts[1].optimized else 'filtered'}")
+                          f"{'optimized' if parts[1].optimized else 'filtered v2' if parts[1].v2 else 'filtered v1'}")
             daemon = await self._simple_daemon()
             run.phase = "connecting"
             status = await daemon.request("GET", "/api/daemon/status")  # warms the session; the one check

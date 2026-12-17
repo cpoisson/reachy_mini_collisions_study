@@ -1,0 +1,140 @@
+"""Filter v2 (reachy_collision.filter_v2), the rim-lip rod test and the tracking-model prediction."""
+
+import math
+import unittest
+
+import numpy as np
+
+from reachy_collision.frames import pose_delta, pose_from_xyzrpy, xyzrpy_from_pose
+from reachy_collision.moves import load_move
+
+
+def setUpModule():
+    global F
+    from reachy_collision.filter_v2 import FilterV2
+
+    F = FilterV2()
+
+
+class Tracking(unittest.TestCase):
+    def test_step_response_matches_the_fitted_simulation(self):
+        import json
+
+        from reachy_collision.filter_v2 import MODEL_PATH, step_response
+        from tools.overshoot_model import simulate
+
+        p = json.loads(MODEL_PATH.read_text())["joints"]["stewart_3"]
+        t = np.arange(0, 0.6, 0.01)
+        g = step_response(**p, tau=t)
+        u = np.r_[0.0, np.ones(len(t) - 1)]  # a step at the first sample
+        ref = simulate(u, 0.01, **p, y0=0.0)
+        self.assertEqual(g[0], 0.0)
+        # simulate() ramps the input linearly over one sample: compare with the step response half a sample later
+        g_mid = step_response(**p, tau=t[:-1] + 0.005)
+        self.assertLess(np.max(np.abs(g_mid - ref[1:])), 0.01)
+        self.assertAlmostEqual(g[-1], 1.0, delta=0.01)
+
+    def test_hold_converges_to_the_static_pose(self):
+        q = np.array([0.6, -0.6, 0.6, -0.6, 0.6, -0.6])
+        hist = np.tile(q - 0.1, (F.track.M, 1))
+        pred = F.track.predict(hist, q)
+        np.testing.assert_allclose(pred[-1], F.track.static(q[None])[0])
+        self.assertTrue(np.all(np.abs(pred[0] - F.track.static((q - 0.1)[None])[0]) < 0.05))  # dead time
+
+    def test_whole_move_prediction_matches_the_per_tick_one(self):
+        from reachy_collision.filter_v2 import predict_move
+
+        poses = [pose_from_xyzrpy(0.0, 0.004 * math.sin(k / 5), 0.0, 0.0, 0.05 * math.sin(k / 7), 0.0) for k in range(40)]
+        whole = predict_move(F, poses)
+        Q = np.array([F.ik6(T) for T in poses])
+        k = 30
+        hist = Q[k - F.track.M:k] if k >= F.track.M else np.vstack([np.tile(Q[0], (F.track.M - k, 1)), Q[:k]])
+        tick = F.track.predict(hist, Q[k])  # ticks k+1..: tick k+1 depends on commands up to k
+        P = F.fk6(tick[0], poses[k])
+        np.testing.assert_allclose(xyzrpy_from_pose(P), xyzrpy_from_pose(whole["poses"][k + 1]), atol=1e-3)  # FK precision
+
+
+class RodLip(unittest.TestCase):
+    def test_table_and_neutral(self):
+        from reachy_collision.rod_lip import ROWS, lip_table
+
+        t = lip_table()
+        self.assertEqual(t.shape, (360, ROWS, 3))
+        self.assertFalse(np.isnan(t).any())
+        self.assertAlmostEqual(t[270, 0, 2] * 1e3, 131.5, delta=1.5)  # back crest
+        self.assertGreater(F.lip.clearance_mm(np.eye(4)), 5.0)
+
+    def test_agrees_with_the_mesh_capsule(self):
+        """Centre-line distance to the rim band vs to Pollen's visual shell mesh on a back-lip pose."""
+        import coal
+
+        from reachy_collision.rods import Capsule
+        from tools.rods_scene import Scene
+
+        S = Scene()
+        T = pose_from_xyzrpy(-0.02, 0.0, 0.0, 0.0, -0.2, 0.0)  # head back and up: rods 3/4 near the back lip
+        q = F.ik6(T)
+        cen, _, _, _ = F.lip.per_rod(T, q)
+        low, top, _ = S.rods.ends(T, q)
+        for i in range(6):
+            g, tf = S._shape(Capsule("r", i + 1, low[i], top[i], 1e-6))
+            S._res.clear()
+            d = coal.distance(g, tf, S.shell, S._I, S._req, S._res) * 1e3
+            if d < 8:
+                self.assertGreaterEqual(cen[i], d - 1e-6)
+                self.assertLess(cen[i] - d, 0.5)
+
+
+class Filter(unittest.TestCase):
+    def run_move(self, name):
+        m = load_move(name)
+        return m, F.run(m.head, m.body_yaw, name)
+
+    def test_unchanged_move(self):
+        _, ticks = self.run_move("yes1")
+        dev = [pose_delta(t.body_pose, t.request_body_pose) for t in ticks]
+        self.assertLess(max(d[0] for d in dev), 0.5e-3)
+        self.assertLess(max(math.degrees(d[1]) for d in dev), 0.5)
+
+    def test_contact_cleared_on_the_predicted_pose(self):
+        from reachy_collision.filter_v2 import predict_move
+
+        _, ticks = self.run_move("helpful1")
+        orig = predict_move(F, [t.request_body_pose for t in ticks])
+        out = predict_move(F, [t.body_pose for t in ticks])
+        self.assertLess(np.nanmin(orig["head_slack"]), -3.0)  # the original touches (front-right cheek)
+        self.assertGreaterEqual(np.nanmin(out["head_slack"]), -0.05)
+        self.assertGreaterEqual(min(t.target_head_mm for t in ticks), F.cfg.head_target_mm - 1e-6)
+
+    def test_rod_reference_case(self):
+        from reachy_collision.filter_v2 import predict_move
+
+        m, ticks = self.run_move("side_to_side_sway")
+        orig = predict_move(F, [t.request_body_pose for t in ticks])
+        out = predict_move(F, [t.body_pose for t in ticks])
+        self.assertLess(np.nanmin(orig["rod"]), 0.0)
+        self.assertGreaterEqual(np.nanmin(out["rod"]), F.cfg.rod_margin_mm - 0.05)
+        y = lambda key: np.ptp([xyzrpy_from_pose(getattr(t, key))[1] for t in ticks])  # noqa: E731
+        self.assertGreater(y("body_pose") / y("request_body_pose"), 0.95)  # y amplitude kept
+
+    def test_retract_pose_reaches_and_stays_down(self):
+        _, ticks = self.run_move("waiting")
+        self.assertTrue(all(t.cls == "allowed" for t in ticks[1:]))
+        self.assertLess(min(t.target_head_mm for t in ticks), min(t.request_head_mm for t in ticks) + 0.2)
+        self.assertLess(pose_delta(ticks[-1].body_pose, ticks[-1].request_body_pose)[0], 1e-4)
+        rate = F.cfg.rate_hz
+        approach = [(a.target_head_mm - b.target_head_mm) * rate for a, b in zip(ticks, ticks[1:])
+                    if b.target_head_mm < F.cfg.g6_ref_mm]
+        limit = max(F.cfg.g6_creep_mm_s, F.cfg.g6_rate_per_s * F.cfg.g6_ref_mm) * 1.5
+        self.assertLess(max(approach), limit)
+
+    def test_bias_by_region(self):
+        b = lambda deg: F.bias(np.array([math.cos(math.radians(deg)), math.sin(math.radians(deg)), 0]))  # noqa: E731
+        self.assertEqual(b(0), 2.6)  # front
+        self.assertEqual(b(135), 6.7)  # back-left (fear1)
+        self.assertEqual(b(180), 5.6)  # back (headbanger_combo)
+        self.assertEqual(b(315), 3.0)  # front-right (helpful1, lonely1, dance3)
+
+
+if __name__ == "__main__":
+    unittest.main()

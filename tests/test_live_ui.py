@@ -344,8 +344,10 @@ class SimplePageTests(LiveBase):
         self.c.precompute(["dying1"]).join()
         self.simple("dying1", "both")  # a known hit: no acceptance gate on the simple page
         names = [p.name.split("_", 1)[1] for p in self.logs()]
-        self.assertEqual(names, ["dying1_off.jsonl", "dying1_on.jsonl"])
+        self.assertEqual(names, ["dying1_off.jsonl", "dying1_v2.jsonl"])  # "filtered" is filter v2
         off, on = ([json.loads(x) for x in p.read_text().splitlines()] for p in self.logs())
+        self.assertTrue(on[0]["v2"] and on[0]["filter_on"])
+        self.assertTrue(next(e for e in on if e["event"] == "plan")["backend"].startswith("filter v2"))
         self.assertEqual(off[0]["page"], "simple")
         self.assertEqual((off[0]["speed"], off[0]["margin_mm"], off[0]["monitor_only"]), (1.0, 8.0, True))
         self.assertTrue(any(e["event"] == "state" for e in off) and any(e["event"] == "state" for e in on))
@@ -357,12 +359,28 @@ class SimplePageTests(LiveBase):
         np.testing.assert_allclose(self.fake.head, np.eye(4), atol=1e-9)
         self.assertIn("at_neutral", [e["event"] for e in on])
         line = self.c.simple_result
-        self.assertRegex(line, r"^original: min clearance [\d.]+ mm, 0 % .* · filtered: min clearance [\d.]+ mm, "
+        self.assertRegex(line, r"^original: min clearance [\d.]+ mm, 0 % .* · filtered \(v2\): min clearance [\d.]+ mm, "
                                r"\d+ % of ticks modified by the filter$")
         # one connection check per sequence, no other preflight GET
         gets = [p for m, p, _ in self.fake.events if m == "GET" and not p.startswith("/api/state")]
         self.assertEqual(gets.count("/api/daemon/status"), 1)
         self.assertNotIn("/api/apps/current-app-status", gets)
+
+    def test_original_then_filtered_v1(self):
+        self.simple("dying1", "both_v1")
+        names = [p.name.split("_", 1)[1] for p in self.logs()]
+        self.assertEqual(names, ["dying1_off.jsonl", "dying1_on.jsonl"])  # the per-tick filter, as before
+        on = [json.loads(x) for x in self.logs()[1].read_text().splitlines()]
+        self.assertFalse(on[0]["v2"])
+        self.assertEqual((on[0]["geometry"], on[0]["margin_mm"]), ("pollen-coarse", 8.0))
+        self.assertRegex(self.c.simple_result, r"· filtered \(v1\): min clearance")
+
+    def test_precompute_includes_v2(self):
+        self.c.precompute(["yes1"]).join()
+        keys = set(self.c._plans)
+        self.assertIn(("yes1", True, False, True, "pollen-coarse", 8.0, 1.0), keys)  # v2
+        self.assertIn(("yes1", True, False, False, "pollen-coarse", 8.0, 1.0), keys)  # v1
+        self.assertIn(("yes1", False, False, False, "pollen-coarse", 8.0, 1.0), keys)  # original
 
     def write_optimized(self, name="dying1", dx=0.0005):
         """A synthetic <move>.optimized.json: the synthetic sweep shifted along x (modified on every frame)."""
@@ -426,8 +444,9 @@ class SimplePageTests(LiveBase):
     def test_filtered_refused_by_plan_check(self):
         # The (synthetic, unfiltered by this fake geometry) plan dips below the margin mid-move: refused.
         self.clearance = lambda pose, by: 20.0 if pose[0, 3] <= 0.0035 else 1.0
-        self.simple("yes1", "filtered")
-        self.assertIn("plan refused", self.c.simple_result)
+        for mode in ("filtered", "filtered_v1"):
+            self.simple("yes1", mode)
+            self.assertIn("plan refused", self.c.simple_result)
         self.assertEqual([m for m, *_ in self.fake.events if m == "POST"], [])
 
     def test_stop_holds(self):

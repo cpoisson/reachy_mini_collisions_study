@@ -1,0 +1,52 @@
+Labelled moves (operator, 2026-12-17): predicted contact (H head, R rod) original / v1 / v2;
+min predicted head slack v1 / v2 [mm, >= 0 means 3 mm above the regional contact level]; min
+predicted rod-lip clearance v1 / v2 [mm]; ticks modified > 1 mm or 1 deg v1 / v2; v2 max deviation;
+velocity correlation v1 / v2; y amplitude ratio v1 / v2 (moves with a y range > 2 mm)
+
+-- labelled filtered contacts
+helpful1               pred contact orig/v1/v2 H- H- -- | head slack v1   -4.9 v2   0.1 | rod v1   3.7 v2   3.7 | modified v1  30% v2  24% | max dev v2  2.2 mm 14.3° | vel corr v1 0.93 v2 0.97 | y amp v1 0.86 v2 1.00
+lonely1                pred contact orig/v1/v2 H- H- -- | head slack v1   -3.6 v2   0.1 | rod v1   3.0 v2   4.7 | modified v1  23% v2  37% | max dev v2 10.1 mm 11.2° | vel corr v1 0.97 v2 0.94 | y amp v1 1.00 v2 1.00
+fear1                  pred contact orig/v1/v2 H- H- -- | head slack v1   -3.0 v2   0.3 | rod v1   1.9 v2   1.9 | modified v1  27% v2  30% | max dev v2  3.4 mm  6.9° | vel corr v1 0.82 v2 0.98 | y amp v1 0.65 v2 1.00
+headbanger_combo       pred contact orig/v1/v2 H- H- -- | head slack v1   -3.1 v2   2.0 | rod v1  10.4 v2  11.4 | modified v1  71% v2  82% | max dev v2 14.3 mm 16.8° | vel corr v1 0.94 v2 0.94 | y amp v1 nan v2 nan
+dance2                 pred contact orig/v1/v2 HR HR -- | head slack v1   -4.4 v2   0.1 | rod v1  -0.6 v2   0.7 | modified v1  28% v2  19% | max dev v2 23.7 mm  8.0° | vel corr v1 0.88 v2 0.97 | y amp v1 0.91 v2 1.00
+irritated2             pred contact orig/v1/v2 H- H- -- | head slack v1   -6.0 v2   0.2 | rod v1   8.3 v2   6.0 | modified v1  48% v2  52% | max dev v2 22.5 mm 17.3° | vel corr v1 0.83 v2 0.84 | y amp v1 0.97 v2 0.98
+-- rod reference
+side_to_side_sway      pred contact orig/v1/v2 -R -R -- | head slack v1   10.4 v2  10.6 | rod v1  -0.7 v2   0.7 | modified v1   0% v2  21% | max dev v2  2.6 mm  1.0° | vel corr v1 1.00 v2 1.00 | y amp v1 1.00 v2 0.98
+-- other risky
+dance3                 pred contact orig/v1/v2 HR HR -- | head slack v1   -3.1 v2   0.3 | rod v1  -3.9 v2   0.9 | modified v1  10% v2  19% | max dev v2 10.6 mm 10.1° | vel corr v1 0.98 v2 0.98 | y amp v1 0.99 v2 0.99
+dying1                 pred contact orig/v1/v2 H- H- -- | head slack v1   -4.0 v2   0.2 | rod v1   1.4 v2   0.4 | modified v1  83% v2  87% | max dev v2 49.4 mm 51.3° | vel corr v1 0.60 v2 0.66 | y amp v1 0.60 v2 0.89
+side_peekaboo          pred contact orig/v1/v2 H- H- -- | head slack v1   -3.1 v2   0.0 | rod v1   6.1 v2   4.1 | modified v1  87% v2  62% | max dev v2 17.6 mm 11.9° | vel corr v1 0.84 v2 0.85 | y amp v1 0.81 v2 1.00
+scared1                pred contact orig/v1/v2 H- H- -- | head slack v1   -5.5 v2   0.3 | rod v1   4.1 v2   4.1 | modified v1  28% v2  36% | max dev v2 11.4 mm  9.7° | vel corr v1 0.86 v2 0.95 | y amp v1 1.00 v2 1.00
+-- retract (G6)
+waiting                pred contact orig/v1/v2 H- H- H- | head slack v1  -12.8 v2 -14.2 | rod v1   5.0 v2   6.4 | modified v1 100% v2   2% | max dev v2  1.2 mm  1.8° | vel corr v1 -0.03 v2 0.49 | y amp v1 nan v2 nan
+mini-deep-sleep        pred contact orig/v1/v2 H- H- H- | head slack v1  -12.5 v2 -13.8 | rod v1   4.2 v2   6.5 | modified v1 100% v2   2% | max dev v2  1.1 mm  2.0° | vel corr v1 -0.06 v2 0.59 | y amp v1 1.69 v2 0.97
+toc-toc-toc            pred contact orig/v1/v2 H- H- H- | head slack v1  -12.5 v2 -13.9 | rod v1   5.5 v2   6.5 | modified v1 100% v2   2% | max dev v2  1.5 mm  2.4° | vel corr v1 -0.03 v2 0.47 | y amp v1 nan v2 nan
+-- unchanged (no visible change)
+yes1                   pred contact orig/v1/v2 -- -- -- | head slack v1   19.4 v2  19.3 | rod v1  12.0 v2  12.0 | modified v1  12% v2   0% | max dev v2  0.2 mm  0.1° | vel corr v1 0.79 v2 1.00 | y amp v1 0.95 v2 0.99
+no1                    pred contact orig/v1/v2 -- -- -- | head slack v1    6.2 v2   6.2 | rod v1   7.9 v2   7.9 | modified v1   0% v2   0% | max dev v2  0.0 mm  0.0° | vel corr v1 1.00 v2 1.00 | y amp v1 1.00 v2 1.00
+curious1               pred contact orig/v1/v2 -- -- -- | head slack v1    3.2 v2   3.2 | rod v1   0.3 v2   0.3 | modified v1   8% v2   0% | max dev v2  0.0 mm  0.0° | vel corr v1 0.93 v2 1.00 | y amp v1 0.99 v2 1.00
+cheerful1              pred contact orig/v1/v2 -- -- -- | head slack v1   28.5 v2  28.3 | rod v1   4.9 v2   4.9 | modified v1  64% v2   9% | max dev v2  4.1 mm  9.3° | vel corr v1 0.48 v2 0.82 | y amp v1 0.94 v2 1.00
+welcoming2             pred contact orig/v1/v2 -- -- -- | head slack v1    1.6 v2   1.6 | rod v1  10.4 v2  10.4 | modified v1   8% v2   1% | max dev v2  3.4 mm  6.6° | vel corr v1 0.79 v2 0.88 | y amp v1 1.00 v2 1.00
+laughing2              pred contact orig/v1/v2 -- -- -- | head slack v1    9.0 v2   9.0 | rod v1   4.9 v2   4.9 | modified v1   0% v2   0% | max dev v2  0.0 mm  0.0° | vel corr v1 1.00 v2 1.00 | y amp v1 1.00 v2 1.00
+understanding2         pred contact orig/v1/v2 -- -- -- | head slack v1   17.3 v2  17.3 | rod v1   3.5 v2   3.3 | modified v1  28% v2   0% | max dev v2  0.1 mm  0.1° | vel corr v1 0.85 v2 1.00 | y amp v1 0.68 v2 1.00
+thoughtful2            pred contact orig/v1/v2 -- -- -- | head slack v1   -0.8 v2   0.2 | rod v1   5.6 v2   5.6 | modified v1   0% v2   0% | max dev v2  1.0 mm  0.7° | vel corr v1 1.00 v2 1.00 | y amp v1 1.00 v2 1.00
+simple_nod             pred contact orig/v1/v2 -- -- -- | head slack v1    3.1 v2   3.1 | rod v1  12.7 v2  12.7 | modified v1   0% v2   0% | max dev v2  0.0 mm  0.0° | vel corr v1 1.00 v2 1.00 | y amp v1 nan v2 nan
+yeah_nod               pred contact orig/v1/v2 -- -- -- | head slack v1    6.9 v2   6.9 | rod v1  12.7 v2  12.7 | modified v1   0% v2   0% | max dev v2  0.0 mm  0.0° | vel corr v1 1.00 v2 1.00 | y amp v1 nan v2 nan
+amazed1                pred contact orig/v1/v2 -- -- -- | head slack v1    8.3 v2   8.3 | rod v1   7.4 v2   7.4 | modified v1   0% v2   0% | max dev v2  0.0 mm  0.0° | vel corr v1 1.00 v2 1.00 | y amp v1 1.00 v2 1.00
+downcast1              pred contact orig/v1/v2 -- -- -- | head slack v1   -1.2 v2   0.1 | rod v1   1.8 v2   1.7 | modified v1   0% v2   6% | max dev v2  1.0 mm  1.3° | vel corr v1 0.99 v2 1.00 | y amp v1 0.98 v2 1.00
+proud3                 pred contact orig/v1/v2 -- -- -- | head slack v1   -0.9 v2   0.1 | rod v1   5.7 v2   5.7 | modified v1  22% v2   1% | max dev v2  1.0 mm  0.8° | vel corr v1 0.90 v2 1.00 | y amp v1 0.85 v2 1.00
+relief1                pred contact orig/v1/v2 -- -- -- | head slack v1    0.9 v2   0.9 | rod v1   3.6 v2   3.6 | modified v1   0% v2   0% | max dev v2  0.0 mm  0.0° | vel corr v1 1.00 v2 1.00 | y amp v1 1.00 v2 1.00
+   G6 waiting: output min -1.50 mm (request -1.50), max approach speed below 5 mm 5.0 mm/s, final deviation 0.00 mm, max 1.16 mm
+   G6 mini-deep-sleep: output min -1.63 mm (request -1.80), max approach speed below 5 mm 5.9 mm/s, final deviation 0.00 mm, max 1.09 mm
+   G6 toc-toc-toc: output min -1.55 mm (request -1.66), max approach speed below 5 mm 5.9 mm/s, final deviation 0.00 mm, max 1.46 mm
+
+labelled filtered contacts predicted as contacts under v1: True; cleared under v2: True
+
+Library: 107 moves, 36778 ticks at 50 Hz
+  original: moves with a predicted head contact 32, rod contact 13
+  v1      : moves with a predicted head contact 26, rod contact 10
+  v2      : moves with a predicted head contact 3, rod contact 0
+  v1: ticks modified 26.3 %; on the 66 moves with no predicted contact 7.3 % (44 untouched); mean velocity correlation of the modified moves 0.82
+  v2: ticks modified 18.7 %; on the 66 moves with no predicted contact 3.1 % (46 untouched); mean velocity correlation of the modified moves 0.87
+  v2 cost per tick (Mac, Python): mean 6.1 ms, worst move p99 112 ms, max 268 ms
+  lowest v2 predicted head slack outside retract poses: enthusiastic2 0.01, side_peekaboo 0.04, jackson_square 0.04

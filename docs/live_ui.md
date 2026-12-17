@@ -17,11 +17,17 @@ Keep the robot in view, no app running, and the independent stop ready in a term
 
 ## Default page: before / after
 
-One move list (risky first, then typical), three buttons (**Original**, **Filtered**, **Original then
-filtered**), STOP (or Escape), one status line and, after each run, one result line per move played:
-"min clearance X mm, Y % of ticks modified by the filter" (minimum measured during playback, model
-pollen-coarse). Fixed settings: 1×, filter pollen-coarse 8 mm, **measured abort off** (monitored and
-logged, never aborts), no "accept contact" gate. The library speed cap, the filtered-vs-original speed
+One move list (risky first, then typical), the buttons **Original**, **Filtered (v2)**, **Original then
+filtered (v2)**, **Filtered (v1)**, **Original then filtered (v1)**, STOP (or Escape), one status line and,
+after each run, one result line per move played: "min clearance X mm, Y % of ticks modified by the filter"
+(minimum measured during playback, model pollen-coarse). **Filtered (v2)** is the default filtered mode
+([filter_v2.md](filter_v2.md): rim60 + Stewart rods, checked on the predicted measured pose, gentle approach
+on the retract poses; logs `<move>_v2.jsonl`). Its plan is checked with rim60 at its 3 mm target margin
+(retract poses: never below their own deepest frame), at most 1.25× the original's speeds (or the filter's
+25 mm/s, 30°/s release floor) and the library cap, then every streamed segment with pollen-coarse at the
+plan's own minimum − 0.1 mm. **Filtered (v1)** is the per-tick pollen-coarse 8 mm filter, kept for
+comparison (logs `<move>_on.jsonl`). Fixed settings: 1×, **measured abort off** (monitored and logged,
+never aborts), no "accept contact" gate. The library speed cap, the filtered-vs-original speed
 check (≤ 1.25×) and the planned-path checks of a filtered plan stay; STOP cancels and holds.
 
 **The head always ends at neutral**: after Original, after Filtered, between the two, after STOP (once
@@ -40,8 +46,9 @@ the 100 ms stale-telemetry watchdog as before. Timeouts name the request ("GET /
 reply within 300 ms") and every error says which phase it happened in.
 
 To be quick:
-* every listed move is filtered and checked once at startup, in the background (native filter, about
-  9 s for 25 moves × original/filtered on the Mac); the page does not wait for it and shows its progress;
+* every listed move is filtered and checked once at startup, in the background, filter v2 first (Python,
+  1–2 min for the 25 moves on the Mac), then v1 (native, about 9 s) and the originals; the page does not
+  wait for it and shows its progress;
 * no checker verdicts on this page (they stay on `--advanced`);
 * one connection check (`GET /api/daemon/status`) instead of the pre-flight GETs: motor mode is watched
   on every telemetry sample and REST moves are checked during the goto; no app check, so stop apps first;

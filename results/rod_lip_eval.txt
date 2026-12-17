@@ -1,0 +1,28 @@
+Rim-lip rod test vs capsule models (effective radius 4.4 mm)
+library: 14125 rod-frames within 12 mm; lip - mesh centre-line where mesh < 8 mm: mean 0.10, min 0.00, max 1.92 mm
+library at 4.4 mm: flagged by the mesh capsule 1276, false-safe 2, false-unsafe 0; moves flagged mesh 16, lip 16
+labelled runs: min clearance [mm] lip (4.4 mm) / nominal capsule (rim60, 2.5 mm shaft, 6 mm sockets)
+  20261217-155449_dance2_on                rod hit    predicted  -0.55 /   0.82   measured  -2.20 /  -0.85
+  20261217-155628_dance2_off               rod hit    predicted  -0.57 /   0.81   measured  -2.20 /  -0.84
+  20261217-155650_dance2_on                rod hit    predicted  -0.61 /   0.77   measured  -2.35 /  -0.99
+  20261217-155717_dance2_off               rod hit    predicted  -0.53 /   0.86   measured  -2.32 /  -0.93
+  20261217-155746_dance2_off               rod hit    predicted  -0.59 /   0.79   measured  -2.30 /  -0.92
+  20261217-155812_dance2_on                rod hit    predicted  -0.38 /   1.00   measured  -2.47 /  -1.08
+  20261217-161320_curious1_off             no hit     predicted   0.32 /   2.04   measured  -2.18 /  -0.40
+  20261217-161337_curious1_on              no hit     predicted   0.32 /   2.04   measured  -2.11 /  -0.28
+  20261217-161412_curious1_off             no hit     predicted   0.32 /   2.04   measured  -2.21 /  -0.37
+  20261217-161428_curious1_on              no hit     predicted   0.38 /   2.09   measured  -2.00 /  -0.25
+  20261217-161703_dance2_off               rod hit    predicted  -0.57 /   0.81   measured  -2.37 /  -0.98
+  20261217-161724_dance2_on                rod hit    predicted  -0.62 /   0.76   measured  -2.31 /  -0.92
+  20261217-161833_curious1_off             no hit     predicted   0.33 /   2.04   measured  -2.18 /  -0.33
+  20261217-161849_curious1_on              no hit     predicted   0.31 /   2.03   measured  -2.10 /  -0.36
+  20261217-162111_dance2_off               rod hit    predicted  -0.61 /   0.77   measured  -2.33 /  -0.96
+  20261217-162133_dance2_on                rod hit    predicted  -0.62 /   0.76   measured  -2.34 /  -0.95
+  20261217-201228_dance2_off               rod hit    predicted  -0.70 /   0.68   measured  -2.35 /  -0.97
+  20261217-201308_dance2_on                rod hit    predicted  -0.59 /   0.80   measured  -2.36 /  -0.97
+  20261217-202812_downcast1_off            no hit     predicted   1.69 /   1.63   measured  -1.58 /   0.19
+  20261217-202840_downcast1_on             no hit     predicted   1.76 /   1.77   measured  -1.62 /   0.16
+  20261217-203731_side_to_side_sway_off    rod hit    predicted  -0.74 /   1.06   measured  -1.30 /   0.42
+  20261217-203747_side_to_side_sway_on     unlabelled predicted  -0.68 /   1.13   measured  -1.31 /   0.36
+y amplitude ratio with filter v2, rods off / on: dying1 0.86 / 0.89, side_peekaboo 1.00 / 1.00, side_to_side_sway 1.00 / 0.98
+cost per pose (Mac, Python, IK given): lip 182 us, capsule rim60 847 us

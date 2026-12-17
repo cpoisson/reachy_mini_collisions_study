@@ -1,0 +1,285 @@
+{
+ "radius_mm": 4.4,
+ "library": {
+  "rod_frames_within_12mm": 14125,
+  "lip_minus_mesh_mm_where_mesh_lt_8": {
+   "mean": 0.09939822182652777,
+   "min": 0.0010000015096953696,
+   "max": 1.9174830542795482,
+   "p95": 0.7791481717127277
+  },
+  "flagged_by_mesh": 1276,
+  "false_safe": 2,
+  "false_unsafe": 0,
+  "moves_flagged_mesh": [
+   "boredom2",
+   "calming1",
+   "chin_lead",
+   "confused1",
+   "curious1",
+   "dance2",
+   "dance3",
+   "disgusted1",
+   "exhausted1",
+   "furious1",
+   "go_away1",
+   "no_sad1",
+   "reprimand1",
+   "reprimand2",
+   "reprimand3",
+   "sad1"
+  ],
+  "moves_flagged_lip": [
+   "boredom2",
+   "calming1",
+   "chin_lead",
+   "confused1",
+   "curious1",
+   "dance2",
+   "dance3",
+   "disgusted1",
+   "exhausted1",
+   "furious1",
+   "go_away1",
+   "no_sad1",
+   "reprimand1",
+   "reprimand2",
+   "reprimand3",
+   "sad1"
+  ]
+ },
+ "labelled_runs": {
+  "20261217-155449_dance2_on": {
+   "measured": {
+    "lip_mm": -2.2046775055186685,
+    "capsule_mm": -0.8545915518551157
+   },
+   "predicted": {
+    "lip_mm": -0.5515298739262073,
+    "capsule_mm": 0.8244652648393278
+   }
+  },
+  "20261217-155628_dance2_off": {
+   "measured": {
+    "lip_mm": -2.203499969745445,
+    "capsule_mm": -0.8447395653160212
+   },
+   "predicted": {
+    "lip_mm": -0.5707163877684263,
+    "capsule_mm": 0.8100981896499833
+   }
+  },
+  "20261217-155650_dance2_on": {
+   "measured": {
+    "lip_mm": -2.3521293117980977,
+    "capsule_mm": -0.9902265382212214
+   },
+   "predicted": {
+    "lip_mm": -0.612848011655188,
+    "capsule_mm": 0.7680072768460593
+   }
+  },
+  "20261217-155717_dance2_off": {
+   "measured": {
+    "lip_mm": -2.319735825860412,
+    "capsule_mm": -0.9268575410675806
+   },
+   "predicted": {
+    "lip_mm": -0.5254121060495227,
+    "capsule_mm": 0.8561233920498226
+   }
+  },
+  "20261217-155746_dance2_off": {
+   "measured": {
+    "lip_mm": -2.303267333318731,
+    "capsule_mm": -0.9226846221364418
+   },
+   "predicted": {
+    "lip_mm": -0.5861727143252153,
+    "capsule_mm": 0.7908947888585414
+   }
+  },
+  "20261217-155812_dance2_on": {
+   "measured": {
+    "lip_mm": -2.470290040439849,
+    "capsule_mm": -1.0819086546850023
+   },
+   "predicted": {
+    "lip_mm": -0.38245844067072454,
+    "capsule_mm": 0.9995710144858219
+   }
+  },
+  "20261217-161320_curious1_off": {
+   "measured": {
+    "lip_mm": -2.178725733611261,
+    "capsule_mm": -0.4008228991780398
+   },
+   "predicted": {
+    "lip_mm": 0.3231282964531035,
+    "capsule_mm": 2.0382460519067696
+   }
+  },
+  "20261217-161337_curious1_on": {
+   "measured": {
+    "lip_mm": -2.1097900433866323,
+    "capsule_mm": -0.2826260650117147
+   },
+   "predicted": {
+    "lip_mm": 0.32358532024351483,
+    "capsule_mm": 2.0385976561886423
+   }
+  },
+  "20261217-161412_curious1_off": {
+   "measured": {
+    "lip_mm": -2.2085153384852343,
+    "capsule_mm": -0.36922634518181674
+   },
+   "predicted": {
+    "lip_mm": 0.32347783119829554,
+    "capsule_mm": 2.0385988240638433
+   }
+  },
+  "20261217-161428_curious1_on": {
+   "measured": {
+    "lip_mm": -2.000502336682457,
+    "capsule_mm": -0.24844057547278764
+   },
+   "predicted": {
+    "lip_mm": 0.37656939717578375,
+    "capsule_mm": 2.0917402425737057
+   }
+  },
+  "20261217-161703_dance2_off": {
+   "measured": {
+    "lip_mm": -2.3690026136885836,
+    "capsule_mm": -0.9775273811153209
+   },
+   "predicted": {
+    "lip_mm": -0.5675375426430458,
+    "capsule_mm": 0.8139012544064004
+   }
+  },
+  "20261217-161724_dance2_on": {
+   "measured": {
+    "lip_mm": -2.3078725376061096,
+    "capsule_mm": -0.9189184508062691
+   },
+   "predicted": {
+    "lip_mm": -0.6209223948257119,
+    "capsule_mm": 0.7595659065670608
+   }
+  },
+  "20261217-161833_curious1_off": {
+   "measured": {
+    "lip_mm": -2.1830159310546637,
+    "capsule_mm": -0.33201899397822743
+   },
+   "predicted": {
+    "lip_mm": 0.3257393811252767,
+    "capsule_mm": 2.0407699502551617
+   }
+  },
+  "20261217-161849_curious1_on": {
+   "measured": {
+    "lip_mm": -2.101527844482177,
+    "capsule_mm": -0.355835032573109
+   },
+   "predicted": {
+    "lip_mm": 0.31079313018567234,
+    "capsule_mm": 2.025908497530944
+   }
+  },
+  "20261217-162111_dance2_off": {
+   "measured": {
+    "lip_mm": -2.334611214902678,
+    "capsule_mm": -0.9633721766242507
+   },
+   "predicted": {
+    "lip_mm": -0.609109902132948,
+    "capsule_mm": 0.7715669090365092
+   }
+  },
+  "20261217-162133_dance2_on": {
+   "measured": {
+    "lip_mm": -2.338509397670081,
+    "capsule_mm": -0.9514328211351688
+   },
+   "predicted": {
+    "lip_mm": -0.6196589050125065,
+    "capsule_mm": 0.760914881166523
+   }
+  },
+  "20261217-201228_dance2_off": {
+   "measured": {
+    "lip_mm": -2.346605254260904,
+    "capsule_mm": -0.9651147353656624
+   },
+   "predicted": {
+    "lip_mm": -0.7016069904538056,
+    "capsule_mm": 0.6780805827052601
+   }
+  },
+  "20261217-201308_dance2_on": {
+   "measured": {
+    "lip_mm": -2.3596680823011726,
+    "capsule_mm": -0.9688211240414619
+   },
+   "predicted": {
+    "lip_mm": -0.5859209006510229,
+    "capsule_mm": 0.7960889055427547
+   }
+  },
+  "20261217-202812_downcast1_off": {
+   "measured": {
+    "lip_mm": -1.583037925657338,
+    "capsule_mm": 0.1853232655342505
+   },
+   "predicted": {
+    "lip_mm": 1.687758237061467,
+    "capsule_mm": 1.6342984060822099
+   }
+  },
+  "20261217-202840_downcast1_on": {
+   "measured": {
+    "lip_mm": -1.624328379308662,
+    "capsule_mm": 0.1580134117816585
+   },
+   "predicted": {
+    "lip_mm": 1.7557152506131333,
+    "capsule_mm": 1.7677383082933886
+   }
+  },
+  "20261217-203731_side_to_side_sway_off": {
+   "measured": {
+    "lip_mm": -1.2961089479963173,
+    "capsule_mm": 0.4189016691163072
+   },
+   "predicted": {
+    "lip_mm": -0.7417915184314352,
+    "capsule_mm": 1.0623046216279524
+   }
+  },
+  "20261217-203747_side_to_side_sway_on": {
+   "measured": {
+    "lip_mm": -1.3096753665623226,
+    "capsule_mm": 0.3648869759102351
+   },
+   "predicted": {
+    "lip_mm": -0.6786622499290162,
+    "capsule_mm": 1.1333784633534312
+   }
+  }
+ },
+ "y_amplitude": {
+  "dying1 rods=False": 0.8600254134869205,
+  "dying1 rods=True": 0.8876377369885855,
+  "side_peekaboo rods=False": 1.0,
+  "side_peekaboo rods=True": 1.0,
+  "side_to_side_sway rods=False": 1.0,
+  "side_to_side_sway rods=True": 0.9827247553812782
+ },
+ "cost_us_per_pose": {
+  "lip": 181.71667093958925,
+  "capsule_rim60": 846.718140768216
+ }
+}
