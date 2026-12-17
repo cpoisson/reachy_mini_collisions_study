@@ -1,0 +1,32 @@
+margin 5.0 mm, mesh ground truth. delta = calibrated offset (for plane: plane height in body frame, mm)
+candidate       delta | test FS test FU | motion FS motion FU | labels ok  wrong (calibrated on mesh)  | label-fitted: ok, delta range
+plane-32       131.57 |   0.00%  93.75% |     0.00%    84.61% |     6/13  curious1,amazed1,downcast1,welcoming2,relief1,waiting,proud3 | 9/13 at delta 99.1
+plane-70       136.96 |   0.04%  92.14% |     0.00%    80.65% |     6/13  curious1,amazed1,downcast1,welcoming2,relief1,waiting,proud3 | 9/13 at delta 106.1
+halfspace-32     9.21 |   0.02%  91.03% |     0.00%    70.90% |     6/13  curious1,amazed1,downcast1,welcoming2,relief1,waiting,proud3 | 11/13 at delta -10.1
+gjk-32           0.00 |   0.00%  51.41% |     0.00%    13.41% |     8/13  downcast1,welcoming2,relief1,waiting,proud3 | 12/13 at delta -6.2
+gjk-70           0.04 |   0.00%   0.71% |     0.00%     0.05% |    12/13  waiting                    | 12/13 at delta -1.5
+table-6D         0.34 |   0.01%   6.05% |     0.00%     0.91% |    12/13  waiting                    | 12/13 at delta -1.2
+
+cost (Mac median / p99 us):
+  plane-32          5.3 /     9.4   robot est. ~58 us
+  plane-70          5.4 /     7.8   robot est. ~60 us
+  halfspace-32     95.5 /   133.9   robot est. ~1051 us
+  gjk-32           15.7 /    22.1   robot est. ~172 us
+  gjk-70           16.4 /    25.7   robot est. ~180 us
+  table-6D         38.1 /    54.2   robot est. ~419 us
+
+contact geometry at the worst frame of each run (mesh model):
+  shell piece top heights (body frame, mm): [136, 148, 137, 132, 115, 129, 119]
+  amazed1        no   d   15.8 mm | shell point   8.9 mm below its rim top, r   65 mm | normal   62 deg from vertical | head point  12.6 mm above head's lowest vertex
+  curious1       no   d   12.7 mm | shell point   0.5 mm below its rim top, r   53 mm | normal   31 deg from vertical | head point   3.6 mm above head's lowest vertex
+  dance2         HIT  d   -1.7 mm | shell point   8.9 mm below its rim top, r   65 mm | normal   65 deg from vertical | head point   6.7 mm above head's lowest vertex
+  dance3         HIT  d   -1.1 mm | shell point   3.7 mm below its rim top, r   55 mm | normal   41 deg from vertical | head point  21.8 mm above head's lowest vertex
+  downcast1      no   d    7.5 mm | shell point   6.9 mm below its rim top, r   45 mm | normal   39 deg from vertical | head point  17.3 mm above head's lowest vertex
+  dying1         HIT  d   -6.8 mm | shell point  16.0 mm below its rim top, r   68 mm | normal   53 deg from vertical | head point  13.2 mm above head's lowest vertex
+  fear1          HIT  d    3.5 mm | shell point   1.7 mm below its rim top, r   57 mm | normal   17 deg from vertical | head point   4.8 mm above head's lowest vertex
+  lonely1        HIT  d    0.7 mm | shell point  14.1 mm below its rim top, r   67 mm | normal   48 deg from vertical | head point  11.8 mm above head's lowest vertex
+  proud3         no   d    8.0 mm | shell point   6.4 mm below its rim top, r   48 mm | normal   36 deg from vertical | head point   8.0 mm above head's lowest vertex
+  relief1        no   d    7.4 mm | shell point   9.0 mm below its rim top, r   68 mm | normal   53 deg from vertical | head point  18.3 mm above head's lowest vertex
+  side_peekaboo  HIT  d   -0.2 mm | shell point   9.5 mm below its rim top, r   55 mm | normal   70 deg from vertical | head point  32.7 mm above head's lowest vertex
+  waiting        no   d   -4.8 mm | shell point   8.4 mm below its rim top, r   45 mm | normal   78 deg from vertical | head point  39.7 mm above head's lowest vertex
+  welcoming2     no   d    9.9 mm | shell point   0.0 mm below its rim top, r   69 mm | normal   48 deg from vertical | head point  27.5 mm above head's lowest vertex

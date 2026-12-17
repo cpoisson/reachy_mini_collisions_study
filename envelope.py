@@ -172,3 +172,61 @@ class CapsuleProxy:
         d = ap - u[:, None] * ab
         dist = np.sqrt(np.einsum("ij,ij->i", d, d)) - self.rs
         return (dist.min() - self.rh) * 1e3 - self.delta
+
+
+class HullFilter:
+    """Head convex hull reduced to N vertices (results/plane_headN.npz, see fit_plane.py) against
+    the shell, three variants:
+      plane     : lowest hull vertex height above a horizontal plane in the body frame (h_mm)
+      halfspace : hull vertices vs the half-spaces of the 7 convex shell pieces
+                  (max facet distance per piece = lower bound of the vertex distance; it cannot
+                  see a shell edge entering a head face between vertices)
+      gjk       : GJK distance (coal) between the reduced hull and the 7 shell pieces
+    The hull simplification error is subtracted from the clearance (conservative)."""
+
+    def __init__(self, path, mode="plane", h_mm=0.0, margin_mm=3.0, delta_mm=0.0):
+        p = np.load(path)
+        self.R, self.err = p["R"], float(p["err"]) * 1e3
+        self.EQ = p["EQ"]
+        self.n_ = self.EQ[:, :, :3]
+        self.off = self.EQ[:, :, 3]
+        self.T_bd0_inv, self.M = p["T_bd0_inv"], p["T_head_xl"]
+        self.mode, self.h, self.margin, self.delta = mode, h_mm, margin_mm, delta_mm
+        if mode == "gjk":
+            import coal
+
+            from common import Clearance
+
+            self.coal = coal
+            bvh = coal.BVHModelOBBRSS()
+            bvh.beginModel(0, len(self.R))
+            bvh.addVertices(np.asarray(self.R, dtype=float))
+            bvh.endModel()
+            bvh.buildConvexHull(True, "Qt")
+            self.head = bvh.convex
+            self.shell = [(g, coal.Transform3s(T[:3, :3], T[:3, 3])) for g, T in Clearance("mesh").shell]
+            self.req, self.res = coal.DistanceRequest(), coal.DistanceResult()
+
+    def _X(self, T, body_yaw):
+        T = np.asarray(T, dtype=float)
+        c, s = math.cos(body_yaw), math.sin(body_yaw)
+        Rz = np.array([[c, s, 0, 0], [-s, c, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1.0]])
+        Th = Rz @ T
+        Th[2, 3] += 0.177
+        return self.T_bd0_inv @ Th @ self.M  # xl_330 in body_down
+
+    def clearance(self, T, body_yaw=0.0):
+        X = self._X(T, body_yaw)
+        if self.mode == "plane":
+            z = self.R @ X[2, :3] + X[2, 3]
+            return (z.min() * 1e3 - self.h) - self.err - self.delta
+        if self.mode == "halfspace":
+            P = self.R @ X[:3, :3].T + X[:3, 3]
+            sd = np.einsum("vk,pfk->vpf", P, self.n_) + self.off  # (V, pieces, facets)
+            return sd.max(axis=2).min() * 1e3 - self.err - self.delta
+        th = self.coal.Transform3s(X[:3, :3], X[:3, 3])
+        dmin = np.inf
+        for g, ts in self.shell:
+            self.res.clear()
+            dmin = min(dmin, self.coal.distance(self.head, th, g, ts, self.req, self.res))
+        return dmin * 1e3 - self.err - self.delta
