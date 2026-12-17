@@ -1,0 +1,256 @@
+{
+ "move": "headbanger_combo",
+ "geometry": "rim60",
+ "margin_mm": 3.0,
+ "knot_s": 0.1,
+ "vel_weight": 0.02,
+ "yaw_weight": 10.0,
+ "optimisation": {
+  "seconds": 310.51699566701427,
+  "evaluations": 976,
+  "knots": 87,
+  "rho": 10000.0
+ },
+ "per_tick_filter": {
+  "geometry": "pollen-coarse",
+  "margin_mm": 8.0,
+  "backend": "native (Rust)"
+ },
+ "table": {
+  "original": {
+   "min_target_mm": {
+    "rim60": -4.8520026497941835,
+    "pollen-coarse": -2.552111676319681
+   },
+   "min_predicted_mm": {
+    "rim60": -1.4098760534958428,
+    "pollen-coarse": 2.3295385257043932
+   },
+   "ticks_modified": 0,
+   "ticks_over_1mm_1deg": 0,
+   "ticks": 422,
+   "max_dev_mm": 0.0,
+   "max_dev_deg": 5.2060153398353405e-15,
+   "speeds": [
+    0.17864221382834425,
+    6.235789628712703,
+    0.0
+   ],
+   "within_library_caps": true,
+   "within_1.25x_original": true,
+   "ik_ok": false,
+   "joint_limits_ok": false,
+   "problems": [
+    "IK fails on 75 frames",
+    "targets outside joint limits on 85 frames",
+    "FK of the prediction fails on 75 frames"
+   ],
+   "vel_corr_mean": 1.0,
+   "vel_corr_min": 0.9999999999999999,
+   "amplitude_ratio": {
+    "z": 1.0,
+    "pitch": 1.0
+   },
+   "max_peak_lag_ms": 0.0,
+   "per_axis": {
+    "x": {
+     "vel_corr": 1.0,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": -300.0,
+     "range": 0.0
+    },
+    "y": {
+     "vel_corr": 1.0,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": -300.0,
+     "range": 0.0
+    },
+    "z": {
+     "vel_corr": 0.9999999999999999,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": 0.0,
+     "range": 29.998815663057243
+    },
+    "roll": {
+     "vel_corr": 1.0,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": -300.0,
+     "range": 0.0
+    },
+    "pitch": {
+     "vel_corr": 1.0,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": 0.0,
+     "range": 59.99999999999999
+    },
+    "yaw": {
+     "vel_corr": 1.0,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": -300.0,
+     "range": 0.0
+    },
+    "body_yaw": {
+     "vel_corr": 1.0,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": -300.0,
+     "range": 0.0
+    }
+   }
+  },
+  "per-tick filter": {
+   "min_target_mm": {
+    "rim60": 6.271835023253697,
+    "pollen-coarse": 9.02206785307493
+   },
+   "min_predicted_mm": {
+    "rim60": 5.406110057852253,
+    "pollen-coarse": 8.499798366650175
+   },
+   "ticks_modified": 397,
+   "ticks_over_1mm_1deg": 378,
+   "ticks": 422,
+   "max_dev_mm": 5.605718927252079,
+   "max_dev_deg": 16.06113469079437,
+   "speeds": [
+    0.17864221364969746,
+    6.234804925242026,
+    0.0
+   ],
+   "within_library_caps": true,
+   "within_1.25x_original": true,
+   "ik_ok": true,
+   "joint_limits_ok": false,
+   "problems": [
+    "targets outside joint limits on 17 frames"
+   ],
+   "vel_corr_mean": 0.9331546048610628,
+   "vel_corr_min": 0.9126154073763664,
+   "amplitude_ratio": {
+    "z": 0.8195934990524213,
+    "pitch": 0.7453908688768484
+   },
+   "max_peak_lag_ms": 20.0,
+   "per_axis": {
+    "x": {
+     "vel_corr": 1.0,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": -300.0,
+     "range": 0.0
+    },
+    "y": {
+     "vel_corr": 1.0,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": -300.0,
+     "range": 0.0
+    },
+    "z": {
+     "vel_corr": 0.9536938023457592,
+     "amplitude_ratio": 0.8195934990524213,
+     "peak_lag_ms": 20.0,
+     "range": 29.998815663057243
+    },
+    "roll": {
+     "vel_corr": 1.0,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": -300.0,
+     "range": 0.0
+    },
+    "pitch": {
+     "vel_corr": 0.9126154073763664,
+     "amplitude_ratio": 0.7453908688768484,
+     "peak_lag_ms": 0.0,
+     "range": 59.99999999999999
+    },
+    "yaw": {
+     "vel_corr": 1.0,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": -300.0,
+     "range": 0.0
+    },
+    "body_yaw": {
+     "vel_corr": 1.0,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": -300.0,
+     "range": 0.0
+    }
+   }
+  },
+  "optimised": {
+   "min_target_mm": {
+    "rim60": 3.285722481875369,
+    "pollen-coarse": 6.005657835538075
+   },
+   "min_predicted_mm": {
+    "rim60": 4.801174192418547,
+    "pollen-coarse": 7.896281304095327
+   },
+   "ticks_modified": 422,
+   "ticks_over_1mm_1deg": 387,
+   "ticks": 422,
+   "max_dev_mm": 5.1585160340654435,
+   "max_dev_deg": 5.011157856571788,
+   "speeds": [
+    0.1572589049381204,
+    6.06495759631087,
+    0.0
+   ],
+   "within_library_caps": true,
+   "within_1.25x_original": true,
+   "ik_ok": true,
+   "joint_limits_ok": true,
+   "problems": [],
+   "vel_corr_mean": 0.9942420700878808,
+   "vel_corr_min": 0.9892771342790352,
+   "amplitude_ratio": {
+    "z": 0.7318669622591604,
+    "pitch": 0.8955398323486565
+   },
+   "max_peak_lag_ms": 0.0,
+   "per_axis": {
+    "x": {
+     "vel_corr": 1.0,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": -300.0,
+     "range": 0.0
+    },
+    "y": {
+     "vel_corr": 1.0,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": -300.0,
+     "range": 0.0
+    },
+    "z": {
+     "vel_corr": 0.9892771342790352,
+     "amplitude_ratio": 0.7318669622591604,
+     "peak_lag_ms": 0.0,
+     "range": 29.998815663057243
+    },
+    "roll": {
+     "vel_corr": 1.0,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": -300.0,
+     "range": 0.0
+    },
+    "pitch": {
+     "vel_corr": 0.9992070058967264,
+     "amplitude_ratio": 0.8955398323486565,
+     "peak_lag_ms": 0.0,
+     "range": 59.99999999999999
+    },
+    "yaw": {
+     "vel_corr": 1.0,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": -300.0,
+     "range": 0.0
+    },
+    "body_yaw": {
+     "vel_corr": 1.0,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": -300.0,
+     "range": 0.0
+    }
+   }
+  }
+ },
+ "accepted": true
+}

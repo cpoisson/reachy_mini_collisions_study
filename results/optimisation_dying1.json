@@ -1,0 +1,265 @@
+{
+ "move": "dying1",
+ "geometry": "rim60",
+ "margin_mm": 3.0,
+ "knot_s": 0.1,
+ "vel_weight": 0.02,
+ "yaw_weight": 10.0,
+ "optimisation": {
+  "seconds": 194.03264612494968,
+  "evaluations": 576,
+  "knots": 60,
+  "rho": 10000.0
+ },
+ "per_tick_filter": {
+  "geometry": "pollen-coarse",
+  "margin_mm": 8.0,
+  "backend": "native (Rust)"
+ },
+ "table": {
+  "original": {
+   "min_target_mm": {
+    "rim60": -42.83452992797638,
+    "pollen-coarse": -38.02645901093866
+   },
+   "min_predicted_mm": {
+    "rim60": -42.21766445925086,
+    "pollen-coarse": -39.32081476501782
+   },
+   "ticks_modified": 0,
+   "ticks_over_1mm_1deg": 0,
+   "ticks": 284,
+   "max_dev_mm": 0.0,
+   "max_dev_deg": 8.710307722081132e-15,
+   "speeds": [
+    0.402819941164784,
+    17.1269341920755,
+    5.56165
+   ],
+   "within_library_caps": true,
+   "within_1.25x_original": true,
+   "ik_ok": true,
+   "joint_limits_ok": true,
+   "problems": [],
+   "vel_corr_mean": 1.0,
+   "vel_corr_min": 0.9999999999999999,
+   "amplitude_ratio": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0,
+    "roll": 1.0,
+    "pitch": 1.0,
+    "yaw": 1.0,
+    "body_yaw": 1.0
+   },
+   "max_peak_lag_ms": 0.0,
+   "per_axis": {
+    "x": {
+     "vel_corr": 1.0,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": 0.0,
+     "range": 28.04564570200766
+    },
+    "y": {
+     "vel_corr": 1.0,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": 0.0,
+     "range": 43.070409023681066
+    },
+    "z": {
+     "vel_corr": 1.0,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": 0.0,
+     "range": 32.418
+    },
+    "roll": {
+     "vel_corr": 1.0,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": 0.0,
+     "range": 40.621745772758516
+    },
+    "pitch": {
+     "vel_corr": 1.0,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": 0.0,
+     "range": 45.091946974080585
+    },
+    "yaw": {
+     "vel_corr": 0.9999999999999999,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": 0.0,
+     "range": 74.35917578882702
+    },
+    "body_yaw": {
+     "vel_corr": 0.9999999999999999,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": 0.0,
+     "range": 34.75395827502986
+    }
+   }
+  },
+  "per-tick filter": {
+   "min_target_mm": {
+    "rim60": 2.8262801572373792,
+    "pollen-coarse": 8.014856340189647
+   },
+   "min_predicted_mm": {
+    "rim60": 1.938268196272906,
+    "pollen-coarse": 5.585131257441913
+   },
+   "ticks_modified": 254,
+   "ticks_over_1mm_1deg": 236,
+   "ticks": 284,
+   "max_dev_mm": 38.068108436293564,
+   "max_dev_deg": 44.7111001847387,
+   "speeds": [
+    0.402819940761964,
+    13.089969376867518,
+    4.816395843933832
+   ],
+   "within_library_caps": true,
+   "within_1.25x_original": true,
+   "ik_ok": true,
+   "joint_limits_ok": true,
+   "problems": [],
+   "vel_corr_mean": 0.6547255041594818,
+   "vel_corr_min": 0.07136585345508416,
+   "amplitude_ratio": {
+    "x": 0.7736643117174276,
+    "y": 0.5979292915044984,
+    "z": 0.584991361756402,
+    "roll": 0.8370285689485578,
+    "pitch": 0.7996313946433383,
+    "yaw": 0.6358858620239364,
+    "body_yaw": 0.9999999611064938
+   },
+   "max_peak_lag_ms": 80.0,
+   "per_axis": {
+    "x": {
+     "vel_corr": 0.07136585345508416,
+     "amplitude_ratio": 0.7736643117174276,
+     "peak_lag_ms": 80.0,
+     "range": 28.04564570200766
+    },
+    "y": {
+     "vel_corr": 0.7033990947611988,
+     "amplitude_ratio": 0.5979292915044984,
+     "peak_lag_ms": 0.0,
+     "range": 43.070409023681066
+    },
+    "z": {
+     "vel_corr": 0.5954918746576111,
+     "amplitude_ratio": 0.584991361756402,
+     "peak_lag_ms": 0.0,
+     "range": 32.418
+    },
+    "roll": {
+     "vel_corr": 0.6985823942436026,
+     "amplitude_ratio": 0.8370285689485578,
+     "peak_lag_ms": 0.0,
+     "range": 40.621745772758516
+    },
+    "pitch": {
+     "vel_corr": 0.845239254350127,
+     "amplitude_ratio": 0.7996313946433383,
+     "peak_lag_ms": 0.0,
+     "range": 45.091946974080585
+    },
+    "yaw": {
+     "vel_corr": 0.6950922606040963,
+     "amplitude_ratio": 0.6358858620239364,
+     "peak_lag_ms": 0.0,
+     "range": 74.35917578882702
+    },
+    "body_yaw": {
+     "vel_corr": 0.9739077970446526,
+     "amplitude_ratio": 0.9999999611064938,
+     "peak_lag_ms": 0.0,
+     "range": 34.75395827502986
+    }
+   }
+  },
+  "optimised": {
+   "min_target_mm": {
+    "rim60": 3.270303206940777,
+    "pollen-coarse": 5.113687185103086
+   },
+   "min_predicted_mm": {
+    "rim60": 3.2660828160042823,
+    "pollen-coarse": 5.339634006536525
+   },
+   "ticks_modified": 278,
+   "ticks_over_1mm_1deg": 224,
+   "ticks": 284,
+   "max_dev_mm": 32.85661416384969,
+   "max_dev_deg": 34.63797579896519,
+   "speeds": [
+    0.40431607403628694,
+    16.84639715506979,
+    5.56165
+   ],
+   "within_library_caps": true,
+   "within_1.25x_original": true,
+   "ik_ok": true,
+   "joint_limits_ok": true,
+   "problems": [],
+   "vel_corr_mean": 0.9231973681107165,
+   "vel_corr_min": 0.7619840499109556,
+   "amplitude_ratio": {
+    "x": 0.8899583431959275,
+    "y": 0.9811471349357348,
+    "z": 0.8322282538055918,
+    "roll": 0.9924821674234153,
+    "pitch": 0.8383383411609253,
+    "yaw": 0.9841889417945898,
+    "body_yaw": 1.0
+   },
+   "max_peak_lag_ms": 0.0,
+   "per_axis": {
+    "x": {
+     "vel_corr": 0.7619840499109556,
+     "amplitude_ratio": 0.8899583431959275,
+     "peak_lag_ms": 0.0,
+     "range": 28.04564570200766
+    },
+    "y": {
+     "vel_corr": 0.9955089586877593,
+     "amplitude_ratio": 0.9811471349357348,
+     "peak_lag_ms": 0.0,
+     "range": 43.070409023681066
+    },
+    "z": {
+     "vel_corr": 0.8054259764172049,
+     "amplitude_ratio": 0.8322282538055918,
+     "peak_lag_ms": 0.0,
+     "range": 32.418
+    },
+    "roll": {
+     "vel_corr": 0.9268645815044712,
+     "amplitude_ratio": 0.9924821674234153,
+     "peak_lag_ms": 0.0,
+     "range": 40.621745772758516
+    },
+    "pitch": {
+     "vel_corr": 0.9726767634854093,
+     "amplitude_ratio": 0.8383383411609253,
+     "peak_lag_ms": 0.0,
+     "range": 45.091946974080585
+    },
+    "yaw": {
+     "vel_corr": 0.9999212467692162,
+     "amplitude_ratio": 0.9841889417945898,
+     "peak_lag_ms": 0.0,
+     "range": 74.35917578882702
+    },
+    "body_yaw": {
+     "vel_corr": 0.9999999999999999,
+     "amplitude_ratio": 1.0,
+     "peak_lag_ms": 0.0,
+     "range": 34.75395827502986
+    }
+   }
+  }
+ },
+ "accepted": true
+}

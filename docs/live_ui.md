@@ -47,6 +47,9 @@ To be quick:
   on every telemetry sample and REST moves are checked during the goto; no app check, so stop apps first;
 * checked entry goto with a 1 s floor (return 1.5 s) and peak bounds of 30 mm/s and 45°/s (3× the
   advanced page): about 1 s from a start within 16 mm / 24°;
+* **Optimized** and **Original then optimized** appear when `demo/s0/<move>.optimized.json` exists (offline
+  whole-move optimisation, [trajectory_optimisation.md](trajectory_optimisation.md)); same 1× behaviour, the
+  file checked with its own geometry and margin before play, logs `<move>_opt.jsonl`;
 * "Original then filtered" uses one connection: original, checked return to neutral, 1 s pause,
   checked entry, filtered, checked return to neutral.
 
