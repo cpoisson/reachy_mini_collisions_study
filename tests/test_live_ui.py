@@ -506,6 +506,74 @@ class SimplePageTests(LiveBase):
 
         self.assertIsNotNone(build_simple(self.c))
         self.assertTrue(simple_status(self.c).startswith("Ready"))
+        self.use_test_sweep()
+        self.assertIsNotNone(build_simple(self.c, ["sweep_test"]))
+
+    def use_test_sweep(self, seconds=1.0):
+        """A two-segment limit sweep built on the synthetic x move (the real ones last 11-25 s)."""
+        from demo.sweeps import Segment, Sweep
+
+        move = synthetic("sweep_test", seconds)
+        half = seconds / 2
+        sweep = Sweep("sweep_test", "Test sweep", move, (Segment("test: first half", 0.0, half),
+                                                         Segment("test: second half", half, seconds)))
+        self.c.sweep_source = lambda name: sweep if name == "sweep_test" else None
+        return sweep
+
+    def test_limit_sweep_v2_at_half_speed(self):
+        from demo.live_ui import simple_status
+
+        self.use_test_sweep()
+        self.c.precompute(["yes1"], sweeps=["sweep_test"]).join()
+        keys = set(self.c._plans)
+        for v2 in (True, False):
+            for speed in (1.0, 0.5):
+                self.assertIn(("sweep_test", True, False, v2, "pollen-coarse", 8.0, speed), keys)
+        self.assertNotIn(("sweep_test", False, False, False, "pollen-coarse", 8.0, 1.0), keys)  # no original
+        run = self.c.simple_start("sweep_test", "filtered", 0.5)
+        seen = set()
+        while not run.done:  # the status line names the segment playing
+            line = simple_status(self.c)
+            seen.update(x for x in ("test: first half", "test: second half") if x in line)
+            time.sleep(0.02)
+        self.c.wait(40)
+        self.assertEqual(seen, {"test: first half", "test: second half"})
+        self.assertEqual([p.name.split("_", 1)[1] for p in self.logs()], ["sweep_test_v2.jsonl"])
+        ev = [json.loads(x) for x in self.logs()[0].read_text().splitlines()]
+        self.assertEqual((ev[0]["speed"], ev[0]["v2"]), (0.5, True))
+        self.assertTrue(ev[-1]["completed"], ev[-1]["reason"])
+        self.assertEqual([e["label"] for e in ev if e["event"] == "segment"], ["test: first half", "test: second half"])
+        rows = [e for e in ev if e["event"] == "sweep_segment"]
+        self.assertEqual([r["segment"] for r in rows], ["test: first half", "test: second half"])
+        for r in rows:
+            for kind in ("planned", "predicted", "measured"):
+                self.assertIsNotNone(r[kind]["head_mm"], (kind, r))
+                self.assertIn(r[kind]["head_region"], ("front", "front-left", "left", "back-left", "back",
+                                                       "back-right", "right", "front-right"))
+                self.assertIn(r[kind]["rod"], range(1, 7))
+            self.assertGreater(r["measured"]["samples"], 10)
+        # streamed at half speed: twice the ticks of the 1 s move
+        self.assertEqual(sum(e["event"] == "tick" for e in ev), 101)
+        np.testing.assert_allclose(self.fake.head, np.eye(4), atol=1e-9)  # back to idle
+        res = self.c.simple_result
+        self.assertRegex(res, r"^filtered \(v2\) at 0.5×: min clearance [\d.]+ mm")
+        self.assertIn("| segment | head predicted | head measured | rod predicted | rod measured |", res)
+        self.assertRegex(res, r"\| test: first half \| [\d.]+ mm [a-z-]+ \| [\d.]+ mm [a-z-]+ \| rod \d [\d.]+ mm \| "
+                              r"rod \d [\d.]+ mm \|")
+
+    def test_limit_sweep_v1_and_refusals(self):
+        self.use_test_sweep()
+        for mode in ("original", "both", "both_v1", "optimized"):
+            with self.assertRaises(SafetyError):
+                self.c.simple_start("sweep_test", mode)
+        with self.assertRaisesRegex(ValueError, "limit sweep speed"):
+            self.c.simple_start("sweep_test", "filtered", 0.25)
+        with self.assertRaisesRegex(ValueError, "0.5x is for limit sweeps"):
+            self.c.simple_start("yes1", "filtered", 0.5)
+        self.assertEqual(self.fake.events, [])
+        self.simple("sweep_test", "filtered_v1")
+        self.assertRegex(self.c.simple_result, r"^filtered \(v1\): min clearance .*\n\n\*\*Test sweep\*\*")
+        self.assertEqual([p.name.split("_", 1)[1] for p in self.logs()], ["sweep_test_on.jsonl"])
 
 
 class LiveUITests(unittest.TestCase):

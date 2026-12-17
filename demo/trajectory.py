@@ -70,7 +70,7 @@ def load(path, *, plan_threshold_mm=S0_MARGIN_MM):
         raise ValueError("unsupported trajectory schema or kind")
     if not isinstance(move, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", move):
         raise ValueError("invalid move name")
-    if obj["source"] not in ("emotions", "dances", "recorded_run") or type(obj["known_hit"]) is not bool:
+    if obj["source"] not in ("emotions", "dances", "recorded_run", "sweep") or type(obj["known_hit"]) is not bool:
         raise ValueError("invalid source or known_hit")
     name = path.stem.lower()
     name_parts = [p for p in re.split(r"[^a-z0-9]+", name) if p]

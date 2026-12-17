@@ -8,7 +8,7 @@ measured-clearance abort, cancel + hold on stop. ``demo/live_ui.py`` is the Grad
 from __future__ import annotations
 
 import asyncio
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime
 import importlib
 import json
@@ -80,6 +80,10 @@ SIMPLE_SETTLE_S = 0.5  # after a stop/error hold, before returning to neutral
 SIMPLE_PATH_TOL_MM = 1.0
 SIMPLE_NET_TIMEOUT_S = 0.3  # control-call timeout floor: a new connection to the robot can take ~100 ms
 SIMPLE_FIRST_SAMPLE_S = 1.0  # telemetry connection setup before the first state (no write before it)
+# Limit sweeps (demo/sweeps.py): requests pushed beyond the boundary, so filtered only (never the original),
+# at 1x or 0.5x.
+SWEEP_MODES = ("filtered", "filtered_v1")
+SWEEP_SPEEDS = (1.0, 0.5)
 
 
 @dataclass
@@ -121,6 +125,7 @@ class Plan:
     filter_s: float
     entry_threshold_mm: float
     plan_threshold_mm: float  # -inf when the filter is off
+    segments: list | None = None  # limit sweeps: per-segment planned and predicted closest head and rod
 
 
 @dataclass
@@ -147,6 +152,10 @@ class LiveRun:
     held_mm: float | None = None  # clearance of the measured pose held after an abort
     back_off_offered: bool = False
     relative_floor_mm: float | None = None  # recovery moves: start clearance minus the tolerance
+    sweep: object = None  # demo.sweeps.Sweep of a limit sweep
+    segment: int = -1  # limit sweeps: index of the segment playing
+    samples: list = field(default_factory=list)  # limit sweeps: (received, measured state) during the run
+    segments: list = field(default_factory=list)  # limit sweeps: per-segment report (after the run)
 
 
 def describe(error):
@@ -206,6 +215,13 @@ def default_clearance(geometry):
     return Envelope(geometry).distance_mm
 
 
+def default_sweep(name):
+    """The limit sweep of that name (demo/sweeps.py), or None."""
+    from demo import sweeps
+
+    return sweeps.build(name) if name in sweeps.NAMES else None
+
+
 def default_loader(name):
     from reachy_collision.moves import load_move
 
@@ -246,6 +262,17 @@ def speed_caps(traj):
     for i, (a, b) in enumerate(zip(traj.targets, traj.targets[1:]), 1):
         caps = np.maximum(caps, step_speeds(a, b, traj.times[i] - traj.times[i - 1]))
     return tuple(caps * FILTER_SPEED_FACTOR)
+
+
+def v1_speed_caps(traj):
+    """Filtered-vs-original speed caps for a v1 plan: 1.25x the original's peak speeds, but at least the v1
+    filter's own release floor (25 mm/s, 30 deg/s on rotation and body yaw), at which it may correct an axis
+    the request does not move (a limit sweep that never translates, or never turns the body)."""
+    from reachy_collision.filter import FilterConfig
+
+    cfg = FilterConfig()
+    floor = (cfg.release_mm_s * 1e-3, math.radians(cfg.release_deg_s), math.radians(cfg.release_deg_s))
+    return tuple(max(c, f * FILTER_SPEED_FACTOR) for c, f in zip(speed_caps(traj), floor))
 
 
 def run_filter(move, geometry, margin_mm, *, use_native=True):
@@ -361,7 +388,7 @@ def prepare(s: Settings, move, clearance, *, use_native=True, optimized_dir=OPTI
     entry = min(s.margin_mm, start_mm - START_INSIDE_TOL_MM)
     if s.filter_on:
         plan = min(s.margin_mm - FILTER_PLAN_TOL_MM, start_mm - START_INSIDE_TOL_MM)
-        check_plan(traj, clearance, s.speed, plan, speed_caps(requested))
+        check_plan(traj, clearance, s.speed, plan, v1_speed_caps(requested))
     else:
         # Original targets: the point is to allow planned clearance below the margin. Speed caps, the
         # body-yaw seam and the segment range checks remain.
@@ -375,12 +402,15 @@ class Controller:
 
     def __init__(self, url=DEFAULT_URL, *, log_dir=ROOT / "logs/ui", labels_path=ROOT / "data/labels_live.jsonl",
                  loader=default_loader, clearance_factory=default_clearance, contact_factory=default_contact,
-                 announce=say, use_native=True, optimized_dir=OPTIMIZED_DIR):
+                 announce=say, use_native=True, optimized_dir=OPTIMIZED_DIR, sweep_source=default_sweep):
         self.url = url
         self.log_dir, self.labels_path = Path(log_dir), Path(labels_path)
         self.loader, self.clearance_factory, self.contact_factory = loader, clearance_factory, contact_factory
         self.announce, self.use_native = announce, use_native
         self.optimized_dir = Path(optimized_dir)
+        self.sweep_source = sweep_source
+        self._v2_model = None
+        self._v2_lock = threading.Lock()
         self.loop = asyncio.new_event_loop()
         self.thread = threading.Thread(target=self.loop.run_forever, name="live-ui-loop", daemon=True)
         self.thread.start()
@@ -524,11 +554,31 @@ class Controller:
         key = self._plan_key(s)
         with self._plans_lock:
             hit = self._plans.get(key)
+        if hit is None and s.speed != 1.0:
+            # Same filtered output as at 1x (the filter does not depend on the playback speed); only the
+            # library speed cap is re-checked at this speed.
+            try:
+                base = self.plan_for(replace(s, speed=1.0), clearance)
+                check_plan(base.traj, clearance or self.clearance_factory(s.geometry), s.speed,
+                           base.plan_threshold_mm)
+                hit = base
+            except SafetyError as e:
+                hit = e if str(e).startswith("plan refused") else SafetyError(f"plan refused: {describe(e)}")
+            with self._plans_lock:
+                self._plans[key] = hit
         if hit is None:
             try:
-                hit = prepare(s, self.loader(s.move), clearance or self.clearance_factory(s.geometry),
+                sweep = self.sweep(s.move)
+                move = sweep.move if sweep is not None else self.loader(s.move)
+                hit = prepare(s, move, clearance or self.clearance_factory(s.geometry),
                               use_native=self.use_native, optimized_dir=self.optimized_dir,
                               clearance_factory=self._clearance_for)
+                if sweep is not None:
+                    try:
+                        hit.segments = self._with_v2_model(
+                            lambda f: sweeps_module().plan_report(sweep, hit.traj, f))
+                    except Exception:  # noqa: BLE001 - the report is for the operator, not a safety check
+                        hit.segments = None
             except (SafetyError, ValueError) as e:
                 hit = SafetyError(f"plan refused: {describe(e)}")
             with self._plans_lock:
@@ -537,18 +587,34 @@ class Controller:
             raise hit
         return hit
 
-    def precompute(self, moves, filter_modes=(True, False)):
+    def sweep(self, name):
+        """The limit sweep of that name, or None for a library move."""
+        return self.sweep_source(name) if name else None
+
+    def _with_v2_model(self, fn):
+        """fn(FilterV2) with one shared model (rim60, rods, tracking models), built once, used by one thread."""
+        with self._v2_lock:
+            if self._v2_model is None:
+                from reachy_collision.filter_v2 import FilterV2
+
+                self._v2_model = FilterV2(use_native=self.use_native)
+            return fn(self._v2_model)
+
+    def precompute(self, moves, filter_modes=(True, False), sweeps=()):
         """Background: cache the simple page's plans; yields to any running operation."""
         def work():
             clearance = self.clearance_factory(SIMPLE["geometry"])
-            jobs = [(m, True, False, True) for m in moves]  # filter v2 first: the default filtered mode
-            jobs += [(m, f, False, False) for m in moves for f in filter_modes]
-            jobs += [(m, True, True, False) for m in moves if self.has_optimized(m)]
-            for i, (move, filter_on, optimized, v2) in enumerate(jobs):
+            jobs = [(m, True, False, True, 1.0) for m in list(moves) + list(sweeps)]  # filter v2 first
+            jobs += [(m, f, False, False, 1.0) for m in moves for f in filter_modes]
+            jobs += [(m, True, True, False, 1.0) for m in moves if self.has_optimized(m)]
+            jobs += [(m, True, False, False, 1.0) for m in sweeps]  # v1, for comparison
+            jobs += [(m, True, False, v2, 0.5) for m in sweeps for v2 in (True, False)]
+            for i, (move, filter_on, optimized, v2, speed) in enumerate(jobs):
                 while self.busy:
                     time.sleep(0.2)
                 try:
-                    self.plan_for(Settings(move, filter_on, optimized=optimized, v2=v2, **SIMPLE), clearance)
+                    self.plan_for(Settings(move, filter_on, optimized=optimized, v2=v2,
+                                           **{**SIMPLE, "speed": speed}), clearance)
                 except Exception:
                     pass  # cached refusal, shown when pressed
                 self.precomputed = (i + 1, len(jobs))
@@ -556,14 +622,24 @@ class Controller:
         thread.start()
         return thread
 
-    def simple_start(self, move: str, mode: str) -> LiveRun:
+    def simple_start(self, move: str, mode: str, speed: float = 1.0) -> LiveRun:
         """Original, filtered, optimized, or original then filtered/optimized (checked return to neutral and
-        a pause between the two)."""
+        a pause between the two). Limit sweeps: filtered (v2 or v1) only, at 1x or 0.5x."""
         if mode not in SIMPLE_MODES:
             raise ValueError(f"mode must be one of {list(SIMPLE_MODES)}")
         if "optimized" in SIMPLE_MODES[mode] and not self.has_optimized(move):
             raise SafetyError(f"no optimized trajectory for {move}")
-        parts = [Settings(move, kind != "original", optimized=kind == "optimized", v2=kind == "filtered", **SIMPLE)
+        speed = float(speed)
+        if self.sweep(move) is not None:
+            if mode not in SWEEP_MODES:
+                raise SafetyError("a limit sweep is played filtered only (v2, or v1 for comparison): "
+                                  "the original reaches into the shell by design")
+            if speed not in SWEEP_SPEEDS:
+                raise ValueError(f"limit sweep speed must be one of {SWEEP_SPEEDS}")
+        elif speed != 1.0:
+            raise ValueError("library moves play at 1x on this page (0.5x is for limit sweeps)")
+        parts = [Settings(move, kind != "original", optimized=kind == "optimized", v2=kind == "filtered",
+                          **{**SIMPLE, "speed": speed})
                  for kind in SIMPLE_MODES[mode]]
         for p in parts:
             p.validate()
@@ -585,6 +661,7 @@ class Controller:
             path, n = self.log_dir / f"{stamp}-{n}_{suffix}.jsonl", n + 1
         run = run or LiveRun("play", s, path)
         run.log_path = path
+        run.sweep = self.sweep(s.move)
         self.run = self.last_play = run
         self._log_file = open(path, "x", encoding="utf-8", buffering=1)
         self._log("settings", kind="play", page="simple", url=self.url, git=git_rev(), **asdict(s))
@@ -613,9 +690,32 @@ class Controller:
             line = f"filtered (v1): min clearance {mm}, {share:.0f} % of ticks modified by the filter"
         else:
             line = f"original: min clearance {mm}, 0 % of ticks modified (unfiltered)"
+        if run.settings.speed != 1.0:
+            line = line.replace(":", f" at {run.settings.speed:g}×:", 1)
         if run.aborted:
             line += f" (stopped: {run.reason})"
         return line
+
+    @staticmethod
+    def sweep_table(run):
+        """Markdown: per segment, the closest head (region) and rod (index), predicted and measured."""
+        if not run.segments:
+            return ""
+
+        def head(m):
+            return "–" if m["head_mm"] is None else f"{m['head_mm']:.1f} mm {m['head_region']}"
+
+        def rod(m):
+            return "–" if m["rod_mm"] is None else f"rod {m['rod']} {m['rod_mm']:.1f} mm"
+
+        lines = [f"**{run.sweep.title}**: closest per segment (head: rim60 clearance and shell region; rod: "
+                 "centre-line distance to the rim band, the filter rides at about 0.3 mm when slow)",
+                 "", "| segment | head predicted | head measured | rod predicted | rod measured |",
+                 "|---|---|---|---|---|"]
+        for row in run.segments:
+            lines.append(f"| {row['segment']} | {head(row['predicted'])} | {head(row['measured'])} | "
+                         f"{rod(row['predicted'])} | {rod(row['measured'])} |")
+        return "\n".join(lines)
 
     async def _simple_daemon(self):
         """Persistent HTTP session for the simple page, warmed by the connection-check GET of each run."""
@@ -760,6 +860,8 @@ class Controller:
                             await guard.wait(SIMPLE_PAUSE_S)
                     except Exception as e:
                         await self._simple_recover(run, guard, clearance, contact, kin, e)
+                    if run.sweep is not None:
+                        await self._sweep_segments(run, plan)
                     runs.append(run)
                     self._close_part(run)
                     if run.aborted:
@@ -777,8 +879,36 @@ class Controller:
             if run is not None and not run.done:
                 self._close_part(run)
             self.simple_result = " · ".join(self.simple_line(r) for r in runs)
+            tables = [self.sweep_table(r) for r in runs if r.segments]
+            if tables:
+                self.simple_result += "\n\n" + "\n\n".join(tables)
             self.monitor, self.stop_event = None, None
             self.busy = False
+
+    async def _sweep_segments(self, run, plan):
+        """Per segment of a limit sweep: closest head and rod, planned, predicted (from the cached plan) and
+        measured (states received during playback, mapped to trajectory time); logged and kept on the run."""
+        try:
+            speed, start = run.settings.speed, run.stream_start
+            samples = []
+            if start is not None:
+                for received, st in run.samples:
+                    H = np.asarray(st["head_pose"]["m"], float).reshape(4, 4)
+                    joints = st.get("head_joints")
+                    samples.append(((received - start) * speed, H, float(st["body_yaw"]),
+                                    None if joints is None else np.asarray(joints, float)))
+            measured = await asyncio.to_thread(
+                self._with_v2_model, lambda f: sweeps_module().measured_report(run.sweep, samples, f))
+            rows = []
+            for i, seg in enumerate(run.sweep.segments):
+                known = plan.segments[i] if plan.segments else {"planned": {}, "predicted": {}}
+                row = {"segment": seg.label, "t0": seg.t0, "t1": seg.t1, "planned": known["planned"],
+                       "predicted": known["predicted"], "measured": measured[i]}
+                rows.append(row)
+                self._log("sweep_segment", **row)
+            run.segments = rows
+        except Exception as e:  # noqa: BLE001 - the report never stops the run's own recovery
+            self._log("sweep_report_error", error=describe(e))
 
     def _set_plan(self, run, s, plan):
         t = list(plan.traj.times)
@@ -848,11 +978,19 @@ class Controller:
                     run.loop_t0 = details["received"]
                 run.measured_t.append(details["received"])
                 run.measured_mm.append(details["clearance_mm"])
+                if run.sweep is not None and isinstance(details.get("measured"), dict):
+                    run.samples.append((details["received"], details["measured"]))
             elif event == "tick":
                 if run.stream_start is None:
                     run.stream_start = details["scheduled"] - details["tick"] / TARGET_HZ
                 run.tick = details["tick"]
             self._log(event, **details)
+            if event == "tick" and run.sweep is not None:
+                i = run.sweep.segment_at(details["trajectory_s"])
+                if i != run.segment:
+                    run.segment = i
+                    self._log("segment", index=i, label=run.sweep.segments[i].label,
+                              trajectory_s=details["trajectory_s"])
         return log
 
     async def _guarded(self, run, body):
@@ -1068,6 +1206,12 @@ class Controller:
                     await self._recovery_failed(run, guard, clearance, e)
         finally:
             await daemon.__aexit__(None, None, None)
+
+
+def sweeps_module():
+    from demo import sweeps
+
+    return sweeps
 
 
 def git_rev():

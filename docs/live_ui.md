@@ -66,6 +66,41 @@ before any write); start of the move itself 4.8–5.3 s before, 2.0 s after. Eac
 `logs/ui/<time>_<move>_<on|off>.jsonl` (settings with `page: simple`, plan, every measured state, ticks,
 summary).
 
+### Limit sweeps
+
+A third group on the default page: slow test moves (`demo/sweeps.py`) requested **beyond** the head-shell
+or rod-shell boundary and played through the filter, so that the filtered output rides along the limit
+and the operator can check by eye how close the head and the rods get. Only **Sweep filtered (v2)** and
+**Sweep filtered (v1)** (for comparison): the originals reach into the shell by design and are refused,
+also by the S0 player (their files are flagged `known_hit`). Speed 1× (default) or 0.5×; the head returns
+to idle at the end, as for the other moves.
+
+| Sweep | Duration | What it pushes |
+|---|---|---|
+| `sweep_tilt_circle` | 25 s | head tilted 35° leaning round 360°, at z = 0 then z = −15 mm |
+| `sweep_yaw_tilt` | 25 s | the same circle with head yaw +30° then −30° relative to the body (cheeks) |
+| `sweep_lateral_y` | 23 s | y ±50 mm (rods 2 and 5 at the side lips), then the same with a 15° roll |
+| `sweep_back_x` | 12.5 s | x −40 mm, then y ±30 mm (rods 3/4 at the back lip) |
+| `sweep_low_z` | 16 s | z −40 mm, then a 10° tilt circle (rim region) |
+| `sweep_body_yaw` | 12 s | body yaw ±60° at z −10 mm with the head at a fixed world yaw (relative yaw ±60°) |
+
+Each is a chain of min-jerk segments (tilt circles: a constant rate between min-jerk ramps), at most
+37 mm/s, 58°/s and 45°/s of body yaw. A tilt "leans" the top of the head toward a body-frame direction
+(forward, forward-left, …); circles are labelled in eight 45° slices. All 24 plans (6 sweeps × v2/v1 ×
+1×/0.5×) pass the usual plan checks; the v1 filtered-vs-original speed check allows the v1 filter's own
+release floor (25 mm/s, 30°/s), since several sweeps never translate or never turn the body. All are
+precomputed at startup with the other moves (v2 about 2 min for the six).
+
+During playback the status line names the segment playing ("tilt circle z=0: lean back"). The log gets a
+`segment` event at each change and, after the run, one `sweep_segment` event per segment with the closest
+head (rim60 clearance and shell region: front, front-left, …, from the head witness point) and rod
+(centre-line distance to the rim band, rod 1–6) on the planned targets, on the poses predicted by the
+filter's tracking models, and on the measured states (measured Stewart joints for the rods). The result
+shows a table per segment: head predicted / measured, rod predicted / measured. When slow, filter v2 lets
+a rod centre-line come to about 0.3 mm of the rim band on predicted poses (its calibrated rule), so the
+lateral and backward sweeps are the ones to watch for rods. `python -m demo.sweeps --write` regenerates
+`demo/sweeps/<name>.requested.json` (schema reachy-collision-trajectory/1, source `sweep`).
+
 ## Advanced page (`--advanced`)
 
 ## What a run does

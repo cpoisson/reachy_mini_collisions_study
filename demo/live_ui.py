@@ -3,8 +3,8 @@
     python -m demo.live_ui [--url http://<robot-ip>:8000] [--port 7860] [--advanced]
 
 The default page plays a move original, filtered (filter v2, the default; or v1 for comparison), or original
-then filtered at 1x (and optimized, or original then optimized, when demo/s0/<move>.optimized.json exists);
---advanced gives every control.
+then filtered at 1x (and optimized, or original then optimized, when demo/s0/<move>.optimized.json exists),
+and the limit sweeps (demo/sweeps.py) filtered only, at 1x or 0.5x; --advanced gives every control.
 
 Served on localhost only. Pressing Play moves the robot; see docs/live_ui.md.
 """
@@ -267,10 +267,17 @@ def simple_status(c: Controller):
     kind = ("optimized" if st.optimized else "filtered (v2)" if st.v2 else "filtered (v1)" if st.filter_on
             else "original")
     tick = f", tick {run.tick}/{run.total_ticks - 1}" if run.stream_start is not None else ""
-    return f"{run.settings.move} {kind}: {run.phase}{tick}{cache}"
+    speed = "" if st.speed == 1.0 else f" {st.speed:g}×"
+    segment = ""
+    if run.sweep is not None and run.stream_start is not None and run.segment >= 0 and run.phase == "playing":
+        segment = f" · **{run.sweep.segments[run.segment].label}**"
+    return f"{run.settings.move} {kind}{speed}: {run.phase}{tick}{segment}{cache}"
 
 
-def build_simple(c: Controller):
+SWEEP_SPEED_CHOICES = [("1×", 1.0), ("0.5×", 0.5)]
+
+
+def build_simple(c: Controller, sweep_names=()):
     choices = RISKY + TYPICAL
     with gr.Blocks(title="Reachy Mini: before / after the filter") as demo:
         gr.Markdown(f"### Reachy Mini: before / after the collision filter\nRobot `{c.url}`, 1×. Filtered (v2): "
@@ -291,6 +298,17 @@ def build_simple(c: Controller):
             optimized = gr.Button("Optimized", variant="primary", elem_classes="big-btn", visible=has_opt)
             both_opt = gr.Button("Original then optimized", variant="primary", elem_classes="big-btn",
                                  visible=has_opt)
+        sweep_titles = [(f"{n}: {c.sweep(n).title} ({c.sweep(n).move.t[-1]:.0f} s)", n) for n in sweep_names]
+        with gr.Group(visible=bool(sweep_titles)):
+            gr.Markdown("**Limit sweeps**: slow moves requested beyond the shell and played through the filter, "
+                        "so that the output rides along the limit (head and rods). Filtered only: the "
+                        "originals would hit the shell by design. The status line names the segment playing.")
+            sweep = gr.Dropdown(sweep_titles, value=sweep_titles[0][1] if sweep_titles else None,
+                                label="Limit sweep")
+            sweep_speed = gr.Radio(SWEEP_SPEED_CHOICES, value=1.0, label="Sweep speed")
+            with gr.Row():
+                sweep_v2 = gr.Button("Sweep filtered (v2)", variant="primary", elem_classes="big-btn")
+                sweep_v1 = gr.Button("Sweep filtered (v1)", variant="secondary", elem_classes="big-btn")
         stop = gr.Button("STOP", variant="stop", elem_id="stop-btn")
         status = gr.Markdown(simple_status(c))
         result = gr.Markdown()
@@ -304,6 +322,17 @@ def build_simple(c: Controller):
                     return f"Refused: {e}"
             return handler
 
+        def go_sweep(mode):
+            def handler(name, speed):
+                try:
+                    c.simple_start(name, mode, float(speed))
+                    return simple_status(c)
+                except Exception as e:
+                    return f"Refused: {e}"
+            return handler
+
+        sweep_v2.click(go_sweep("filtered"), [sweep, sweep_speed], status, queue=False)
+        sweep_v1.click(go_sweep("filtered_v1"), [sweep, sweep_speed], status, queue=False)
         original.click(go("original"), move, status, queue=False)
         filtered.click(go("filtered"), move, status, queue=False)
         both.click(go("both"), move, status, queue=False)
@@ -340,8 +369,10 @@ def main():
         verdicts = {g: checker_verdicts(RISKY + TYPICAL, g) for g in GEOMETRIES}
         page = build(c, verdicts)
     else:
-        c.precompute(RISKY + TYPICAL)  # background; the page does not wait for it
-        page = build_simple(c)
+        from demo.sweeps import NAMES as SWEEPS
+
+        c.precompute(RISKY + TYPICAL, sweeps=SWEEPS)  # background; the page does not wait for it
+        page = build_simple(c, SWEEPS)
     page.launch(server_name="127.0.0.1", server_port=args.port, css=CSS, js=JS)
 
 
