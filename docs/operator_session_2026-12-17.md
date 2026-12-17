@@ -62,3 +62,11 @@ These are the 13 labelled runs of the README, plus the operator's first reports:
 | mini-deep-sleep | perfect |
 | dying1 (v2) | more expressive than v1 but not there yet; set aside for a next-level improvement |
 | dying1 (optimised) | better, not there yet: very small collisions, and the head should end resting down, as if dead |
+
+## Retest after the rod recalibration (filter v2, 1×)
+
+| Move | With filter v2, rods recalibrated |
+|---|---|
+| dance2 | way better, the rods slightly touch |
+| side_to_side_sway | still touches side to side |
+| dance3 | only the rods now, slightly, at the back (the head contact is gone) |

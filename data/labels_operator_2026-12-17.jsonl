@@ -45,3 +45,6 @@
 {"date": "2026-12-17T22:53:10", "move": "mini-deep-sleep", "part": "filtered v2", "label": "no contact", "note": "perfect", "speed": 1.0, "filter": "filtered v2"}
 {"date": "2026-12-17T22:53:10", "move": "dying1", "part": "filtered v2", "label": "unknown", "note": "expressiveness better but not there yet; set aside for a next-level improvement", "speed": 1.0, "filter": "filtered v2"}
 {"date": "2026-12-17T22:53:10", "move": "dying1", "part": "optimized", "label": "light contact", "note": "better, not there yet: very small collisions, and the head should rest down at the end as if dead", "speed": 1.0, "filter": "optimized"}
+{"date": "2026-12-17T23:28:38", "move": "dance2", "part": "filtered v2 (rods recalibrated)", "label": "light rod contact", "note": "way better, the rods slightly touch", "speed": 1.0, "filter": "filtered v2 (rods recalibrated)"}
+{"date": "2026-12-17T23:28:38", "move": "side_to_side_sway", "part": "filtered v2 (rods recalibrated)", "label": "rod contact", "note": "still touches side to side", "speed": 1.0, "filter": "filtered v2 (rods recalibrated)"}
+{"date": "2026-12-17T23:28:38", "move": "dance3", "part": "filtered v2 (rods recalibrated)", "label": "light rod contact", "note": "only the rods now, slightly, at the back", "speed": 1.0, "filter": "filtered v2 (rods recalibrated)"}
