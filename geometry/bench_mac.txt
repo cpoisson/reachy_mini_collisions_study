@@ -1,0 +1,3 @@
+coarse 7 blocks / 70-v hull  check@3mm   20.5 /   44.6 us   distance   24.9 /   52.8 us (median / p99); CM4 estimate x11: check ~0.23 ms
+refined 60 / exact hull      check@3mm   53.2 /  149.0 us   distance  104.5 /  315.4 us (median / p99); CM4 estimate x11: check ~0.59 ms
+refined 174 / exact hull     check@3mm   83.4 /  299.6 us   distance  225.8 /  683.5 us (median / p99); CM4 estimate x11: check ~0.92 ms

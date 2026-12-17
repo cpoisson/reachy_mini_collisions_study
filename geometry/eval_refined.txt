@@ -1,0 +1,39 @@
+
+coarse (7 blocks / 70-v hull): 7 shell x 1 head pieces
+  worst measured clearance [mm]: dying1 H -6.8  dance2 H -1.7  dance3 H -1.1  side_peekaboo H -0.2  fear1 H 3.5  lonely1 H 0.7  curious1 n 12.7  amazed1 n 15.8  downcast1 n 7.5  welcoming2 n 9.9  relief1 n 7.4  waiting n -4.8  proud3 n 8.0
+  correct 0/3/5 mm: 10/11/12 of 13; wrong at 5: ['waiting']; max hit 3.5, min no-hit -4.8, separating margin None, best single margin 3.5 -> 12/13
+  known-safe: sdk_sleep -5.9, waiting -4.8, mini-deep-sleep -4.6, toc-toc-toc -4.5; fear1 (hit) 3.5
+  library frames flagged (reachable): m0 8.6% m3 10.5% m5 12.0%
+  Mac cost distance 26.3/167.3 us (median/p99), check@3mm 21.6/106.9 us; 6.8 GJK calls per distance
+
+refined shell 60 / coarse hull: 60 shell x 1 head pieces
+  worst measured clearance [mm]: dying1 H -4.8  dance2 H -2.3  dance3 H -1.9  side_peekaboo H -0.5  fear1 H 2.8  lonely1 H 1.6  curious1 n 11.3  amazed1 n 15.4  downcast1 n 6.8  welcoming2 n 8.1  relief1 n 7.6  waiting n -0.7  proud3 n 6.7
+  correct 0/3/5 mm: 10/12/12 of 13; wrong at 5: ['waiting']; max hit 2.8, min no-hit -0.7, separating margin None, best single margin 2.8 -> 12/13
+  known-safe: sdk_sleep -1.1, waiting -0.7, mini-deep-sleep 0.2, toc-toc-toc -0.0; fear1 (hit) 2.8
+  library frames flagged (reachable): m0 2.4% m3 11.7% m5 14.0%
+  Mac cost distance 67.3/316.3 us (median/p99), check@3mm 38.5/188.8 us; 23.9 GJK calls per distance
+
+refined shell 60 / exact head hull: 60 shell x 1 head pieces
+  worst measured clearance [mm]: dying1 H -8.4  dance2 H -4.3  dance3 H -3.9  side_peekaboo H -2.2  fear1 H 2.7  lonely1 H -1.5  curious1 n 11.2  amazed1 n 13.0  downcast1 n 5.3  welcoming2 n 6.6  relief1 n 6.9  waiting n -1.7  proud3 n 8.6
+  correct 0/3/5 mm: 11/12/12 of 13; wrong at 5: ['waiting']; max hit 2.7, min no-hit -1.7, separating margin None, best single margin 2.7 -> 12/13
+  known-safe: sdk_sleep -0.8, waiting -1.7, mini-deep-sleep -1.8, toc-toc-toc -1.7; fear1 (hit) 2.7
+  library frames flagged (reachable): m0 8.8% m3 12.1% m5 14.6%
+  Mac cost distance 118.7/516.4 us (median/p99), check@3mm 56.0/221.8 us; 25.9 GJK calls per distance
+
+refined shell 60 / 39 head pieces: 60 shell x 39 head pieces
+  worst measured clearance [mm]: dying1 H -8.0  dance2 H -4.6  dance3 H -4.3  side_peekaboo H -2.6  fear1 H 2.3  lonely1 H -1.8  curious1 n 10.8  amazed1 n 12.6  downcast1 n 4.9  welcoming2 n 6.2  relief1 n 6.5  waiting n -2.0  proud3 n 8.2
+  correct 0/3/5 mm: 11/12/11 of 13; wrong at 5: ['downcast1', 'waiting']; max hit 2.3, min no-hit -2.0, separating margin None, best single margin 2.3 -> 12/13
+  known-safe: sdk_sleep -1.2, waiting -2.0, mini-deep-sleep -2.2, toc-toc-toc -2.0; fear1 (hit) 2.3
+  library frames flagged (reachable): m0 9.0% m3 12.4% m5 15.1%
+  Mac cost distance 525.5/1342.4 us (median/p99), check@3mm 264.2/628.2 us; 103.0 GJK calls per distance
+
+refined shell 174 / exact head hull: 174 shell x 1 head pieces
+  worst measured clearance [mm]: dying1 H -8.4  dance2 H -4.2  dance3 H -3.8  side_peekaboo H -2.2  fear1 H 2.7  lonely1 H -1.5  curious1 n 11.2  amazed1 n 13.0  downcast1 n 5.4  welcoming2 n 6.6  relief1 n 6.9  waiting n -1.5  proud3 n 8.6
+  correct 0/3/5 mm: 11/12/12 of 13; wrong at 5: ['waiting']; max hit 2.7, min no-hit -1.5, separating margin None, best single margin 2.7 -> 12/13
+  known-safe: sdk_sleep -0.8, waiting -1.5, mini-deep-sleep -1.7, toc-toc-toc -1.6; fear1 (hit) 2.7
+  library frames flagged (reachable): m0 8.7% m3 12.0% m5 14.6%
+  Mac cost distance 287.9/2168.4 us (median/p99), check@3mm 87.6/311.4 us; 57.0 GJK calls per distance
+refined shell 60 / coarse hull: vs coarse at 5 mm, newly flagged 2.1%, released 0.3% of reachable library frames
+refined shell 60 / exact head hull: vs coarse at 5 mm, newly flagged 3.2%, released 0.7% of reachable library frames
+refined shell 60 / 39 head pieces: vs coarse at 5 mm, newly flagged 3.5%, released 0.7% of reachable library frames
+refined shell 174 / exact head hull: vs coarse at 5 mm, newly flagged 3.1%, released 0.7% of reachable library frames

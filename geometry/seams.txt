@@ -1,0 +1,16 @@
+min distance between coarse blocks that are < 15 mm apart [mm]:
+  front_0  - front_1    3.3  near z 127, front-left
+  front_0  - back_3     2.8  near z 90, left
+  front_1  - front_2    3.3  near z 129, front-right
+  front_2  - back_1     0.9  near z 86, right
+  back_0   - back_1     2.2  near z 111, back-right
+  back_0   - back_2     2.7  near z 110, back
+  back_2   - back_3     1.1  near z 58, back-left
+measured frames where the coarse blocks read most optimistic vs the real rim (same coarse head hull):
+  lonely1        hit    coarse  12.6 real-rim   6.9 (coarse optimistic by  5.7); real contact point z 145 front-right is 4.3 mm outside every block
+  lonely1        hit    coarse  11.0 real-rim   5.3 (coarse optimistic by  5.6); real contact point z 145 front-right is 4.2 mm outside every block
+  lonely1        hit    coarse  11.4 real-rim   5.8 (coarse optimistic by  5.6); real contact point z 145 front-right is 4.3 mm outside every block
+  lonely1        hit    coarse   8.4 real-rim   2.8 (coarse optimistic by  5.5); real contact point z 146 front-right is 3.9 mm outside every block
+  lonely1        hit    coarse  14.6 real-rim   9.1 (coarse optimistic by  5.5); real contact point z 144 front-right is 4.5 mm outside every block
+  lonely1        hit    coarse   8.0 real-rim   2.5 (coarse optimistic by  5.5); real contact point z 146 front-right is 3.9 mm outside every block
+frames with real clearance < 5 mm whose nearest real shell point is > 1 mm outside every block: 291

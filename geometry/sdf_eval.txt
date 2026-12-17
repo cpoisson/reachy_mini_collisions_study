@@ -1,0 +1,8 @@
+SDF grid (174, 172, 106) at 1.0 mm: 6.3 MB int16, built in 41 s
+query points: 2233 hull vertices + 16677 edge samples
+worst measured clearance: dying1 H -1.3  dance2 H -1.2  dance3 H -1.2  side_peekaboo H -1.1  fear1 H 2.8  lonely1 H -0.8  curious1 n 10.0  amazed1 n 10.0  downcast1 n 5.4  welcoming2 n 6.6  relief1 n 7.0  waiting n -0.9  proud3 n 8.6
+correct 0/3/5: 11/12/12; sleep -0.6; separating margin None; best single [2.7937376594543455, 12]
+known-safe: sdk_sleep -0.6, waiting -0.9, mini-deep-sleep -1.0, toc-toc-toc -0.9
+library flagged: m0 8.6% m3 12.0% m5 14.6%
+SDF - GJK(174) where GJK < 10 mm: {'n': 7670, 'median': 0.09695836101189392, 'p99': 37.2329936202722, 'max_optimistic': 41.265754904523405, 'min': -0.0034912541657377005, 'frac_sdf_says_safe_gjk_unsafe_m3': 0.0005432568246638599}
+Mac cost 1696 / 2095 us (median/p99)

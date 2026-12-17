@@ -1,0 +1,21 @@
+/Users/charles/Projects/reachy_mini_collisions_study/geometry/fit.py:173: RuntimeWarning: invalid value encountered in matmul
+  zb = P @ X[2, :3] + X[2, 3]
+shell model: coarse 7 blocks (7 pieces)
+     0-5 mm below crest: mean|gap|   1.7  p95   4.5  too small max   3.1  too big max   8.3  holes 46.6%
+    5-10 mm below crest: mean|gap|   3.3  p95   9.2  too small max   3.7  too big max  10.4  holes 4.8%
+   10-15 mm below crest: mean|gap|   4.5  p95  10.5  too small max   3.8  too big max  11.5  holes 2.7%
+   15-25 mm below crest: mean|gap|   5.7  p95  12.1  too small max   3.5  too big max  13.7  holes 1.9%
+   25-40 mm below crest: mean|gap|   7.4  p95  14.5  too small max   3.4  too big max  16.3  holes 1.8%
+   40-85 mm below crest: mean|gap|  11.4  p95  19.2  too small max   3.5  too big max  20.1  holes 2.4%
+  sector right       crest z 114.4: crest too low max 16.6, wall (0-25 mm) too small max  3.4, too big max  5.1
+  sector front-right crest z 148.1: crest too low max 25.0, wall (0-25 mm) too small max  3.7, too big max  8.0
+  sector front       crest z 149.9: crest too low max  4.6, wall (0-25 mm) too small max  2.3, too big max 11.1
+  sector front-left  crest z 148.3: crest too low max  6.3, wall (0-25 mm) too small max  3.0, too big max 10.7
+  sector left        crest z 114.4: crest too low max 24.0, wall (0-25 mm) too small max  3.0, too big max  7.4
+  sector back-left   crest z 130.8: crest too low max 14.2, wall (0-25 mm) too small max  3.8, too big max  7.3
+  sector back        crest z 132.9: crest too low max  3.0, wall (0-25 mm) too small max  2.9, too big max 13.6
+  sector back-right  crest z 130.8: crest too low max  4.3, wall (0-25 mm) too small max  3.0, too big max 13.7
+  rim_inner_wall: mean_abs 4.45, p95_abs 10.95, too_small_max 3.82, too_big_max 13.67, hole_frac 0.12, see_through_frac 0.11
+  rim_crest: mean_abs 2.71, too_low_p50 2.22, too_low_p95 6.30, too_low_max 25.01, too_high_max 2.36, frac_az_too_low_over_1mm 0.83, seam_azimuths_deg 1.50
+  widest seam in rim band: 27.4 mm at {'depth_below_crest': 3.5, 'az_deg': 59.00000000000001, 'where': 'front-right', 'z': 135.82333384196062, 'r': 61.56718343290344}
+head model: coarse hull (1 pieces), lower 40 mm: rays 16569.00, mean_abs 1.73, too_big_max 12.93, too_big_p95 3.83, too_small_max 7.25, frac_too_big_over_2mm 0.09

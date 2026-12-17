@@ -1,0 +1,18 @@
+shell model: geometry/shell_rim_174 (174 pieces)
+     0-5 mm below crest: mean|gap|   0.1  p95   0.3  too small max   0.0  too big max   1.0  holes 0.0%
+    5-10 mm below crest: mean|gap|   0.2  p95   0.3  too small max   0.0  too big max   0.5  holes 0.0%
+   10-15 mm below crest: mean|gap|   0.2  p95   0.4  too small max   0.0  too big max   0.7  holes 0.0%
+   15-25 mm below crest: mean|gap|   0.2  p95   0.4  too small max   0.0  too big max   0.7  holes 0.0%
+   25-40 mm below crest: mean|gap|   0.2  p95   0.3  too small max   0.0  too big max   0.6  holes 0.0%
+   40-85 mm below crest: mean|gap|   0.2  p95   0.4  too small max   0.0  too big max   0.5  holes 0.0%
+  sector right       crest z 114.4: crest too low max  0.0, wall (0-25 mm) too small max  0.0, too big max  0.8
+  sector front-right crest z 148.1: crest too low max  0.0, wall (0-25 mm) too small max  0.0, too big max  0.5
+  sector front       crest z 149.9: crest too low max  0.0, wall (0-25 mm) too small max  0.0, too big max  0.4
+  sector front-left  crest z 148.3: crest too low max  0.0, wall (0-25 mm) too small max  0.0, too big max  0.7
+  sector left        crest z 114.4: crest too low max  0.0, wall (0-25 mm) too small max  0.0, too big max  1.0
+  sector back-left   crest z 130.8: crest too low max  0.0, wall (0-25 mm) too small max  0.0, too big max  0.7
+  sector back        crest z 132.9: crest too low max  0.0, wall (0-25 mm) too small max  0.0, too big max  0.3
+  sector back-right  crest z 130.8: crest too low max  0.0, wall (0-25 mm) too small max  0.0, too big max  0.7
+  rim_inner_wall: mean_abs 0.18, p95_abs 0.41, too_small_max 0.00, too_big_max 1.04, hole_frac 0.00, see_through_frac 0.00
+  rim_crest: mean_abs 0.08, too_low_p50 -0.04, too_low_p95 0.00, too_low_max 0.00, too_high_max 0.81, frac_az_too_low_over_1mm 0.00, seam_azimuths_deg 0.00
+  widest seam in rim band: 0.0 mm at None

@@ -1,0 +1,1 @@
+head model: geometry/head_lower (39 pieces), lower 40 mm: rays 16569.00, mean_abs 0.67, too_big_max 16.27, too_big_p95 1.31, too_small_max 0.00, frac_too_big_over_2mm 0.03
