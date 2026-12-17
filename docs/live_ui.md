@@ -24,16 +24,31 @@ pollen-coarse). Fixed settings: 1×, filter pollen-coarse 8 mm, **measured abort
 logged, never aborts), no "accept contact" gate. The library speed cap, the filtered-vs-original speed
 check (≤ 1.25×) and the planned-path checks of a filtered plan stay; STOP cancels and holds.
 
+**The head always ends at neutral**: after Original, after Filtered, between the two, after STOP (once
+the hold has settled, 0.5 s) and after any error. On this page every goto (entry, return) uses a
+non-decreasing rule instead of the 8 mm margin: the checked path may not go below min(start, end
+clearance) − 1 mm, so being near or against the shell never blocks it. A start in contact (< 0 mm) first
+backs off along the contact normal (4 mm, or enough to reach about +2 mm, at most 10 mm); a back-off that
+would not gain at least half its distance is skipped and the checked path is used as is. The return to
+neutral takes about 1.5–2 s. Telemetry still never triggers an abort here (logged only); a telemetry
+fault holds without moving.
+
+Network: one persistent HTTP session, warmed by the connection-check GET; control timeouts raised to
+300 ms on this page (a new connection to the robot took about 100 ms), cancel retried three times within
+about 1.8 s, 1 s allowed for the telemetry connection before the first sample (no write before it), then
+the 100 ms stale-telemetry watchdog as before. Timeouts name the request ("GET /api/daemon/status: no
+reply within 300 ms") and every error says which phase it happened in.
+
 To be quick:
 * every listed move is filtered and checked once at startup, in the background (native filter, about
   9 s for 25 moves × original/filtered on the Mac); the page does not wait for it and shows its progress;
 * no checker verdicts on this page (they stay on `--advanced`);
 * one connection check (`GET /api/daemon/status`) instead of the pre-flight GETs: motor mode is watched
   on every telemetry sample and REST moves are checked during the goto; no app check, so stop apps first;
-* checked entry (and return) goto with a 1 s floor and peak bounds of 30 mm/s and 45°/s (3× the
+* checked entry goto with a 1 s floor (return 1.5 s) and peak bounds of 30 mm/s and 45°/s (3× the
   advanced page): about 1 s from a start within 16 mm / 24°;
 * "Original then filtered" uses one connection: original, checked return to neutral, 1 s pause,
-  checked entry, filtered.
+  checked entry, filtered, checked return to neutral.
 
 Button press to motion on the fake daemon (cached plans; the robot adds Wi-Fi round trips, now 1 GET
 instead of about 10): first goto 0.75–1.1 s before, 0.60 s after (0.5 s is the telemetry-rate window

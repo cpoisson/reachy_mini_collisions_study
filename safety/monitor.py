@@ -99,7 +99,7 @@ async def cancel_and_hold(daemon, *, newer_than=None):
 
 
 class Monitor:
-    def __init__(self, daemon, clearance, threshold_mm, log):
+    def __init__(self, daemon, clearance, threshold_mm, log, *, first_sample_s=STALE_S):
         self.daemon, self.clearance = daemon, clearance
         self.threshold = number(threshold_mm, "clearance threshold")
         self.log = log
@@ -109,6 +109,7 @@ class Monitor:
         self.failed = asyncio.Event()
         self.rate = None
         self.loop = asyncio.get_running_loop()
+        self.first_sample_s = first_sample_s  # connection setup allowance before the first state; no writes yet
 
     async def __aenter__(self):
         self.task = asyncio.create_task(self._run())
@@ -136,7 +137,7 @@ class Monitor:
 
     async def _run(self):
         times = deque()
-        deadline = self.loop.time() + STALE_S
+        deadline = self.loop.time() + self.first_sample_s
         best_offset = math.inf
         states = self.daemon.states()
         try:

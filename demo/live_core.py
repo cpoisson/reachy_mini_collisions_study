@@ -28,7 +28,7 @@ from demo.trajectory import EXCLUDED_FROM_S0, Trajectory
 from safety import Daemon, Guard, Monitor, SafetyError
 from safety.daemon import TARGET_HZ
 from safety.geometry import NEUTRAL, Segment, Target, clearance_mm
-from safety.monitor import cancel_and_hold
+from safety.monitor import PathRejected, cancel_and_hold
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_URL = "http://reachy-mini.local:8000"  # pass --url http://<robot-ip>:8000 if mDNS is unreliable
@@ -62,6 +62,13 @@ SIMPLE_ENTRY_MIN_S = 1.0  # entry/return goto floor
 # start within 16 mm / 24 deg. The path is still checked; library moves themselves go far faster.
 SIMPLE_ENTRY_PEAK = dict(peak_m_s=0.03, peak_rad_s=math.radians(45))
 SIMPLE_PAUSE_S = 1.0  # pause at neutral between the original and the filtered move
+SIMPLE_NEUTRAL_MIN_S = 1.5  # end-of-run return to the idle posture
+SIMPLE_SETTLE_S = 0.5  # after a stop/error hold, before returning to neutral
+# Simple-page path rule: a goto may not go below min(start, end clearance) minus this (never blocked by
+# being near the shell); a start in contact (< 0 mm) backs off along the normal first.
+SIMPLE_PATH_TOL_MM = 1.0
+SIMPLE_NET_TIMEOUT_S = 0.3  # control-call timeout floor: a new connection to the robot can take ~100 ms
+SIMPLE_FIRST_SAMPLE_S = 1.0  # telemetry connection setup before the first state (no write before it)
 
 
 @dataclass
@@ -132,7 +139,10 @@ def describe(error):
         for e in error.exceptions:
             leaves.extend(describe(e).split(" | "))
         return " | ".join(dict.fromkeys(leaves))
-    return f"{type(error).__name__}: {error}"
+    text = str(error)
+    if not text and error.__cause__ is not None:
+        return describe(error.__cause__)
+    return f"{type(error).__name__}: {text or 'no details (timeout or closed connection)'}"
 
 
 def default_contact(geometry):
@@ -494,14 +504,106 @@ class Controller:
             line += f" (stopped: {run.reason})"
         return line
 
+    async def _simple_daemon(self):
+        """Persistent HTTP session for the simple page, warmed by the connection-check GET of each run."""
+        if getattr(self, "_daemon", None) is None or self._daemon.url_base != self.url:
+            if getattr(self, "_daemon", None) is not None:
+                await self._daemon.__aexit__(None, None, None)
+            self._daemon = Daemon(self.url, execute=True, min_timeout=SIMPLE_NET_TIMEOUT_S)
+            self._daemon.url_base = self.url
+            await self._daemon.__aenter__()
+        return self._daemon
+
+    async def _simple_back_off(self, guard, clearance, contact, kin):
+        here = guard.check().measured
+        c0 = clearance_mm(clearance, here)
+        distance = min(10.0, max(BACK_OFF_MM, 2.0 - c0))  # aim for about +2 mm
+        _, normal = contact(here.head, here.body_yaw)
+        target = back_off_target(here, normal, distance)
+        end = clearance_mm(clearance, target)
+        self._log("back_off_plan", start_mm=c0, end_mm=end, distance_mm=distance, normal_body=list(map(float, normal)))
+        if end < c0 + distance / 2:
+            raise SafetyError(f"back-off along the normal does not clear the shell ({c0:.1f} -> {end:.1f} mm)")
+        if not np.all(np.isfinite(kin.ik(target.head, target.body_yaw))):
+            raise SafetyError("back-off target is out of reach (no IK solution)")
+        guard.plan_threshold = c0 - SIMPLE_PATH_TOL_MM
+        await guard.checked_goto(target, min_duration=1.0)
+        self._log("backed_off", clearance_mm=clearance_mm(clearance, guard.check().measured))
+
+    async def _simple_reach(self, guard, clearance, contact, kin, target, label, min_duration):
+        """Checked goto with the non-decreasing rule; back off first if in contact or if the path is rejected."""
+        async def go():
+            c0 = clearance_mm(clearance, guard.check().measured)
+            guard.plan_threshold = min(c0, clearance_mm(clearance, target)) - SIMPLE_PATH_TOL_MM
+            self._log("goto", to=label, start_mm=c0, path_threshold_mm=guard.plan_threshold)
+            await guard.checked_goto(target, min_duration=min_duration, **SIMPLE_ENTRY_PEAK)
+
+        async def back_off():
+            try:
+                await self._simple_back_off(guard, clearance, contact, kin)
+                return True
+            except (SafetyError, ValueError) as e:  # refused before moving (or path rejected): best effort
+                if not isinstance(e, PathRejected) and "back-off" not in str(e):
+                    raise
+                self._log("back_off_skipped", error=describe(e))
+                return False
+
+        if clearance_mm(clearance, guard.check().measured) < 0:
+            await back_off()
+        try:
+            await go()
+        except PathRejected as e:
+            self._log("goto_rejected", to=label, error=describe(e))
+            if not await back_off():
+                raise
+            await go()
+
+    async def _simple_neutral(self, run, guard, clearance, contact, kin):
+        run.phase = "back to neutral"
+        await self._simple_reach(guard, clearance, contact, kin, NEUTRAL, "neutral", SIMPLE_NEUTRAL_MIN_S)
+        self._log("at_neutral", clearance_mm=clearance_mm(clearance, guard.check().measured))
+
+    async def _simple_recover(self, run, guard, clearance, contact, kin, error):
+        """After a stop or an error: cancel + hold, settle, then the checked return to neutral."""
+        run.aborted = True
+        run.reason = f"{describe(error)} (during {run.phase})"
+        run.phase = "holding"
+        try:
+            held = await guard._cancel_hold()
+            run.recovery = f"hold stored at {clearance_mm(clearance, held.measured):.1f} mm"
+        except Exception as e:
+            run.recovery = f"hold failed ({describe(e)}); run python stop_now.py --execute --url {self.url}"
+            self._log("abort", error=run.reason, recovery=run.recovery)
+            return
+        self._log("abort", error=run.reason, recovery=run.recovery)
+        if guard.monitor.fault is not None:
+            run.recovery += f"; no return to neutral without telemetry ({describe(guard.monitor.fault)})"
+            return
+        await asyncio.sleep(SIMPLE_SETTLE_S)
+        self.stop_event.clear()  # STOP again during the return stops it for good
+        try:
+            await self._simple_neutral(run, guard, clearance, contact, kin)
+            run.recovery += "; back at neutral"
+        except Exception as e:
+            try:
+                await guard._cancel_hold()
+            except Exception:
+                pass
+            run.recovery += f"; return to neutral failed ({describe(e)}), hold stored"
+        self._log("recovery", recovery=run.recovery)
+
     async def _simple(self, parts, first):
         self.stop_event = asyncio.Event()
         runs, run = [], None
         try:
+            from reachy_collision.kinematics import Kinematics
+
             clearance = self._clearance_for(SIMPLE["geometry"])
             plans = []
             for s in parts:
                 plans.append(await asyncio.to_thread(self.plan_for, s))
+            contact = await asyncio.to_thread(self.contact_factory, SIMPLE["geometry"])
+            kin = await asyncio.to_thread(Kinematics)
             run = self._open_part(parts[0], first)
             self._log("plan", min_planned_mm=min(plans[0].planned_mm), backend=plans[0].backend,
                       filter_s=plans[0].filter_s, modified=plans[0].modified, frames=plans[0].ticks, cached=True)
@@ -509,58 +611,51 @@ class Controller:
                 raise SafetyError("operator stop before motion")
             self.announce(announcement(parts[0]) if len(parts) == 1 else
                           f"{announcement(parts[0]).split(',')[0]}, original then filtered")
-            async with Daemon(self.url, execute=True) as daemon:
-                run.phase = "connecting"
-                status = await daemon.request("GET", "/api/daemon/status")  # the one connection check
-                self._log("connection", **status)
-                if status.get("state") != "running":
-                    raise SafetyError(f"daemon is {status.get('state')}")
-                monitor = Monitor(daemon, clearance, SIMPLE["abort_mm"], lambda e, **d: self._live_log(self.run)(e, **d))
-                monitor.threshold = -math.inf  # monitor and log only
-                async with monitor:
-                    self.monitor = monitor
-                    guard = Guard(daemon, monitor, self.stop_event, plan_threshold_mm=SIMPLE["margin_mm"])
-                    run.phase = "waiting for telemetry"
-                    await guard.ready()
-                    await guard.disable_offsets()
-                    for i, (s, plan) in enumerate(zip(parts, plans)):
-                        if i:
-                            run = self._open_part(s)
-                            self._log("plan", min_planned_mm=min(plan.planned_mm), backend=plan.backend,
-                                      filter_s=plan.filter_s, modified=plan.modified, frames=plan.ticks, cached=True)
-                        self._set_plan(run, s, plan)
-                        try:
-                            if i:
-                                run.phase = "back to neutral"
-                                here = clearance_mm(clearance, guard.check().measured)
-                                guard.plan_threshold = min(s.margin_mm, here - START_INSIDE_TOL_MM)
-                                await guard.checked_goto(NEUTRAL, min_duration=SIMPLE_ENTRY_MIN_S, **SIMPLE_ENTRY_PEAK)
-                                run.phase = "pause at neutral"
-                                await guard.wait(SIMPLE_PAUSE_S)
-                            run.phase = "entry"
-                            guard.plan_threshold = plan.entry_threshold_mm
-                            try:
-                                Segment(guard.check().measured, plan.traj.targets[0]).check(
-                                    clearance, plan.entry_threshold_mm)
-                            except ValueError as e:
-                                raise SafetyError(f"entry path rejected: {e}") from e
-                            await guard.checked_goto(plan.traj.targets[0], min_duration=SIMPLE_ENTRY_MIN_S,
-                                                     **SIMPLE_ENTRY_PEAK)
-                            run.phase = "playing"
-                            guard.plan_threshold = plan.plan_threshold_mm
-                            await stream(guard, plan.traj, s.speed, self._live_log(run))
-                            self._log("completed")
-                        except Exception as e:
-                            await self._abort(run, guard, e, s.margin_mm)
-                        runs.append(run)
-                        self._close_part(run)
-                        if run.aborted:
-                            break
+            daemon = await self._simple_daemon()
+            run.phase = "connecting"
+            status = await daemon.request("GET", "/api/daemon/status")  # warms the session; the one check
+            self._log("connection", **status)
+            if status.get("state") != "running":
+                raise SafetyError(f"daemon is {status.get('state')}")
+            monitor = Monitor(daemon, clearance, SIMPLE["abort_mm"], lambda e, **d: self._live_log(self.run)(e, **d),
+                              first_sample_s=SIMPLE_FIRST_SAMPLE_S)
+            monitor.threshold = -math.inf  # monitor and log only
+            async with monitor:
+                self.monitor = monitor
+                guard = Guard(daemon, monitor, self.stop_event, plan_threshold_mm=SIMPLE["margin_mm"])
+                run.phase = "waiting for telemetry"
+                await guard.ready()
+                await guard.disable_offsets()
+                for i, (s, plan) in enumerate(zip(parts, plans)):
+                    if i:
+                        run = self._open_part(s)
+                        self._log("plan", min_planned_mm=min(plan.planned_mm), backend=plan.backend,
+                                  filter_s=plan.filter_s, modified=plan.modified, frames=plan.ticks, cached=True)
+                    self._set_plan(run, s, plan)
+                    try:
+                        run.phase = "entry"
+                        await self._simple_reach(guard, clearance, contact, kin, plan.traj.targets[0], "first frame",
+                                                 SIMPLE_ENTRY_MIN_S)
+                        run.phase = "playing"
+                        guard.plan_threshold = plan.plan_threshold_mm
+                        await stream(guard, plan.traj, s.speed, self._live_log(run))
+                        self._log("completed")
+                        await self._simple_neutral(run, guard, clearance, contact, kin)
+                        if i + 1 < len(parts):
+                            run.phase = "pause at neutral"
+                            await guard.wait(SIMPLE_PAUSE_S)
+                    except Exception as e:
+                        await self._simple_recover(run, guard, clearance, contact, kin, e)
+                    runs.append(run)
+                    self._close_part(run)
+                    if run.aborted:
+                        break
         except Exception as e:
             if run is None:  # refused before a log was opened
                 run = self._open_part(parts[0], first)
             if not run.done:
-                run.aborted, run.reason = True, describe(e)
+                run.aborted = True
+                run.reason = f"{describe(e)} (during {run.phase})"
                 self._log("error", error=run.reason)
                 runs.append(run)
                 self._close_part(run)
@@ -597,7 +692,7 @@ class Controller:
             return f"STOP FAILED ({describe(e)}); use python stop_now.py --execute --url {self.url}"
 
     async def _hold(self):
-        async with Daemon(self.url, execute=True) as daemon:
+        async with Daemon(self.url, execute=True, min_timeout=SIMPLE_NET_TIMEOUT_S) as daemon:
             await cancel_and_hold(daemon)
 
     def wait(self, timeout=None):

@@ -24,13 +24,19 @@ class ProtocolError(RuntimeError):
 
 
 class Daemon:
-    def __init__(self, base_url, *, execute=False):
+    def __init__(self, base_url, *, execute=False, min_timeout=0.0):
+        """``min_timeout`` raises every request/cancel timeout to at least that many seconds (for links where a
+        new connection costs ~100 ms); the default keeps the strict A7 timeouts."""
         url = urlsplit(base_url)
         if url.scheme not in ("http", "https") or not url.hostname or url.path not in ("", "/") or any(
                 (url.query, url.fragment, url.username, url.password)):
             raise ValueError("--url must be an HTTP(S) daemon origin")
         self.base = base_url.rstrip("/")
         self.execute = execute
+        self.min_timeout = float(min_timeout)
+
+    def _t(self, seconds):
+        return max(seconds, self.min_timeout)
 
     async def __aenter__(self):
         self.session = aiohttp.ClientSession(trust_env=False)
@@ -42,17 +48,21 @@ class Daemon:
     async def request(self, method, path, body=None, *, timeout=0.25):
         if method != "GET" and not self.execute:
             raise ProtocolError("writes require --execute")
-        async with asyncio.timeout(timeout):
-            async with self.session.request(method, self.base + path, json=body, allow_redirects=False) as response:
-                if not 200 <= response.status < 300:
-                    response.raise_for_status()
-                    raise ProtocolError(f"{method} {path}: unexpected HTTP {response.status}")
-                return await response.json()
+        timeout = self._t(timeout)
+        try:
+            async with asyncio.timeout(timeout):
+                async with self.session.request(method, self.base + path, json=body, allow_redirects=False) as response:
+                    if not 200 <= response.status < 300:
+                        response.raise_for_status()
+                        raise ProtocolError(f"{method} {path}: unexpected HTTP {response.status}")
+                    return await response.json()
+        except TimeoutError as e:
+            raise TimeoutError(f"{method} {path.split('?')[0]}: no reply within {timeout * 1e3:.0f} ms") from e
 
     async def states(self):
         """Use WS; only an explicit 'route absent' handshake allows HTTP polling."""
         try:
-            async with asyncio.timeout(STALE_S):
+            async with asyncio.timeout(self._t(STALE_S)):
                 ws = await self.session.ws_connect(self.base + STREAM, max_msg_size=65536,
                                                    timeout=aiohttp.ClientWSTimeout(ws_close=0.1))
         except aiohttp.WSServerHandshakeError as e:
@@ -117,7 +127,7 @@ class Daemon:
         errors = []
         for attempt in range(CANCEL_ATTEMPTS):
             try:
-                async with asyncio.timeout(CANCEL_ATTEMPT_S):
+                async with asyncio.timeout(max(CANCEL_ATTEMPT_S, 2 * self.min_timeout)):
                     await self._cancel_once()
             except Exception as e:
                 errors.append(e)
@@ -130,7 +140,7 @@ class Daemon:
     async def _cancel_once(self):
         errors = []
         try:
-            async with asyncio.timeout(0.100):
+            async with asyncio.timeout(self._t(0.100)):
                 moves = await self.running()
                 for move_id in moves:
                     try:
@@ -142,7 +152,7 @@ class Daemon:
         except Exception as e:
             errors.append(e)
         try:
-            async with asyncio.timeout(0.055):
+            async with asyncio.timeout(self._t(0.055)):
                 async with await self.session.ws_connect(self.base + "/ws/sdk",
                         timeout=aiohttp.ClientWSTimeout(ws_close=0.02)) as ws:
                     await ws.send_json({"type": "stop_move"})

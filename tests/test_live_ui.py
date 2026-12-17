@@ -301,7 +301,14 @@ class PoseFake(FakeDaemon):
             self.moves.remove(uid)
             self.active_goto = None
 
+    slow_first = 0.0
+
     async def dispatch(self, request):
+        # A new connection to the robot costs ~100 ms: delay the first status GET, then the telemetry handshake.
+        if self.slow_first and request.path in ("/api/daemon/status", "/api/state/ws/full"):
+            delay = self.slow_first
+            self.slow_first = 0.15 if request.path == "/api/daemon/status" else 0.0
+            await asyncio.sleep(delay)
         if request.path != "/api/move/goto":
             return await super().dispatch(request)
         from uuid import uuid4
@@ -343,9 +350,12 @@ class SimplePageTests(LiveBase):
         self.assertEqual((off[0]["speed"], off[0]["margin_mm"], off[0]["monitor_only"]), (1.0, 8.0, True))
         self.assertTrue(any(e["event"] == "state" for e in off) and any(e["event"] == "state" for e in on))
         self.assertTrue(all(e["completed"] for e in (off[-1], on[-1])), (off[-1]["reason"], on[-1]["reason"]))
-        # entry, return to neutral, entry: short checked gotos (1 s floor)
-        self.assertEqual(len(self.fake.goto_durations), 3)
-        self.assertEqual(self.fake.goto_durations[1], 1.0)
+        # entry, neutral, entry, neutral: short checked gotos; the head always ends at neutral
+        self.assertEqual(len(self.fake.goto_durations), 4)
+        self.assertEqual(self.fake.goto_durations[0], 1.0)
+        self.assertEqual(self.fake.goto_durations[1], 1.5)
+        np.testing.assert_allclose(self.fake.head, np.eye(4), atol=1e-9)
+        self.assertIn("at_neutral", [e["event"] for e in on])
         line = self.c.simple_result
         self.assertRegex(line, r"^original: min clearance [\d.]+ mm, 0 % .* · filtered: min clearance [\d.]+ mm, "
                                r"\d+ % of ticks modified by the filter$")
@@ -376,7 +386,48 @@ class SimplePageTests(LiveBase):
         self.assertIn("stopped: SafetyError: operator stop", self.c.simple_result)
         self.assertNotIn("filtered:", self.c.simple_result)  # the second part never starts
         self.assertIn(("WS", "/ws/sdk", {"type": "stop_move"}), self.fake.events)
-        self.assertEqual(len(self.fake.goto_durations), 1)
+        self.assertEqual(len(self.fake.goto_durations), 2)  # entry, then neutral after the settled hold
+        self.assertIn("back at neutral", self.c.last_play.recovery)
+        np.testing.assert_allclose(self.fake.head, np.eye(4), atol=1e-9)
+
+    def test_start_in_contact_backs_off_then_plays_and_returns(self):
+        # Contact at the resting pose: -0.5 mm, rising 1 mm per mm along +y (the contact normal).
+        self.clearance = lambda pose, by: -0.5 + 1000 * pose[1, 3]
+        self.c.contact_factory = lambda g: (lambda pose, by: (self.clearance(pose, by), np.array([0.0, 1.0, 0.0])))
+        self.simple("dying1", "original")
+        ev = [json.loads(x) for x in self.logs()[-1].read_text().splitlines()]
+        names = [e["event"] for e in ev]
+        self.assertTrue(ev[-1]["completed"], ev[-1]["reason"])
+        self.assertLess(names.index("back_off_plan"), names.index("tick"))
+        self.assertEqual(names.count("backed_off"), 2)  # before the entry and before the return to neutral
+        np.testing.assert_allclose(self.fake.head, np.eye(4), atol=1e-9)
+
+    def test_useless_back_off_is_skipped_and_the_checked_path_still_used(self):
+        self.clearance = lambda pose, by: -0.5 + 1000 * pose[1, 3]
+        self.c.contact_factory = lambda g: (lambda pose, by: (self.clearance(pose, by), np.array([0.0, -1.0, 0.0])))
+        self.simple("yes1", "original")
+        names = [json.loads(x)["event"] for x in self.logs()[-1].read_text().splitlines()]
+        self.assertNotIn("stopped", self.c.simple_result)
+        self.assertIn("back_off_skipped", names)
+        self.assertNotIn("backed_off", names)
+        np.testing.assert_allclose(self.fake.head, np.eye(4), atol=1e-9)
+
+    def test_entry_near_the_shell_is_not_blocked_by_the_margin(self):
+        self.clearance = lambda *_: 3.0  # below the 8 mm margin everywhere, but not decreasing
+        self.simple("yes1", "original")
+        self.assertNotIn("stopped", self.c.simple_result)
+        self.assertEqual(len(self.fake.goto_durations), 2)
+
+    def test_slow_first_request_and_telemetry_handshake(self):
+        self.fake.slow_first = 0.2  # > the strict 50-250 ms timeouts, < the page's 300 ms
+        self.simple("yes1", "original")
+        self.assertNotIn("stopped", self.c.simple_result)
+        self.assertEqual(len(self.fake.goto_durations), 2)
+
+    def test_timeout_message_names_the_request(self):
+        self.fake.slow_first = 0.5
+        self.simple("yes1", "original")
+        self.assertIn("GET /api/daemon/status: no reply within 300 ms", self.c.simple_result)
 
     def test_page_builds(self):
         from demo.live_ui import build_simple, simple_status
