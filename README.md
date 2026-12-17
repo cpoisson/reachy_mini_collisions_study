@@ -59,6 +59,26 @@ Clearance is the minimum over present (measured) poses in the rotating body fram
 
 With a 5 mm margin the mesh model catches all 6 hits and passes 6 of the 7 no-hits. The 6D mesh table gives the same verdicts. The remaining error is `waiting` (z −46 mm, pitch +31°, x −23 mm). That is the low, back region around the sleep pose, where the robot physically rests: the mesh model reads −5.9 mm at the SDK sleep pose. So the coarse meshes are about 5 mm conservative there. In the head-up + roll region (fear1) they are at least 3.5 mm optimistic. One global margin cannot be both tight and correct everywhere. This is what the hand-guided calibration below is for. Per-frame details, including the worst frame, the max-|roll| frame and the min-z frame, are in `results/real_eval_m{3,5}.txt`.
 
+**On commanded targets.** The table above uses measured poses. The same runs also logged the commanded head pose, but not the commanded body yaw (`target_body_yaw` is null in every frame). An earlier version of `real_eval.py` silently used the measured body yaw instead. It now takes the body yaw from `target_head_joints[0]`, which is the first output of the daemon's IK (the `yaw_body` joint, after automatic body yaw). We checked that index: running the IK on the logged target pose with that yaw reproduces the logged Stewart joints (median error per run at most 0.9°), better than with the measured yaw (up to 1.3°) or a zero yaw (up to 8.5° on the runs that turn the body). The remaining error comes from the pose and the joints being logged at slightly different instants. Frames without it would be marked missing and left out; none of the 13 runs has one.
+
+| move | observed | target [mm] | measured [mm] |
+|---|---|---:|---:|
+| dying1 | **HEAVY hit** | −37.9 | −6.8 |
+| dance2 | **hit** | −4.8 | −1.7 |
+| lonely1 | **hit** | −3.6 | 0.7 |
+| dance3 | **hit** | −3.3 | −1.1 |
+| side_peekaboo | **slight hit** | −2.2 | −0.2 |
+| fear1 | **hit** | 7.9 | 3.5 |
+| waiting | no hit | −4.7 | −4.8 |
+| downcast1 | no hit | 7.9 | 7.5 |
+| relief1 | no hit | 8.7 | 7.4 |
+| welcoming2 | no hit | 10.0 | 9.9 |
+| proud3 | no hit | 10.5 | 8.0 |
+| curious1 | no hit | 11.7 | 12.7 |
+| amazed1 | no hit | 15.5 | 15.8 |
+
+The correction moves target clearances by at most 0.5 mm (curious1, which turns its body by up to 61°). It does not create a separation: fear1 (a hit) and downcast1 (a no-hit) both read 7.9 mm on their targets, and relief1 8.7 mm. No single margin on targets catches fear1 without also flagging downcast1. On targets, the hits other than fear1 already penetrate the coarse meshes. fear1 is caught on measured poses only, where it overshoots its target by about 4 mm of clearance. Details are in `results/real_eval_m{3,5}.txt`.
+
 **What drives contact.** The labels show combined tilt, not roll alone or z alone. lonely1 hits at roll 23° + pitch 23°. amazed1 (roll 29.5°, pitch 5°) and waiting (pitch 31°, roll 1°) do not. Relative yaw is not the driver: curious1 reaches 50° relative yaw without contact.
 
 `tilt_cone.py` tests a pure tilt cone θ_max(tilt direction, z) taken from the mesh model at x = y = yaw = 0. It gets only 8/13. It wrongly flags downcast1 and waiting, whose head is shifted back (x −17 / −23 mm), which buys room when pitching down. It misses dance2, dance3 and fear1, which carry lateral or forward offsets. The boundary is cone-like in (roll, pitch, z), but x/y shift it by several degrees. A tilt-cone formula would need at least an x term, and its constants should come from measured contacts.

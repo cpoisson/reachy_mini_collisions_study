@@ -9,7 +9,7 @@ All findings in this repo come from **one robot with one shell**. They do not im
 - The daemon (1.15.1, AnalyticalKinematics) clamps only yaw (relative head–body 65°, body 160°). It has no roll/pitch/z envelope and no speed limit. Face tracking and wobble offsets are added daemon-side, after the app's `set_target` and before IK.
 - 13 moves were labelled on the robot: 6 hits, 7 no-hits. Contact was lateral, against the shell rim. Combined roll+pitch tilt, shifted by x/y, explains it; yaw alone did not explain these contacts.
 - Best candidate so far is the GJK distance between the full head convex hull and the 7 convex shell pieces. On measured poses at a 5 mm margin it gets 12/13 labels and 0.05 % false-unsafe frames against the mesh reference (δ = 0.04 mm). It runs in ~16 µs on a Mac; it has not been measured on the robot.
-- Target-side numbers are **not yet verified.** The recordings did not capture `target_body_yaw`, and `real_eval.py` substitutes the measured yaw. So the apparent separation on commanded targets (fear1 7.8 mm, a hit, versus downcast1 7.9 mm, a no-hit) is unconfirmed. Target body yaw can be reconstructed from `target_head_joints[0]`.
+- Target-side numbers are now checked (A1). The recordings did not capture `target_body_yaw`, and `real_eval.py` used to substitute the measured yaw. It now reconstructs the commanded body yaw from `target_head_joints[0]`. On commanded targets fear1 (a hit) and downcast1 (a no-hit) both read 7.9 mm, and relief1 (a no-hit) 8.7 mm: there is no separation on targets, so fear1 is only caught on measured poses.
 - The meshes read negative clearance at rest: −5.9 mm at the SDK sleep pose, −4.8 mm on `waiting`, which is a no-hit. 99 % of `waiting`'s measured frames are below 5 mm.
 
 ## Goals
