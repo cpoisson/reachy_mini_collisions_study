@@ -117,6 +117,25 @@ All findings in this repo come from **one robot with one shell**. They do not im
 
 **Critical path:** A1 → A7 → S1 → B1a → S2 → B → A3b → (S3 ∥ E1) → S4 → E3. **The four robot sessions set the pace.** In parallel: A5, A3 and B2a right after A1; C1/C2, D1/D2 and A3b after B.
 
+## Where safeshell sits (architecture for D1, E1 and E3)
+
+```
+ inputs                                   daemon (Pollen)                     IK (Pollen)        motors (Pollen)
+ ------                                   ---------------                     -----------        ---------------
+ Python app (SDK)  --(a)-->  ---+
+ remote SDK, JS/WebRTC apps,    +---->  target pose + face tracking  --(b)-->  AnalyticalKin. --(c)-->  motor controller
+ dashboard, mobile app, REST,   |       + speech wobble = final pose           (yaw limits)            (joint limits)
+ recorded moves  ---------------+                                                               ^           ^
+ joint-space commands (set_head_joints, goto_joint_positions): IK skipped --------------------- +           |
+ raw motor packets (/api/move/ws/raw/write) ----------------------------------------------------------------+
+```
+
+- **(a) In the app, today:** the `reachy-mini-safeshell` package (D1a). `protect()` precomputes the library moves and `SafePoseFilter` covers live targets. It does not see face tracking, speech wobble or any other input, and it protects only the app that uses it.
+- **(b) In the daemon, the proposal to Pollen (E1, E3):** between the daemon offsets and IK, the full filter (v2) runs on the final pose, so it covers every pose input, tracking and wobble included. Modes off, log and enforce, with a geometry profile.
+- **(c) A last gate between IK and the motors:** a cheap check on the joint targets (FK clearance, the Stewart rods, a joint margin before the horn stops, see A1c). It covers the joint-space commands, holds the last safe command when the check fails, and could live in Pollen's Rust motor controller.
+
+Lite and Wireless run the same daemon code, so (b) and (c) serve both; on Lite the daemon, and so the check, runs on the host computer. Raw motor packets skip all three. Inputs verified against the reachy_mini 1.15.1 code (`io/protocol.py`, `daemon/app/routers/move.py`, `media.py`, `sdk_ws.py`, `daemon/backend/abstract.py`) and the robot daemon's OpenAPI (WebSocket routes are not listed there).
+
 ## Risks
 
 - Mesh fidelity and unit-to-unit variation: per-region calibration, validation split by region and session, and re-calibration on other units.

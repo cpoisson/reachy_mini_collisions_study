@@ -601,6 +601,36 @@ INIT["Strategy: improved cone"] = (el) => {
   onSlideVisible(el, () => view.resize());
 };
 
+INIT["Where safeshell sits"] = (el) => {
+  const s = svg("svg", { width: 1192, height: 250 }, $("#ss-diagram", el));
+  const defs = svg("defs", {}, s);
+  const mk = svg("marker", { id: "arr3", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto" }, defs);
+  svg("path", { d: "M0,0L10,5L0,10z", fill: "#8a8a8a" }, mk);
+  const box = (x, y, w, h, t, lines, col, dash) => {
+    svg("rect", { x, y, width: w, height: h, rx: 12, fill: "#000", stroke: col || "#4a4a4a", "stroke-width": 1.4, "stroke-dasharray": dash || "" }, s);
+    svg("text", { x: x + 12, y: y + 22, "font-size": 14, "font-weight": 800, fill: "#fff", "font-family": "Archivo" }, s).textContent = t;
+    lines.forEach((l, i) => (svg("text", { x: x + 12, y: y + 41 + i * 15, "font-size": 11.5, fill: "#c9c9c9" }, s).textContent = l));
+  };
+  const arrow = (x1, y1, x2, y2) => svg("path", { d: `M${x1},${y1}L${x2},${y2}`, stroke: "#8a8a8a", "stroke-width": 1.6, fill: "none", "marker-end": "url(#arr3)" }, s);
+  // inputs
+  box(10, 6, 290, 48, "Python app (SDK)", ["your app: set_target, goto_target"], SAGE);
+  box(10, 62, 290, 64, "Other inputs", ["remote SDK, JS/WebRTC apps, dashboard,", "mobile app, REST, recorded moves"]);
+  box(10, 134, 290, 48, "Joint-space commands", ["set_head_joints, goto_joint_positions"], null, "4 3");
+  box(10, 190, 290, 48, "Raw motor packets", ["/api/move/ws/raw/write"], null, "2 4");
+  box(370, 40, 270, 120, "Daemon", ["poses from every input", "+ face tracking", "+ speech wobble", "= final pose"]);
+  box(720, 40, 190, 120, "IK", ["AnalyticalKinematics", "(Rust)", "yaw limits only"], AMBER);
+  box(990, 40, 190, 120, "Motors", ["motor controller (Rust)", "joint limits"]);
+  arrow(300, 30, 368, 80); arrow(300, 94, 368, 100); arrow(640, 100, 718, 100); arrow(910, 100, 988, 100);
+  svg("path", { d: "M300,158 C650,190 900,190 928,112", stroke: "#8a8a8a", "stroke-width": 1.4, fill: "none", "stroke-dasharray": "4 3", "marker-end": "url(#arr3)" }, s);
+  svg("text", { x: 600, y: 196, "font-size": 11, fill: "#8a8a8a" }, s).textContent = "joint targets: IK skipped, enter before (c)";
+  svg("path", { d: "M300,214 C800,236 1060,236 1084,166", stroke: "#5a5a5a", "stroke-width": 1.2, fill: "none", "stroke-dasharray": "2 4", "marker-end": "url(#arr3)" }, s);
+  svg("text", { x: 820, y: 238, "font-size": 11, fill: "#6a6a6a" }, s).textContent = "straight to the motor bus";
+  const pin = (x, y, l, col) => { svg("circle", { cx: x, cy: y, r: 13, fill: col }, s); svg("text", { x, y: y + 5, "text-anchor": "middle", "font-size": 13, "font-weight": 800, fill: "#000" }, s).textContent = l; };
+  pin(286, 24, "a", SAGE);
+  pin(679, 100, "b", SAGE);
+  pin(950, 100, "c", AMBER);
+};
+
 // ------------------------------------------------------------------ plane
 // ------------------------------------------------------------------ primitives
 // ------------------------------------------------------------------ 6D table, explained on a 2D slice

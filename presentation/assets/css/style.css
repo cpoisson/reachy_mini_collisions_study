@@ -130,3 +130,5 @@ ol.options li::marker { color: var(--sage); font-family: var(--mono); }
 #summary-table tr.dir td { font-size: 0.72em; color: #8a8f94; padding-top: 0; }
 .tag.pollen { color: #9fc3e8; border-color: #2c4560; vertical-align: 2px; }
 ul.attr li { margin-bottom: 5px; }
+.three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+table.inputs td { padding: 3px 6px; }

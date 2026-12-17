@@ -137,22 +137,33 @@
 </section>
 
 <section class="slide" data-title="Current state">
-  <h2><span class="kicker">current state</span>What protects the shell today, step by step</h2>
-  <div class="chain">
-    <div class="step card"><div class="st-h">1 · App</div><p class="mono small">set_target(head, body_yaw)</p><p class="small">The conversation app sends targets at 100 Hz.</p><div class="lim">Limit today: none.</div><div class="miss">Any pose an app or a recorded move asks for goes through.</div></div>
-    <div class="arrow">→</div>
-    <div class="step card"><div class="st-h">2 · Daemon <span class="tag pollen">Pollen</span></div><p class="mono small">_update, about 48.8 Hz</p><p class="small">Adds face tracking and speech wobble on top of the target.</p><div class="lim">Limit today: none, and no speed limit.</div><div class="miss">Tracking and wobble can push a safe target into the shell.</div></div>
-    <div class="arrow">→</div>
-    <div class="step card" style="border-color:var(--amber)"><div class="st-h">3 · IK <span class="tag pollen">Pollen</span></div><p class="mono small">AnalyticalKinematics (Rust)</p><p class="small">Turns the pose into joint targets.</p><div class="lim">Limit today: yaw only, 65° relative to the body and 160° for the body.</div><div class="miss">When IK fails, the previous joints are held, not clamped. Roll, pitch and position are not checked.</div></div>
-    <div class="arrow">→</div>
-    <div class="step card"><div class="st-h">4 · Motors <span class="tag pollen">Pollen</span></div><p class="mono small">joint limits</p><p class="small">Poses outside the URDF limits are not rejected; the motor limits clip them.</p><div class="lim">Limit today: each joint's range.</div><div class="miss">Joint ranges know nothing about where the shell is.</div></div>
+  <h2><span class="kicker">current state</span>What protects the shell today: every input, and the one limit</h2>
+  <div class="row" style="gap:16px">
+    <div class="col" style="width:720px;flex:none">
+      <table class="inputs" style="font-size:11.5px">
+        <tr><th>input</th><th>how it reaches the daemon</th><th>what it sends</th><th>app-side filter</th></tr>
+        <tr><td>Python app through the SDK, on the robot (Wireless) or on the host (Lite)</td><td class="mono">/ws/sdk</td><td>poses (set_target, goto_target)</td><td><span class="tag ok">sees</span> <span class="tiny">its own moves only</span></td></tr>
+        <tr><td>The SDK from another computer</td><td class="mono">/ws/sdk</td><td>poses</td><td><span class="tag bad">blind</span></td></tr>
+        <tr><td>JS apps over WebRTC (Hugging Face Spaces)</td><td>data channel</td><td>poses, uploaded moves</td><td><span class="tag bad">blind</span></td></tr>
+        <tr><td>Dashboard, Reachy Mini Control, the mobile app</td><td>REST, data channel</td><td>poses, recorded moves</td><td><span class="tag bad">blind</span></td></tr>
+        <tr><td>REST: <span class="mono">/api/move/goto</span>, <span class="mono">set_target</span>, <span class="mono">play/recorded-move-dataset/{dataset}/{move}</span>, <span class="mono">play/wake_up</span>, <span class="mono">play/goto_sleep</span> (and <span class="mono">/api/move/ws/set_target</span>)</td><td>HTTP, WebSocket</td><td>poses</td><td><span class="tag bad">blind</span></td></tr>
+        <tr><td>Joint-space commands: <span class="mono">set_head_joints</span> (WebSocket, data channel), the daemon's <span class="mono">set_target_head_joint_positions</span> and <span class="mono">goto_joint_positions</span></td><td>WebSocket, data channel</td><td>joint angles, <b>IK is skipped</b></td><td><span class="tag bad">blind</span></td></tr>
+        <tr><td>Raw motor packets: <span class="mono">/api/move/ws/raw/write</span></td><td>WebSocket</td><td>serial packets, daemon loop and IK skipped</td><td><span class="tag bad">blind</span></td></tr>
+        <tr><td>Added by the daemon afterwards: face tracking and speech wobble (<span class="mono">/api/media/tracking</span>, <span class="mono">/api/media/wobbling</span>, <span class="mono">set_speech_offsets</span>)</td><td>inside the daemon</td><td>offsets on the final pose</td><td><span class="tag bad">blind</span></td></tr>
+      </table>
+      <p class="tiny" style="margin-top:4px">An app-side filter only sees the targets its own app sends, before the daemon adds tracking and wobble.</p>
+    </div>
+    <div class="col grow" style="gap:6px">
+      <div class="card"><div class="st-h">Daemon <span class="tag pollen">Pollen</span></div><p class="small" style="margin:0"><span class="mono">_update</span>, about 48.8 Hz. Adds face tracking and speech wobble to the target. No collision check, no speed limit.</p></div>
+      <div class="arrow" style="text-align:center;color:var(--dim)">↓</div>
+      <div class="card" style="border-color:var(--amber)"><div class="st-h">IK <span class="tag pollen">Pollen</span></div><p class="small" style="margin:0">AnalyticalKinematics (Rust). The only limit today: yaw, 65° relative to the body and 160° for the body. An unreachable pose is held, not clamped.</p></div>
+      <div class="arrow" style="text-align:center;color:var(--dim)">↓</div>
+      <div class="card"><div class="st-h">Motors <span class="tag pollen">Pollen</span></div><p class="small" style="margin:0">Joint limits clip what is out of range. They know nothing about the shell.</p></div>
+      <div class="card" style="border-style:dashed"><div class="st-h" style="font-size:14px">Placo engine, optional <span class="tag pollen">Pollen</span></div><p class="small" style="margin:0"><span class="mono">--check-collision</span> on simplified shapes; off by default, 3.64 ms per tick on the robot (18 % of a tick), wrong on 3 of the 13 runs.</p></div>
+      <p style="margin:6px 0 0;font-size:16px;color:var(--ink)">Nothing today checks roll, pitch or position against the shell.</p>
+    </div>
   </div>
-  <div class="card" style="margin-top:14px;border-style:dashed">
-    <div class="st-h">Optional: the Placo engine <span class="tag pollen">Pollen</span></div>
-    <p class="small" style="margin:4px 0 0">Started with <span class="mono">--kinematics-engine Placo --check-collision</span>, it adds a self-collision constraint on simplified shapes (a cylinder for the head, two discs and two boxes for the shell). It is off by default. On the robot it costs 3.64 ms per tick, 18 % of the 20 ms tick, and 6.30 ms with compute_collision. Its shapes are wrong on 3 of the 13 runs.</p>
-  </div>
-  <p style="margin-top:16px;font-size:17px;color:var(--ink)">Nothing today checks roll, pitch or position against the shell.</p>
-  <div class="src">README.md, docs/review_integration_options.md (point 3), docs/future_work.md, docs/plan.md v3, results/bench_robot.json, results/real_eval_m5.txt.</div>
+  <div class="src">reachy_mini 1.15.1 code: io/protocol.py (commands), daemon/app/routers/move.py, media.py, sdk_ws.py, daemon/backend/abstract.py (set_head_joints, set_speech_offsets, goto_joint_positions), daemon/app/main.py (desktop and mobile apps); the robot daemon's OpenAPI (GET /openapi.json). WebSocket routes are not listed in OpenAPI. results/bench_robot.json, results/real_eval_m5.txt.</div>
 </section>
 
 <section class="slide" data-title="Pollen and this study">
@@ -568,6 +579,19 @@
   </div>
   <div class="src">docs/review_integration_options.md (points 1, 5 and 7), results/gestures.txt, docs/plan.md v3 (enforcement semantics, D1, E1).</div>
 </section>
+
+<section class="slide" data-title="Where safeshell sits">
+  <h2><span class="kicker">where it should go</span>Where safeshell sits: in the app, in the daemon, and a last gate before the motors</h2>
+  <div id="ss-diagram" style="height:250px"></div>
+  <div class="three" style="margin-top:6px;gap:12px">
+    <div class="card"><h3>(a) In the app, today</h3><p class="small">The <span class="mono">reachy-mini-safeshell</span> package (D1a, in progress). <span class="mono">protect()</span> precomputes the library moves; <span class="mono">SafePoseFilter</span> covers live targets.</p><p class="small">It does not see face tracking, speech wobble or any other input. It protects one app.</p></div>
+    <div class="card" style="border-color:var(--sage)"><h3>(b) In the daemon, the proposal to Pollen</h3><p class="small">Between the daemon offsets and IK: the full filter (v2) on the final pose, so it covers every pose input, tracking and wobble included. Modes off, log and enforce, with a geometry profile (E1, E3).</p></div>
+    <div class="card"><h3>(c) A last gate between IK and the motors</h3><p class="small">A cheap check on the joint targets: FK clearance, the Stewart rods, a joint margin before the horn stops. It covers the joint-space commands, holds the last safe command when the check fails, and could live in Pollen's Rust motor controller.</p></div>
+  </div>
+  <p class="small" style="margin-top:8px">Lite and Wireless run the same daemon code, so (b) and (c) serve both. On Lite the daemon, and so the check, runs on the host computer. Raw motor packets (<span class="mono">/api/move/ws/raw/write</span>) skip all three.</p>
+  <div class="src">docs/plan.md (D1a, E1, E3, A1c), docs/filter_v2.md, docs/stewart_rods.md; reachy_mini 1.15.1 code and the daemon's OpenAPI (daemon status reports wireless_version and desktop_app_daemon from the same daemon).</div>
+</section>
+
 
 <!-- ================================================================ plan -->
 <section class="slide" data-title="Plan: goals">

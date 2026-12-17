@@ -1,6 +1,6 @@
 # Presentation: Reachy Mini head/shell collisions
 
-HTML slides (30) with interactive three.js scenes: the problem, the head axes and the collision model, what protects the shell today, four strategies in detail plus the ones ruled out and how we pick one, margins, what the filter does, a library-wide expressiveness pass, the animation checker, and the plan (docs/plan.md v3).
+HTML slides (31) with interactive three.js scenes: the problem, the head axes and the collision model, what protects the shell today, four strategies in detail plus the ones ruled out and how we pick one, margins, what the filter does, a library-wide expressiveness pass, the animation checker, and the plan (docs/plan.md v3).
 
 ## Run
 
