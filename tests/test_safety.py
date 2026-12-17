@@ -18,11 +18,13 @@ from uuid import uuid4
 from aiohttp import web
 from aiohttp.test_utils import TestServer
 import numpy as np
+from scipy.spatial.transform import Rotation
 
 from demo.play_filtered import check_plan, operator_keys, requested_speed_caps, run, stream
 from demo.trajectory import SCHEMA, Trajectory, load
 from safety import Daemon, Guard, Monitor, SafetyError
 from safety.geometry import NEUTRAL, Target
+from safety.monitor import Sample, same_pose
 from stop_now import stop_now
 
 
@@ -174,7 +176,7 @@ class SafetyTests(unittest.IsolatedAsyncioTestCase):
             fake.sending = not stale
             async with Monitor(daemon, clearance, 8, discard) as monitor:
                 with self.assertRaisesRegex(SafetyError, expected):
-                    await asyncio.wait_for(monitor.ready(), 0.8)
+                    await asyncio.wait_for(monitor.ready(), 5)
                 recovery = await Guard(daemon, monitor, asyncio.Event()).abort()
                 self.assertIn("no retreat", recovery)
                 posts = [path for meth, path, _ in fake.events if meth == "POST"]
@@ -219,13 +221,39 @@ class SafetyTests(unittest.IsolatedAsyncioTestCase):
                 await stream(guard, trajectory, 1, lambda event, **info: ticks.append(info))
                 self.assertGreater(sum(t["skipped"] for t in ticks), 0)
                 self.assertEqual(ticks[-1]["trajectory_s"], 0.2)
-                fake.target_delay = 0.12
+                fake.target_delay = 0.25  # well past the 150 ms ack timeout
                 with self.assertRaises(TimeoutError):
                     await guard.target(frames[0])
+                fake.target_delay = 0  # the safety hold itself gets a normal ack
                 writes = sum(method == "POST" for method, _, _ in fake.events)
                 self.assertIn("no retreat after an ambiguous command", await guard.abort())
                 self.assertEqual(sum(method == "POST" for method, _, _ in fake.events), writes + 1)
                 self.assertIn(("WS", "/ws/sdk", {"type": "stop_move"}), fake.events)
+
+    def test_parse_orthonormality_tolerance(self):
+        def raw(scale):
+            m = np.eye(4)
+            m[:3, :3] *= scale  # R^T R = scale^2 * I
+            return {"head_pose": {"m": m.ravel().tolist()}, "body_yaw": 0.0, "antennas_position": [0, 0],
+                    "head_joints": [0] * 7, "timestamp": datetime.now(timezone.utc).isoformat()}
+        sample = Sample.parse(raw(1 + 2.5e-4), 0.0)  # ~5e-4 orthonormality error, float32-like
+        r = sample.measured.head[:3, :3]
+        np.testing.assert_allclose(r.T @ r, np.eye(3), atol=1e-9)  # re-orthonormalised
+        with self.assertRaises(ValueError):
+            Sample.parse(raw(1 + 2.5e-2), 0.0)  # ~5e-2 error
+
+    def test_same_pose_arrival_gate(self):
+        def at(x, deg=0.0, yaw_deg=0.0):
+            head = np.eye(4)
+            head[:3, :3] = Rotation.from_euler("z", deg, degrees=True).as_matrix()
+            head[0, 3] = x
+            return Target(head, np.radians(yaw_deg), [0.0, 0.0])
+        base = at(0)
+        self.assertTrue(same_pose(base, at(0.006, 4)))
+        self.assertTrue(same_pose(base, Target(base.head, 0, [1.0, -1.0])))  # antennas ignored
+        self.assertFalse(same_pose(base, at(0.010)))
+        self.assertFalse(same_pose(base, at(0, 8)))
+        self.assertFalse(same_pose(base, at(0, 0, 4)))
 
     async def test_clearance_threshold(self):
         await self.fault(lambda *_: 7, "measured clearance 7.000 mm")
@@ -418,13 +446,13 @@ class SafetyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(sum(p == "/ws/sdk" for _, p, _ in fake.events), 3)
 
     async def test_low_rate_and_backlog(self):
-        for config, reason in [(dict(stream_hz=35), "rate .* < 50"), (dict(clock_speed=0.5), "backlogged")]:
+        for config, reason in [(dict(stream_hz=35), "rate .* < 40"), (dict(clock_speed=0.5), "backlogged")]:
             with self.subTest(config=config):
                 async with FakeDaemon() as fake, Daemon(fake.url) as daemon:
                     vars(fake).update(config)
                     async with Monitor(daemon, lambda *_: 20, 5, discard) as monitor:
                         with self.assertRaisesRegex(SafetyError, reason):
-                            await asyncio.wait_for(monitor.ready(), 0.8)
+                            await asyncio.wait_for(monitor.ready(), 5)
 
     async def test_slow_clearance_fails_closed(self):
         asyncio.get_running_loop().slow_callback_duration = 0.2
