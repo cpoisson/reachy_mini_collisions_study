@@ -18,6 +18,9 @@ dependencies = [
 moves = ["huggingface_hub", "reachy_mini_dances_library"]
 test = ["pytest", "scipy"]
 
+[project.scripts]
+reachy-collision-check = "reachy_collision.check:main"
+
 [tool.setuptools]
 packages = ["reachy_collision"]
 
