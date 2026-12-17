@@ -39,7 +39,7 @@ class LiveBase(unittest.TestCase):
             "demo.live_core", fromlist=["default_clearance"]).default_clearance(g))
         self.c = Controller("http://127.0.0.1:9", log_dir=self.tmp / "logs", labels_path=self.tmp / "labels.jsonl",
                             loader=lambda name: synthetic(name, self.seconds), clearance_factory=factory,
-                            announce=self.said.append)
+                            announce=self.said.append, optimized_dir=self.tmp)  # no repository files
         self.addCleanup(self.c.close)
         self.fake = FakeDaemon()
         asyncio.run_coroutine_threadsafe(self.fake.__aenter__(), self.c.loop).result(5)
@@ -378,7 +378,6 @@ class SimplePageTests(LiveBase):
         doc = {"schema": SCHEMA, "move": name, "source": "emotions", "kind": "filtered", "known_hit": True,
                "filter": {"margin_mm": 3.0, "geometry": "rim60", "geometry_hash": "test", "git": "test",
                           "method": "test optimiser"}, "rate_hz": 50, "frames": frames}
-        self.c.optimized_dir = self.tmp
         (self.tmp / f"{name}.optimized.json").write_text(json.dumps(doc))
 
     def test_original_then_optimized(self):
