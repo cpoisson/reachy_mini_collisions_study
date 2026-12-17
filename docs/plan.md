@@ -1,6 +1,6 @@
 # Plan: from study to head/shell protection
 
-Status: v3. Not started.
+Status: v4.
 
 All findings in this repo come from **one robot with one shell**. They do not imply protection on other units.
 
@@ -8,13 +8,22 @@ All findings in this repo come from **one robot with one shell**. They do not im
 
 | Ticket | State | Notes |
 |---|---|---|
-| #1 A1 core library | done, not merged | branch `a1-b2a-core-filter`, 31 tests. The body-yaw fix changes target clearances by ≤ 0.5 mm. On targets, fear1 (hit) = downcast1 (no hit) = 7.91 mm, so commanded targets cannot separate them: fear1 only touches because the robot overshoots its target, which makes S2 (overshoot) essential. Geometry is byte-identical in 1.15.1 and 1.16.0. |
-| #7 B2a reference filter | done, not merged | No output below the margin for moves starting outside it. 0 % ticks modified on confirmed no-hits at 5 mm (`waiting` aside). Library: 12.9 % ticks modified at 5 mm, mostly moves resting low in the shell (the coarse meshes read the retract poses at −4.5 to −5.9 mm; allowlist hook). Python cost far over budget (ordinary p99 2.9 ms, boundary ticks 35–48 ms on the Mac), so the native port must cap work per tick. S0 trajectories exported. |
-| #2 A1b refined rim geometry | in progress | offline, `geometry/`; Pollen's retract poses used as known-safe checks |
-| #6 A3 native prototype | done, not merged | branch `a3-native`: parity vs coal 0.00003 mm, ~10 µs per check on the Mac (3–4× faster than coal), aarch64 wheel built and tested in an emulated container; no robot timing yet |
-| #5 A7 safe test tooling | fixing review findings | branch `a7-safe-tooling`. The safety review found one blocker: when the automatic stop fails, the only fallback cuts torque and the head drops onto the shell. Fixes in progress: a `hold` stop mode as default, a per-frame speed cap taken from the motion library, a stable-pose wait before the entry goto, recomputed clearance for known hits, cancel retries, a check of daemon 1.15.1 behaviour. Thresholds: planned path 8 mm, abort on measured poses below 5 mm |
-| #10 S0 early robot demo | waiting | trajectories ready. **fear1 is dropped from S0**: its filtered version differs by ≤ 1.2 mm from the requested one, so it would replay a known hit. Still needed: the A7 fixes and a daemon restart. |
+| #1 A1 core library | done, merged | 31 A1/B2a tests. The body-yaw fix changes target clearances by ≤ 0.5 mm. On targets, fear1 (hit) and downcast1 (no hit) both read 7.91 mm, so commanded targets cannot separate them. Geometry is byte-identical in 1.15.1 and 1.16.0. |
+| #7 B2a reference filter | done, merged | No output below the margin for moves starting outside it. 0 % of ticks modified on confirmed no-hits at 5 mm (`waiting` aside). Across the library, 12.9 % of ticks are modified at 5 mm, mostly for moves resting low in the shell. The coarse meshes read retract poses at −4.5 to −5.9 mm; there is an allowlist hook. S0 trajectories are exported. |
+| #2 A1b refined rim geometry | done | `geometry/`: 60 convex rim pieces (mean gap to the real inner wall 0.56 mm, vs 4.5 mm for Pollen's 7 blocks, which intrude up to 13.7 mm at the back) and the exact hull of the real head. Pollen's 70-vertex hull is stale for 1.15.1: the real head pokes out by up to 7 mm. Known-safe retract poses go from −4.5 to −5.9 mm with the coarse geometry to −0.8 to −1.8 mm with the refined geometry. fear1 stays at +2.7 mm even on the exact visual meshes, so the error is in pose measurement or unit tolerance, not shell shape. Labels at 0/3/5 mm: 11/12/12. Cost is about 53 µs on the Mac (CM4 estimate: about 0.6 ms). A precomputed SDF gives the same verdicts at 30× the cost and misreads deep penetrations, so it is ruled out. Seams (0.9–3.3 mm) are much narrower than the head (≥ 59 mm). |
+| #6 A3 native prototype | done | branch `a3-native`: parity vs coal 0.00003 mm, ~10 µs per check on the Mac (3–4× faster than coal), aarch64 wheel built and tested in an emulated container; no robot timing yet |
+| #5 A7 safe test tooling | done | Review findings fixed: hold stop by default, speed caps, stable-pose entry, recomputed clearance for known hits, and cancel retries. Daemon 1.15.1 behaviour checked. Merged into main. |
+| #10 S0 early robot demo | ready after daemon restart and preflight for two moves | fear1 is excluded because its filtered version would replay a known hit. The 8 mm filtered candidates are lonely1, dying1, dance2, dance3, side_peekaboo, helpful1 and headbanger_combo. Only lonely1 and headbanger_combo pass the current offline gate; the other five need speed-cap-compliant exports. Try 0.25×, then 0.5×, then 1× under operator supervision. |
 | Deformed tilt cone | closed, ruled out | passes up to ~1,300 of 20,000 held-out poses under the margin; see `results/tilt_cone_v2.txt` |
+
+### Changes since v3
+
+- The candidate default for the filter is **rim-60 + exact head hull** (A1b). Keep Pollen's coarse profile for comparison.
+- Try a 3 mm lateral margin with the refined geometry instead of 5 mm: 12/13 labels, all 6 hits caught, and 0.3 mm to spare for fear1. Give the retracted rest region (sleep family and `waiting`) an explicit allowance of about −2 mm. Set both in B1a using S1 hand contacts.
+- Use fear1 as the reference case for overshoot in S2. Its commanded targets read the same as downcast1 (7.91 mm), so only the overshoot model can protect it.
+- A3b is on the critical path for real-time use. On the Mac the Python filter takes 2.9 ms p99 on ordinary ticks and 35–48 ms on boundary ticks. The native port must cap work per tick and handle 60 pieces and a 2,233-vertex head hull. Simplify the hull within a stated tolerance if needed.
+- E5 can start now: report the head-hull and shell-block findings to Pollen and offer the refined pieces as a contribution.
+- G6 has more evidence: at `mini-deep-sleep`'s deepest frame, the real meshes clear the front walls by only 0.4 mm. The approach must be gentle to avoid scratching.
 
 ## Context
 
@@ -49,7 +58,7 @@ All findings in this repo come from **one robot with one shell**. They do not im
 
 - Never replay a known hit unfiltered, in any mode (log mode and pilot "before" runs included). The "before" evidence is the 13 existing recordings, plus video.
 - Before any session: tracking, wobble and competing motion sources are disabled, and no app holds the robot.
-- Abort chain (ticket A7): an independent operator stop (motors to a safe mode), cancellation of active moves first, a watchdog on stale telemetry, and a retreat path that is itself checked before moving (no unconditional goto to neutral).
+- Abort chain (ticket A7): an independent operator stop that cancels and holds the measured pose by default, a watchdog on stale telemetry, and a retreat path checked before moving (no unconditional goto to neutral). Cutting torque is an explicit escalation and requires supporting the head.
 - Hand-guided sessions: support the head, make a gentle first contact, never force it. Restore torque only with the target matched to the present pose, under supervision. Restore the analytical engine before any motion session.
 - Amplitude and speed are increased separately and one step at a time.
 
@@ -82,6 +91,7 @@ All findings in this repo come from **one robot with one shell**. They do not im
 | **S4 🤖👤** | Robot session 4: **E2** daemon in log then enforce mode with the pilot app; rollback tested first; jitter compared with the baseline. **D3** pilot app before/after (filtered only). | E1, D2, S3, pilot availability |
 | **E3** | Upstream issue/PR package. | S4, C1 |
 | **E4** | Proposed adjustments to moves that reached the shell on this unit (observed contacts only). | B |
+| **E5** | Report the collision-model findings to Pollen: stale hull vs the 1.15.1 head, coarse blocks intruding up to 13.7 mm at the back, and block tops below the real crest at the front-right. Offer the refined pieces as a contribution. Can start now. | A1b |
 
 **Critical path:** A1 → A7 → S1 → B1a → S2 → B → A3b → (S3 ∥ E1) → S4 → E3. **The four robot sessions set the pace.** In parallel: A5, A3 and B2a right after A1; C1/C2, D1/D2 and A3b after B.
 
