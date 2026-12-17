@@ -16,8 +16,10 @@ Per tick, for a requested world head pose and body yaw:
      EPA/GJK normal and witness point), then the largest accepted step from the last output toward it
      (bisection);
    * if the request is safe: the largest accepted step from the last output toward it (bisection);
-   * from inside the margin only: the last output moved straight out along the clearance gradient, at the
-     release rate;
+   * slide: a rate-limited step from the last output toward the request, projected back out (gets around
+     a shell piece when the straight path is blocked);
+   * escape: the last output translated straight out (sum of the active piece normals) at the release
+     rate; it frees an output stuck on the boundary or inside the margin;
    * hold: the last validated output.
 
    Every candidate is rate-limited from the last output (translation, rotation and body yaw per tick)
@@ -75,8 +77,8 @@ class FilterConfig:
     pinch_mm: float = 2.0  # pieces within this distance of the minimum are used together by the projection
     grad_overshoot_mm: float = 1.0  # projection target: slack +1 mm, so the next segment check has room
     bisect_iters: int = 6
-    seg_step_mm: float = 1.0  # target head-point displacement per segment sample
-    seg_max_samples: int = 8
+    seg_step_mm: float = 0.25  # head-point displacement per segment sample (when subdivision is needed)
+    seg_max_samples: int = 64
     seg_tol_mm: float = 0.5  # inside the margin only: allowed dip of the bound between samples
     fk_tol_mm: float = 5.0
     limit_tol_rad: float = 1e-3
@@ -212,7 +214,10 @@ class SafetyFilter:
         # a Lipschitz bound cannot certify a strictly non-decreasing path, so the bound between samples is
         # allowed to dip by seg_tol_mm below the floor.
         tol = self.cfg.seg_tol_mm if floor < 0 else 0.0
-        n = min(self.cfg.seg_max_samples, max(2, math.ceil(D / self.cfg.seg_step_mm)))
+        # sample spacing: seg_step_mm, finer when an end point sits close to the floor (the bound needs the
+        # spacing to stay below the sum of neighbouring slacks)
+        h = max(min(self.cfg.seg_step_mm, min(sa, sb) - floor + tol), 0.02)
+        n = min(self.cfg.seg_max_samples, max(2, math.ceil(D / h)))
         s_prev, lb = sa, math.inf
         for k in range(1, n + 1):
             if k < n:
@@ -284,6 +289,25 @@ class SafetyFilter:
             T = T.copy()
             T[:3, 3] += d[:3] * 1e-3
             T[:3, :3] = so3_exp(d[3:] * k) @ T[:3, :3]
+        return T
+
+    def _escape(self, prev, floor):
+        cs = self.env.contacts_body(prev.T_body, self.cfg.pinch_mm)
+        N = np.array([c.normal for c in cs])
+        # candidate directions: the sum of the normals, each normal, and straight up (out of the shell ring);
+        # keep the one with the best worst-piece gain (clearance gained per mm, linearised)
+        D = [N.sum(0), *N, np.array([0.0, 0.0, 1.0])]
+        D = [d / np.linalg.norm(d) for d in D if np.linalg.norm(d) > 1e-9]
+        gains = [float(np.min(N @ d)) for d in D]
+        n, gain = D[int(np.argmax(gains))], max(gains)
+        if gain <= 0:
+            return None
+        need = max(floor, 0.0) + self.cfg.grad_overshoot_mm - prev.slack
+        step = min(max(need, 0.0) / max(gain, 1e-3), self.cfg.release_mm_s / self.cfg.rate_hz)
+        if step <= 1e-6:
+            return None
+        T = prev.T_body.copy()
+        T[:3, 3] += n * step * 1e-3
         return T
 
     # ------------------------------------------------------------------ main entry
@@ -395,12 +419,24 @@ class SafetyFilter:
         if acc is None and (s_r >= 0 or allowed):
             acc = bisect_toward(pose, body_yaw)
             cls = ("releasing" if releasing else "projecting") if acc else None
-        if acc is None and floor < 0 and not allowed:
-            # inside the margin: move the last output straight out along the clearance gradient, at the
-            # release rate (gradual exit, no snap)
-            Te = self._project(prev.T_body, self.env.clearance_body(prev.T_body), cfg.grad_iters)
-            acc = try_(body_to_world(Te, prev.by_res), prev.body_yaw)  # rate-limited at the release rate
-            cls = "projecting" if acc else None
+        if acc is None and not allowed:
+            # slide: step from the last output toward the request (rate-limited), then project that step
+            # back out. Gets around a shell piece when the straight path to the request is blocked.
+            T_step, _, _ = self._rate_limit(pose, body_yaw)
+            Tb_step = world_to_body(T_step, prev.by_res)
+            c_step = self.env.clearance_body(Tb_step)
+            if c_step.signed_mm - self.margin(Tb_step, c_step) < max(floor, 0.0) + cfg.grad_overshoot_mm:
+                T_step = body_to_world(self._project(Tb_step, c_step, cfg.grad_iters), prev.by_res)
+            acc = try_(T_step, body_yaw)
+            cls = ("releasing" if releasing and s_r >= 0 else "projecting") if acc else None
+        if acc is None and not allowed:
+            # escape: translate the last output straight out (best of the active piece normals, their sum, or up) at the release
+            # rate. Pure translation keeps the segment bound tight, so this also frees an output that sits
+            # on the boundary with no room for the segment check.
+            Te = self._escape(prev, floor)
+            if Te is not None:
+                acc = try_(body_to_world(Te, prev.by_res), prev.body_yaw)
+                cls = "projecting" if acc else None
         if acc is None:
             cand, lb, limited = prev, math.inf, False
             cls = "fallback"
