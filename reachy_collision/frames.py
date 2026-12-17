@@ -97,5 +97,6 @@ def interpolate(Ta: np.ndarray, Tb: np.ndarray, u: float) -> np.ndarray:
 def pose_delta(Ta: np.ndarray, Tb: np.ndarray) -> tuple[float, float]:
     """(translation [m], rotation angle [rad]) between two poses."""
     dt = float(np.linalg.norm(Tb[:3, 3] - Ta[:3, 3]))
-    c = max(-1.0, min(1.0, (np.trace(Tb[:3, :3] @ Ta[:3, :3].T) - 1.0) / 2.0))
-    return dt, math.acos(c)
+    R = Tb[:3, :3] @ Ta[:3, :3].T
+    v = np.array([R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]])
+    return dt, math.atan2(0.5 * float(np.linalg.norm(v)), 0.5 * (np.trace(R) - 1.0))  # accurate at small angles

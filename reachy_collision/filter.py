@@ -22,8 +22,10 @@ Per tick, for a requested world head pose and body yaw:
      rate; it frees an output stuck on the boundary or inside the margin;
    * hold: the last validated output.
 
-   Every candidate is rate-limited from the last output (translation, rotation and body yaw per tick)
-   and its body yaw is resolved again by the IK before the gate.
+   Every candidate is rate-limited from the last output: per tick, the output may not move (translation,
+   rotation, body yaw) more than the request moved at this tick, except for a release floor of 25 mm/s and
+   30 deg/s that shrinks to a fifth at the margin. Correcting, holding or releasing therefore never speeds
+   the head up. Its body yaw is then resolved again by the IK before the gate.
 3. The single acceptance gate: finite IK joints within the joint limits, finite FK round trip, slack
    ``s >= floor`` and a segment check from the last output. ``floor`` is 0 from a safe state; from inside
    the margin it is the current slack (s must not decrease), so the filter never snaps outward.
@@ -71,8 +73,12 @@ class FilterConfig:
     max_speed_mm_s: float = 500.0  # output translation rate limit
     max_speed_deg_s: float = 750.0  # output rotation rate limit
     max_body_yaw_deg_s: float = 600.0  # output body yaw rate limit
-    release_mm_s: float = 50.0  # deviation shrink rate while releasing
-    release_deg_s: float = 50.0
+    # release floor: the output may move this fast toward its target even when the request is slower
+    # (releasing, projecting, holding, escaping); it is also the deviation shrink rate while releasing
+    release_mm_s: float = 25.0
+    release_deg_s: float = 30.0
+    release_min_scale: float = 0.2  # floor factor at (or inside) the margin
+    release_slack_ref_mm: float = 5.0  # full floor from this slack on, linear below
     grad_iters: int = 5
     pinch_mm: float = 2.0  # pieces within this distance of the minimum are used together by the projection
     grad_overshoot_mm: float = 1.0  # projection target: slack +1 mm, so the next segment check has room
@@ -147,6 +153,8 @@ class SafetyFilter:
         self.log: list[dict] = []
         self.rejections: Counter = Counter()
         self._last_request = None
+        self._last_raw = None  # previous raw request (pose, body yaw), for the request speed
+        self._req_step = (0.0, 0.0, 0.0)  # request step at this tick: translation [mm], rotation [deg], body yaw [deg]
         self._memo = None  # gate rejections by reason
 
     # ------------------------------------------------------------------ helpers
@@ -178,29 +186,45 @@ class SafetyFilter:
         self.dev_t[:] = 0.0
         self.dev_w[:] = 0.0
         self.consecutive_failures = 0
+        self._last_raw = None
 
     def unlatch(self, pose: np.ndarray, body_yaw: float = 0.0) -> None:
         self.latched = False
         self.reset(pose, body_yaw)
 
-    def _rate_limit(self, pose, body_yaw, allowed=False):
-        """Output rate limits. Inside the margin (last slack < 0, not allowlisted) the release rates apply:
-        the exit is gradual."""
+    def release_scale(self, slack: float) -> float:
+        """Release speed factor: 1 far from the shell, down to release_min_scale at (or inside) the margin."""
+        cfg = self.cfg
+        u = min(max(slack, 0.0) / cfg.release_slack_ref_mm, 1.0)
+        return cfg.release_min_scale + (1.0 - cfg.release_min_scale) * u
+
+    def speed_limits(self, allowed=False):
+        """Per-tick output step limits (translation [mm], rotation [deg], body yaw [deg]).
+
+        The output may never move faster than the request at this tick, except for a small release floor
+        (release_mm_s / release_deg_s, scaled down near the shell), so correcting, holding or releasing never
+        speeds the head up. Inside the margin only the floor applies (gradual exit). The absolute caps
+        max_speed_* bound everything."""
         prev, cfg = self.state, self.cfg
         dt = 1.0 / cfg.rate_hz
-        slow = prev.slack < 0 and not allowed
-        v_mm, v_deg = (cfg.release_mm_s, cfg.release_deg_s) if slow else (cfg.max_speed_mm_s, cfg.max_speed_deg_s)
+        k = self.release_scale(prev.slack)
+        floor = (cfg.release_mm_s * dt * k, cfg.release_deg_s * dt * k, cfg.release_deg_s * dt * k)
+        req = self._req_step if (prev.slack >= 0 or allowed) else (0.0, 0.0, 0.0)
+        caps = (cfg.max_speed_mm_s * dt, cfg.max_speed_deg_s * dt, cfg.max_body_yaw_deg_s * dt)
+        return tuple(min(max(r, f), c) for r, f, c in zip(req, floor, caps))
+
+    def _rate_limit(self, pose, body_yaw, allowed=False):
+        prev = self.state
+        lim_mm, lim_deg, lim_by = self.speed_limits(allowed)
         d_lin, d_ang = pose_delta(prev.pose, pose)
-        d_by = abs(body_yaw - prev.body_yaw)
+        d_lin, d_ang, d_by = d_lin * 1e3, math.degrees(d_ang), math.degrees(abs(body_yaw - prev.body_yaw))
         a = 1.0
-        if d_lin * 1e3 > v_mm * dt:
-            a = min(a, v_mm * dt / (d_lin * 1e3))
-        if math.degrees(d_ang) > v_deg * dt:
-            a = min(a, v_deg * dt / math.degrees(d_ang))
-        if math.degrees(d_by) > self.cfg.max_body_yaw_deg_s * dt:
-            a = min(a, self.cfg.max_body_yaw_deg_s * dt / math.degrees(d_by))
+        for d, lim in ((d_lin, lim_mm), (d_ang, lim_deg), (d_by, lim_by)):
+            if d > lim:
+                a = min(a, lim / d)
         if a >= 1.0:
             return pose, body_yaw, False
+        a *= 1.0 - 1e-9  # stay strictly within the limit after interpolation round-off
         return interpolate(prev.pose, pose, a), prev.body_yaw + a * (body_yaw - prev.body_yaw), True
 
     def _segment_lb(self, Ta, sa, Tb, sb, floor) -> float:
@@ -303,7 +327,7 @@ class SafetyFilter:
         if gain <= 0:
             return None
         need = max(floor, 0.0) + self.cfg.grad_overshoot_mm - prev.slack
-        step = min(max(need, 0.0) / max(gain, 1e-3), self.cfg.release_mm_s / self.cfg.rate_hz)
+        step = min(max(need, 0.0) / max(gain, 1e-3), self.speed_limits()[0])
         if step <= 1e-6:
             return None
         T = prev.T_body.copy()
@@ -313,11 +337,21 @@ class SafetyFilter:
     # ------------------------------------------------------------------ main entry
     def step(self, pose: np.ndarray, body_yaw: float = 0.0, tag: str | None = None) -> TickResult:
         t0 = time.perf_counter()
-        pose = np.asarray(pose, dtype=float)
+        pose = np.array(pose, dtype=float)
+        if np.all(np.isfinite(pose)):  # recorded poses are rounded: project the rotation back onto SO(3)
+            U, _, Vt = np.linalg.svd(pose[:3, :3])
+            pose[:3, :3] = U @ Vt
         if self.state is None:
             self.reset(self.reachable_request(pose, body_yaw)[0], body_yaw)
         if self.latched and self.cfg.mode == "enforce":
             return self._hold_result(pose, body_yaw, "latched", t0)
+        if self._last_raw is not None and np.all(np.isfinite(pose)):
+            d_lin, d_ang = pose_delta(self._last_raw[0], pose)
+            self._req_step = (d_lin * 1e3, math.degrees(d_ang), math.degrees(abs(float(body_yaw) - self._last_raw[1])))
+        else:
+            self._req_step = (0.0, 0.0, 0.0)
+        if np.all(np.isfinite(pose)):
+            self._last_raw = (pose.copy(), float(body_yaw))
         saved = (self.state, self.dev_t.copy(), self.dev_w.copy())
         try:
             res = self._step(pose, float(body_yaw), tag)

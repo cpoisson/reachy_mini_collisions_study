@@ -71,7 +71,7 @@ for name in MOVES:
                          env.clearance(tr.head[k], by).signed_mm, False))
         d_lin, d_ang = (np.linalg.norm(r.pose[:3, 3] - tr.head[k][:3, 3]),
                         np.linalg.norm(r.pose[:3, :3] - tr.head[k][:3, :3]))
-        mod = d_lin > 1e-6 or d_ang > 1e-6 or abs(r.body_yaw - tr.body_yaw[k]) > 1e-9
+        mod = d_lin > 1e-5 or d_ang > 1e-4 or abs(r.body_yaw - tr.body_yaw[k]) > 1e-9  # above the SO(3) re-projection noise
         flt.append(frame(tr.t[k], r.pose, r.body_yaw, tr.antennas[k], r.clearance_mm, mod))
     for kind, frames in (("requested", req), ("filtered", flt)):
         p = os.path.join(a.out, f"{name}.{kind}.json")

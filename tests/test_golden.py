@@ -137,3 +137,24 @@ def test_runs_worst_clearance(env, name):
     hit = LABELS[name] != "no hit"
     if name != "waiting":  # the known false-unsafe of the coarse meshes at 5 mm
         assert (meas < 5.0) == hit
+
+
+def test_rim60_profile():
+    """Refined geometry of A1b: matches geometry/README.md (worst measured frame per run, rest poses)."""
+    from reachy_collision.geometry import geometry_dir
+
+    if not os.path.isdir(os.path.join(geometry_dir(), "shell_rim_60")):
+        pytest.skip("geometry/shell_rim_60 not available")
+    from reachy_mini.reachy_mini import SLEEP_HEAD_POSE
+
+    env = Envelope("rim60")
+    assert env.pin["profile"] == "rim60" and len(env.profile.shell) == 60
+    assert len(env.profile.head[0].vertices) == 2233  # exact hull of the visual head parts
+    assert env.clearance(SLEEP_HEAD_POSE, 0.0).signed_mm == pytest.approx(-0.8, abs=0.05)
+    readme = {"dying1": -8.4, "dance2": -4.3, "dance3": -3.9, "side_peekaboo": -2.2, "lonely1": -1.5, "fear1": 2.7,
+              "curious1": 11.2, "amazed1": 13.0, "downcast1": 5.3, "welcoming2": 6.6, "relief1": 6.9, "proud3": 8.6,
+              "waiting": -1.7}
+    for name, v in readme.items():
+        fr = json.load(open(os.path.join(RUNS, name + ".json")))
+        meas = min(env.clearance(pose_from_xyzrpy(*_q(d["head_pose"])), d["body_yaw"]).signed_mm for d in fr)
+        assert meas == pytest.approx(v, abs=0.06), name

@@ -11,7 +11,9 @@ A profile holds:
 
 Profiles are pluggable. ``pollen-coarse`` is built in: Pollen's coarse convex decomposition shipped in
 ``descriptions/reachy_mini/urdf/assets/collision/coarse`` (one head hull, seven shell blocks), placed as
-in the commented-out block of ``robot_simple_collision.urdf``. Other profiles can be registered with
+in the commented-out block of ``robot_simple_collision.urdf``. ``rim60`` is the refined model of ticket A1b
+(geometry/README.md): 60 convex pieces of Pollen's visual shell near the rim and the exact hull of Pollen's
+visual head parts. It is not the default yet. Other profiles can be registered with
 ``register_profile`` or loaded from a directory holding a ``profile.json`` manifest (see ``load_manifest``).
 """
 
@@ -62,6 +64,7 @@ class Piece:
     vertices: np.ndarray = None  # hull vertices in the link frame [m]
     center: np.ndarray = None  # bounding sphere in the link frame
     radius: float = 0.0
+    sources: list | None = None  # all mesh files the piece is built from (hashed), when more than one
 
 
 @dataclass
@@ -108,8 +111,9 @@ def _hash(profile: GeometryProfile) -> str:
     for role, pieces in (("head", profile.head), ("shell", profile.shell)):
         for p in pieces:
             h.update(f"{role}:{p.name}".encode())
-            with open(p.mesh_path, "rb") as f:
-                h.update(hashlib.sha256(f.read()).digest())
+            for src in (p.sources or [p.mesh_path]):
+                with open(src, "rb") as f:
+                    h.update(hashlib.sha256(f.read()).digest())
             h.update(np.round(p.T, 9).tobytes())
     for M in (profile.T_bd0, profile.T_head_xl):
         h.update(np.round(M, 9).tobytes())
@@ -151,6 +155,58 @@ def pollen_coarse() -> GeometryProfile:
                     "placement from the commented-out block of robot_simple_collision.urdf"))
 
 
+# Pollen's visual head parts that form the outside of the head, all placed with the head visual origin
+HEAD_PARTS = ["head_front_3dprint", "head_back_3dprint", "head_mic_3dprint", "glasses_dolder_3dprint",
+              "antenna_holder_l_3dprint", "antenna_holder_r_3dprint", "lens_cap_d30_3dprint", "lens_cap_d40_3dprint"]
+T_HEAD_VISUAL = urdf_T([-0.0535717, -0.0190178, 0.0256147], [1.79194, -1.01151, -1.23139])
+
+
+def _read_stl_vertices(path: str) -> np.ndarray:
+    import coal
+
+    bvh = coal.MeshLoader().load(path, np.ones(3))
+    return np.array(bvh.vertices(), dtype=float)
+
+
+def exact_head_hull() -> Piece:
+    """Exact convex hull of Pollen's visual head parts (never smaller than the real head), xl_330 frame."""
+    import coal
+    import reachy_mini
+
+    assets = os.path.join(os.path.dirname(reachy_mini.__file__), "descriptions/reachy_mini/urdf/assets")
+    paths = [os.path.join(assets, f"{n}.stl") for n in HEAD_PARTS]
+    V = np.vstack([_read_stl_vertices(p) for p in paths])
+    V = (T_HEAD_VISUAL[:3, :3] @ V.T).T + T_HEAD_VISUAL[:3, 3]
+    pts = coal.StdVec_Vec3s()
+    for p in V:
+        pts.append(np.asarray(p, dtype=float))
+    cv = coal.Convex.convexHull(pts, True, "Qt")
+    v = np.asarray(cv.points())
+    c = 0.5 * (v.min(0) + v.max(0))
+    return Piece(name="head_hull", mesh_path=paths[0], T=np.eye(4), convex=cv, vertices=v, center=c,
+                 radius=float(np.linalg.norm(v - c, axis=1).max()), sources=paths)
+
+
+def geometry_dir() -> str:
+    """The repository's geometry/ directory (override with REACHY_COLLISION_GEOMETRY_DIR)."""
+    return os.environ.get("REACHY_COLLISION_GEOMETRY_DIR",
+                          os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "geometry"))
+
+
+def rim60() -> GeometryProfile:
+    """Refined rim geometry (A1b, geometry/README.md): 60 convex pieces from a CoACD decomposition of
+    Pollen's visual shell (body_down frame, metres), and the exact hull of Pollen's visual head parts."""
+    import glob
+
+    files_ = sorted(glob.glob(os.path.join(geometry_dir(), "shell_rim_60", "piece_*.stl")))
+    if len(files_) != 60:
+        raise FileNotFoundError(f"expected 60 pieces in {geometry_dir()}/shell_rim_60, found {len(files_)}")
+    shell = [_load_convex(f, np.eye(4), os.path.basename(f)[:-4]) for f in files_]
+    return _finish(GeometryProfile(
+        name="rim60", head=[exact_head_hull()], shell=shell, reachy_mini_version=_reachy_version(),
+        description="60 convex rim pieces of Pollen's visual shell (CoACD) + exact hull of Pollen's visual head"))
+
+
 def load_manifest(path: str) -> GeometryProfile:
     """Load a profile from a directory (or file) with a ``profile.json`` manifest::
 
@@ -176,7 +232,7 @@ def load_manifest(path: str) -> GeometryProfile:
                                    reachy_mini_version=_reachy_version(), description=spec.get("description", "")))
 
 
-_REGISTRY: dict[str, Callable[[], GeometryProfile]] = {"pollen-coarse": pollen_coarse}
+_REGISTRY: dict[str, Callable[[], GeometryProfile]] = {"pollen-coarse": pollen_coarse, "rim60": rim60}
 _CACHE: dict[str, GeometryProfile] = {}
 
 

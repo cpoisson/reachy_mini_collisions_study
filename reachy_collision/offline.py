@@ -80,6 +80,22 @@ def metrics(f: SafetyFilter, traj: Trajectory, res: list, seg_samples: int = 4) 
             k = max(e, k + 1)
         else:
             k += 1
+    # output speed against the request: file-level ratio (output max step / max(request max step, release
+    # floor)), and the worst per-tick excess over max(request step, release floor)
+    dtk = 1.0 / f.cfg.rate_hz
+    floor = (f.cfg.release_mm_s * dtk, f.cfg.release_deg_s * dtk)
+    ratio, excess = [0.0, 0.0], [0.0, 0.0]
+    req_max = [1e-12, 1e-12]
+    for k0, k1 in zip(idx[:-1], idx[1:]):
+        rl, ra = pose_delta(traj.head[k0], traj.head[k1])
+        req_max = [max(req_max[0], rl * 1e3), max(req_max[1], math.degrees(ra))]
+    for (k0, a), (k1, b) in zip(zip(idx[:-1], R[:-1]), zip(idx[1:], R[1:])):
+        ol, oa = pose_delta(a.pose, b.pose)
+        rl, ra = pose_delta(traj.head[k0], traj.head[k1])
+        excess = [max(excess[0], ol * 1e3 - max(rl * 1e3, floor[0])),
+                  max(excess[1], math.degrees(oa) - max(math.degrees(ra), floor[1]))]
+        ratio = [max(ratio[0], ol * 1e3 / max(req_max[0], floor[0])),
+                 max(ratio[1], math.degrees(oa) / max(req_max[1], floor[1]))]
     cost = {c: [r.cost_s * 1e6 for r in R if r.cls == c] for c in CLASSES}
     return dict(
         name=traj.name, source=traj.source, ticks=n, missing=int(len(res) - n), rate_hz=round(f.cfg.rate_hz, 2),
@@ -95,6 +111,8 @@ def metrics(f: SafetyFilter, traj: Trajectory, res: list, seg_samples: int = 4) 
         min_slack_mm=float(slack.min()), min_segment_clearance_mm=float(seg_min),
         max_release_s=float(max(rel_times)) if rel_times else 0.0,
         max_step_mm=float(max(steps_mm)) if steps_mm else 0.0, max_step_deg=float(max(steps_deg)) if steps_deg else 0.0,
+        speed_ratio=dict(translation=ratio[0], rotation=ratio[1]),
+        speed_excess=dict(mm=excess[0], deg=excess[1]),
         rate_limit_mm=f.cfg.max_speed_mm_s / f.cfg.rate_hz, rate_limit_deg=f.cfg.max_speed_deg_s / f.cfg.rate_hz,
         cost_us={c: v for c, v in cost.items() if v}, rejections=dict(f.rejections),
         failures=f.failures, latched=f.latched,

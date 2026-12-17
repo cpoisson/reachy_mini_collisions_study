@@ -1,8 +1,8 @@
 """Offline evaluation of the reference filter (B2a) on the 13 recorded runs, headbanger_combo, helpful1
 and the full emotions + dances library, at one margin.
 
-Usage: HF_HUB_OFFLINE=1 python filter_b2a.py --margin 5   (and --margin 8)
-Writes results/filter_b2a_m<margin>.txt and .json.
+Usage: HF_HUB_OFFLINE=1 python filter_b2a.py --margin 5   (and --margin 8; --geometry rim60 --margin 3)
+Writes results/filter_b2a_m<margin>.txt and .json (results/filter_b2a_<profile>_m<margin>.* for other profiles).
 """
 
 from __future__ import annotations
@@ -25,9 +25,10 @@ from reachy_collision.offline import _dev, metrics, run
 ap = argparse.ArgumentParser()
 ap.add_argument("--margin", type=float, default=5.0)
 ap.add_argument("--quick", action="store_true", help="skip the full library")
+ap.add_argument("--geometry", default="pollen-coarse", help="geometry profile (pollen-coarse, rim60, or a manifest path)")
 a = ap.parse_args()
 
-env = Envelope("pollen-coarse")
+env = Envelope(a.geometry)
 kin = Kinematics()
 cfg = FilterConfig(margin_mm=a.margin)
 lines: list[str] = []
@@ -55,8 +56,9 @@ HEAD = (f"{'move':24s} {'ticks':>5s} {'mod':>5s} {'mod%':>6s} {'dmm':>5s} {'p99'
 pin = env.pin
 say(f"Reference filter B2a, margin {a.margin:g} mm, geometry {pin['profile']} sha256 {pin['sha256'][:16]}..., "
     f"reachy_mini {pin['reachy_mini']}, kinematics {kin.source} (automatic body yaw)")
-say(f"rate limits {cfg.max_speed_mm_s:g} mm/s, {cfg.max_speed_deg_s:g} deg/s, body yaw {cfg.max_body_yaw_deg_s:g} deg/s; "
-    f"release {cfg.release_mm_s:g} mm/s, {cfg.release_deg_s:g} deg/s; segment step {cfg.seg_step_mm:g} mm, "
+say(f"output speed per tick <= max(request speed, release floor {cfg.release_mm_s:g} mm/s, {cfg.release_deg_s:g} deg/s, "
+    f"x{cfg.release_min_scale:g} at the margin), absolute caps {cfg.max_speed_mm_s:g} mm/s, {cfg.max_speed_deg_s:g} deg/s, "
+    f"body yaw {cfg.max_body_yaw_deg_s:g} deg/s; segment step {cfg.seg_step_mm:g} mm, "
     f"max {cfg.seg_max_samples} samples; projection {cfg.grad_iters} gradient steps (+{cfg.grad_overshoot_mm:g} mm), "
     f"{cfg.bisect_iters} bisections")
 say("Columns: ticks, modified ticks (incl. rate limiting and release), deviation from the (joint-saturated) request mean/p99/max in mm and deg, "
@@ -194,6 +196,13 @@ if out["library"]:
     say(f"library moves touched: {len(touched)}/{len(out['library'])}")
     out["pooled"]["library_touched"] = touched
 
+allm = list(out["runs"].values()) + list(out["focus"].values()) + list(out["library"].values())
+vr = max(m["speed_ratio"]["translation"] for m in allm), max(m["speed_ratio"]["rotation"] for m in allm)
+ve = max(m["speed_excess"]["mm"] for m in allm), max(m["speed_excess"]["deg"] for m in allm)
+out["pooled"]["speed"] = dict(max_ratio_translation=vr[0], max_ratio_rotation=vr[1], max_excess_mm=ve[0], max_excess_deg=ve[1])
+say(f"output speed vs request: max (output max / max(request max, release floor)) {vr[0]:.3f} translation, {vr[1]:.3f} rotation; "
+    f"worst per-tick excess over max(request step, release floor) {ve[0]:.2g} mm, {ve[1]:.2g} deg")
+
 say("\n== per-tick cost by class (Mac, Python, includes IK, FK check, clearance, segment check) [us]")
 for c in CLASSES:
     v = np.array(allcost[c])
@@ -202,7 +211,7 @@ for c in CLASSES:
                                  max=float(v.max()))
         say(f"{c:12s} n {len(v):6d}  p50 {np.percentile(v,50):7.0f}  p99 {np.percentile(v,99):7.0f}  max {v.max():7.0f}")
 
-tag = f"m{a.margin:g}"
+tag = f"m{a.margin:g}" if a.geometry == "pollen-coarse" else f"{env.pin['profile']}_m{a.margin:g}"
 open(f"results/filter_b2a_{tag}.txt", "w").write("\n".join(lines) + "\n")
 json.dump(out, open(f"results/filter_b2a_{tag}.json", "w"), indent=1, default=float)
 print(f"wrote results/filter_b2a_{tag}.txt/.json")

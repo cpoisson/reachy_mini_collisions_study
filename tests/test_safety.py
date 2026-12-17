@@ -19,7 +19,7 @@ from aiohttp import web
 from aiohttp.test_utils import TestServer
 import numpy as np
 
-from demo.play_filtered import check_plan, operator_keys, run, stream
+from demo.play_filtered import check_plan, operator_keys, requested_speed_caps, run, stream
 from demo.trajectory import SCHEMA, Trajectory, load
 from safety import Daemon, Guard, Monitor, SafetyError
 from safety.geometry import NEUTRAL, Target
@@ -581,8 +581,28 @@ class TrajectoryTests(unittest.TestCase):
                 with self.assertRaisesRegex(SafetyError, f"{label} speed .* at 0.25×"):
                     check_plan(trajectory, lambda *_: 20, 0.25, 8)
 
-    def test_robust_cap_rejects_sub_old_max_jump_at_quarter_speed(self):
-        self.obj["frames"][1]["head"][0][3] = 0.012  # 0.6 m/s at 1×: between old and robust caps.
+    def test_relative_gate_rejects_jump_faster_than_requested_move(self):
+        # 0.6 m/s at 1x: under the absolute anomaly guard, but 6x the requested move's own maximum.
+        self.obj["frames"][1]["head"][0][3] = 0.012
+        requested = json.loads(json.dumps(self.obj))
+        requested.update(kind="requested", known_hit=False, move="curious1", filter=None)
+        requested["frames"][1]["head"][0][3] = 0.002  # 0.1 m/s
+        self.obj["move"] = "curious1"
+        self.obj["known_hit"] = False
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "curious1.filtered.json"
+            path.write_text(json.dumps(self.obj), encoding="utf-8")
+            (Path(tmp) / "curious1.requested.json").write_text(json.dumps(requested), encoding="utf-8")
+            caps = requested_speed_caps(path)
+            self.assertAlmostEqual(caps[0], 0.1 * 1.25)
+            check_plan(load(path), lambda *_: 20, 0.25, 8)  # passes the absolute guard alone
+            with self.assertRaisesRegex(SafetyError, "frame 1: filtered translation speed .* exceeds 1.25x"):
+                check_plan(load(path), lambda *_: 20, 0.25, 8, caps)
+            os.remove(Path(tmp) / "curious1.requested.json")
+            self.assertIsNone(requested_speed_caps(path))
+
+    def test_anomaly_cap_rejects_jump_above_library_max(self):
+        self.obj["frames"][1]["head"][0][3] = 0.04  # 2 m/s at 1x, above the library max x 1.1
         with self.assertRaisesRegex(SafetyError, "frame 1: translation speed .* at 0.25×"):
             check_plan(self.read(), lambda *_: 20, 0.25, 8)
 

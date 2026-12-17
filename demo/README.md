@@ -103,14 +103,20 @@ retreat sample that same geometry (at most 1 mm/1° per subinterval).
 The player schedules acknowledged REST `set_target` writes at the nominal
 50 Hz hardware rate, skips overdue ticks instead of bursting, and checks
 both the segment and the one-tick speed of the target actually sent.
-Per-frame speeds on the time-scaled plan must not exceed the 1× library
-p99.9 caps times the chosen playback factor:
+Two speed gates apply to every frame of the time-scaled plan:
 
-| Target speed at 1× | p99.9 cap | Plain max after cleaning |
-|---|---:|---:|
-| XYZ translation (m/s) | 0.403931 | 1.578940 |
-| Head rotation (rad/s) | 17.293838 | 34.906585 |
-| Body yaw (rad/s) | 5.547247 | 15.876700 |
+- **Relative gate (filtered files).** A filtered file's per-frame speed must not exceed 1.25× the
+  maximum per-frame speed of its sibling `.requested.json`, read raw even when that move is a refused
+  known hit. A filtered file without a sibling is refused. The filter must not speed the head up.
+- **Absolute anomaly guard (all files).** The 1× cap is the cleaned library maximum × 1.1, times the
+  chosen playback factor. Every library move passes at 1×, so a step above it is a discontinuity, not
+  motion the library contains. (The earlier pooled p99.9 caps refused legitimate library motion.)
+
+| Target speed at 1× | p99.9 (reference only) | Plain max after cleaning | Cap (max × 1.1) |
+|---|---:|---:|---:|
+| XYZ translation (m/s) | 0.403931 | 1.578940 | 1.736834 |
+| Head rotation (rad/s) | 17.293838 | 34.906585 | 38.397244 |
+| Body yaw (rad/s) | 5.547247 | 15.876700 | 17.464370 |
 
 Drop frame 0 of each clip before differencing consecutive world-space targets
 from `motions.load()` at 50 Hz. Divide XYZ distance, principal SO(3) angle and

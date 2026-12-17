@@ -13,7 +13,7 @@ from safety.geometry import S0_MARGIN_MM, Segment, Target, matrix, number, vecto
 SCHEMA = "reachy-collision-trajectory/1"
 KNOWN_HITS = {"dying1", "dance2", "dance3", "side_peekaboo", "fear1", "lonely1"}
 UNFILTERED = {"requested", "unfiltered"}
-EXCLUDED_FROM_S0 = {"fear1": "filtered output differs by at most 1.2 mm and can replay a known hit"}
+EXCLUDED_FROM_S0 = {"fear1": "its targets keep 7.9 mm and the contact came from overshoot; the 8 mm filter barely moves it away from the shell, so it can replay a known hit"}
 
 
 def exported_matrix(value):

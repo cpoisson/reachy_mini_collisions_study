@@ -4,6 +4,7 @@ import argparse
 import asyncio
 from contextlib import contextmanager
 import json
+from types import SimpleNamespace
 import math
 import os
 from pathlib import Path
@@ -26,8 +27,11 @@ from safety.geometry import S0_MARGIN_MM, Segment, clearance_mm, number
 
 DEFAULT_URL = "http://reachy-mini.local:8000"
 DEFAULT_ABORT_MM = 5.0
-# Pooled p99.9 of cleaned 50 Hz library target speeds (see README).
-LIBRARY_SPEED_CAPS = (0.4039311989772677, 17.293838122470472, 5.547246650000003)  # m/s, rad/s, rad/s
+# Absolute anomaly guard: cleaned library maximum speeds x 1.1 (see README). Every library move
+# passes at 1x; a step above this is a discontinuity, not motion the library contains.
+LIBRARY_SPEED_CAPS = (1.578940 * 1.1, 34.906585 * 1.1, 15.876700 * 1.1)  # m/s, rad/s, rad/s
+# A filtered file may not move faster than its own requested move by more than this factor.
+FILTER_SPEED_FACTOR = 1.25
 HOLD_STOP = "python stop_now.py --mode hold --execute"
 
 
@@ -61,6 +65,32 @@ def operator_keys(stop):
         termios.tcsetattr(fd, termios.TCSADRAIN, old)
 
 
+def step_speeds(a, b, seconds):
+    return (np.linalg.norm(b.head[:3, 3] - a.head[:3, 3]) / seconds,
+            Rotation.from_matrix(a.head[:3, :3].T @ b.head[:3, :3]).magnitude() / seconds,
+            abs(math.remainder(b.body_yaw - a.body_yaw, math.tau)) / seconds)
+
+
+def requested_speed_caps(path):
+    """Max per-frame speeds of the sibling requested file, read raw (it may be a refused known hit)."""
+    sibling = Path(str(path).replace(".filtered.json", ".requested.json"))
+    if sibling == Path(path) or not sibling.exists():
+        return None
+    frames = json.loads(sibling.read_text())["frames"]
+    caps = np.zeros(3)
+    for f0, f1 in zip(frames, frames[1:]):
+        a = SimpleNamespace(head=np.asarray(f0["head"], float), body_yaw=float(f0["body_yaw"]))
+        b = SimpleNamespace(head=np.asarray(f1["head"], float), body_yaw=float(f1["body_yaw"]))
+        caps = np.maximum(caps, step_speeds(a, b, f1["t"] - f0["t"]))
+    return tuple(caps * FILTER_SPEED_FACTOR)
+
+
+def check_relative_speed(a, b, seconds, caps):
+    for axis, rate, cap in zip(("translation", "rotation", "body-yaw"), step_speeds(a, b, seconds), caps):
+        if rate > cap * (1 + 1e-9):
+            raise ValueError(f"filtered {axis} speed {rate:.6g} exceeds {FILTER_SPEED_FACTOR:g}x the requested move's max ({cap:.6g})")
+
+
 def check_speed(a, b, seconds, speed):
     raw_yaw = b.body_yaw - a.body_yaw
     yaw = math.remainder(raw_yaw, math.tau)
@@ -76,12 +106,14 @@ def check_speed(a, b, seconds, speed):
             raise ValueError(f"{axis} speed {rate:.6g} exceeds cap {limit:.6g} at {speed:g}×")
 
 
-def check_plan(traj, clearance, speed, plan_threshold_mm):
+def check_plan(traj, clearance, speed, plan_threshold_mm, relative_caps=None):
     if clearance_mm(clearance, traj.targets[0]) < plan_threshold_mm:
         raise SafetyError("frame 0 is below the planned-path margin")
     for i, (a, b) in enumerate(zip(traj.targets, traj.targets[1:]), 1):
         try:
             check_speed(a, b, (traj.times[i] - traj.times[i - 1]) / speed, speed)
+            if relative_caps is not None:
+                check_relative_speed(a, b, traj.times[i] - traj.times[i - 1], relative_caps)
             Segment(a, b).check(clearance, plan_threshold_mm)
         except ValueError as e:
             raise SafetyError(f"trajectory rejected at frame {i}: {e}") from e
@@ -138,7 +170,10 @@ async def run(args):
         if args.execute and not sys.stdin.isatty():
             raise SafetyError("--execute requires an interactive TTY for the q stop key")
         clearance = mesh_clearance()
-        check_plan(traj, clearance, args.speed, plan_mm)
+        relative_caps = requested_speed_caps(args.file) if traj.kind == "filtered" else None
+        if traj.kind == "filtered" and relative_caps is None:
+            raise SafetyError("filtered file has no sibling .requested.json to bound its speed")
+        check_plan(traj, clearance, args.speed, plan_mm, relative_caps)
         if not args.execute:
             print("Offline plan accepted; " + ("read-only preflight passed" if not preflight["problems"]
                   else "not ready to execute: " + "; ".join(preflight["problems"])), flush=True)
