@@ -56,6 +56,8 @@ All findings in this repo come from **one robot with one shell**. They do not im
 | **B2a** | Reference filter prototype (Python): one projection method plus a hold-last-safe fallback, automatic body yaw resolved inside the candidate loop, a single acceptance gate, a segment check on the joint-interpolation path (bounded subdivision or a displacement bound), slack semantics, rate limits, fail-safe enforce semantics. | A1 |
 | **S1 🤖👤** | Robot session 1: **A4** hand contacts plus near-contact negatives; A2 Python cost on the CM4. | A7 |
 | **B1a** | Static margin map from S1 (validation question 1), rest region handled explicitly. | S1, A1 |
+| **S0 🤖👤** | Early visual demo of the GJK filter on the robot (requested by the operator, before calibration). Play prefiltered trajectories of the risky moves through `set_target` with A7's safety chain, using the coarse model and a conservative margin (5 + 3 mm), at 0.25× then 0.5× then 1×. Known hits are never replayed unfiltered. The same before/after is shown side by side in the viewer. This is a smoke test, not calibration. | A1, A7, B2a |
+| **G6** | Gentle contact (velocity damper near the shell, tangential limit, per-animation opt-in), first for Pollen's retract poses. | S2 |
 | **S2 🤖👤** | Robot session 2: **slow boundary verification** with B1a, then **B3**: overshoot/lag with conservative interior moves, raising amplitude and speed separately. Ends with a validated speed envelope or an explicit operating-speed restriction. | B1a, B2a, A7 |
 | **B** | Final margin map and filter (B1 + B2) against validation questions 1 and 2. | S2 |
 | **C1** | Offline before/after report (per move and pooled; confirmed no-hits separated from unlabelled stress gestures). | B |
