@@ -1,0 +1,20 @@
+pollen-coarse 5 mm, reference = Python filter on coal: 102/107 moves within 0.1 mm / 0.1 deg with the same class on every tick (36778 ticks)
+    emo:mini-deep-sleep      class mismatches   63/800, max 3.199 mm 6.435 deg
+    emo:toc-toc-toc          class mismatches   41/669, max 0.995 mm 0.351 deg
+    emo:waiting              class mismatches   52/498, max 1.265 mm 3.338 deg
+    emo:wake-mini-up         class mismatches    0/784, max 0.093 mm 0.108 deg
+    emo:write-tag            class mismatches    0/250, max 0.098 mm 0.127 deg
+pollen-coarse 5 mm, reference = Python filter on native distances: 107/107 moves within 0.1 mm / 0.1 deg with the same class on every tick (36778 ticks)
+pollen-coarse 8 mm, reference = Python filter on coal: 103/107 moves within 0.1 mm / 0.1 deg with the same class on every tick (36778 ticks)
+    emo:mini-deep-sleep      class mismatches  529/800, max 5.864 mm 8.264 deg
+    emo:toc-toc-toc          class mismatches  194/669, max 0.653 mm 0.794 deg
+    emo:waiting              class mismatches    0/498, max 1.498 mm 1.199 deg
+    emo:wake-mini-up         class mismatches    0/784, max 0.073 mm 0.133 deg
+pollen-coarse 8 mm, reference = Python filter on native distances: 107/107 moves within 0.1 mm / 0.1 deg with the same class on every tick (36778 ticks)
+rim60 3 mm, reference = Python filter on coal: 102/107 moves within 0.1 mm / 0.1 deg with the same class on every tick (36778 ticks)
+    emo:irritated2           class mismatches    0/263, max 0.042 mm 0.151 deg
+    emo:mini-deep-sleep      class mismatches  184/800, max 3.824 mm 10.989 deg
+    emo:toc-toc-toc          class mismatches    2/669, max 0.175 mm 0.099 deg
+    emo:waiting              class mismatches    0/498, max 1.553 mm 1.305 deg
+    emo:write-tag            class mismatches    0/250, max 0.433 mm 0.311 deg
+rim60 3 mm, reference = Python filter on native distances: 107/107 moves within 0.1 mm / 0.1 deg with the same class on every tick (36778 ticks)
