@@ -10,9 +10,38 @@ cd native && maturin develop --release   # optional: the native filter (else the
 HF_HUB_OFFLINE=1 python -m demo.live_ui --url http://<robot-ip>:8000
 ```
 
-The page is served on `http://127.0.0.1:7860` only. Options: `--port`, `--python-filter`, `--say`.
+The page is served on `http://127.0.0.1:7860` only. Options: `--port`, `--python-filter`, `--say`,
+`--advanced` (the full page below).
 Keep the robot in view, no app running, and the independent stop ready in a terminal:
 `python stop_now.py --execute --url http://<robot-ip>:8000`.
+
+## Default page: before / after
+
+One move list (risky first, then typical), three buttons (**Original**, **Filtered**, **Original then
+filtered**), STOP (or Escape), one status line and, after each run, one result line per move played:
+"min clearance X mm, Y % of ticks modified by the filter" (minimum measured during playback, model
+pollen-coarse). Fixed settings: 1×, filter pollen-coarse 8 mm, **measured abort off** (monitored and
+logged, never aborts), no "accept contact" gate. The library speed cap, the filtered-vs-original speed
+check (≤ 1.25×) and the planned-path checks of a filtered plan stay; STOP cancels and holds.
+
+To be quick:
+* every listed move is filtered and checked once at startup, in the background (native filter, about
+  9 s for 25 moves × original/filtered on the Mac); the page does not wait for it and shows its progress;
+* no checker verdicts on this page (they stay on `--advanced`);
+* one connection check (`GET /api/daemon/status`) instead of the pre-flight GETs: motor mode is watched
+  on every telemetry sample and REST moves are checked during the goto; no app check, so stop apps first;
+* checked entry (and return) goto with a 1 s floor and peak bounds of 30 mm/s and 45°/s (3× the
+  advanced page): about 1 s from a start within 16 mm / 24°;
+* "Original then filtered" uses one connection: original, checked return to neutral, 1 s pause,
+  checked entry, filtered.
+
+Button press to motion on the fake daemon (cached plans; the robot adds Wi-Fi round trips, now 1 GET
+instead of about 10): first goto 0.75–1.1 s before, 0.60 s after (0.5 s is the telemetry-rate window
+before any write); start of the move itself 4.8–5.3 s before, 2.0 s after. Each move still logs to
+`logs/ui/<time>_<move>_<on|off>.jsonl` (settings with `page: simple`, plan, every measured state, ticks,
+summary).
+
+## Advanced page (`--advanced`)
 
 ## What a run does
 

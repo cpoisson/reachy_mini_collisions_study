@@ -268,7 +268,7 @@ class Guard:
                 return s
         raise PathRejected("no stable fresh sample for the checked goto")
 
-    async def checked_goto(self, target, *, reference=None):
+    async def checked_goto(self, target, *, reference=None, min_duration=3.0, peak_m_s=0.01, peak_rad_s=math.radians(15)):
         s = await self.stable_start(reference)
         path = Segment(s.measured, target)
         try:
@@ -279,8 +279,9 @@ class Guard:
         a, b = s.measured, target
         travel = np.linalg.norm(a.head[:3, 3] - b.head[:3, 3])
         antenna_travel = 0 if b.antennas is None else max(abs(x - y) for x, y in zip(a.antennas, b.antennas))
-        duration = max(3.0, 1.875 * travel / 0.01,
-                       1.875 * max(path.angle, abs(a.body_yaw - b.body_yaw), antenna_travel) / math.radians(15))
+        # min_duration only shortens short moves; the peak-speed bounds (default 10 mm/s, 15 deg/s) still apply.
+        duration = max(min_duration, 1.875 * travel / peak_m_s,
+                       1.875 * max(path.angle, abs(a.body_yaw - b.body_yaw), antenna_travel) / peak_rad_s)
         if duration > 45:
             raise SafetyError("checked goto would take more than 45 s")
         move = await self._write(self.daemon.goto, target, duration)

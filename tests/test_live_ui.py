@@ -9,6 +9,7 @@ import time
 import unittest
 
 import numpy as np
+from scipy.spatial.transform import Rotation
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_safety import FakeDaemon  # noqa: E402
@@ -269,6 +270,119 @@ class RecoveryTests(LiveBase):
         except ExceptionGroup as e:
             self.assertEqual(describe(e), "SafetyError: telemetry fault: measured clearance 0.2 mm < 5 mm"
                                           " | ValueError: x")
+
+
+class PoseFake(FakeDaemon):
+    """Goto moves the whole head pose (min-jerk, slerp); set_target stores without moving."""
+
+    def __init__(self):
+        super().__init__()
+        self.goto_durations = []
+
+    def state(self):
+        self.update_goto()
+        st = super().state()
+        st["head_pose"]["m"] = self.head.ravel().tolist()
+        return st
+
+    def update_goto(self):
+        if self.active_goto is None:
+            return
+        from scipy.spatial.transform import Slerp
+
+        uid, start, duration, a, b = self.active_goto
+        t = min(1.0, (time.monotonic() - start) / duration)
+        u = 10 * t**3 - 15 * t**4 + 6 * t**5
+        rot = Slerp([0, 1], Rotation.from_matrix([a[:3, :3], b[:3, :3]]))(u).as_matrix()
+        self.head = np.eye(4)
+        self.head[:3, :3], self.head[:3, 3] = rot, (1 - u) * a[:3, 3] + u * b[:3, 3]
+        self.x = self.head[0, 3]
+        if t == 1:
+            self.moves.remove(uid)
+            self.active_goto = None
+
+    async def dispatch(self, request):
+        if request.path != "/api/move/goto":
+            return await super().dispatch(request)
+        from uuid import uuid4
+        from aiohttp import web
+
+        data = await request.json()
+        self.events.append((request.method, request.path, data))
+        self.goto_durations.append(data["duration"])
+        uid = str(uuid4())
+        self.moves.append(uid)
+        self.active_goto = (uid, time.monotonic(), data["duration"], self.head.copy(),
+                            np.array(data["head_pose"]["m"]).reshape(4, 4))
+        return web.json_response({"uuid": uid})
+
+
+class SimplePageTests(LiveBase):
+    def setUp(self):
+        super().setUp()
+        asyncio.run_coroutine_threadsafe(self.fake.__aexit__(), self.c.loop).result(5)
+        self.fake = PoseFake()
+        asyncio.run_coroutine_threadsafe(self.fake.__aenter__(), self.c.loop).result(5)
+        self.c.url = self.fake.url
+
+    def simple(self, move, mode):
+        run = self.c.simple_start(move, mode)
+        self.c.wait(40)
+        return run
+
+    def logs(self):
+        return sorted((self.tmp / "logs").glob("*.jsonl"))
+
+    def test_original_then_filtered(self):
+        self.c.precompute(["dying1"]).join()
+        self.simple("dying1", "both")  # a known hit: no acceptance gate on the simple page
+        names = [p.name.split("_", 1)[1] for p in self.logs()]
+        self.assertEqual(names, ["dying1_off.jsonl", "dying1_on.jsonl"])
+        off, on = ([json.loads(x) for x in p.read_text().splitlines()] for p in self.logs())
+        self.assertEqual(off[0]["page"], "simple")
+        self.assertEqual((off[0]["speed"], off[0]["margin_mm"], off[0]["monitor_only"]), (1.0, 8.0, True))
+        self.assertTrue(any(e["event"] == "state" for e in off) and any(e["event"] == "state" for e in on))
+        self.assertTrue(all(e["completed"] for e in (off[-1], on[-1])), (off[-1]["reason"], on[-1]["reason"]))
+        # entry, return to neutral, entry: short checked gotos (1 s floor)
+        self.assertEqual(len(self.fake.goto_durations), 3)
+        self.assertEqual(self.fake.goto_durations[1], 1.0)
+        line = self.c.simple_result
+        self.assertRegex(line, r"^original: min clearance [\d.]+ mm, 0 % .* · filtered: min clearance [\d.]+ mm, "
+                               r"\d+ % of ticks modified by the filter$")
+        # one connection check per sequence, no other preflight GET
+        gets = [p for m, p, _ in self.fake.events if m == "GET" and not p.startswith("/api/state")]
+        self.assertEqual(gets.count("/api/daemon/status"), 1)
+        self.assertNotIn("/api/apps/current-app-status", gets)
+
+    def test_measured_abort_is_off(self):
+        self.clearance = lambda *_: 1.0  # far below the 5 mm abort and 8 mm margin, measured and planned
+        self.simple("yes1", "original")
+        self.assertIn("original: min clearance 1.0 mm", self.c.simple_result)
+        self.assertNotIn("stopped", self.c.simple_result)
+
+    def test_filtered_refused_by_plan_check(self):
+        # The (synthetic, unfiltered by this fake geometry) plan dips below the margin mid-move: refused.
+        self.clearance = lambda pose, by: 20.0 if pose[0, 3] <= 0.0035 else 1.0
+        self.simple("yes1", "filtered")
+        self.assertIn("plan refused", self.c.simple_result)
+        self.assertEqual([m for m, *_ in self.fake.events if m == "POST"], [])
+
+    def test_stop_holds(self):
+        self.seconds = 6.0
+        run = self.c.simple_start("yes1", "both")
+        self.wait_phase(run, "playing")
+        self.c.stop()
+        self.c.wait(10)
+        self.assertIn("stopped: SafetyError: operator stop", self.c.simple_result)
+        self.assertNotIn("filtered:", self.c.simple_result)  # the second part never starts
+        self.assertIn(("WS", "/ws/sdk", {"type": "stop_move"}), self.fake.events)
+        self.assertEqual(len(self.fake.goto_durations), 1)
+
+    def test_page_builds(self):
+        from demo.live_ui import build_simple, simple_status
+
+        self.assertIsNotNone(build_simple(self.c))
+        self.assertTrue(simple_status(self.c).startswith("Ready"))
 
 
 class LiveUITests(unittest.TestCase):

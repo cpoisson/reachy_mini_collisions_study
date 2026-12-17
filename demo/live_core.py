@@ -53,6 +53,15 @@ START_INSIDE_TOL_MM = 0.5
 # guard then aborts on a drop below the start clearance minus this, not on the absolute threshold.
 RECOVERY_MEASURED_TOL_MM = 1.0
 BACK_OFF_MM = 4.0
+# Simple page: fixed settings, no gate, measured abort off (monitor and log only).
+SIMPLE = dict(geometry="pollen-coarse", margin_mm=8.0, speed=1.0, abort_mm=DEFAULT_ABORT_MM, monitor_only=True,
+              accept_contact=True)
+SIMPLE_MODES = {"original": (False,), "filtered": (True,), "both": (False, True)}
+SIMPLE_ENTRY_MIN_S = 1.0  # entry/return goto floor
+# Entry/return peak speeds on the simple page (3x the advanced page's 10 mm/s, 15 deg/s): about 1 s for a
+# start within 16 mm / 24 deg. The path is still checked; library moves themselves go far faster.
+SIMPLE_ENTRY_PEAK = dict(peak_m_s=0.03, peak_rad_s=math.radians(45))
+SIMPLE_PAUSE_S = 1.0  # pause at neutral between the original and the filtered move
 
 
 @dataclass
@@ -277,6 +286,10 @@ class Controller:
         self._log_lock = threading.Lock()
         self._log_file = None
         self._clearance = {}
+        self._plans = {}  # (move, filter_on, geometry, margin, speed) -> Plan or SafetyError
+        self._plans_lock = threading.Lock()
+        self.precomputed = (0, 0)  # done, total
+        self.simple_result = ""
 
     # ------------------------------------------------------------------ gate and labels
     def known_hits(self):
@@ -388,6 +401,183 @@ class Controller:
             self.future = asyncio.run_coroutine_threadsafe(
                 self._guarded(run, lambda r: self._back_off(r, float(distance_mm))), self.loop)
         return run
+
+    # ------------------------------------------------------------------ plan cache and the simple page
+    @staticmethod
+    def _plan_key(s: Settings):
+        return (s.move, s.filter_on, s.geometry, float(s.margin_mm), float(s.speed))
+
+    def plan_for(self, s: Settings, clearance=None) -> Plan:
+        """Filtered (or original) and checked plan, cached. Raises the refusal again if it was refused."""
+        key = self._plan_key(s)
+        with self._plans_lock:
+            hit = self._plans.get(key)
+        if hit is None:
+            try:
+                hit = prepare(s, self.loader(s.move), clearance or self.clearance_factory(s.geometry),
+                              use_native=self.use_native)
+            except (SafetyError, ValueError) as e:
+                hit = SafetyError(f"plan refused: {describe(e)}")
+            with self._plans_lock:
+                self._plans[key] = hit
+        if isinstance(hit, Exception):
+            raise hit
+        return hit
+
+    def precompute(self, moves, filter_modes=(True, False)):
+        """Background: cache the simple page's plans; yields to any running operation."""
+        def work():
+            clearance = self.clearance_factory(SIMPLE["geometry"])
+            jobs = [(m, f) for m in moves for f in filter_modes]
+            for i, (move, filter_on) in enumerate(jobs):
+                while self.busy:
+                    time.sleep(0.2)
+                try:
+                    self.plan_for(Settings(move, filter_on, **SIMPLE), clearance)
+                except Exception:
+                    pass  # cached refusal, shown when pressed
+                self.precomputed = (i + 1, len(jobs))
+        thread = threading.Thread(target=work, name="live-ui-precompute", daemon=True)
+        thread.start()
+        return thread
+
+    def simple_start(self, move: str, mode: str) -> LiveRun:
+        """Original, filtered, or both (original, checked return to neutral, pause, filtered)."""
+        if mode not in SIMPLE_MODES:
+            raise ValueError(f"mode must be one of {list(SIMPLE_MODES)}")
+        parts = [Settings(move, f, **SIMPLE) for f in SIMPLE_MODES[mode]]
+        for p in parts:
+            p.validate()
+        with self.lock:
+            if self.busy:
+                raise SafetyError("another operation is running")
+            self.busy, self._pending_stop, self.simple_result = True, False, ""
+            first = LiveRun("play", parts[0], Path(), phase="preparing")
+            self.run = first
+            self.future = asyncio.run_coroutine_threadsafe(self._simple(parts, first), self.loop)
+        return first
+
+    def _open_part(self, s: Settings, run=None):
+        self.log_dir.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        suffix = f"{s.move}_{'on' if s.filter_on else 'off'}"
+        path, n = self.log_dir / f"{stamp}_{suffix}.jsonl", 2
+        while path.exists():
+            path, n = self.log_dir / f"{stamp}-{n}_{suffix}.jsonl", n + 1
+        run = run or LiveRun("play", s, path)
+        run.log_path = path
+        self.run = self.last_play = run
+        self._log_file = open(path, "x", encoding="utf-8", buffering=1)
+        self._log("settings", kind="play", page="simple", url=self.url, git=git_rev(), **asdict(s))
+        return run
+
+    def _close_part(self, run):
+        run.summary = self._summary(run)
+        self._log("summary", **run.summary)
+        run.done = True
+        run.phase = "aborted" if run.aborted else "completed"
+        with self._log_lock:
+            self._log_file.close()
+            self._log_file = None
+
+    @staticmethod
+    def simple_line(run):
+        m = run.summary
+        during = m.get("min_measured_playback_mm")
+        mm = "–" if during is None else f"{during:.1f} mm"
+        if run.settings.filter_on:
+            share = 100 * (m.get("ticks_modified") or 0) / max(1, m.get("filter_frames") or 1)
+            line = f"filtered: min clearance {mm}, {share:.0f} % of ticks modified by the filter"
+        else:
+            line = f"original: min clearance {mm}, 0 % of ticks modified (unfiltered)"
+        if run.aborted:
+            line += f" (stopped: {run.reason})"
+        return line
+
+    async def _simple(self, parts, first):
+        self.stop_event = asyncio.Event()
+        runs, run = [], None
+        try:
+            clearance = self._clearance_for(SIMPLE["geometry"])
+            plans = []
+            for s in parts:
+                plans.append(await asyncio.to_thread(self.plan_for, s))
+            run = self._open_part(parts[0], first)
+            self._log("plan", min_planned_mm=min(plans[0].planned_mm), backend=plans[0].backend,
+                      filter_s=plans[0].filter_s, modified=plans[0].modified, frames=plans[0].ticks, cached=True)
+            if self.stop_event.is_set() or self._pending_stop:
+                raise SafetyError("operator stop before motion")
+            self.announce(announcement(parts[0]) if len(parts) == 1 else
+                          f"{announcement(parts[0]).split(',')[0]}, original then filtered")
+            async with Daemon(self.url, execute=True) as daemon:
+                run.phase = "connecting"
+                status = await daemon.request("GET", "/api/daemon/status")  # the one connection check
+                self._log("connection", **status)
+                if status.get("state") != "running":
+                    raise SafetyError(f"daemon is {status.get('state')}")
+                monitor = Monitor(daemon, clearance, SIMPLE["abort_mm"], lambda e, **d: self._live_log(self.run)(e, **d))
+                monitor.threshold = -math.inf  # monitor and log only
+                async with monitor:
+                    self.monitor = monitor
+                    guard = Guard(daemon, monitor, self.stop_event, plan_threshold_mm=SIMPLE["margin_mm"])
+                    run.phase = "waiting for telemetry"
+                    await guard.ready()
+                    await guard.disable_offsets()
+                    for i, (s, plan) in enumerate(zip(parts, plans)):
+                        if i:
+                            run = self._open_part(s)
+                            self._log("plan", min_planned_mm=min(plan.planned_mm), backend=plan.backend,
+                                      filter_s=plan.filter_s, modified=plan.modified, frames=plan.ticks, cached=True)
+                        self._set_plan(run, s, plan)
+                        try:
+                            if i:
+                                run.phase = "back to neutral"
+                                here = clearance_mm(clearance, guard.check().measured)
+                                guard.plan_threshold = min(s.margin_mm, here - START_INSIDE_TOL_MM)
+                                await guard.checked_goto(NEUTRAL, min_duration=SIMPLE_ENTRY_MIN_S, **SIMPLE_ENTRY_PEAK)
+                                run.phase = "pause at neutral"
+                                await guard.wait(SIMPLE_PAUSE_S)
+                            run.phase = "entry"
+                            guard.plan_threshold = plan.entry_threshold_mm
+                            try:
+                                Segment(guard.check().measured, plan.traj.targets[0]).check(
+                                    clearance, plan.entry_threshold_mm)
+                            except ValueError as e:
+                                raise SafetyError(f"entry path rejected: {e}") from e
+                            await guard.checked_goto(plan.traj.targets[0], min_duration=SIMPLE_ENTRY_MIN_S,
+                                                     **SIMPLE_ENTRY_PEAK)
+                            run.phase = "playing"
+                            guard.plan_threshold = plan.plan_threshold_mm
+                            await stream(guard, plan.traj, s.speed, self._live_log(run))
+                            self._log("completed")
+                        except Exception as e:
+                            await self._abort(run, guard, e, s.margin_mm)
+                        runs.append(run)
+                        self._close_part(run)
+                        if run.aborted:
+                            break
+        except Exception as e:
+            if run is None:  # refused before a log was opened
+                run = self._open_part(parts[0], first)
+            if not run.done:
+                run.aborted, run.reason = True, describe(e)
+                self._log("error", error=run.reason)
+                runs.append(run)
+                self._close_part(run)
+        finally:
+            if run is not None and not run.done:
+                self._close_part(run)
+            self.simple_result = " · ".join(self.simple_line(r) for r in runs)
+            self.monitor, self.stop_event = None, None
+            self.busy = False
+
+    def _set_plan(self, run, s, plan):
+        t = list(plan.traj.times)
+        run.planned = (t, plan.planned_mm)
+        run.total_ticks = math.ceil(plan.traj.duration / s.speed * TARGET_HZ) + 1
+        run.plan_info = {"backend": plan.backend, "filter_s": plan.filter_s, "modified": plan.modified,
+                         "frames": plan.ticks, "entry_threshold_mm": plan.entry_threshold_mm,
+                         "plan_threshold_mm": plan.plan_threshold_mm if math.isfinite(plan.plan_threshold_mm) else None}
 
     def stop(self) -> str:
         """Operator stop: cancel + hold the measured pose. Works with or without a run."""

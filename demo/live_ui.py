@@ -1,6 +1,8 @@
-"""Live operator console for Reachy Mini: play moves with or without the collision filter.
+"""Live operator console for Reachy Mini: play moves before / after the collision filter.
 
-    python -m demo.live_ui [--url http://<robot-ip>:8000] [--port 7860]
+    python -m demo.live_ui [--url http://<robot-ip>:8000] [--port 7860] [--advanced]
+
+The default page plays a move original, filtered, or both at 1x; --advanced gives every control.
 
 Served on localhost only. Pressing Play moves the robot; see docs/live_ui.md.
 """
@@ -25,6 +27,7 @@ from demo.live_core import (BACK_OFF_MM, DEFAULT_ABORT_MM, DEFAULT_MARGIN, DEFAU
 CSS = """
 #stop-btn {min-height: 110px; font-size: 2.2em; font-weight: 800;}
 #play-btn {min-height: 60px; font-size: 1.3em;}
+.big-btn {min-height: 90px; font-size: 1.5em;}
 """
 # Escape anywhere on the page presses STOP.
 JS = """
@@ -252,18 +255,69 @@ def build(c: Controller, verdicts: dict):
     return demo
 
 
+def simple_status(c: Controller):
+    run = c.run
+    done, total = c.precomputed
+    cache = "" if done >= total else f" (preparing filtered moves {done}/{total})"
+    if run is None or (run.done and not c.busy):
+        return f"Ready.{cache}"
+    kind = "filtered" if run.settings.filter_on else "original"
+    tick = f", tick {run.tick}/{run.total_ticks - 1}" if run.stream_start is not None else ""
+    return f"{run.settings.move} {kind}: {run.phase}{tick}{cache}"
+
+
+def build_simple(c: Controller):
+    choices = RISKY + TYPICAL
+    with gr.Blocks(title="Reachy Mini: before / after the filter") as demo:
+        gr.Markdown(f"### Reachy Mini: before / after the collision filter\nRobot `{c.url}`, 1×, filter "
+                    "pollen-coarse 8 mm. **The buttons move the robot.** STOP or Escape: cancel and hold.")
+        move = gr.Dropdown(choices, value=choices[0], label="Move")
+        with gr.Row():
+            original = gr.Button("Original", variant="secondary", elem_classes="big-btn")
+            filtered = gr.Button("Filtered", variant="primary", elem_classes="big-btn")
+            both = gr.Button("Original then filtered", variant="primary", elem_classes="big-btn")
+        stop = gr.Button("STOP", variant="stop", elem_id="stop-btn")
+        status = gr.Markdown(simple_status(c))
+        result = gr.Markdown()
+
+        def go(mode):
+            def handler(name):
+                try:
+                    c.simple_start(name, mode)
+                    return simple_status(c)
+                except Exception as e:
+                    return f"Refused: {e}"
+            return handler
+
+        original.click(go("original"), move, status, queue=False)
+        filtered.click(go("filtered"), move, status, queue=False)
+        both.click(go("both"), move, status, queue=False)
+        stop.click(lambda: f"**{c.stop()}**", None, status, queue=False)
+        timer = gr.Timer(0.5)
+        timer.tick(lambda: (simple_status(c), c.simple_result), None, [status, result], show_progress="hidden",
+                   queue=False)
+    return demo
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--url", default=DEFAULT_URL, help=f"daemon origin (default {DEFAULT_URL})")
     ap.add_argument("--port", type=int, default=7860)
     ap.add_argument("--python-filter", action="store_true", help="use the Python filter even if the native one imports")
     ap.add_argument("--say", action="store_true", help="announce runs aloud on the Mac (off by default)")
+    ap.add_argument("--advanced", action="store_true",
+                    help="full page: geometry, margin, thresholds, speed, plot, labels, recovery")
     args = ap.parse_args()
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
-    print("Computing offline checker verdicts...", flush=True)
-    verdicts = {g: checker_verdicts(RISKY + TYPICAL, g) for g in GEOMETRIES}
     c = Controller(args.url, use_native=not args.python_filter, announce=say if args.say else (lambda _: None))
-    build(c, verdicts).launch(server_name="127.0.0.1", server_port=args.port, css=CSS, js=JS)
+    if args.advanced:
+        print("Computing offline checker verdicts...", flush=True)
+        verdicts = {g: checker_verdicts(RISKY + TYPICAL, g) for g in GEOMETRIES}
+        page = build(c, verdicts)
+    else:
+        c.precompute(RISKY + TYPICAL)  # background; the page does not wait for it
+        page = build_simple(c)
+    page.launch(server_name="127.0.0.1", server_port=args.port, css=CSS, js=JS)
 
 
 if __name__ == "__main__":

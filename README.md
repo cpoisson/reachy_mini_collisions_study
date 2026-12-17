@@ -166,7 +166,7 @@ The clearance is the signed distance between the head hull and the shell pieces:
 
 `demo/s0/` holds the prefiltered trajectories for the S0 robot demo (8 mm margin), with the requested versions for comparison.
 
-Live operator console: `python -m demo.live_ui --url http://<robot-ip>:8000` plays moves with or without the filter, with live thresholds, a clearance plot and contact labelling ([docs/live_ui.md](docs/live_ui.md)).
+Live operator console: `python -m demo.live_ui --url http://<robot-ip>:8000` plays a move original, filtered, or both at 1× (`--advanced`: live thresholds, a clearance plot, contact labelling) ([docs/live_ui.md](docs/live_ui.md)).
 
 ## Manual limit sampling vs model calibration
 
