@@ -19,6 +19,17 @@ A running journal of the study: what was done, what was decided, what is open. N
   - helpful1 (head, right cheek with base rotation) is untouched by this change.
   - go_away1 still reads −0.0 mm on the rods. calming1 is pinned on the back lip (velocity correlation 0.10).
 
+## 2026-12-17, late night: rods, approach-speed cap
+
+- **Retest at 23:25** (first speed criterion): dance2 way better but rods slightly, side_to_side_sway still on both sides, dance3 only rods slightly at the back.
+- **The prediction erred on speed, not distance.** Distances were within −1.3 to +0.7 mm. At the closest point, the robot approached 1.6–3× faster than predicted. The shaping had slowed the predicted approach only at the closest point, and the real head kept its momentum. The margin of 0.29 mm was tuned to the edge.
+- **New rule:** no fast rod near the lip. Need c ≥ min(8 mm, 0.15 s × (v − 20 mm/s)) + 0.3 mm. All hits approach at ≥ 90 mm/s predicted and all no-hits at ≤ 29. The calibrated form (0.1 s) separates 20 hit runs from 30 clear runs, with label margins of 1.06 and 0.46 mm.
+- **Rejected:**
+  - a static 1.5–2 mm rod margin on predicted poses, because curious1 reads 0.47 mm and its prediction is up to 4 mm off;
+  - an extra y-amplitude correction, because the refitted model already predicts ±43 mm.
+- **Cost:** side_to_side_sway y amplitude 0.89; dance3 velocity correlation 0.85; the typical moves are unchanged.
+- **Next:** the operator's retest of the three moves, and the 2-minute manual rod check.
+
 ## 2026-12-17, evening: filter v2 on the robot
 
 - **Fixed:** lonely1, fear1, headbanger_combo. mini-deep-sleep perfect; waiting almost perfect, with a slight tremor going down (the gentle-approach speed limit probably chatters near the shell).

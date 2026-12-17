@@ -1,56 +1,129 @@
-predicted: contact when c < R + tau v with R = 0.00 mm, tau = 37.5 ms (label margin 0.29 mm)
-measured: contact when c < R + tau v with R = 0.05 mm, tau = 27.5 ms (label margin 1.37 mm)
+predicted: contact when c < R + tau v with R = 0.00 mm, tau = 55.0 ms (label margin 0.21 mm)
+measured: contact when c < R + tau v with R = 0.00 mm, tau = 35.0 ms (label margin 1.21 mm)
 run: min centre-line [mm] and approach speed there [mm/s], measured | predicted; score c - R - tau v (predicted fit)
-  20261217-155449_dance2_on              ROD HIT           meas  2.20 @  129 (rod 3) | pred  0.12 @   70 | score pred -3.08 meas -1.39
-  20261217-155628_dance2_off             ROD HIT           meas  2.20 @  147 (rod 3) | pred  0.11 @   68 | score pred -3.56 meas -1.90
-  20261217-155650_dance2_on              ROD HIT           meas  2.05 @  143 (rod 3) | pred  0.16 @   63 | score pred -3.67 meas -2.79
-  20261217-155717_dance2_off             ROD HIT           meas  2.10 @  127 (rod 3) | pred  0.18 @   58 | score pred -2.76 meas -1.67
-  20261217-155746_dance2_off             ROD HIT           meas  2.10 @  124 (rod 3) | pred  0.12 @   62 | score pred -3.57 meas -1.46
-  20261217-155812_dance2_on              ROD HIT           meas  1.95 @  143 (rod 3) | pred  0.25 @   84 | score pred -3.26 meas -2.03
-  20261217-161320_curious1_off           clear             meas  2.21 @   27 (rod 3) | pred  0.47 @    2 | score pred +0.35 meas +1.41
-  20261217-161337_curious1_on            clear             meas  2.31 @   28 (rod 3) | pred  0.46 @    2 | score pred +0.29 meas +1.49
-  20261217-161412_curious1_off           clear             meas  2.20 @   28 (rod 3) | pred  0.46 @    2 | score pred +0.34 meas +1.40
-  20261217-161428_curious1_on            clear             meas  2.41 @   24 (rod 3) | pred  0.46 @    3 | score pred +0.36 meas +1.69
-  20261217-161449_yes1_off               clear             meas 12.39 @    0 (rod 4) | pred 14.09 @    0 | score pred +14.09 meas +12.34
-  20261217-161457_yes1_on                clear             meas 12.53 @    0 (rod 4) | pred 14.02 @    0 | score pred +14.02 meas +12.48
-  20261217-161703_dance2_off             ROD HIT           meas  2.03 @  141 (rod 3) | pred  0.19 @   57 | score pred -3.84 meas -1.89
-  20261217-161724_dance2_on              ROD HIT           meas  2.09 @  131 (rod 3) | pred  0.12 @   59 | score pred -3.52 meas -1.56
-  20261217-161833_curious1_off           clear             meas  2.23 @   29 (rod 3) | pred  0.47 @    2 | score pred +0.34 meas +1.37
-  20261217-161849_curious1_on            clear             meas  2.29 @   24 (rod 3) | pred  0.47 @    1 | score pred +0.32 meas +1.58
-  20261217-161910_yes1_off               clear             meas 12.35 @    0 (rod 4) | pred 14.09 @    0 | score pred +14.09 meas +12.30
-  20261217-161918_yes1_on                clear             meas 12.45 @    0 (rod 4) | pred 14.05 @    0 | score pred +14.05 meas +12.40
-  20261217-162111_dance2_off             ROD HIT           meas  2.07 @  121 (rod 3) | pred  0.18 @   68 | score pred -3.23 meas -1.51
-  20261217-162133_dance2_on              ROD HIT           meas  2.08 @  132 (rod 3) | pred  0.12 @   65 | score pred -3.59 meas -1.60
-  20261217-192119_amazed1_off            clear             meas  9.16 @   14 (rod 4) | pred 11.88 @    2 | score pred +11.79 meas +8.73
-  20261217-192127_amazed1_on             clear             meas  9.19 @   12 (rod 4) | pred 11.88 @    2 | score pred +11.82 meas +8.80
-  20261217-201228_dance2_off             ROD HIT           meas  2.05 @  118 (rod 3) | pred  0.11 @   54 | score pred -3.98 meas -1.67
-  20261217-201308_dance2_on              ROD HIT           meas  2.05 @  139 (rod 3) | pred  0.21 @   63 | score pred -3.89 meas -1.81
-  20261217-201348_dance3_off             shell only (weak) meas  0.56 @   99 (rod 4) | pred  0.02 @   97 | score pred -3.61 meas -2.21
-  20261217-201420_dance3_on              shell only (weak) meas  1.00 @   93 (rod 4) | pred  0.07 @  104 | score pred -3.83 meas -1.60
-  20261217-201503_dance3_on              shell only (weak) meas  0.99 @  106 (rod 4) | pred  0.12 @   90 | score pred -3.57 meas -1.97
-  20261217-201526_dance3_on              shell only (weak) meas  0.97 @   87 (rod 4) | pred  0.05 @  113 | score pred -4.18 meas -1.62
-  20261217-201559_dance3_off             shell only (weak) meas  0.61 @  105 (rod 4) | pred  0.04 @   85 | score pred -4.29 meas -2.36
-  20261217-202741_amazed1_off            clear             meas  9.15 @   12 (rod 4) | pred 11.88 @    2 | score pred +11.82 meas +8.77
-  20261217-202756_amazed1_on             clear             meas  9.27 @   11 (rod 4) | pred 11.88 @    2 | score pred +11.80 meas +8.92
-  20261217-202812_downcast1_off          clear             meas  2.82 @   20 (rod 4) | pred  4.27 @    3 | score pred +4.12 meas +2.20
-  20261217-202840_downcast1_on           clear             meas  2.78 @   23 (rod 4) | pred  4.35 @    3 | score pred +4.16 meas +2.10
-  20261217-203324_yes1_off               clear             meas 11.44 @    3 (rod 4) | pred 14.09 @    0 | score pred +14.09 meas +11.30
-  20261217-203332_yes1_on                clear             meas 12.02 @    0 (rod 4) | pred 14.03 @    0 | score pred +14.03 meas +11.97
-  20261217-203347_no1_off                clear             meas  9.50 @    9 (rod 4) | pred 10.55 @    1 | score pred +10.51 meas +9.06
-  20261217-203354_no1_on                 clear             meas  9.32 @    6 (rod 4) | pred 10.55 @    1 | score pred +10.52 meas +9.12
-  20261217-203437_cheerful1_off          clear             meas  4.46 @    1 (rod 3) | pred  5.93 @   35 | score pred +4.64 meas +4.35
-  20261217-203448_cheerful1_on           clear             meas  4.71 @    3 (rod 3) | pred  6.48 @    0 | score pred +6.48 meas +4.58
-  20261217-203503_welcoming2_off         clear             meas 13.15 @    0 (rod 4) | pred 13.35 @    0 | score pred +13.35 meas +13.10
-  20261217-203511_welcoming2_on          clear             meas 13.44 @    0 (rod 4) | pred 13.34 @    0 | score pred +13.34 meas +13.39
-  20261217-203532_laughing2_off          clear             meas  5.10 @    5 (rod 4) | pred  6.58 @   14 | score pred +6.05 meas +4.77
-  20261217-203556_understanding2_off     clear             meas  3.00 @   13 (rod 4) | pred  3.30 @   10 | score pred +2.94 meas +1.95
-  20261217-203605_thoughtful2_off        clear             meas  5.90 @    5 (rod 4) | pred  7.80 @    2 | score pred +7.72 meas +5.68
-  20261217-203627_simple_nod_off         clear             meas 17.04 @    0 (rod 4) | pred 16.95 @    0 | score pred +16.95 meas +16.99
-  20261217-203644_simple_nod_on          clear             meas 16.96 @    0 (rod 3) | pred 16.84 @    0 | score pred +16.84 meas +16.91
-  20261217-203704_yeah_nod_off           clear             meas 17.23 @    0 (rod 3) | pred 16.86 @    0 | score pred +16.86 meas +17.18
-  20261217-203731_side_to_side_sway_off  ROD HIT           meas  3.18 @  120 (rod 2) | pred  2.25 @   66 | score pred -1.28 meas -1.96
-  20261217-203747_side_to_side_sway_on   ROD HIT           meas  3.13 @  120 (rod 2) | pred  2.29 @   87 | score pred -1.48 meas -1.75
-  20261217-224022_dance2_off             ROD HIT           meas  2.11 @  134 (rod 3) | pred  0.19 @   70 | score pred -3.55 meas -1.64
-  20261217-224044_dance2_v2              ROD HIT           meas  2.49 @  146 (rod 3) | pred  1.54 @   60 | score pred -2.13 meas -3.50
-  20261217-224127_side_to_side_sway_off  ROD HIT           meas  3.11 @  252 (rod 2) | pred  2.26 @   72 | score pred -1.33 meas -3.88
-  20261217-224140_side_to_side_sway_v2   ROD HIT           meas  3.35 @  192 (rod 2) | pred  3.10 @   74 | score pred -0.30 meas -1.97
+  20261217-155449_dance2_on              ROD HIT           meas  2.20 @  129 (rod 3) | pred  0.12 @   70 | score pred -5.05 meas -2.31
+  20261217-155628_dance2_off             ROD HIT           meas  2.20 @  147 (rod 3) | pred  0.11 @   68 | score pred -5.42 meas -2.95
+  20261217-155650_dance2_on              ROD HIT           meas  2.05 @  143 (rod 3) | pred  0.16 @   63 | score pred -5.78 meas -4.20
+  20261217-155717_dance2_off             ROD HIT           meas  2.10 @  127 (rod 3) | pred  0.18 @   58 | score pred -4.51 meas -2.64
+  20261217-155746_dance2_off             ROD HIT           meas  2.10 @  124 (rod 3) | pred  0.12 @   62 | score pred -5.45 meas -2.47
+  20261217-155812_dance2_on              ROD HIT           meas  1.95 @  143 (rod 3) | pred  0.25 @   84 | score pred -4.91 meas -3.06
+  20261217-161320_curious1_off           clear             meas  2.21 @   27 (rod 3) | pred  0.47 @    2 | score pred +0.28 meas +1.26
+  20261217-161337_curious1_on            clear             meas  2.31 @   28 (rod 3) | pred  0.46 @    2 | score pred +0.21 meas +1.33
+  20261217-161412_curious1_off           clear             meas  2.20 @   28 (rod 3) | pred  0.46 @    2 | score pred +0.28 meas +1.24
+  20261217-161428_curious1_on            clear             meas  2.41 @   24 (rod 3) | pred  0.46 @    3 | score pred +0.31 meas +1.56
+  20261217-161449_yes1_off               clear             meas 12.39 @    0 (rod 4) | pred 14.09 @    0 | score pred +14.09 meas +12.39
+  20261217-161457_yes1_on                clear             meas 12.53 @    0 (rod 4) | pred 14.02 @    0 | score pred +14.02 meas +12.53
+  20261217-161703_dance2_off             ROD HIT           meas  2.03 @  141 (rod 3) | pred  0.19 @   57 | score pred -5.96 meas -2.90
+  20261217-161724_dance2_on              ROD HIT           meas  2.09 @  131 (rod 3) | pred  0.12 @   59 | score pred -5.35 meas -2.49
+  20261217-161833_curious1_off           clear             meas  2.23 @   29 (rod 3) | pred  0.47 @    2 | score pred +0.28 meas +1.21
+  20261217-161849_curious1_on            clear             meas  2.29 @   24 (rod 3) | pred  0.47 @    1 | score pred +0.24 meas +1.45
+  20261217-161910_yes1_off               clear             meas 12.35 @    0 (rod 4) | pred 14.09 @    0 | score pred +14.09 meas +12.35
+  20261217-161918_yes1_on                clear             meas 12.45 @    0 (rod 4) | pred 14.05 @    0 | score pred +14.05 meas +12.45
+  20261217-162111_dance2_off             ROD HIT           meas  2.07 @  121 (rod 3) | pred  0.18 @   68 | score pred -4.94 meas -2.43
+  20261217-162133_dance2_on              ROD HIT           meas  2.08 @  132 (rod 3) | pred  0.12 @   65 | score pred -5.46 meas -2.54
+  20261217-192119_amazed1_off            clear             meas  9.16 @   14 (rod 4) | pred 11.88 @    2 | score pred +11.76 meas +8.68
+  20261217-192127_amazed1_on             clear             meas  9.19 @   12 (rod 4) | pred 11.88 @    2 | score pred +11.79 meas +8.76
+  20261217-201228_dance2_off             ROD HIT           meas  2.05 @  118 (rod 3) | pred  0.11 @   54 | score pred -6.52 meas -2.67
+  20261217-201308_dance2_on              ROD HIT           meas  2.05 @  139 (rod 3) | pred  0.21 @   63 | score pred -5.98 meas -2.80
+  20261217-201348_dance3_off             shell only (weak) meas  0.56 @   99 (rod 4) | pred  0.02 @   97 | score pred -5.30 meas -2.90
+  20261217-201420_dance3_on              shell only (weak) meas  1.00 @   93 (rod 4) | pred  0.07 @  104 | score pred -5.66 meas -2.24
+  20261217-201503_dance3_on              shell only (weak) meas  0.99 @  106 (rod 4) | pred  0.12 @   90 | score pred -5.31 meas -2.71
+  20261217-201526_dance3_on              shell only (weak) meas  0.97 @   87 (rod 4) | pred  0.05 @  113 | score pred -6.15 meas -2.28
+  20261217-201559_dance3_off             shell only (weak) meas  0.61 @  105 (rod 4) | pred  0.04 @   85 | score pred -6.37 meas -3.13
+  20261217-202741_amazed1_off            clear             meas  9.15 @   12 (rod 4) | pred 11.88 @    2 | score pred +11.79 meas +8.73
+  20261217-202756_amazed1_on             clear             meas  9.27 @   11 (rod 4) | pred 11.88 @    2 | score pred +11.76 meas +8.89
+  20261217-202812_downcast1_off          clear             meas  2.82 @   20 (rod 4) | pred  4.27 @    3 | score pred +3.99 meas +2.08
+  20261217-202840_downcast1_on           clear             meas  2.78 @   23 (rod 4) | pred  4.35 @    3 | score pred +3.92 meas +1.97
+  20261217-203324_yes1_off               clear             meas 11.44 @    3 (rod 4) | pred 14.09 @    0 | score pred +14.09 meas +11.32
+  20261217-203332_yes1_on                clear             meas 12.02 @    0 (rod 4) | pred 14.03 @    0 | score pred +14.03 meas +12.02
+  20261217-203347_no1_off                clear             meas  9.50 @    9 (rod 4) | pred 10.55 @    1 | score pred +10.49 meas +8.95
+  20261217-203354_no1_on                 clear             meas  9.32 @    6 (rod 4) | pred 10.55 @    1 | score pred +10.51 meas +9.13
+  20261217-203437_cheerful1_off          clear             meas  4.46 @    1 (rod 3) | pred  5.93 @   35 | score pred +4.03 meas +4.38
+  20261217-203448_cheerful1_on           clear             meas  4.71 @    3 (rod 3) | pred  6.48 @    0 | score pred +6.48 meas +4.62
+  20261217-203503_welcoming2_off         clear             meas 13.15 @    0 (rod 4) | pred 13.35 @    0 | score pred +13.35 meas +13.15
+  20261217-203511_welcoming2_on          clear             meas 13.44 @    0 (rod 4) | pred 13.34 @    0 | score pred +13.34 meas +13.44
+  20261217-203532_laughing2_off          clear             meas  5.10 @    5 (rod 4) | pred  6.58 @   14 | score pred +5.80 meas +4.67
+  20261217-203556_understanding2_off     clear             meas  3.00 @   13 (rod 4) | pred  3.30 @   10 | score pred +2.77 meas +1.67
+  20261217-203605_thoughtful2_off        clear             meas  5.90 @    5 (rod 4) | pred  7.80 @    2 | score pred +7.69 meas +5.68
+  20261217-203627_simple_nod_off         clear             meas 17.04 @    0 (rod 4) | pred 16.95 @    0 | score pred +16.95 meas +17.04
+  20261217-203644_simple_nod_on          clear             meas 16.96 @    0 (rod 3) | pred 16.84 @    0 | score pred +16.84 meas +16.96
+  20261217-203704_yeah_nod_off           clear             meas 17.23 @    0 (rod 3) | pred 16.86 @    0 | score pred +16.86 meas +17.23
+  20261217-203731_side_to_side_sway_off  ROD HIT           meas  3.18 @  120 (rod 2) | pred  2.25 @   66 | score pred -3.42 meas -3.37
+  20261217-203747_side_to_side_sway_on   ROD HIT           meas  3.13 @  120 (rod 2) | pred  2.29 @   87 | score pred -3.62 meas -3.12
+  20261217-224022_dance2_off             ROD HIT           meas  2.11 @  134 (rod 3) | pred  0.19 @   70 | score pred -5.37 meas -2.60
+  20261217-224044_dance2_v2              ROD HIT           meas  2.49 @  146 (rod 3) | pred  1.54 @   60 | score pred -4.10 meas -5.19
+  20261217-224127_side_to_side_sway_off  ROD HIT           meas  3.11 @  252 (rod 2) | pred  2.26 @   72 | score pred -3.23 meas -5.72
+  20261217-224140_side_to_side_sway_v2   ROD HIT           meas  3.35 @  192 (rod 2) | pred  3.10 @   74 | score pred -2.14 meas -3.36
+  20261217-232358_dance2_off             ROD HIT           meas  2.59 @  131 (rod 3) | pred  2.85 @  116 | score pred -3.58 meas -1.99
+  20261217-232426_dance2_off             ROD HIT           meas  2.07 @  139 (rod 3) | pred  0.12 @   55 | score pred -5.21 meas -2.79
+  20261217-232448_dance2_v2              ROD HIT           meas  2.62 @  117 (rod 3) | pred  3.02 @   38 | score pred -0.72 meas -1.46
+  20261217-232509_dance2_off             ROD HIT           meas  2.00 @  127 (rod 3) | pred  0.07 @   62 | score pred -5.76 meas -3.53
+  20261217-232531_dance2_v2              ROD HIT           meas  2.69 @   95 (rod 3) | pred  3.03 @   30 | score pred -0.41 meas -1.21
+  20261217-232642_side_to_side_sway_off  ROD HIT           meas  3.11 @  103 (rod 2) | pred  2.18 @   76 | score pred -4.23 meas -4.55
+  20261217-232655_side_to_side_sway_v2   ROD HIT           meas  3.38 @  119 (rod 2) | pred  4.66 @   73 | score pred -1.54 meas -4.57
+  20261217-232726_dance3_off             shell only (weak) meas  0.38 @   99 (rod 4) | pred  0.11 @  106 | score pred -5.73 meas -3.10
+  20261217-232749_dance3_v2              shell only (weak) meas  3.17 @   48 (rod 4) | pred  2.46 @   28 | score pred +0.35 meas +0.90
+second form (filter v2 now): contact when c < min(8, 0.1 s x (v - 20 mm/s)), predicted poses; max predicted approach speed within 8 mm
+  20261217-155449_dance2_on              ROD HIT              score -7.22, vmax within 8 mm  122 mm/s
+  20261217-155628_dance2_off             ROD HIT              score -7.65, vmax within 8 mm  130 mm/s
+  20261217-155650_dance2_on              ROD HIT              score -7.44, vmax within 8 mm  126 mm/s
+  20261217-155717_dance2_off             ROD HIT              score -6.53, vmax within 8 mm  126 mm/s
+  20261217-155746_dance2_off             ROD HIT              score -7.64, vmax within 8 mm  127 mm/s
+  20261217-155812_dance2_on              ROD HIT              score -7.21, vmax within 8 mm  129 mm/s
+  20261217-161320_curious1_off           clear                score +0.47, vmax within 8 mm   27 mm/s
+  20261217-161337_curious1_on            clear                score +0.46, vmax within 8 mm   28 mm/s
+  20261217-161412_curious1_off           clear                score +0.46, vmax within 8 mm   28 mm/s
+  20261217-161428_curious1_on            clear                score +0.46, vmax within 8 mm   28 mm/s
+  20261217-161449_yes1_off               clear                score +14.09, vmax within 8 mm    0 mm/s
+  20261217-161457_yes1_on                clear                score +14.02, vmax within 8 mm    0 mm/s
+  20261217-161703_dance2_off             ROD HIT              score -7.54, vmax within 8 mm  133 mm/s
+  20261217-161724_dance2_on              ROD HIT              score -7.63, vmax within 8 mm  124 mm/s
+  20261217-161833_curious1_off           clear                score +0.47, vmax within 8 mm   24 mm/s
+  20261217-161849_curious1_on            clear                score +0.47, vmax within 8 mm   27 mm/s
+  20261217-161910_yes1_off               clear                score +14.09, vmax within 8 mm    0 mm/s
+  20261217-161918_yes1_on                clear                score +14.05, vmax within 8 mm    0 mm/s
+  20261217-162111_dance2_off             ROD HIT              score -7.34, vmax within 8 mm  124 mm/s
+  20261217-162133_dance2_on              ROD HIT              score -7.63, vmax within 8 mm  123 mm/s
+  20261217-192119_amazed1_off            clear                score +11.88, vmax within 8 mm    0 mm/s
+  20261217-192127_amazed1_on             clear                score +11.88, vmax within 8 mm    0 mm/s
+  20261217-201228_dance2_off             ROD HIT              score -7.73, vmax within 8 mm  148 mm/s
+  20261217-201308_dance2_on              ROD HIT              score -7.70, vmax within 8 mm  127 mm/s
+  20261217-201348_dance3_off             unlabelled for rods  score -7.64, vmax within 8 mm  109 mm/s
+  20261217-201420_dance3_on              unlabelled for rods  score -7.93, vmax within 8 mm  121 mm/s
+  20261217-201503_dance3_on              unlabelled for rods  score -7.78, vmax within 8 mm  111 mm/s
+  20261217-201526_dance3_on              unlabelled for rods  score -7.95, vmax within 8 mm  114 mm/s
+  20261217-201559_dance3_off             unlabelled for rods  score -7.93, vmax within 8 mm  119 mm/s
+  20261217-202741_amazed1_off            clear                score +11.88, vmax within 8 mm    0 mm/s
+  20261217-202756_amazed1_on             clear                score +11.88, vmax within 8 mm    0 mm/s
+  20261217-202812_downcast1_off          clear                score +4.27, vmax within 8 mm   17 mm/s
+  20261217-202840_downcast1_on           clear                score +4.35, vmax within 8 mm   16 mm/s
+  20261217-203324_yes1_off               clear                score +14.09, vmax within 8 mm    0 mm/s
+  20261217-203332_yes1_on                clear                score +14.03, vmax within 8 mm    0 mm/s
+  20261217-203347_no1_off                clear                score +10.55, vmax within 8 mm    0 mm/s
+  20261217-203354_no1_on                 clear                score +10.55, vmax within 8 mm    0 mm/s
+  20261217-203437_cheerful1_off          clear                score +4.48, vmax within 8 mm   35 mm/s
+  20261217-203448_cheerful1_on           clear                score +6.48, vmax within 8 mm    9 mm/s
+  20261217-203503_welcoming2_off         clear                score +13.35, vmax within 8 mm    0 mm/s
+  20261217-203511_welcoming2_on          clear                score +13.34, vmax within 8 mm    0 mm/s
+  20261217-203532_laughing2_off          clear                score +6.58, vmax within 8 mm   17 mm/s
+  20261217-203556_understanding2_off     clear                score +3.30, vmax within 8 mm   29 mm/s
+  20261217-203605_thoughtful2_off        clear                score +7.80, vmax within 8 mm    2 mm/s
+  20261217-203627_simple_nod_off         clear                score +16.95, vmax within 8 mm    0 mm/s
+  20261217-203644_simple_nod_on          clear                score +16.84, vmax within 8 mm    0 mm/s
+  20261217-203704_yeah_nod_off           clear                score +16.86, vmax within 8 mm    0 mm/s
+  20261217-203731_side_to_side_sway_off  ROD HIT              score -5.46, vmax within 8 mm  134 mm/s
+  20261217-203747_side_to_side_sway_on   ROD HIT              score -5.51, vmax within 8 mm  127 mm/s
+  20261217-224022_dance2_off             ROD HIT              score -7.63, vmax within 8 mm  126 mm/s
+  20261217-224044_dance2_v2              ROD HIT              score -5.99, vmax within 8 mm  123 mm/s
+  20261217-224127_side_to_side_sway_off  ROD HIT              score -5.45, vmax within 8 mm  117 mm/s
+  20261217-224140_side_to_side_sway_v2   ROD HIT              score -4.45, vmax within 8 mm  116 mm/s
+  20261217-232358_dance2_off             ROD HIT              score -5.15, vmax within 8 mm  120 mm/s
+  20261217-232426_dance2_off             ROD HIT              score -7.15, vmax within 8 mm  124 mm/s
+  20261217-232448_dance2_v2              ROD HIT              score -3.04, vmax within 8 mm  110 mm/s
+  20261217-232509_dance2_off             ROD HIT              score -7.73, vmax within 8 mm  148 mm/s
+  20261217-232531_dance2_v2              ROD HIT              score -2.49, vmax within 8 mm  108 mm/s
+  20261217-232642_side_to_side_sway_off  ROD HIT              score -5.56, vmax within 8 mm  130 mm/s
+  20261217-232655_side_to_side_sway_v2   ROD HIT              score -3.08, vmax within 8 mm  121 mm/s
+  20261217-232726_dance3_off             unlabelled for rods  score -7.89, vmax within 8 mm  116 mm/s
+  20261217-232749_dance3_v2              ROD HIT              score -1.06, vmax within 8 mm   90 mm/s
+worst hit score -1.06 (20261217-232749_dance3_v2), worst clear score +0.46 (20261217-161428_curious1_on)

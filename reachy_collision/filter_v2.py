@@ -60,8 +60,12 @@ ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = ROOT / "results/overshoot_model.json"
 ROD_MODEL_PATH = ROOT / "results/overshoot_model_rods.json"  # refit on every 1x run (tools/rod_recalibrate.py)
 # Calibrated rod contact criterion on predicted poses (tools/rod_recalibrate.py): contact when c < tau * v.
+# Second calibration (after the retest of the first one, tools/rod_recalibrate.py): contact when
+# c < min(ROD_CONTACT_CAP_MM, ROD_CONTACT_TAU_S * (v - ROD_CONTACT_VCAP_MM_S)), v the approach speed.
 ROD_CONTACT_STATIC_MM = 0.0
-ROD_CONTACT_TAU_S = 0.0375
+ROD_CONTACT_VCAP_MM_S = 20.0
+ROD_CONTACT_TAU_S = 0.1
+ROD_CONTACT_CAP_MM = 8.0
 ROD_SPEED_BAND_MM = 12.0  # approach speeds are only counted with the rod this close to the rim band
 SCALE = np.array([1e3, 1e3, 1e3, 180 / math.pi, 180 / math.pi, 180 / math.pi])  # axes -> mm, deg
 JOINTS = ("body_yaw", "stewart_1", "stewart_2", "stewart_3", "stewart_4", "stewart_5", "stewart_6")
@@ -83,10 +87,11 @@ class V2Config:
     # approach speed toward the lip over the last rod_window_s. The labelled hits all approach at >= 118 mm/s
     # (measured), the closest no-hits at <= 29 mm/s: the criterion is a velocity damper, as G6 for the head.
     rod_static_mm: float = 0.0
-    rod_tau_s: float = 0.055  # 1.5 x the calibrated ROD_CONTACT_TAU_S: costs nothing on slow approaches
+    rod_vcap_mm_s: float = 20.0  # approach speed allowed near the lip (every no-hit: <= 29 mm/s measured)
+    rod_tau_s: float = 0.15  # requirement grows by 1.5 mm per 10 mm/s above the cap ...
     rod_window_s: float = 0.1
-    rod_cap_mm: float = 4.5  # the speed term only matters near the lip: requirement capped (hits read c < 3.1)
-    rod_margin_mm: float = 0.25
+    rod_cap_mm: float = 8.0  # ... up to 8 mm: a fast rod must stay out of an 8 mm band around the lip
+    rod_margin_mm: float = 0.3
     rods: bool = True
     predict: bool = True
     horizon_s: float = 0.14
@@ -338,7 +343,9 @@ class FilterV2:
 
     def rod_requirement(self, v):
         """Centre-line distance [mm] a rod approaching the lip at v [mm/s] must keep (before the margin)."""
-        return np.minimum(self.cfg.rod_static_mm + self.cfg.rod_tau_s * np.maximum(v, 0.0), self.cfg.rod_cap_mm)
+        cfg = self.cfg
+        return cfg.rod_static_mm + np.minimum(cfg.rod_tau_s * np.maximum(np.asarray(v) - cfg.rod_vcap_mm_s, 0.0),
+                                              cfg.rod_cap_mm)
 
     def approach_speeds(self, C):
         """C (m, 6) per-rod centre-line distances at consecutive ticks -> approach speed [mm/s] at each tick:
@@ -777,5 +784,7 @@ def predict_move(f: FilterV2, body_poses):
         filled = np.where(np.isnan(C), np.nanmax(np.r_[C.ravel(), 1e3]), C)
         out["rod_v"] = f.approach_speeds(filled)
         out["rod_slack"] = np.min(C - f.rod_requirement(out["rod_v"]), axis=1)
-        out["rod"] = np.min(C - ROD_CONTACT_STATIC_MM - ROD_CONTACT_TAU_S * out["rod_v"], axis=1)
+        need = ROD_CONTACT_STATIC_MM + np.minimum(ROD_CONTACT_TAU_S * np.maximum(out["rod_v"] - ROD_CONTACT_VCAP_MM_S, 0.0),
+                                                  ROD_CONTACT_CAP_MM)
+        out["rod"] = np.min(C - need, axis=1)
     return out

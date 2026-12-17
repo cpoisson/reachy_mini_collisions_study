@@ -85,6 +85,26 @@ The five runs of dance3 also read as rod hits; the operator reported "shell only
 
 The filter applies 1.5× the calibrated τ (55 ms), with the requirement capped at 4.5 mm and a 0.25 mm margin. The extra τ costs nothing on slow approaches.
 
+## Second retest: an approach-speed cap near the lip (2026-12-17, 23:25)
+
+With the first speed criterion (c < 37.5 ms × v), the rods still touched: dance2 slightly, side_to_side_sway on both sides, and dance3 slightly at the back, where the head contact was gone. In the logs of that session (`tools/rod_recalibrate.py`, `results/rod_recalibration.txt`):
+
+| v2 run | measured: closest / speed there | predicted by v2: closest / speed there | largest predicted approach speed within 8 mm |
+|---|---|---|---|
+| dance2 (2 runs) | 2.62–2.69 mm / 95–117 mm/s | 3.02–3.03 / 30–38 | 108–110 mm/s |
+| side_to_side_sway | 3.38 / 119 | 4.66 / 73 | 121 |
+| dance3 | 3.17 / 48 | 2.46 / 28 | 90 |
+
+The distances were predicted within −1.3 to +0.7 mm. At the closest point, though, the robot approached 1.6–3× faster than predicted. v2 had shaped the prediction to slow down only at the closest point, and the real head did not slow down there. Measured against predicted, the near-lip distances differ by down to −4 mm at the 5th percentile, so a static rod margin of 1.5–2 mm on predicted poses cannot be used: curious1 (no hit) reads 0.47 mm predicted. The lateral excursion of sway (±43 mm) is already predicted by the refitted model, so no extra y correction is needed.
+
+**Rule now used:** an approach-speed cap. A rod hits when c < min(8 mm, 0.1 s × (v − 20 mm/s)), where v is its largest approach speed over the last 100 ms. Every labelled hit approaches at ≥ 90 mm/s (predicted, within 8 mm) and every no-hit at ≤ 29. On the predicted poses:
+
+- all 20 rod-hit runs score −1.06 mm or worse;
+- the 30 clear runs score +0.46 mm or better (curious1);
+- dance3 v2 is now counted as a rod hit.
+
+The filter applies 0.15 s × (v − 20 mm/s), capped at 8 mm, plus 0.3 mm. A rod may come close to the lip only slowly. Run through the same prediction, v2 now approaches the lip at ≤ 66–68 mm/s within 8 mm and ≤ 41–51 mm/s within 5 mm (the hits: ≥ 90). Its closest predicted distance is 7.8 mm on sway, 3.5 on dance2 and 3.0 on dance3.
+
 ## Manual rod check (2 minutes)
 
 The goal is to check where the rods really touch with the head still. The model says: rod 2 on the left lip at head y ≈ +43 mm, rod 5 on the right lip at y ≈ −43 mm, and rod 3 on the back-left lip at head x ≈ −20, y ≈ +13 mm.

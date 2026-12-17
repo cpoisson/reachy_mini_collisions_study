@@ -6,8 +6,13 @@
 2. For every run with a rod label, the rim-lip centre-line distance c(t) of the closest rod and its approach
    speed v(t) = -dc/dt (mm/s, 100 Hz, over the preceding 100 ms), on the MEASURED pose and on the pose
    PREDICTED from the logged joint targets with the refitted model.
-3. Speed-dependent contact criterion: a rod touches when c < R + tau * v. Grid search of (R, tau) that
-   separates the labels with the largest margin, on predicted (what the filter sees) and on measured.
+3. Speed-dependent contact criterion, first form: a rod touches when c < R + tau * v; grid search of
+   (R, tau) for the largest label margin, on predicted (what the filter sees) and on measured. Filter v2 with
+   it still touched on the robot (2026-12-17, 23:25): the robot approached the lip 1.2-2x faster than
+   predicted, and the shaping had slowed the predicted approach only at the closest point.
+4. Second form, used now (reachy_collision.filter_v2.ROD_CONTACT_*): an approach-speed cap near the lip,
+   contact when c < min(cap, tau * (v - vcap)), v being the largest approach speed over the last 100 ms. It is
+   checked on the same runs plus the retest runs (dance3 v2 now counts as a rod hit).
 
     PYTHONPATH=. HF_HUB_OFFLINE=1 python tools/rod_recalibrate.py [--refit]   # -> results/rod_recalibration.{json,txt}
 """
@@ -33,7 +38,8 @@ HELD_OUT = ("20261217-224022", "20261217-224044", "20261217-224127", "20261217-2
 ROD_HIT = ("dance2", "side_to_side_sway")  # every run, original, v1 and v2 (operator labels)
 ROD_CLEAR = ("curious1", "downcast1", "yes1", "no1", "cheerful1", "welcoming2", "laughing2", "understanding2",
              "thoughtful2", "simple_nod", "yeah_nod", "amazed1")
-WEAK_CLEAR = ("dance3_on",)  # "touches less, shell only" (v1): no rod reported
+WEAK_CLEAR = ("dance3_on", "dance3_off")  # v1 "shell only"; the original: head contact, rods not reported
+HIT_RUNS = ("dance3_v2",)  # retest of 23:27: "only the rods now, slightly, at the back"
 FIT_MOVES = ROD_HIT + ROD_CLEAR + ("dance3", "lonely1", "fear1", "side_peekaboo", "helpful1", "scared1", "irritated2",
                                    "dying1", "headbanger_combo", "waiting", "mini-deep-sleep")
 
@@ -177,6 +183,35 @@ def main():
                      f"(rod {row['measured']['rod']}) | pred {row['predicted']['min_mm']:5.2f} @ "
                      f"{row['predicted']['speed_mm_s']:4.0f} | score pred {row['score_predicted']:+.2f} meas "
                      f"{row['score_measured']:+.2f}")
+    from reachy_collision.filter_v2 import ROD_CONTACT_CAP_MM, ROD_CONTACT_STATIC_MM, ROD_CONTACT_TAU_S, ROD_CONTACT_VCAP_MM_S
+
+    def cap_score(Cg, V):
+        need = ROD_CONTACT_STATIC_MM + np.minimum(ROD_CONTACT_TAU_S * np.maximum(V - ROD_CONTACT_VCAP_MM_S, 0.0),
+                                                  ROD_CONTACT_CAP_MM)
+        return float(np.min(Cg - need))
+
+    lines.append(f"second form (filter v2 now): contact when c < min({ROD_CONTACT_CAP_MM:g}, {ROD_CONTACT_TAU_S:g} s x "
+                 f"(v - {ROD_CONTACT_VCAP_MM_S:g} mm/s)), predicted poses; max predicted approach speed within 8 mm")
+    worst = {"hit": (-np.inf, ""), "clear": (np.inf, "")}
+    for n, d in sorted(data.items()):
+        mv = n.split("_", 1)[1].rsplit("_", 1)[0]
+        hit = mv in ROD_HIT or n.endswith(HIT_RUNS)
+        clear = mv in ROD_CLEAR
+        Cg, V = d["predicted"]
+        sc = cap_score(Cg, V)
+        near = Cg < 8
+        vmax = float(V[near].max()) if near.any() else 0.0
+        table[n]["score_cap_predicted"] = sc
+        table[n]["vmax_within_8mm_predicted"] = vmax
+        if hit:
+            table[n]["label"] = "ROD HIT"
+            worst["hit"] = max(worst["hit"], (sc, n))
+        elif clear:
+            worst["clear"] = min(worst["clear"], (sc, n))
+        lines.append(f"  {n:38s} {'ROD HIT' if hit else 'clear' if clear else 'unlabelled for rods':20s} score {sc:+.2f}, "
+                     f"vmax within 8 mm {vmax:4.0f} mm/s")
+    lines.append(f"worst hit score {worst['hit'][0]:+.2f} ({worst['hit'][1]}), worst clear score {worst['clear'][0]:+.2f} "
+                 f"({worst['clear'][1]})")
     (ROOT / "results/rod_recalibration.json").write_text(json.dumps({"fits": fits, "runs": table}, indent=1) + "\n")
     (ROOT / "results/rod_recalibration.txt").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
