@@ -1,0 +1,105 @@
+"""Strict S0 trajectory parser and timeline sampler."""
+
+from bisect import bisect_right
+from dataclasses import dataclass
+import json
+from pathlib import Path
+import re
+
+from safety.geometry import S0_MARGIN_MM, Segment, Target, matrix, number, vector
+
+SCHEMA = "reachy-collision-trajectory/1"
+KNOWN_HITS = {"dying1", "dance2", "dance3", "side_peekaboo", "fear1", "lonely1"}
+UNFILTERED = {"requested", "unfiltered"}
+
+
+def fields(obj, required, optional=()):
+    if not isinstance(obj, dict) or not set(required) <= obj.keys() or obj.keys() - set(required) - set(optional):
+        raise ValueError(f"expected fields {', '.join(required)} (optional: {', '.join(optional)})")
+
+
+def unique_fields(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON field: {key}")
+        obj[key] = value
+    return obj
+
+
+@dataclass(frozen=True)
+class Trajectory:
+    move: str
+    kind: str
+    rate: float
+    times: tuple
+    targets: tuple
+
+    @property
+    def duration(self):
+        return self.times[-1]
+
+    def at(self, t):
+        i = bisect_right(self.times, t) - 1
+        if i >= len(self.times) - 1 or t == self.times[i]:
+            return self.targets[i]
+        a, b = self.targets[i:i + 2]
+        u = (t - self.times[i]) / (self.times[i + 1] - self.times[i])
+        return Segment(a, b).at(u)
+
+
+def load(path):
+    path = Path(path)
+    with path.open(encoding="utf-8") as f:
+        obj = json.load(f, object_pairs_hook=unique_fields)
+    fields(obj, ("schema", "move", "source", "kind", "known_hit", "filter", "rate_hz", "frames"))
+    move, kind = obj["move"], obj["kind"]
+    if obj["schema"] != SCHEMA or kind not in ("requested", "filtered"):
+        raise ValueError("unsupported trajectory schema or kind")
+    if not isinstance(move, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", move):
+        raise ValueError("invalid move name")
+    if obj["source"] not in ("emotions", "dances", "recorded_run") or type(obj["known_hit"]) is not bool:
+        raise ValueError("invalid source or known_hit")
+    name = path.stem.lower()
+    name_parts = [p for p in re.split(r"[^a-z0-9]+", name) if p]
+    normalized = "_".join(name_parts)
+    hit = obj["known_hit"] or move.lower() in KNOWN_HITS or any(
+        f"_{m}_" in f"_{normalized}_" for m in KNOWN_HITS)
+    if hit and (kind == "requested" or UNFILTERED.intersection(name_parts)):
+        raise ValueError("refusing a requested/unfiltered trajectory for a known hit")
+    if path.name != f"{move}.{kind}.json":
+        raise ValueError("filename must agree with metadata: <move>.<kind>.json")
+    provenance = obj["filter"]
+    if kind == "requested":
+        if provenance is not None:
+            raise ValueError("filter must be null for requested trajectories")
+    else:
+        fields(provenance, ("margin_mm", "geometry", "geometry_hash", "git"))
+        if number(provenance["margin_mm"], "margin_mm") < S0_MARGIN_MM:
+            raise ValueError(f"filtered trajectory requires at least {S0_MARGIN_MM:g} mm margin")
+        for key in ("geometry", "geometry_hash", "git"):
+            if not isinstance(provenance[key], str) or not provenance[key].strip():
+                raise ValueError(f"filter.{key} must be a non-empty string")
+
+    rate = number(obj["rate_hz"], "rate_hz")
+    if not 0 < rate <= 1000:
+        raise ValueError("rate_hz must be in (0, 1000]")
+    frames = obj["frames"]
+    if not isinstance(frames, list) or not frames:
+        raise ValueError("frames must be a non-empty array")
+    times, targets = [], []
+    for i, frame in enumerate(frames):
+        fields(frame, ("t", "head", "body_yaw"), ("antennas", "clearance_mm", "modified"))
+        t = number(frame["t"], "t")
+        if ((i == 0 and t != 0) or (i > 0 and t <= times[-1])
+                or abs(t - i / rate) > 1e-5):
+            raise ValueError(f"frame {i}: times must start at zero and follow rate_hz within 10 us")
+        if "clearance_mm" in frame:
+            number(frame["clearance_mm"], "clearance_mm")
+        if "modified" in frame and type(frame["modified"]) is not bool:
+            raise ValueError("modified must be boolean")
+        antennas = frame.get("antennas")
+        targets.append(Target(matrix(frame["head"]), number(frame["body_yaw"], "body_yaw"),
+                              None if antennas is None else vector(antennas, 2, "antennas")))
+        times.append(t)
+    return Trajectory(move, kind, rate, tuple(times), tuple(targets))
