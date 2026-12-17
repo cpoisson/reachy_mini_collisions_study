@@ -19,7 +19,7 @@ if not __package__:
 import gradio as gr
 import pandas as pd
 
-from demo.live_core import (DEFAULT_ABORT_MM, DEFAULT_MARGIN, DEFAULT_URL, GEOMETRIES, LABELS, RISKY, TYPICAL,
+from demo.live_core import (BACK_OFF_MM, DEFAULT_ABORT_MM, DEFAULT_MARGIN, DEFAULT_URL, GEOMETRIES, LABELS, RISKY, TYPICAL,
                             Controller, Settings, checker_verdicts, say)
 
 CSS = """
@@ -88,7 +88,12 @@ def status_text(c: Controller):
     s = run.settings
     mode = f"filter ON ({s.geometry}, {s.margin_mm:g} mm)" if s.filter_on else "filter OFF (original targets)"
     guard = "monitor only, no abort" if s.monitor_only else f"abort below {s.abort_mm:g} mm measured"
-    lines = [f"**{run.kind}: {s.move if run.kind == 'play' else 'return to neutral'}**, {mode}, {s.speed:g}×, {guard}",
+    what = {"play": s.move, "neutral": "return to neutral", "back_off": "back off from contact"}[run.kind]
+    if run.kind != "play":
+        mode = f"{s.geometry} clearance"
+    if run.relative_floor_mm is not None and not s.monitor_only:
+        guard = f"abort below {min(s.abort_mm, run.relative_floor_mm):.1f} mm measured (start - 1 mm)"
+    lines = [f"**{run.kind}: {what}**, {mode}, {s.speed:g}×, {guard}",
              f"Phase: **{run.phase}**"]
     if run.total_ticks:
         lines.append(f"Tick {run.tick} / {run.total_ticks - 1}")
@@ -111,11 +116,17 @@ def summary_text(run):
     head = "**ABORTED**" if run.aborted else "**Completed**"
     lines = [f"{head}" + (f": {run.reason}" if run.aborted else ""),
              f"Min measured clearance: {fmt(m.get('min_measured_mm'))} "
-             f"(during playback {fmt(m.get('min_measured_playback_mm'))}); min planned {fmt(m.get('min_planned_mm'))}",
-             f"Ticks sent {m.get('ticks_sent')}/{m.get('ticks_total')}; modified by the filter: "
-             f"{m.get('ticks_modified') if run.settings.filter_on else 'n/a (filter off)'}"]
+             f"(during playback {fmt(m.get('min_measured_playback_mm'))}); min planned {fmt(m.get('min_planned_mm'))}"]
+    if run.kind == "play":
+        lines.append(f"Ticks sent {m.get('ticks_sent')}/{m.get('ticks_total')}; modified by the filter: "
+                     f"{m.get('ticks_modified') if run.settings.filter_on else 'n/a (filter off)'}")
     if run.recovery:
         lines.append(f"Recovery: {run.recovery}")
+    if run.held_mm is not None:
+        lines.append(f"Hold stored at {run.held_mm:.1f} mm clearance")
+    if run.back_off_offered:
+        lines.append(f"**The hold keeps the head in or near contact: press 'Back off' "
+                     f"({BACK_OFF_MM:g} mm along the shell normal, checked, slow), then 'Return to neutral'.**")
     if run.labels:
         lines.append(f"Labelled: {', '.join(run.labels)}")
     return "  \n".join(lines)
@@ -151,6 +162,10 @@ def build(c: Controller, verdicts: dict):
                 with gr.Row():
                     play = gr.Button("Play", variant="primary", elem_id="play-btn", interactive=False)
                     neutral = gr.Button("Return to neutral (checked, slow)")
+                with gr.Row():
+                    back_off = gr.Button("Back off from contact (checked, slow)")
+                    back_off_mm = gr.Number(BACK_OFF_MM, minimum=0.5, maximum=10, step=0.5,
+                                            label="Back-off distance (mm)")
                 stop = gr.Button("STOP", variant="stop", elem_id="stop-btn")
                 message = gr.Markdown()
         status = gr.Markdown(status_text(c))
@@ -200,6 +215,14 @@ def build(c: Controller, verdicts: dict):
             except Exception as e:
                 return f"**Refused:** {e}"
 
+        def on_back_off(*values):
+            try:
+                c.back_off(settings(*values[:-1]), float(values[-1]))
+                return f"Backing off {float(values[-1]):g} mm along the contact normal."
+            except Exception as e:
+                return f"**Refused:** {e}"
+
+        back_off.click(on_back_off, controls + [back_off_mm], message)
         play.click(on_play, controls, message)
         neutral.click(on_neutral, controls, message)
         stop.click(lambda: f"**{c.stop()}**", None, message, queue=False)

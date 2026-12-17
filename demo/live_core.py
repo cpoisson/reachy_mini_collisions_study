@@ -49,6 +49,10 @@ FILTER_PLAN_TOL_MM = 0.1
 # A move that starts inside the margin (retract poses) may be entered if the path never goes deeper than
 # its end point by more than this.
 START_INSIDE_TOL_MM = 0.5
+# Recovery moves (return to neutral, back off) start where the head is, possibly in contact: the measured
+# guard then aborts on a drop below the start clearance minus this, not on the absolute threshold.
+RECOVERY_MEASURED_TOL_MM = 1.0
+BACK_OFF_MM = 4.0
 
 
 @dataclass
@@ -107,6 +111,40 @@ class LiveRun:
     recovery: str = ""
     summary: dict = field(default_factory=dict)
     labels: list = field(default_factory=list)
+    held_mm: float | None = None  # clearance of the measured pose held after an abort
+    back_off_offered: bool = False
+    relative_floor_mm: float | None = None  # recovery moves: start clearance minus the tolerance
+
+
+def describe(error):
+    """The underlying reason of an error: ExceptionGroups (TaskGroup) are flattened to their leaves."""
+    if isinstance(error, BaseExceptionGroup):
+        leaves = []
+        for e in error.exceptions:
+            leaves.extend(describe(e).split(" | "))
+        return " | ".join(dict.fromkeys(leaves))
+    return f"{type(error).__name__}: {error}"
+
+
+def default_contact(geometry):
+    """f(world pose, body yaw) -> (signed mm, unit normal in the body frame pointing away from the shell)."""
+    from reachy_collision import Envelope
+
+    env = Envelope(geometry)
+
+    def contact(pose, body_yaw):
+        c = env.clearance(pose, body_yaw)
+        return c.signed_mm, np.asarray(c.normal, float)
+    return contact
+
+
+def back_off_target(measured: Target, normal_body, distance_mm):
+    """The measured pose translated along the contact normal (body frame), same orientation and body yaw."""
+    from reachy_collision.frames import body_to_world, world_to_body
+
+    t = world_to_body(measured.head, measured.body_yaw)
+    t[:3, 3] += np.asarray(normal_body, float) * distance_mm * 1e-3
+    return Target(proper(body_to_world(t, measured.body_yaw)), measured.body_yaw)
 
 
 def say(text):
@@ -219,10 +257,11 @@ class Controller:
     """Owns one asyncio loop thread; at most one robot operation at a time."""
 
     def __init__(self, url=DEFAULT_URL, *, log_dir=ROOT / "logs/ui", labels_path=ROOT / "data/labels_live.jsonl",
-                 loader=default_loader, clearance_factory=default_clearance, announce=say, use_native=True):
+                 loader=default_loader, clearance_factory=default_clearance, contact_factory=default_contact,
+                 announce=say, use_native=True):
         self.url = url
         self.log_dir, self.labels_path = Path(log_dir), Path(labels_path)
-        self.loader, self.clearance_factory = loader, clearance_factory
+        self.loader, self.clearance_factory, self.contact_factory = loader, clearance_factory, contact_factory
         self.announce, self.use_native = announce, use_native
         self.loop = asyncio.new_event_loop()
         self.thread = threading.Thread(target=self.loop.run_forever, name="live-ui-loop", daemon=True)
@@ -309,7 +348,8 @@ class Controller:
             if self.run is not None and not self.run.done:
                 self.run.settings.abort_mm, self.run.settings.monitor_only = float(abort_mm), bool(monitor_only)
             if self.monitor is not None:
-                self.monitor.threshold = threshold
+                floor = self.run.relative_floor_mm if self.run is not None else None
+                self.monitor.threshold = threshold if floor is None else min(threshold, floor)
                 self._log("threshold_change", abort_mm=float(abort_mm), monitor_only=bool(monitor_only))
 
         return asyncio.run_coroutine_threadsafe(self._call(apply), self.loop).result(2)
@@ -337,6 +377,18 @@ class Controller:
             self.future = asyncio.run_coroutine_threadsafe(self._guarded(run, self._neutral), self.loop)
         return run
 
+    def back_off(self, s: Settings, distance_mm: float = BACK_OFF_MM) -> LiveRun:
+        """Slow checked move of a few mm along the contact normal, away from the nearest shell piece."""
+        if not 0.5 <= distance_mm <= 10:
+            raise ValueError("back-off distance must be in 0.5-10 mm")
+        with self.lock:
+            if self.busy:
+                raise SafetyError("another operation is running")
+            run = self._new_run("back_off", s, "back_off")
+            self.future = asyncio.run_coroutine_threadsafe(
+                self._guarded(run, lambda r: self._back_off(r, float(distance_mm))), self.loop)
+        return run
+
     def stop(self) -> str:
         """Operator stop: cancel + hold the measured pose. Works with or without a run."""
         with self.lock:
@@ -352,7 +404,7 @@ class Controller:
             asyncio.run_coroutine_threadsafe(self._hold(), self.loop).result(3)
             return "STOP: moves cancelled, measured hold stored"
         except Exception as e:
-            return f"STOP FAILED ({type(e).__name__}: {e}); use python stop_now.py --execute --url {self.url}"
+            return f"STOP FAILED ({describe(e)}); use python stop_now.py --execute --url {self.url}"
 
     async def _hold(self):
         async with Daemon(self.url, execute=True) as daemon:
@@ -414,7 +466,10 @@ class Controller:
                     await body(run)
                 except Exception as e:
                     run.aborted = True
-                    run.reason = run.reason or f"{type(e).__name__}: {e}"
+                    run.reason = run.reason or describe(e)
+                    if "measured clearance" in run.reason and run.kind == "play" and run.stream_start is None:
+                        run.reason += ("; the head already starts below the abort threshold: "
+                                       "use Back off, then Return to neutral")
                     self._log("error", error=run.reason)
                 finally:
                     run.summary = self._summary(run)
@@ -508,42 +563,110 @@ class Controller:
 
     async def _abort(self, run, guard, error, retreat_mm):
         run.phase = "aborting"
-        run.aborted, run.reason = True, f"{type(error).__name__}: {error}"
+        run.aborted, run.reason = True, describe(error)
         guard.plan_threshold = retreat_mm  # automatic retreat keeps the planned margin
         try:
             run.recovery = await guard.abort()
         except Exception as stop_error:
-            run.recovery = (f"automatic stop reported errors ({stop_error}); "
+            run.recovery = (f"automatic stop reported errors ({describe(stop_error)}); "
                             f"run python stop_now.py --execute --url {self.url}")
         self._log("abort", error=run.reason, recovery=run.recovery)
+        self._log_hold(run, guard)
+
+    def _log_hold(self, run, guard):
+        """Log what the hold sent; offer a back-off when it keeps the head in (or near) contact."""
+        held = guard.held
+        if held is None:
+            return
+        mm = clearance_mm(guard.monitor.clearance, held.measured)
+        run.held_mm = mm
+        self._log("hold", clearance_mm=mm, head=held.measured.head.tolist(), body_yaw=held.measured.body_yaw)
+        if mm < 0 or mm < run.settings.abort_mm:
+            run.back_off_offered = True
+            self._log("back_off_offered", clearance_mm=mm, abort_mm=run.settings.abort_mm,
+                      distance_mm=BACK_OFF_MM)
+
+    async def _recovery_start(self, run, guard, monitor, clearance):
+        """Wait for telemetry with the abort disabled, then guard relative to the start clearance."""
+        s = run.settings
+        monitor.threshold = -math.inf  # the start may be below the abort threshold: never block on it
+        run.phase = "waiting for telemetry"
+        start = await guard.ready()
+        start_mm = clearance_mm(clearance, start.measured)
+        run.relative_floor_mm = start_mm - RECOVERY_MEASURED_TOL_MM
+        if not s.monitor_only:
+            monitor.threshold = min(s.abort_mm, run.relative_floor_mm)
+        self._log("recovery_guard", start_mm=start_mm, measured_abort_mm=monitor.threshold,
+                  path_threshold_mm=start_mm - START_INSIDE_TOL_MM)
+        return start, start_mm
+
+    async def _recovery_failed(self, run, guard, clearance, error):
+        run.phase = "aborting"
+        run.aborted, run.reason = True, describe(error)
+        try:
+            held = await guard._cancel_hold()
+            run.recovery = f"cancelled and hold stored at {clearance_mm(clearance, held.measured):.1f} mm"
+        except Exception as stop_error:
+            run.recovery = f"stop reported errors ({describe(stop_error)}); run python stop_now.py --execute"
+        self._log("abort", error=run.reason, recovery=run.recovery)
+        self._log_hold(run, guard)
 
     async def _neutral(self, run):
-        """Checked, slow return to neutral: the path may not go deeper than the measured start pose."""
+        """Checked, slow return to neutral that works from inside the margin.
+
+        The planned path may not go below min(margin, start - 0.5 mm); the measured guard aborts below
+        min(abort threshold, start - 1 mm)."""
         s = run.settings
         clearance = self._clearance_for(s.geometry)
         daemon, monitor, guard = await self._session(run, clearance, s.margin_mm, s.abort_mm, s.monitor_only)
         try:
             async with monitor:
                 self.monitor = monitor
-                run.phase = "waiting for telemetry"
-                start = await guard.ready()
-                start_mm = clearance_mm(clearance, start.measured)
+                start, start_mm = await self._recovery_start(run, guard, monitor, clearance)
                 guard.plan_threshold = min(s.margin_mm, start_mm - START_INSIDE_TOL_MM)
-                self._log("neutral_path", start_mm=start_mm, threshold_mm=guard.plan_threshold)
                 try:
                     await guard.disable_offsets()
                     run.phase = "returning to neutral (slow)"
                     await guard.checked_goto(NEUTRAL)
                     self._log("completed")
                 except Exception as e:
-                    run.phase = "aborting"
-                    run.aborted, run.reason = True, f"{type(e).__name__}: {e}"
-                    try:
-                        held = await guard._cancel_hold()
-                        run.recovery = f"cancelled and hold stored at {clearance_mm(clearance, held.measured):.1f} mm"
-                    except Exception as stop_error:
-                        run.recovery = f"stop reported errors ({stop_error}); run python stop_now.py --execute"
-                    self._log("abort", error=run.reason, recovery=run.recovery)
+                    await self._recovery_failed(run, guard, clearance, e)
+        finally:
+            await daemon.__aexit__(None, None, None)
+
+    async def _back_off(self, run, distance_mm):
+        """Slow checked move along the contact normal: clearance may not drop below the start's (0.5 mm
+        tolerance) on the planned path and must end higher."""
+        s = run.settings
+        clearance = self._clearance_for(s.geometry)
+        from reachy_collision.kinematics import Kinematics
+
+        # Build the models before telemetry starts: a slow first import would trip the 100 ms watchdog.
+        contact = await asyncio.to_thread(self.contact_factory, s.geometry)
+        kin = await asyncio.to_thread(Kinematics)
+        daemon, monitor, guard = await self._session(run, clearance, s.margin_mm, s.abort_mm, s.monitor_only)
+        try:
+            async with monitor:
+                self.monitor = monitor
+                start, start_mm = await self._recovery_start(run, guard, monitor, clearance)
+                _, normal = contact(start.measured.head, start.measured.body_yaw)
+                target = back_off_target(start.measured, normal, distance_mm)
+                end_mm = clearance_mm(clearance, target)
+                self._log("back_off_plan", start_mm=start_mm, end_mm=end_mm, distance_mm=distance_mm,
+                          normal_body=list(map(float, normal)), target=target.head.tolist())
+                if end_mm < start_mm + distance_mm / 2:
+                    raise SafetyError(f"back-off along the normal does not clear the shell "
+                                      f"({start_mm:.1f} -> {end_mm:.1f} mm)")
+                if not np.all(np.isfinite(kin.ik(target.head, target.body_yaw))):
+                    raise SafetyError("back-off target is out of reach (no IK solution)")
+                guard.plan_threshold = start_mm - START_INSIDE_TOL_MM
+                try:
+                    await guard.disable_offsets()
+                    run.phase = f"backing off {distance_mm:g} mm (slow)"
+                    await guard.checked_goto(target, reference=start)
+                    self._log("completed", clearance_mm=clearance_mm(clearance, guard.check().measured))
+                except Exception as e:
+                    await self._recovery_failed(run, guard, clearance, e)
         finally:
             await daemon.__aexit__(None, None, None)
 

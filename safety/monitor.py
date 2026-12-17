@@ -197,6 +197,7 @@ class Guard:
         self.daemon, self.monitor, self.operator_stop = daemon, monitor, operator_stop
         self.plan_threshold = number(plan_threshold_mm, "planned-path threshold")
         self.uncertain_command = False
+        self.held = None  # the measured sample used as the last hold target
 
     def check(self):
         if self.operator_stop.is_set():
@@ -301,7 +302,8 @@ class Guard:
 
     async def _cancel_hold(self):
         before = self.monitor.latest
-        return await cancel_and_hold(self.daemon, newer_than=before.source_time if before else None)
+        self.held = await cancel_and_hold(self.daemon, newer_than=before.source_time if before else None)
+        return self.held
 
     async def abort(self):
         """Cancel, hold, and retreat only if the monitor and checked path permit it."""

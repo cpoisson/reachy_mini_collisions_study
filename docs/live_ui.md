@@ -37,10 +37,31 @@ Keep the robot in view, no app running, and the independent stop ready in a term
 6. **Abort** = cancel moves, hold the measured pose, then a checked retreat to neutral (planned-path
    threshold = margin) unless the stop came from the operator, a telemetry fault or an ambiguous write.
 
-STOP (or Escape on the page) cancels and holds without retreat, during a run or when idle. "Return to
-neutral (checked, slow)" makes a slow goto to neutral whose path may not go deeper than the measured
-start pose (0.5 mm tolerance) or below the margin; it honours the abort threshold and "monitor only", so
-after a contact abort tick "monitor only" to bring the head back. Only one operation runs at a time.
+STOP (or Escape on the page) cancels and holds without retreat, during a run or when idle. Only one
+operation runs at a time. Every abort logs the hold it sent (`hold`: pose, body yaw, clearance).
+
+## Recovery from contact
+
+An abort holds the measured pose read just after the cancel, so the head can already be deeper than the
+sample that triggered the abort, and the real head then settles a little below its target. On
+2026-12-17, dying1 filtered (pollen-coarse, 8 mm, 0.25×) aborted at 4.9 mm measured; the hold was stored
+at 2.7 mm (1.2 mm on rim60) and the head settled to 0.2–0.7 mm against the back shell block (roll 32°,
+body yaw −16°). The planned output never went below 8.0 mm: in the fast roll-up (4° to 29° in 0.45 s
+even at 0.25×) the real head overshot roll by ~2° while the body yaw lagged its target by ~8°.
+
+Both recovery buttons work from inside the margin and are never blocked by the abort threshold:
+
+* **Return to neutral (checked, slow)**: the planned goto path may not go below min(margin, start −
+  0.5 mm); the measured guard aborts below min(abort threshold, start − 1 mm), unless "monitor only".
+* **Back off from contact (checked, slow)**: a goto of a few mm (default 4) along the contact normal of
+  the selected geometry, same orientation and body yaw. Refused unless the end pose gains at least half
+  the distance and has an IK solution; same path and measured guards as the return. After an abort whose
+  hold reads below 0 mm or below the abort threshold the page offers it (`back_off_offered` in the log).
+  Back off first, then return to neutral.
+
+Telemetry is read with the abort disabled until the start clearance is known; motion starts only after.
+Errors are shown with their underlying reason (TaskGroup/ExceptionGroup wrappers are unwrapped). Play
+from a pose below the abort threshold is refused with that reason and a hint to back off.
 
 ## Known hits
 

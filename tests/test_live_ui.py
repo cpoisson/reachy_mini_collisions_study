@@ -13,7 +13,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_safety import FakeDaemon  # noqa: E402
 
-from demo.live_core import Controller, LiveRun, Settings, announcement  # noqa: E402
+from demo.live_core import Controller, LiveRun, Settings, announcement, describe  # noqa: E402
 from reachy_collision.moves import Trajectory  # noqa: E402
 from safety import SafetyError  # noqa: E402
 
@@ -26,7 +26,7 @@ def synthetic(name, seconds=1.0):
     return Trajectory(name, "emotions", t, head, np.zeros(len(t)), [[0.0, 0.0]] * len(t))
 
 
-class LiveControllerTests(unittest.TestCase):
+class LiveBase(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -63,6 +63,7 @@ class LiveControllerTests(unittest.TestCase):
             self.assertFalse(run.done, run.reason)
             time.sleep(0.02)
 
+class LiveControllerTests(LiveBase):
     def test_filter_on_native_and_python(self):
         for native in (True, False):
             with self.subTest(native=native):
@@ -184,6 +185,90 @@ class LiveControllerTests(unittest.TestCase):
                          "dying, filtered, 8 millimetres, half speed, abort at 5")
         self.assertEqual(announcement(Settings(move="side_peekaboo", filter_on=False, monitor_only=True, speed=0.25)),
                          "side peekaboo, original, unfiltered, quarter speed, monitor only")
+
+
+class RecoveryTests(LiveBase):
+    """Recovery from a pose in contact: the fake head rests at x = 3 mm, which reads 0.2 mm here."""
+
+    def setUp(self):
+        super().setUp()
+        self.base, self.offset = 0.2, 0.0
+        # Clearance grows as the head moves towards x = 0 (neutral) or along -x (the contact normal).
+        self.clearance = lambda pose, by: self.base + self.offset + (0.003 - pose[0, 3]) * 1000
+        self.c.contact_factory = lambda g: (lambda pose, by: (self.clearance(pose, by), self.normal))
+        self.normal = np.array([-1.0, 0.0, 0.0])
+
+    def wait_goto(self, timeout=10):
+        until = time.monotonic() + timeout
+        while self.fake.active_goto is None:
+            self.assertLess(time.monotonic(), until)
+            time.sleep(0.005)
+
+    def test_neutral_from_contact_below_abort_threshold(self):
+        run = self.c.return_to_neutral(Settings(move="", margin_mm=8, abort_mm=5))
+        self.c.wait(20)
+        self.assertFalse(run.aborted, run.reason)
+        self.assertAlmostEqual(self.fake.x, 0.0, places=6)
+        guard = next(e for e in self.events(run) if e["event"] == "recovery_guard")
+        self.assertAlmostEqual(guard["start_mm"], 0.2, places=6)
+        self.assertAlmostEqual(guard["measured_abort_mm"], -0.8, places=6)
+
+    def test_neutral_aborts_on_drop_below_start(self):
+        run = self.c.return_to_neutral(Settings(move="", margin_mm=8, abort_mm=5))
+        self.wait_goto()
+        self.offset = -2.0  # the measured pose now reads 1.8 mm deeper than the start
+        self.c.wait(20)
+        self.assertTrue(run.aborted)
+        self.assertIn("measured clearance", run.reason)
+        self.assertIn("< -0.8 mm", run.reason)
+        self.assertNotIn("ExceptionGroup", run.reason)
+        self.assertIn("hold stored", run.recovery)
+
+    def test_back_off_along_normal(self):
+        run = self.c.back_off(Settings(move="", abort_mm=5), 2.0)
+        self.c.wait(20)
+        self.assertFalse(run.aborted, run.reason)
+        self.assertAlmostEqual(self.fake.x, 0.001, places=6)
+        plan = next(e for e in self.events(run) if e["event"] == "back_off_plan")
+        self.assertAlmostEqual(plan["end_mm"], 2.2, places=6)
+        self.assertTrue(run.log_path.name.endswith("_back_off.jsonl"))
+
+    def test_back_off_refuses_a_deeper_target(self):
+        self.normal = np.array([1.0, 0.0, 0.0])
+        run = self.c.back_off(Settings(move=""), 2.0)
+        self.c.wait(20)
+        self.assertTrue(run.aborted)
+        self.assertIn("does not clear the shell", run.reason)
+        self.assertNotIn("/api/move/goto", self.posts())
+
+    def test_abort_hold_in_contact_offers_back_off(self):
+        self.base, self.seconds = 6.0, 4.0
+        run = self.c.start(Settings(move="yes1", filter_on=False, margin_mm=3, abort_mm=4, speed=1.0))
+        self.wait_phase(run, "playing")
+        self.offset = -2.5
+        self.c.wait(20)
+        self.assertTrue(run.aborted)
+        self.assertTrue(run.back_off_offered)
+        self.assertLess(run.held_mm, 4)
+        names = [e["event"] for e in self.events(run)]
+        self.assertLess(names.index("hold"), names.index("back_off_offered"))
+
+    def test_play_from_contact_explains_instead_of_taskgroup(self):
+        run = self.play(move="yes1", filter_on=False, margin_mm=0, abort_mm=5, speed=1.0)
+        self.assertTrue(run.aborted)
+        self.assertIn("measured clearance 0.200 mm < 5 mm", run.reason)
+        self.assertIn("Back off", run.reason)
+        self.assertNotIn("TaskGroup", run.reason)
+        self.assertEqual(self.posts(), [])
+
+    def test_describe_unwraps_groups(self):
+        try:
+            raise ExceptionGroup("unhandled errors in a TaskGroup", [
+                SafetyError("telemetry fault: measured clearance 0.2 mm < 5 mm"),
+                ExceptionGroup("inner", [ValueError("x")])])
+        except ExceptionGroup as e:
+            self.assertEqual(describe(e), "SafetyError: telemetry fault: measured clearance 0.2 mm < 5 mm"
+                                          " | ValueError: x")
 
 
 class LiveUITests(unittest.TestCase):
