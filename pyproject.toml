@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reachy-collision"
+version = "0.1.0"
+description = "Head/shell clearance (GJK/EPA on convex pieces) and a reference safety filter for Reachy Mini"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "coal-library>=3",
+    "reachy_mini>=1.15.1,<1.17",
+]
+
+[project.optional-dependencies]
+moves = ["huggingface_hub", "reachy_mini_dances_library"]
+test = ["pytest", "scipy"]
+
+[tool.setuptools]
+packages = ["reachy_collision"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
