@@ -23,6 +23,9 @@ All findings in this repo come from **one robot with one shell**. They do not im
 
 ### Changes since v3
 
+- **Body yaw lag (found live, dying1 filtered at 0.25×):** the body follows its yaw target more slowly than the head follows its own (−13.6° measured vs −21.2° commanded) while the head overshoots roll (30.6° vs 28.9°). Because the shell turns with the body, every planned frame at ≥ 8 mm still came down to 4.9 mm measured. The filter must check clearance with the body yaw the robot will actually have: either limit the commanded body-yaw rate to what the body can follow, or check each frame against a predicted (lagging) body yaw. Measure the lag in S2 (B3).
+- **Abort hold:** holding the pose measured ~66 ms after the abort kept the head 2.7 mm from the shell, and it then settled onto it. A hold should not sit deeper than the abort point; prefer the last accepted target, or a checked back-off.
+
 - The candidate default for the filter is **rim-60 + exact head hull** (A1b). Keep Pollen's coarse profile for comparison.
 - Try a 3 mm lateral margin with the refined geometry instead of 5 mm: 12/13 labels, all 6 hits caught, and 0.3 mm to spare for fear1. Give the retracted rest region (sleep family and `waiting`) an explicit allowance of about −2 mm. Set both in B1a using S1 hand contacts.
 - Use fear1 as the reference case for overshoot in S2. Its commanded targets read the same as downcast1 (7.91 mm), so only the overshoot model can protect it.
