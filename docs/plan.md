@@ -12,7 +12,7 @@ All findings in this repo come from **one robot with one shell**. They do not im
 | #7 B2a reference filter | in progress | same branch; also exports the S0 trajectories to `demo/s0/` |
 | #2 A1b refined rim geometry | in progress | offline, `geometry/`; Pollen's retract poses used as known-safe checks |
 | #6 A3 native prototype | done, not merged | branch `a3-native`: parity vs coal 0.00003 mm, ~10 µs per check on the Mac (3–4× faster than coal), aarch64 wheel built and tested in an emulated container; no robot timing yet |
-| #5 A7 safe test tooling | done, under review | branch `a7-safe-tooling`: monitor ≥ 50 Hz, stale-telemetry abort, cancel-then-hold, checked retreat, S0 player with a strict schema; 13 loopback tests pass; independent safety review running |
+| #5 A7 safe test tooling | fixing review findings | branch `a7-safe-tooling`. The safety review found one blocker: when the automatic stop fails, the only fallback cuts torque and the head drops onto the shell. Fixes in progress: a `hold` stop mode as default, a per-frame speed cap taken from the motion library, a stable-pose wait before the entry goto, recomputed clearance for known hits, cancel retries, a check of daemon 1.15.1 behaviour. Thresholds: planned path 8 mm, abort on measured poses below 5 mm |
 | #10 S0 early robot demo | waiting | needs the S0 trajectories (#7), the A7 review, and the daemon restarted (it was found stopped) |
 | Deformed tilt cone | closed, ruled out | passes up to ~1,300 of 20,000 held-out poses under the margin; see `results/tilt_cone_v2.txt` |
 
