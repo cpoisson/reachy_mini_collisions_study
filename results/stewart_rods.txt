@@ -1,0 +1,171 @@
+Stewart rods and horns: minimum clearance per run [mm] (stop_deg: degrees from the nearest URDF joint limit,
+negative = past it). Rods from the IK of the pose; horn_fixed from the logged joints. rod_rod uses 6 mm socket
+spheres (conservative). head_shell = rim60 on the same frames. Negative rod/horn values mean overlap.
+n<1: frames with rod_shell < 1 mm; of which head_shell >= 8 mm (the head-shell filter leaves them alone).
+
+== labelled
+                                            rod_shel rod_rodrod_hornrod_headhorn_shehorn_fixstop_deghead_she
+amazed1|measured                                 6.9     5.2     9.8     4.4     7.8     0.8    14.3    13.0  rod4-shell @head 17.2 | rod_rod socket3_head-rod4 | stop stewart_5 upper | n<1 0 (0) | near stop 0/70
+amazed1|target                                  10.3     5.4    11.1     5.0     8.1     0.8    13.8    12.6  socket1_horn-shell @head 12.6 | rod_rod socket3_head-rod4 | stop stewart_5 upper | n<1 0 (0) | near stop 0/70
+curious1|measured                               -0.0     4.4     8.4     2.2     8.0     0.0     0.4    11.2  rod3-shell @head 20.7 | rod_rod rod3-socket4_head | stop stewart_4 lower | n<1 3 (3) | near stop 18/187
+curious1|target                                  1.2     3.0     8.7     1.5     8.2     0.0   -14.4     9.5  rod3-shell @head 14.2 | rod_rod rod3-socket4_head | stop stewart_4 lower | n<1 0 (0) | near stop 27/187
+dance2|measured                                 -0.2     4.3     6.3     2.9     5.2     0.2     1.9    -4.2  rod3-shell @head 27.3 | rod_rod socket1_horn-socket6_horn | stop stewart_2 lower | n<1 14 (14) | near stop 7/271
+dance2|target                                   -0.2     4.5     6.5     2.7     5.3     0.0   -10.9    -8.1  rod3-shell @head 31.4 | rod_rod socket1_horn-socket6_horn | stop stewart_6 lower | n<1 7 (7) | near stop 8/257
+dance3|measured                                 -1.3     2.4     4.5     2.7     5.0     0.2     2.8    -3.9  rod4-shell @head 15.1 | rod_rod socket2_horn-socket3_horn | stop stewart_1 upper | n<1 15 (15) | near stop 2/286
+dance3|target                                   -1.7     2.6     4.6     3.8     5.0     0.3     3.2    -8.8  rod4-shell @head 16.9 | rod_rod socket2_horn-socket3_horn | stop stewart_1 upper | n<1 9 (9) | near stop 1/286
+downcast1|measured                               0.1     3.0     5.1     2.0     5.6     0.8    26.8     5.3  rod4-shell @head 21.5 | rod_rod socket1_horn-socket6_horn | stop stewart_1 upper | n<1 9 (9) | near stop 0/108
+downcast1|target                                 2.1     3.1     5.1     3.1     5.7     0.8    26.5     8.2  socket4_head-shell @head 14.7 | rod_rod socket1_horn-socket6_horn | stop stewart_6 lower | n<1 0 (0) | near stop 0/108
+dying1|measured                                  2.0     1.6     3.6     2.9     4.9     0.8    12.3    -8.3  socket3_head-shell @head 6.2 | rod_rod socket1_horn-socket6_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/99
+dying1|target                                    2.2     2.0     4.0     2.4     4.9     0.8     1.4   -43.1  socket3_head-shell @head 3.8 | rod_rod socket1_horn-socket6_horn | stop stewart_6 upper | n<1 0 (0) | near stop 0/99
+fear1|measured                                   2.5     5.0     7.5     3.2     8.1     0.0     0.0     2.7  rod3-shell @head 20.9 | rod_rod socket3_head-rod4 | stop stewart_6 lower | n<1 0 (0) | near stop 18/71
+fear1|target                                     3.9     4.9     8.0     2.6     8.2     0.0    -8.6     6.8  rod3-shell @head 23.7 | rod_rod rod1-socket2_head | stop stewart_5 upper | n<1 0 (0) | near stop 7/59
+lonely1|measured                                 5.6     3.9     5.9     2.6     5.2     0.6     6.3    -1.5  socket4_head-shell @head -1.4 | rod_rod socket4_horn-socket5_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/143
+lonely1|target                                   6.8     4.1     6.7     3.3     5.1     0.6     6.8    -6.4  socket6_horn-shell @head -6.4 | rod_rod socket5_head-rod6 | stop stewart_1 upper | n<1 0 (0) | near stop 0/143
+proud3|measured                                  0.9     2.9     4.9     4.8     6.6     0.0    -1.5     8.6  socket4_head-shell @head 13.5 | rod_rod socket4_horn-socket5_horn | stop stewart_6 lower | n<1 1 (1) | near stop 11/69
+proud3|target                                    3.7     3.1     5.1     5.5     6.8     0.0   -11.7    11.1  socket4_head-shell @head 16.2 | rod_rod socket4_horn-socket5_horn | stop stewart_6 lower | n<1 0 (0) | near stop 2/59
+relief1|measured                                 3.8     1.9     4.0     4.7     5.2     0.8    28.5     6.9  socket4_head-shell @head 15.6 | rod_rod socket4_horn-socket5_horn | stop stewart_6 lower | n<1 0 (0) | near stop 0/91
+relief1|target                                   5.2     1.9     3.9     5.3     5.2     0.8    28.2     8.0  rod3-shell @head 21.2 | rod_rod socket4_horn-socket5_horn | stop stewart_6 lower | n<1 0 (0) | near stop 0/91
+side_peekaboo|measured                           4.3     2.7     4.7     3.1     4.9     0.8    17.7    -2.2  rod2-shell @head 15.2 | rod_rod socket2_horn-socket3_horn | stop stewart_4 lower | n<1 0 (0) | near stop 0/55
+side_peekaboo|target                             6.7     2.6     4.6     4.5     4.9     0.8    18.7    -3.6  socket1_horn-shell @head -2.7 | rod_rod socket1_horn-socket6_horn | stop stewart_4 lower | n<1 0 (0) | near stop 0/55
+waiting|measured                                 3.1     1.7     3.7     1.6     5.0     0.8    15.2    -1.7  socket3_head-shell @head -1.7 | rod_rod socket1_horn-socket6_horn | stop stewart_2 upper | n<1 0 (0) | near stop 0/164
+waiting|target                                   3.0     2.2     4.2     1.7     5.5     0.8    17.1    -1.3  socket3_head-shell @head -1.1 | rod_rod socket1_horn-socket6_horn | stop stewart_2 upper | n<1 0 (0) | near stop 0/164
+welcoming2|measured                              6.9     2.3     4.3     5.4     5.2     0.0     0.6     6.6  socket6_horn-shell @head 6.6 | rod_rod socket1_horn-socket6_horn | stop stewart_1 upper | n<1 0 (0) | near stop 21/84
+welcoming2|target                                7.0     2.5     4.5     5.5     5.2     0.0    -8.1     6.7  socket6_horn-shell @head 6.7 | rod_rod socket1_horn-socket6_horn | stop stewart_1 upper | n<1 0 (0) | near stop 4/67
+
+== live (measured)
+                                            rod_shel rod_rodrod_hornrod_headhorn_shehorn_fixstop_deghead_she
+20261217-145536_dying1_on|measured               3.1     4.9     6.9     3.4     7.5     0.8    11.3     3.6  socket3_head-shell @head 3.6 | rod_rod socket4_horn-socket5_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/317
+20261217-145557_dying1_on|measured               1.6     4.7     6.7     3.3     7.5     0.8     9.7     0.1  socket3_head-shell @head 0.1 | rod_rod socket4_horn-socket5_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/1
+20261217-145823_dying1_off|measured              2.5     4.6     6.6     2.8     7.0     0.8    11.5     3.9  socket3_head-shell @head 6.7 | rod_rod socket4_horn-socket5_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/234
+20261217-151304_dying1_off|measured              2.7     4.6     6.6     2.8     6.7     0.8    12.2     2.8  socket3_head-shell @head 8.6 | rod_rod socket4_horn-socket5_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/266
+20261217-151320_dying1_off|measured              5.2     4.3     6.3     4.7     7.5     0.8    20.6     0.5  socket3_head-shell @head 0.5 | rod_rod socket4_horn-socket5_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/1
+20261217-151330_dying1_off|measured              3.0     4.5     6.5     2.9     7.1     0.8    11.5     3.2  socket3_head-shell @head 6.6 | rod_rod socket4_horn-socket5_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/231
+20261217-151354_dying1_on|measured               6.8     4.3     6.3     2.9     6.8     0.8    13.1     1.0  socket3_head-shell @head 1.0 | rod_rod socket4_horn-socket5_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/1
+20261217-151408_dying1_on|measured               2.9     4.5     6.5     2.9     7.2     0.8    10.6     3.8  socket3_head-shell @head 7.3 | rod_rod socket4_horn-socket5_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/227
+20261217-151430_dance2_off|measured              6.6     4.4     6.4     3.0     6.9     0.8    12.5     1.2  socket3_head-shell @head 1.2 | rod_rod socket4_horn-socket5_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/1
+20261217-151646_dance2_off|measured              6.6     4.4     6.4     2.9     6.9     0.8    12.4     1.2  socket3_head-shell @head 1.2 | rod_rod socket4_horn-socket5_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/1
+20261217-151709_dance2_off|measured              3.9     5.5     9.5     4.4     8.6     0.8    26.0    20.2  rod3-shell @head 21.0 | rod_rod rod3-socket4_head | stop stewart_1 upper | n<1 0 (0) | near stop 0/504
+20261217-153155_dying1_off|measured              2.1     1.5     3.5     2.8     4.9     0.8    11.5    -8.7  socket3_head-shell @head 7.7 | rod_rod socket1_horn-socket6_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/388
+20261217-153209_dying1_on|measured               6.7     5.0     7.0     4.2     4.9     0.8    25.8    -6.7  socket1_horn-shell @head -6.6 | rod_rod socket2_horn-socket3_horn | stop stewart_6 upper | n<1 0 (0) | near stop 0/36
+20261217-153226_dying1_on|measured               6.7     5.5     8.3     3.8     4.9     0.8    27.7    -0.9  socket1_horn-shell @head -0.9 | rod_rod rod3-socket4_head | stop stewart_6 upper | n<1 0 (0) | near stop 0/36
+20261217-153242_dance2_off|measured              6.7     5.5     8.4     3.7     4.9     0.8    27.6    -0.8  socket1_horn-shell @head -0.8 | rod_rod rod3-socket4_head | stop stewart_6 upper | n<1 0 (0) | near stop 0/35
+20261217-154912_dying1_on|measured               1.1     2.2     4.3     2.8     5.1     0.8    10.8     0.4  socket3_head-shell @head 7.0 | rod_rod socket2_horn-socket3_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/476
+20261217-155255_dying1_off|measured              2.1     1.5     3.5     2.9     4.9     0.8    11.6    -8.9  socket3_head-shell @head 7.8 | rod_rod socket1_horn-socket6_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/797
+20261217-155311_dying1_on|measured               1.2     2.2     4.3     2.9     5.1     0.8    10.7     0.3  socket3_head-shell @head 7.2 | rod_rod socket2_horn-socket3_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/629
+20261217-155449_dance2_on|measured              -0.3     4.7     9.1     2.8     5.9     0.0    -1.6    -0.6  rod3-shell @head 26.8 | rod_rod rod3-socket4_head | stop stewart_1 upper | n<1 31 (31) | near stop 13/1047
+20261217-155628_dance2_off|measured             -0.2     3.9     5.9     2.8     5.3     0.1     1.0    -4.3  rod3-shell @head 27.2 | rod_rod socket1_horn-socket6_horn | stop stewart_1 upper | n<1 45 (45) | near stop 10/1115
+20261217-155650_dance2_on|measured              -0.4     4.7     9.0     2.8     5.9     0.0    -1.6     0.1  rod3-shell @head 27.2 | rod_rod rod3-socket4_head | stop stewart_1 upper | n<1 32 (32) | near stop 11/1033
+20261217-155717_dance2_off|measured             -0.3     3.9     5.9     2.8     5.3     0.1     1.0    -4.2  rod3-shell @head 27.1 | rod_rod socket1_horn-socket6_horn | stop stewart_2 lower | n<1 46 (46) | near stop 12/1051
+20261217-155746_dance2_off|measured             -0.3     4.0     6.0     2.8     5.3     0.0     0.8    -4.2  rod3-shell @head 27.2 | rod_rod socket1_horn-socket6_horn | stop stewart_1 upper | n<1 45 (45) | near stop 10/1068
+20261217-155812_dance2_on|measured              -0.3     4.7     8.9     2.8     5.9     0.0    -1.5     0.2  rod3-shell @head 27.2 | rod_rod rod3-socket4_head | stop stewart_1 upper | n<1 31 (31) | near stop 10/1079
+20261217-160232_side_peekaboo_off|measured       3.2     1.5     3.5     3.0     4.9     0.8    17.2    -2.3  rod3-shell @head 19.7 | rod_rod socket4_horn-socket5_horn | stop stewart_4 lower | n<1 0 (0) | near stop 0/1248
+20261217-160259_side_peekaboo_on|measured        5.0     1.5     3.5     3.3     4.9     0.8    29.6     2.0  rod3-shell @head 16.3 | rod_rod socket4_horn-socket5_horn | stop stewart_4 lower | n<1 0 (0) | near stop 0/1268
+20261217-160728_fear1_off|measured               3.0     5.1     7.3     3.1     8.0     0.0     0.0     2.6  rod3-shell @head 21.6 | rod_rod socket3_head-rod4 | stop stewart_6 lower | n<1 0 (0) | near stop 58/357
+20261217-160735_fear1_on|measured                3.3     5.2     7.5     3.1     8.1     0.1     1.8     2.9  rod3-shell @head 21.5 | rod_rod rod1-socket2_head | stop stewart_5 upper | n<1 0 (0) | near stop 41/358
+20261217-160743_fear1_on|measured                3.4     5.2     7.4     3.1     8.1     0.1     1.7     2.8  rod3-shell @head 21.6 | rod_rod rod1-socket2_head | stop stewart_5 upper | n<1 0 (0) | near stop 42/357
+20261217-161320_curious1_off|measured           -0.2     4.3     8.3     2.3     7.9     0.0     1.3    11.0  rod3-shell @head 21.0 | rod_rod rod3-socket4_head | stop stewart_4 lower | n<1 12 (12) | near stop 59/834
+20261217-161337_curious1_on|measured            -0.1     4.3     8.4     2.3     7.9     0.0     1.2    11.1  rod3-shell @head 21.2 | rod_rod rod3-socket4_head | stop stewart_4 lower | n<1 12 (12) | near stop 65/764
+20261217-161412_curious1_off|measured           -0.2     4.4     8.3     2.3     8.0     0.0     1.3    11.3  rod3-shell @head 21.1 | rod_rod rod3-socket4_head | stop stewart_4 lower | n<1 13 (13) | near stop 61/848
+20261217-161428_curious1_on|measured            -0.1     4.3     8.3     2.3     7.9     0.0     1.2    10.7  rod3-shell @head 21.1 | rod_rod rod3-socket4_head | stop stewart_4 lower | n<1 12 (12) | near stop 63/754
+20261217-161449_yes1_off|measured                9.7     5.5    10.4     5.5     9.4     0.1     2.3    20.5  rod4-shell @head 32.2 | rod_rod rod3-socket4_head | stop stewart_4 lower | n<1 0 (0) | near stop 154/433
+20261217-161457_yes1_on|measured                 9.8     5.5    10.8     5.5     9.4     0.1     1.6    20.8  rod4-shell @head 31.8 | rod_rod rod3-socket4_head | stop stewart_2 lower | n<1 0 (0) | near stop 157/344
+20261217-161510_lonely1_off|measured             5.8     3.8     5.8     2.6     5.2     0.6     6.3    -1.6  socket4_head-shell @head -1.3 | rod_rod socket4_horn-socket5_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/750
+20261217-161525_lonely1_on|measured              7.7     3.9     6.0     3.5     5.9     0.6     6.3     0.8  socket6_horn-shell @head 2.4 | rod_rod socket4_horn-socket5_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/384
+20261217-161540_side_peekaboo_off|measured       3.3     1.5     3.5     2.7     4.9     0.8    17.4    -2.3  rod3-shell @head 19.6 | rod_rod socket2_horn-socket3_horn | stop stewart_4 lower | n<1 0 (0) | near stop 0/1376
+20261217-161607_side_peekaboo_on|measured        4.9     1.5     3.5     3.3     4.9     0.8    29.5     2.1  rod3-shell @head 17.1 | rod_rod socket4_horn-socket5_horn | stop stewart_4 lower | n<1 0 (0) | near stop 0/1220
+20261217-161637_irritated2_off|measured          5.3     4.7     6.7     3.8     5.7     0.0    -0.4    -3.6  rod3-shell @head 38.8 | rod_rod socket1_horn-socket6_horn | stop stewart_6 lower | n<1 0 (0) | near stop 119/522
+20261217-161647_irritated2_on|measured           5.8     5.1     8.8     4.7     6.7     0.0     0.4     0.1  rod3-shell @head 36.9 | rod_rod socket1_head-rod2 | stop stewart_4 lower | n<1 0 (0) | near stop 83/438
+20261217-161703_dance2_off|measured             -0.3     3.9     5.9     2.8     5.3     0.1     1.1    -4.3  rod3-shell @head 27.4 | rod_rod socket1_horn-socket6_horn | stop stewart_2 lower | n<1 48 (48) | near stop 12/1131
+20261217-161724_dance2_on|measured              -0.2     4.7     9.0     2.9     5.9     0.0    -1.4     0.1  rod3-shell @head 27.4 | rod_rod rod3-socket4_head | stop stewart_1 upper | n<1 28 (28) | near stop 12/1021
+20261217-161751_dying1_off|measured              2.3     1.6     3.6     2.8     4.9     0.8    11.5    -8.3  socket3_head-shell @head 7.5 | rod_rod socket1_horn-socket6_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/804
+20261217-161806_dying1_on|measured               0.9     2.2     4.3     2.8     5.1     0.8    10.8     0.5  socket3_head-shell @head 7.8 | rod_rod socket2_horn-socket3_horn | stop stewart_1 upper | n<1 1 (0) | near stop 0/651
+20261217-161833_curious1_off|measured           -0.2     4.4     8.3     2.3     7.9     0.0     1.3    11.1  rod3-shell @head 21.1 | rod_rod rod3-socket4_head | stop stewart_4 lower | n<1 13 (13) | near stop 60/868
+20261217-161849_curious1_on|measured            -0.0     4.2     8.3     2.3     8.0     0.0     1.3    11.1  rod3-shell @head 21.2 | rod_rod rod3-socket4_head | stop stewart_4 lower | n<1 13 (13) | near stop 64/778
+20261217-161910_yes1_off|measured                9.8     5.5    10.4     5.5     9.4     0.1     2.3    20.5  rod4-shell @head 32.1 | rod_rod rod3-socket4_head | stop stewart_2 lower | n<1 0 (0) | near stop 159/450
+20261217-161918_yes1_on|measured                 9.8     5.5    10.8     5.5     9.4     0.1     1.6    20.8  rod4-shell @head 32.0 | rod_rod rod3-socket4_head | stop stewart_2 lower | n<1 0 (0) | near stop 165/363
+20261217-161931_lonely1_off|measured             5.8     3.8     5.9     2.6     5.2     0.6     6.3    -1.6  socket4_head-shell @head -1.5 | rod_rod socket4_horn-socket5_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/778
+20261217-161946_lonely1_on|measured              5.3     3.9     5.9     2.5     5.9     0.6     6.3     0.9  rod4-shell @head 4.6 | rod_rod socket4_horn-socket5_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/703
+20261217-162006_side_peekaboo_off|measured       3.3     1.5     3.5     3.0     4.9     0.8    17.5    -2.2  rod3-shell @head 19.5 | rod_rod socket2_horn-socket3_horn | stop stewart_4 lower | n<1 0 (0) | near stop 0/1356
+20261217-162031_side_peekaboo_on|measured        5.0     1.5     3.5     3.3     4.9     0.8    29.8     2.3  rod3-shell @head 17.6 | rod_rod socket4_horn-socket5_horn | stop stewart_4 lower | n<1 0 (0) | near stop 0/268
+20261217-162044_irritated2_off|measured          5.5     2.9     4.9     3.8     5.7     0.0    -0.4    -3.9  rod3-shell @head 38.5 | rod_rod socket4_horn-socket5_horn | stop stewart_6 lower | n<1 0 (0) | near stop 121/646
+20261217-162056_irritated2_on|measured           5.9     5.1     8.8     4.7     6.7     0.0     0.4     0.1  rod3-shell @head 36.7 | rod_rod socket1_head-rod2 | stop stewart_4 lower | n<1 0 (0) | near stop 87/463
+20261217-162111_dance2_off|measured             -0.4     4.0     6.0     2.8     5.2     0.1     1.0    -4.4  rod3-shell @head 27.4 | rod_rod socket1_horn-socket6_horn | stop stewart_2 lower | n<1 50 (50) | near stop 11/1165
+20261217-162133_dance2_on|measured              -0.3     4.7     9.0     2.9     5.9     0.0    -1.6     0.1  rod3-shell @head 27.2 | rod_rod rod3-socket4_head | stop stewart_1 upper | n<1 30 (30) | near stop 11/1067
+20261217-162159_dying1_off|measured              2.2     1.6     3.6     2.8     4.9     0.8    11.4    -8.9  socket3_head-shell @head 7.4 | rod_rod socket1_horn-socket6_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/830
+20261217-162215_dying1_on|measured               1.0     2.2     4.2     2.8     5.1     0.8    10.8     0.6  socket3_head-shell @head 8.2 | rod_rod socket2_horn-socket3_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/662
+20261217-170053_fear1_off|measured               3.2     5.1     7.4     3.0     8.1     0.0     0.0     2.7  rod3-shell @head 21.7 | rod_rod socket3_head-rod4 | stop stewart_6 lower | n<1 0 (0) | near stop 59/364
+20261217-170159_fear1_on|measured                3.1     5.2     7.5     3.1     8.1     0.1     1.6     3.0  rod3-shell @head 21.5 | rod_rod rod1-socket2_head | stop stewart_5 upper | n<1 0 (0) | near stop 42/377
+20261217-170217_lonely1_off|measured             5.9     3.8     5.8     2.6     5.2     0.6     6.4    -1.8  socket4_head-shell @head -1.4 | rod_rod socket4_horn-socket5_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/695
+20261217-170250_lonely1_on|measured              5.2     4.0     6.0     2.5     5.9     0.6     6.3     1.0  rod4-shell @head 4.5 | rod_rod socket4_horn-socket5_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/712
+20261217-170336_irritated2_off|measured          5.8     4.7     6.7     3.8     5.7     0.0    -0.4    -3.9  rod3-shell @head 38.5 | rod_rod socket1_horn-socket6_horn | stop stewart_6 lower | n<1 0 (0) | near stop 114/461
+20261217-170348_irritated2_on|measured           6.0     5.1     8.8     4.8     6.7     0.0     0.1     0.1  rod3-shell @head 36.7 | rod_rod socket1_head-rod2 | stop stewart_4 lower | n<1 0 (0) | near stop 78/469
+20261217-170432_scared1_off|measured             2.2     2.9     5.0     1.9     5.2     0.2     3.5    -3.4  rod4-shell @head 29.5 | rod_rod socket1_horn-socket6_horn | stop stewart_3 upper | n<1 0 (0) | near stop 38/559
+20261217-170449_scared1_on|measured              2.9     3.5     5.5     1.8     5.7     0.2     3.5     0.1  rod4-shell @head 29.6 | rod_rod socket1_horn-socket6_horn | stop stewart_3 upper | n<1 0 (0) | near stop 68/559
+20261217-170548_headbanger_combo_off|measure     8.1     3.1     5.2     4.9     6.2     0.1     2.2    -0.5  socket1_horn-shell @head 12.9 | rod_rod socket4_horn-socket5_horn | stop stewart_4 lower | n<1 0 (0) | near stop 4/607
+20261217-170605_headbanger_combo_on|measured     9.4     4.5     6.5     5.3     7.5     0.2     3.6     1.6  socket1_horn-shell @head 18.0 | rod_rod socket4_horn-socket5_horn | stop stewart_4 lower | n<1 0 (0) | near stop 4/417
+20261217-175112_headbanger_combo_off|measure     8.0     3.1     5.1     5.0     6.2     0.2     3.4    -0.7  socket1_horn-shell @head 11.7 | rod_rod socket4_horn-socket5_horn | stop stewart_4 lower | n<1 0 (0) | near stop 2/624
+20261217-175141_headbanger_combo_on|measured     9.3     4.5     6.5     5.3     7.5     0.1     2.4     1.6  socket1_horn-shell @head 18.3 | rod_rod socket4_horn-socket5_horn | stop stewart_4 lower | n<1 0 (0) | near stop 6/433
+20261217-175159_dying1_off|measured              1.9     1.5     3.5     2.8     4.9     0.8    11.4    -8.4  socket3_head-shell @head 6.7 | rod_rod socket1_horn-socket6_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/825
+20261217-175217_dying1_on|measured               1.0     2.3     4.3     2.8     5.1     0.8    10.8     0.8  socket3_head-shell @head 6.7 | rod_rod socket2_horn-socket3_horn | stop stewart_1 upper | n<1 0 (0) | near stop 0/659
+
+== library, 20 lowest rod_shell (targets through the daemon IK; filtered = pollen-coarse 8 mm)
+                                            rod_shel rod_rodrod_hornrod_headhorn_shehorn_fixstop_deghead_she
+emo:go_away1|original                           -3.3     5.0     7.8     2.2     6.3     0.0   -15.3    13.7  rod3-shell @head 16.9 | rod_rod socket1_head-rod2 | stop stewart_1 upper | n<1 242 (242) | near stop 15/242
+emo:calming1|original                           -3.2     5.5     8.4     2.9     6.6     0.0    -0.7    14.4  rod3-shell @head 14.4 | rod_rod rod5-socket6_head | stop stewart_1 upper | n<1 303 (303) | near stop 11/303
+emo:reprimand2|original                         -3.1     4.7     6.7     4.5     6.3     0.0   -23.1    11.5  rod3-shell @head 20.9 | rod_rod socket2_horn-socket3_horn | stop stewart_1 upper | n<1 200 (200) | near stop 85/535
+emo:reprimand2|filtered                         -3.1     4.7     6.7     4.5     6.4     0.0     0.0    12.4  rod3-shell @head 20.9 | rod_rod socket2_horn-socket3_horn | stop stewart_1 upper | n<1 176 (176) | near stop 103/557
+emo:calming1|filtered                           -3.1     5.5     9.3     3.2     7.2     0.0     0.1    17.9  rod4-shell @head 20.5 | rod_rod socket1_head-rod2 | stop stewart_1 upper | n<1 303 (303) | near stop 8/303
+emo:dance3|original                             -2.9     2.4     4.5     3.6     5.0     0.2     2.3    -9.4  rod4-shell @head 16.6 | rod_rod socket2_horn-socket3_horn | stop stewart_5 upper | n<1 25 (25) | near stop 5/918
+emo:go_away1|filtered                           -2.9     5.0     8.9     2.6     6.3     0.0     0.7    18.4  rod4-shell @head 19.0 | rod_rod socket1_head-rod2 | stop stewart_1 upper | n<1 242 (242) | near stop 14/242
+emo:exhausted1|original                         -2.8     4.0     6.0     2.2     5.9     0.6     7.1     6.4  socket3_head-shell @head 10.7 | rod_rod socket1_horn-socket6_horn | stop stewart_1 upper | n<1 243 (243) | near stop 0/914
+emo:boredom2|filtered                           -2.6     4.1     6.1     2.5     6.2     0.0     0.2    11.1  rod4-shell @head 21.9 | rod_rod socket1_horn-socket6_horn | stop stewart_1 upper | n<1 38 (38) | near stop 15/709
+emo:boredom2|original                           -2.5     4.1     6.1     2.5     6.2     0.0     0.2    11.1  rod4-shell @head 21.9 | rod_rod socket1_horn-socket6_horn | stop stewart_1 upper | n<1 38 (38) | near stop 15/709
+emo:dance3|filtered                             -2.5     2.4     4.5     4.1     5.6     0.2     2.3     2.5  rod3-shell @head 18.4 | rod_rod socket2_horn-socket3_horn | stop stewart_5 upper | n<1 27 (27) | near stop 5/918
+emo:disgusted1|original                         -1.5     3.1     5.1     5.5     6.7     0.8    15.8     5.5  socket4_head-shell @head 11.4 | rod_rod socket2_horn-socket3_horn | stop stewart_6 lower | n<1 17 (17) | near stop 0/347
+emo:sad1|original                               -0.8     1.9     4.0     1.1     5.1     0.5     5.4     0.9  socket4_head-shell @head 8.5 | rod_rod socket1_horn-socket6_horn | stop stewart_2 lower | n<1 53 (28) | near stop 0/451
+dance:chin_lead|original                        -0.8     4.9     6.9     5.3     6.9     0.8    28.0     2.4  rod3-shell @head 19.6 | rod_rod socket1_horn-socket6_horn | stop stewart_1 upper | n<1 70 (70) | near stop 0/422
+emo:disgusted1|filtered                         -0.7     3.1     5.2     5.5     6.8     0.8    15.8     6.5  socket3_head-shell @head 10.9 | rod_rod socket2_horn-socket3_horn | stop stewart_6 lower | n<1 17 (17) | near stop 0/347
+emo:reprimand1|original                         -0.5     5.3     9.8     5.0     8.0     0.0   -12.2     3.9  socket1_head-shell @head 5.5 | rod_rod socket3_head-rod4 | stop stewart_5 upper | n<1 3 (0) | near stop 35/192
+dance:jackson_square|original                   -0.5     1.5     3.5     3.1     4.9     0.0   -19.1    -5.2  socket5_head-shell @head -2.6 | rod_rod socket1_horn-socket6_horn | stop stewart_2 lower | n<1 20 (0) | near stop 139/983
+emo:dance2|original                             -0.5     4.5     6.5     2.7     5.3     0.0   -15.1    -8.2  rod3-shell @head 29.6 | rod_rod socket1_horn-socket6_horn | stop stewart_2 lower | n<1 23 (23) | near stop 28/813
+emo:dance2|filtered                             -0.5     4.8     9.6     2.7     6.2     0.0    -0.0     1.2  rod3-shell @head 29.6 | rod_rod socket1_head-rod2 | stop stewart_1 upper | n<1 11 (11) | near stop 52/864
+emo:wake-mini-up|original                       -0.1     1.5     3.5     1.6     4.9     0.8    15.3    -1.5  socket3_head-shell @head 13.8 | rod_rod socket2_horn-socket3_horn | stop stewart_5 lower | n<1 92 (92) | near stop 0/784
+
+library original: 106 moves, 35406 frames; rod_shell < 1 mm on 1374 frames (15 moves), of which head_shell >= 8 mm: 1326; rod_rod < 2 mm: 359; horn within 0.3 mm of a fixed part: 1638
+library filtered, frames the filter left unchanged: 25865; rod_shell < 1 mm on 331 (9 moves); horn within 0.3 mm of a fixed part: 1453
+min over everything: horn_shell 4.9, rod_head 0.6, rod_horn 3.5
+
+== at the IMU / microphone peaks (results/shocks.json), min within +-0.15 s
+curious1       original  imu_peak_t rod_shell 10.8 rod_rod 4.8 rod_horn 12.4 rod_head 2.9 horn_shell 9.8 horn_fixed 0.8 stop_deg 14.7 head_shell 11.4
+curious1       original  mic_peak_t rod_shell 6.9 rod_rod 5.5 rod_horn 15.0 rod_head 5.5 horn_shell 10.9 horn_fixed 0.8 stop_deg 18.7 head_shell 23.6
+curious1       filtered  imu_peak_t rod_shell 10.5 rod_rod 4.9 rod_horn 12.5 rod_head 2.9 horn_shell 9.7 horn_fixed 0.8 stop_deg 15.1 head_shell 11.8
+curious1       filtered  mic_peak_t rod_shell 7.7 rod_rod 4.6 rod_horn 17.2 rod_head 3.9 horn_shell 11.1 horn_fixed 0.6 stop_deg 7.4 head_shell 17.5
+yes1           original  imu_peak_t rod_shell 10.7 rod_rod 5.5 rod_horn 24.4 rod_head 5.5 horn_shell 14.0 horn_fixed 0.1 stop_deg 2.3 head_shell 28.3
+yes1           original  mic_peak_t rod_shell 10.3 rod_rod 5.5 rod_horn 26.1 rod_head 5.5 horn_shell 14.0 horn_fixed 0.1 stop_deg 2.3 head_shell 27.8
+yes1           filtered  imu_peak_t rod_shell 10.2 rod_rod 5.5 rod_horn 24.9 rod_head 5.5 horn_shell 14.0 horn_fixed 0.1 stop_deg 1.6 head_shell 31.8
+yes1           filtered  mic_peak_t rod_shell 10.2 rod_rod 5.5 rod_horn 24.9 rod_head 5.5 horn_shell 14.0 horn_fixed 0.1 stop_deg 1.6 head_shell 28.6
+lonely1        original  imu_peak_t rod_shell 7.2 rod_rod 4.2 rod_horn 6.2 rod_head 4.9 horn_shell 5.5 horn_fixed 0.8 stop_deg 35.4 head_shell 0.7
+lonely1        original  mic_peak_t rod_shell 8.9 rod_rod 4.9 rod_horn 11.9 rod_head 4.1 horn_shell 7.1 horn_fixed 0.8 stop_deg 18.7 head_shell 1.2
+lonely1        filtered  imu_peak_t rod_shell 11.2 rod_rod 4.4 rod_horn 12.9 rod_head 3.5 horn_shell 9.2 horn_fixed 0.6 stop_deg 6.4 head_shell 0.9
+lonely1        filtered  mic_peak_t rod_shell 8.3 rod_rod 5.5 rod_horn 9.8 rod_head 4.7 horn_shell 6.5 horn_fixed 0.8 stop_deg 34.7 head_shell 1.2
+side_peekaboo  original  imu_peak_t rod_shell 6.7 rod_rod 1.7 rod_horn 3.7 rod_head 5.3 horn_shell 4.9 horn_fixed 0.8 stop_deg 31.9 head_shell 3.8
+side_peekaboo  original  mic_peak_t rod_shell 5.1 rod_rod 5.5 rod_horn 7.7 rod_head 3.3 horn_shell 8.0 horn_fixed 0.8 stop_deg 19.8 head_shell 4.7
+side_peekaboo  filtered  imu_peak_t rod_shell 6.5 rod_rod 4.8 rod_horn 6.8 rod_head 3.3 horn_shell 5.0 horn_fixed 0.8 stop_deg 30.1 head_shell 2.3
+side_peekaboo  filtered  mic_peak_t rod_shell 6.7 rod_rod 1.5 rod_horn 3.5 rod_head 5.5 horn_shell 4.9 horn_fixed 0.8 stop_deg 46.6 head_shell 7.7
+irritated2     original  imu_peak_t rod_shell 7.5 rod_rod 5.0 rod_horn 9.6 rod_head 3.8 horn_shell 5.7 horn_fixed 0.8 stop_deg 11.5 head_shell -3.1
+irritated2     original  mic_peak_t rod_shell 7.8 rod_rod 5.3 rod_horn 10.2 rod_head 4.7 horn_shell 6.1 horn_fixed 0.0 stop_deg 0.2 head_shell -2.6
+irritated2     filtered  imu_peak_t rod_shell 8.7 rod_rod 5.1 rod_horn 12.3 rod_head 4.8 horn_shell 6.9 horn_fixed 0.3 stop_deg 4.3 head_shell 0.1
+irritated2     filtered  mic_peak_t rod_shell 8.7 rod_rod 5.1 rod_horn 12.3 rod_head 4.8 horn_shell 6.9 horn_fixed 0.3 stop_deg 4.3 head_shell 0.1
+dance2         original  imu_peak_t rod_shell 7.7 rod_rod 4.8 rod_horn 8.5 rod_head 3.4 horn_shell 5.9 horn_fixed 0.8 stop_deg 20.9 head_shell 3.8
+dance2         original  mic_peak_t rod_shell 3.6 rod_rod 5.5 rod_horn 9.7 rod_head 4.2 horn_shell 8.1 horn_fixed 0.8 stop_deg 23.3 head_shell 8.2
+dance2         filtered  imu_peak_t rod_shell 8.0 rod_rod 5.0 rod_horn 9.2 rod_head 3.6 horn_shell 6.2 horn_fixed 0.8 stop_deg 23.7 head_shell 5.2
+dance2         filtered  mic_peak_t rod_shell 1.6 rod_rod 5.5 rod_horn 15.0 rod_head 5.5 horn_shell 10.7 horn_fixed 0.0 stop_deg -1.6 head_shell 29.1
+dying1         original  imu_peak_t rod_shell 2.9 rod_rod 4.6 rod_horn 6.6 rod_head 2.8 horn_shell 7.0 horn_fixed 0.8 stop_deg 11.4 head_shell 3.6
+dying1         original  mic_peak_t rod_shell 5.0 rod_rod 5.5 rod_horn 7.9 rod_head 4.7 horn_shell 6.8 horn_fixed 0.8 stop_deg 23.3 head_shell 4.4
+dying1         filtered  imu_peak_t rod_shell 3.3 rod_rod 4.6 rod_horn 6.6 rod_head 2.8 horn_shell 7.0 horn_fixed 0.8 stop_deg 10.8 head_shell 3.8
+dying1         filtered  mic_peak_t rod_shell 4.9 rod_rod 5.5 rod_horn 7.7 rod_head 4.8 horn_shell 7.0 horn_fixed 0.8 stop_deg 22.7 head_shell 4.3
+
+== Envelope('rim60') vs Envelope('rim60', rods=True), margin 3.0 mm
+labelled (measured): amazed1 [no hit] 13.0 -> 5.2 (rod-rod); curious1 [no hit] 11.2 -> -0.3 (rod-shell); dance2 [hit] -4.2 -> -4.2 (head-shell); dance3 [hit] -3.9 -> -3.9 (head-shell); downcast1 [no hit] 5.3 -> -0.0 (rod-shell); dying1 [HEAVY hit] -8.3 -> -8.3 (head-shell); fear1 [hit] 2.7 -> 2.4 (rod-shell); lonely1 [hit] -1.5 -> -1.5 (head-shell); proud3 [no hit] 8.6 -> 0.9 (rod-shell); relief1 [no hit] 6.9 -> 3.7 (rod-shell); side_peekaboo [slight hit] -2.2 -> -2.2 (head-shell); waiting [no hit] -1.7 -> -1.7 (head-shell); welcoming2 [no hit] 6.6 -> 5.3 (rod-rod)
+library head: 4143/36778 frames below the margin (11.3 %), by pair {'head-shell': 4143}, Python check 172.9 us median / 356.0 us p99 (Mac)
+library rods: 6802/36778 frames below the margin (18.5 %), by pair {'head-shell': 4126, 'rod-shell': 2673, 'rod-rod': 3}, Python check 716.0 us median / 947.1 us p99 (Mac)

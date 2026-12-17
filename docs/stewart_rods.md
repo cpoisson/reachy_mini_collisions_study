@@ -1,0 +1,52 @@
+# Stewart rods and motor horns
+
+Offline study, reachy_mini 1.15.1. The robot was not moved. Until now the collision model covered only the head against the shell. This note adds the six Stewart rods and the six motor horns.
+
+## What Pollen's package models
+
+All the geometry here is Pollen's. It comes from `descriptions/reachy_mini/urdf/robot.urdf` and `assets/kinematics_data.json` in the reachy_mini package, and the meshes are Pollen's CAD exports.
+
+- **Motors and horns.** Joints `stewart_1..6` sit on `body_down_3dprint` and turn the horn links `dc15_a01_horn_dummy[_i]`. Each horn link has three meshes: a hub disc 8 mm in radius, a 40 mm arm (`mp01062_stewart_arm_3`, 16 mm wide at the hub and 7 mm at the tip) and a ball 4.7 mm in radius at the tip. The arm length is `motor_arm_length` = 0.04 m.
+- **Rods.** The links `stewart_link_rod[_i]` use the mesh `stewart_link_rod`: a 5 mm round shaft between two ball sockets. Each socket is a disc 6 mm in radius and about 4 mm thick, and the two ball centres are 85 mm apart (`rod_length` = 0.085 m).
+- **Passive joints.** `passive_i_x/y/z` are the ball joint at the horn tip. Rods 1–5 close on the head at `closing_i_2`, and rod 6 holds the head through `passive_7`. These head points are exactly the `branch_position` values in `kinematics_data.json`. The roll of a rod about its own axis is free, so no model fixes the orientation of the socket discs.
+- **Collision models.** `robot.urdf` lists the rod and horn meshes as collision geometry. `robot_simple_collision.urdf`, the file Placo's optional collision check loads, has no collision for them: it has only two cylinders and two boxes on the body and one cylinder on the head. In the MuJoCo model the rods and horns are visual only (`contype 0`).
+- **Daemon.** The state API takes `with_passive_joints`, but it fills the field only with the Placo kinematics engine. On this robot (AnalyticalKinematics, the default) a GET returns `"passive_joints": null`. The rods are therefore computed from the head pose, not read from the daemon.
+
+## Model
+
+Each rod is a capsule from the horn ball to the head ball, with radius 2.5 mm, plus a 6 mm sphere at each ball for the sockets. The spheres are conservative because the discs can roll. The rod ends come from the head pose through the daemon's IK (`reachy_mini_rust_kinematics`), so every rod is 85 mm long to within 0.001 mm. Joint angles and poses in the logs are not sampled at the same moment and can disagree by several mm on fast moves, so the IK is used instead of the logged joints. Horns are computed with their exact meshes, because a horn's position depends only on its own motor angle. Distances to the shell, the head and the fixed parts use Pollen's visual meshes (`tools/rods_scene.py`). A legitimate joint is never counted: the 12 mm of each rod next to its own head ball is excluded, and so are pairs that share a joint or two head-end sockets (their centres are fixed 14 mm apart).
+
+## Findings
+
+All numbers come from `results/stewart_rods.txt` (`tools/rods_eval.py`). Positive values agree with the convex `rim60` pieces within 0.2 mm. Negative values mean the parts overlap; their size depends on the model, because the shell wall is thin.
+
+- **Horns never reach the shell.** They stay at least 4.9 mm away in every frame analysed, and about 5 mm at worst across the whole joint range. They never reach the head either: the head stays at least 36 mm above them.
+- **Rods 3 and 4 (at the back) reach the back lip of the shell opening.** This happens when the head moves back, sideways or turns, while the head itself stays 14–30 mm from the shell. Just below the head, the rods pass within a few mm of the opening's inner edge (inner radius about 50–56 mm, z 120–132 mm).
+  - Labelled runs (measured): curious1 −0.0 mm (no hit), downcast1 0.1 (no hit), dance2 −0.2 (hit) and dance3 −1.3 (hit), each with the head 15–27 mm away.
+  - Library: 15 of 106 moves come within 1 mm, on 1,374 frames. On 1,326 of those frames the head is at least 8 mm from the shell. The worst are go_away1, calming1 and reprimand2, with overlaps down to −3.3 mm when the head moves back about 30 mm or pitches.
+  - The head/shell filter (pollen-coarse, 8 mm) leaves 331 of these frames unchanged, in 9 moves.
+- **Rods against each other** come no closer than 1.5 mm, and only between the horn-end sockets of neighbouring branches (1–6, 2–3, 4–5) in low, retracted poses (dying1, side_peekaboo, waiting, jackson_square). This uses the conservative sphere. Rods come no closer than 3.5 mm to the other horns, and 0.6 mm to the head (no_sad1).
+- **Horn against its stop.** Pollen's URDF joint limits are the angles at which a horn touches the tricap (±80°) or a neighbouring motor. When a motor is within 3° of its limit, its horn is 0.0–0.3 mm from that part. The daemon's IK targets go up to 23° past these limits. The measured motors went up to 1.6° past them, on dance2 filtered. The filter clamps to the limits, which leaves no margin. A motor near its stop is not audible on its own: yes1 sits within 2.3° of a stop on 150 frames and is the quietest recording.
+
+## Do the rods explain the contacts that remain with the filter on?
+
+**headbanger_combo: no.** With the filter on, the rods stay at least 9.3 mm from the shell, rods come no closer than 4.5 mm to each other, and the head-end check reads 5.3 mm. The head itself reads 1.6 mm on rim60 (measured), although the run used pollen-coarse at 8 mm. Horn 4 comes within 2.4° of its stop. The head is the more likely source.
+
+**dance2: possibly.** With the filter on, rod 3 overlaps the back lip by 0.2–0.4 mm on about 30 frames, while the head is 27 mm away and the filter does not touch those frames. At the loudest microphone event of the filtered run, the head is 29 mm from the shell, rod 3 is 1.6 mm from the lip and horn 1 is 1.6° past its limit.
+
+**The others: no.** For irritated2, lonely1 and dying1, the IMU and microphone peaks fall on head/shell clearances of 0.1–4 mm, with the rods 3 mm or more away. The same back-lip graze happens on curious1, which is labelled no-hit. So a mesh-level graze is not proof of an audible contact: the real lip may differ by a millimetre, or the rod may slide past quietly.
+
+## Optional Envelope component
+
+`Envelope("rim60", rods=True)` adds rod-shell and rod-rod checks. It uses the IK of the pose and leaves out socket-socket pairs. The clearance is then the minimum over the head-shell and rod checks, and `Contact.pair` says which check is closest (`head-shell`, `rod-shell` or `rod-rod`). `rods=False` is the default and does not change anything. Use it with rim60 only. Pollen's coarse blocks bulge into the opening below the rim, so with them the rods read 8 mm into the shell even at the waiting pose.
+
+Cost on the Mac (Python, library frames): the median check goes from 173 µs to 716 µs. At a 3 mm margin, the share of flagged library frames goes from 11.3 % to 18.5 % (2,673 more frames, almost all rod-shell). On the labelled runs, curious1 drops from 11.2 to −0.3 mm, downcast1 from 5.3 to 0.0 and proud3 from 8.6 to 0.9, and all three are no-hits. With the rods counted, verdicts at 3 mm fall from 12/13 to 9/13 correct. fear1 moves only from 2.7 to 2.4 mm, so the rods do not explain it either.
+
+**Recommendation.** Keep the rods off by default and out of the hard margin for now. During S1, with torque off and the head supported, move the head back and sideways and check whether rods 3/4 touch the back lip, and at what pose. Keep a 2–3° joint margin from the URDF limits as a separate candidate rule, to keep the horns off the tricap. Neither change is in the filter yet.
+
+## Reproduce
+
+```sh
+PYTHONPATH=. HF_HUB_OFFLINE=1 python tools/rods_eval.py      # about 8 min on 10 cores; writes results/stewart_rods.{json,txt}
+PYTHONPATH=. python -m pytest tests/test_rods.py
+```
