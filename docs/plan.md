@@ -8,12 +8,12 @@ All findings in this repo come from **one robot with one shell**. They do not im
 
 | Ticket | State | Notes |
 |---|---|---|
-| #1 A1 core library | in progress | branch `a1-b2a-core-filter`; first task is the target body-yaw fix |
-| #7 B2a reference filter | in progress | same branch; also exports the S0 trajectories to `demo/s0/` |
+| #1 A1 core library | done, not merged | branch `a1-b2a-core-filter`, 31 tests. The body-yaw fix changes target clearances by ≤ 0.5 mm. On targets, fear1 (hit) = downcast1 (no hit) = 7.91 mm, so commanded targets cannot separate them: fear1 only touches because the robot overshoots its target, which makes S2 (overshoot) essential. Geometry is byte-identical in 1.15.1 and 1.16.0. |
+| #7 B2a reference filter | done, not merged | No output below the margin for moves starting outside it. 0 % ticks modified on confirmed no-hits at 5 mm (`waiting` aside). Library: 12.9 % ticks modified at 5 mm, mostly moves resting low in the shell (the coarse meshes read the retract poses at −4.5 to −5.9 mm; allowlist hook). Python cost far over budget (ordinary p99 2.9 ms, boundary ticks 35–48 ms on the Mac), so the native port must cap work per tick. S0 trajectories exported. |
 | #2 A1b refined rim geometry | in progress | offline, `geometry/`; Pollen's retract poses used as known-safe checks |
 | #6 A3 native prototype | done, not merged | branch `a3-native`: parity vs coal 0.00003 mm, ~10 µs per check on the Mac (3–4× faster than coal), aarch64 wheel built and tested in an emulated container; no robot timing yet |
 | #5 A7 safe test tooling | fixing review findings | branch `a7-safe-tooling`. The safety review found one blocker: when the automatic stop fails, the only fallback cuts torque and the head drops onto the shell. Fixes in progress: a `hold` stop mode as default, a per-frame speed cap taken from the motion library, a stable-pose wait before the entry goto, recomputed clearance for known hits, cancel retries, a check of daemon 1.15.1 behaviour. Thresholds: planned path 8 mm, abort on measured poses below 5 mm |
-| #10 S0 early robot demo | waiting | needs the S0 trajectories (#7), the A7 review, and the daemon restarted (it was found stopped) |
+| #10 S0 early robot demo | waiting | trajectories ready. **fear1 is dropped from S0**: its filtered version differs by ≤ 1.2 mm from the requested one, so it would replay a known hit. Still needed: the A7 fixes and a daemon restart. |
 | Deformed tilt cone | closed, ruled out | passes up to ~1,300 of 20,000 held-out poses under the margin; see `results/tilt_cone_v2.txt` |
 
 ## Context
