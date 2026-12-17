@@ -1,0 +1,247 @@
+"""Live operator console for Reachy Mini: play moves with or without the collision filter.
+
+    python -m demo.live_ui [--url http://<robot-ip>:8000] [--port 7860]
+
+Served on localhost only. Pressing Play moves the robot; see docs/live_ui.md.
+"""
+
+from __future__ import annotations
+
+import argparse
+import math
+import os
+import sys
+from pathlib import Path
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import gradio as gr
+import pandas as pd
+
+from demo.live_core import (DEFAULT_ABORT_MM, DEFAULT_MARGIN, DEFAULT_URL, GEOMETRIES, LABELS, RISKY, TYPICAL,
+                            Controller, Settings, checker_verdicts, say)
+
+CSS = """
+#stop-btn {min-height: 110px; font-size: 2.2em; font-weight: 800;}
+#play-btn {min-height: 60px; font-size: 1.3em;}
+"""
+# Escape anywhere on the page presses STOP.
+JS = """
+() => {
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const b = document.querySelector('#stop-btn');
+      if (b) { b.click(); }
+    }
+  });
+}
+"""
+SPEED_CHOICES = [("0.25×", 0.25), ("0.5×", 0.5), ("1×", 1.0)]
+
+
+def move_choices(names, verdicts, hits):
+    out = []
+    for name in names:
+        verdict, mm, margin = verdicts.get(name, ("?", math.nan, math.nan))
+        label = f"{name}: {verdict}" + ("" if math.isnan(mm) else f" ({mm:.1f} mm, margin {margin:g})")
+        if name in hits:
+            label += " · contact seen"
+        out.append((label, name))
+    return out
+
+
+def plot_frame(run):
+    cols = {"t": [], "mm": [], "series": []}
+
+    def add(xs, ys, series):
+        cols["t"].extend(xs)
+        cols["mm"].extend(ys)
+        cols["series"].extend([series] * len(xs))
+
+    if run is None:
+        return pd.DataFrame(cols)
+    add(*run.planned, "planned (sent)")
+    if run.requested[0]:
+        add(*run.requested, "original request")
+    if run.measured_t:
+        zero = run.stream_start if run.stream_start is not None else run.measured_t[-1]
+        pts = [(t - zero, mm) for t, mm in zip(run.measured_t, run.measured_mm) if t - zero >= -3]
+        if pts:
+            add([p[0] for p in pts], [p[1] for p in pts], "measured")
+    xs = cols["t"] or [0.0]
+    lo, hi = min(xs + [0.0]), max(xs + [1.0])
+    s = run.settings
+    add([lo, hi], [s.margin_mm] * 2, "margin")
+    add([lo, hi], [s.abort_mm] * 2, "abort (monitor only)" if s.monitor_only else "abort")
+    return pd.DataFrame(cols)
+
+
+def fmt(x, unit=" mm"):
+    return "–" if x is None else f"{x:.1f}{unit}"
+
+
+def status_text(c: Controller):
+    run = c.run
+    if run is None:
+        return f"**Idle.** Robot: `{c.url}`. Nothing has been sent."
+    s = run.settings
+    mode = f"filter ON ({s.geometry}, {s.margin_mm:g} mm)" if s.filter_on else "filter OFF (original targets)"
+    guard = "monitor only, no abort" if s.monitor_only else f"abort below {s.abort_mm:g} mm measured"
+    lines = [f"**{run.kind}: {s.move if run.kind == 'play' else 'return to neutral'}**, {mode}, {s.speed:g}×, {guard}",
+             f"Phase: **{run.phase}**"]
+    if run.total_ticks:
+        lines.append(f"Tick {run.tick} / {run.total_ticks - 1}")
+    if run.measured_mm:
+        lines.append(f"Latest measured clearance: {run.measured_mm[-1]:.1f} mm")
+    p = run.plan_info
+    if p:
+        filt = (f"{p['backend']}, {p['filter_s'] * 1e3:.0f} ms, {p['modified']}/{p['frames']} ticks modified"
+                if s.filter_on else "off")
+        plan = "none (filter off)" if p["plan_threshold_mm"] is None else f"{p['plan_threshold_mm']:.1f} mm"
+        lines.append(f"Filter: {filt}. Planned-path threshold: {plan}; entry: {p['entry_threshold_mm']:.1f} mm")
+    lines.append(f"Log: `{c._rel(run.log_path)}`")
+    return "  \n".join(lines)
+
+
+def summary_text(run):
+    if run is None or not run.done:
+        return ""
+    m = run.summary
+    head = "**ABORTED**" if run.aborted else "**Completed**"
+    lines = [f"{head}" + (f": {run.reason}" if run.aborted else ""),
+             f"Min measured clearance: {fmt(m.get('min_measured_mm'))} "
+             f"(during playback {fmt(m.get('min_measured_playback_mm'))}); min planned {fmt(m.get('min_planned_mm'))}",
+             f"Ticks sent {m.get('ticks_sent')}/{m.get('ticks_total')}; modified by the filter: "
+             f"{m.get('ticks_modified') if run.settings.filter_on else 'n/a (filter off)'}"]
+    if run.recovery:
+        lines.append(f"Recovery: {run.recovery}")
+    if run.labels:
+        lines.append(f"Labelled: {', '.join(run.labels)}")
+    return "  \n".join(lines)
+
+
+def build(c: Controller, verdicts: dict):
+    def settings(move, filter_on, geometry, margin, abort_mm, monitor_only, speed, accept):
+        return Settings(move or "", bool(filter_on), geometry, float(margin), float(abort_mm), bool(monitor_only),
+                        float(speed), bool(accept))
+
+    with gr.Blocks(title="Reachy Mini live collision console") as demo:
+        gr.Markdown(f"# Reachy Mini: live collision console\nRobot `{c.url}`. **Play moves the robot.** "
+                    "STOP (or Escape) cancels and holds the measured pose. "
+                    "Independent stop: `python stop_now.py --execute --url <robot>`.")
+        move = gr.State("")
+        with gr.Row():
+            with gr.Column(scale=2):
+                hits = c.known_hits()
+                risky = gr.Radio(move_choices(RISKY, verdicts["pollen-coarse"], hits), label="Risky moves")
+                typical = gr.Radio(move_choices(TYPICAL, verdicts["pollen-coarse"], hits), label="Typical moves")
+                gr.Markdown("Verdicts: offline checker on the original targets (plain move, checker margin, "
+                            "retract poses allowed), for the selected geometry.")
+            with gr.Column(scale=2):
+                filter_on = gr.Checkbox(True, label="Filter ON")
+                geometry = gr.Radio(list(GEOMETRIES), value="pollen-coarse", label="Geometry")
+                margin = gr.Slider(0, 12, value=DEFAULT_MARGIN["pollen-coarse"], step=0.5, label="Filter margin (mm)")
+                abort_mm = gr.Slider(0, 10, value=DEFAULT_ABORT_MM, step=0.5,
+                                     label="Measured-pose abort threshold (mm), applied live")
+                monitor_only = gr.Checkbox(False, label="Monitor only, don't abort (applied live)")
+                speed = gr.Radio(SPEED_CHOICES, value=0.25, label="Speed")
+                accept = gr.Checkbox(False, label="I accept a possible contact")
+                gate = gr.Markdown()
+                with gr.Row():
+                    play = gr.Button("Play", variant="primary", elem_id="play-btn", interactive=False)
+                    neutral = gr.Button("Return to neutral (checked, slow)")
+                stop = gr.Button("STOP", variant="stop", elem_id="stop-btn")
+                message = gr.Markdown()
+        status = gr.Markdown(status_text(c))
+        plot = gr.LinePlot(plot_frame(None), x="t", y="mm", color="series", x_title="playback time (s)",
+                           y_title="clearance (mm)", height=380, label="Clearance: planned vs measured")
+        summary = gr.Markdown()
+        with gr.Row():
+            label_buttons = [gr.Button(name, interactive=False) for name in LABELS]
+        note = gr.Textbox(label="Note (optional, saved with the label)")
+        label_msg = gr.Markdown()
+
+        controls = [move, filter_on, geometry, margin, abort_mm, monitor_only, speed, accept]
+
+        def pick(value):
+            return value or "", gr.update(value=None)
+
+        risky.input(pick, risky, [move, typical])
+        typical.input(pick, typical, [move, risky])
+
+        def on_geometry(g):
+            h = c.known_hits()
+            return (gr.update(value=DEFAULT_MARGIN[g]), gr.update(choices=move_choices(RISKY, verdicts[g], h)),
+                    gr.update(choices=move_choices(TYPICAL, verdicts[g], h)))
+
+        geometry.input(on_geometry, geometry, [margin, risky, typical])
+
+        def on_abort(a, mo):
+            if c.busy:
+                c.set_abort(a, mo)
+                return f"Abort threshold now {'monitor only' if mo else f'{a:g} mm'} on the running operation."
+            return ""
+
+        abort_mm.release(on_abort, [abort_mm, monitor_only], message)
+        monitor_only.input(on_abort, [abort_mm, monitor_only], message)
+
+        def on_play(*values):
+            try:
+                c.start(settings(*values))
+                return "Play started."
+            except Exception as e:
+                return f"**Refused:** {e}"
+
+        def on_neutral(*values):
+            try:
+                c.return_to_neutral(settings(*values))
+                return "Returning to neutral."
+            except Exception as e:
+                return f"**Refused:** {e}"
+
+        play.click(on_play, controls, message)
+        neutral.click(on_neutral, controls, message)
+        stop.click(lambda: f"**{c.stop()}**", None, message, queue=False)
+
+        def refresh(*values):
+            s = settings(*values)
+            reason = c.gate(s)
+            can_label = c.last_play is not None and c.last_play.done and not c.busy
+            return ([status_text(c), plot_frame(c.run), summary_text(c.run),
+                     gr.update(interactive=reason is None), "" if reason is None else f"Play disabled: {reason}"]
+                    + [gr.update(interactive=can_label)] * len(LABELS))
+
+        timer = gr.Timer(0.25)
+        outputs = [status, plot, summary, play, gate] + label_buttons
+        timer.tick(refresh, controls, outputs, show_progress="hidden")
+        for comp in (filter_on, accept, risky, typical):
+            comp.change(refresh, controls, outputs, show_progress="hidden")
+
+        for button, name in zip(label_buttons, LABELS):
+            def on_label(text, name=name):
+                try:
+                    c.label(c.last_play, name, text or "")
+                    return f"Saved '{name}' for {c.last_play.settings.move} to `{c._rel(c.labels_path)}` and the run log.", ""
+                except Exception as e:
+                    return f"**Not saved:** {e}", text
+            button.click(on_label, note, [label_msg, note])
+    return demo
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--url", default=DEFAULT_URL, help=f"daemon origin (default {DEFAULT_URL})")
+    ap.add_argument("--port", type=int, default=7860)
+    ap.add_argument("--python-filter", action="store_true", help="use the Python filter even if the native one imports")
+    ap.add_argument("--no-say", action="store_true", help="do not announce runs aloud")
+    args = ap.parse_args()
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")
+    print("Computing offline checker verdicts...", flush=True)
+    verdicts = {g: checker_verdicts(RISKY + TYPICAL, g) for g in GEOMETRIES}
+    c = Controller(args.url, use_native=not args.python_filter, announce=(lambda _: None) if args.no_say else say)
+    build(c, verdicts).launch(server_name="127.0.0.1", server_port=args.port, css=CSS, js=JS)
+
+
+if __name__ == "__main__":
+    main()

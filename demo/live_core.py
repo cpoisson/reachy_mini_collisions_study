@@ -1,0 +1,572 @@
+"""Live operator console: run state, filtering on Play and the supervised run (no UI code here).
+
+Every run goes through the A7 safety chain in ``safety/`` and the S0 player's checks in
+``demo/play_filtered.py``: pre-flight, checked slow entry from the measured pose, telemetry watchdog,
+measured-clearance abort, cancel + hold on stop. ``demo/live_ui.py`` is the Gradio front end.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from dataclasses import asdict, dataclass, field
+from datetime import datetime
+import importlib
+import json
+import math
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+
+import numpy as np
+
+from demo.play_filtered import FILTER_SPEED_FACTOR, check_plan, step_speeds, stream
+from demo.trajectory import EXCLUDED_FROM_S0, Trajectory
+from safety import Daemon, Guard, Monitor, SafetyError
+from safety.daemon import TARGET_HZ
+from safety.geometry import NEUTRAL, Segment, Target, clearance_mm
+from safety.monitor import cancel_and_hold
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_URL = "http://reachy-mini.local:8000"  # pass --url http://<robot-ip>:8000 if mDNS is unreliable
+RISKY = ["dying1", "dance2", "dance3", "side_peekaboo", "fear1", "lonely1", "irritated2", "scared1",
+         "headbanger_combo", "helpful1", "amazed1", "downcast1", "waiting", "mini-deep-sleep"]
+TYPICAL = ["yes1", "no1", "curious1", "cheerful1", "welcoming2", "laughing2", "understanding2", "thoughtful2",
+           "simple_nod", "yeah_nod", "side_to_side_sway"]
+# Observed contact on this unit (data/played_2026-12-16); moves labelled light/heavy in the live labels join it.
+LABELLED_HITS = {"dying1", "dance2", "dance3", "side_peekaboo", "fear1", "lonely1"}
+GEOMETRIES = ("pollen-coarse", "rim60")
+DEFAULT_MARGIN = {"pollen-coarse": 8.0, "rim60": 3.0}
+DEFAULT_ABORT_MM = 5.0
+SPEEDS = (0.25, 0.5, 1.0)
+LABELS = ("no contact", "light contact", "heavy contact")
+# Planned-path tolerance for filtered output: the filter's segment check is a straight line in pose space,
+# the player samples the daemon's goto geometry, and the native filter uses parry, not coal.
+FILTER_PLAN_TOL_MM = 0.1
+# A move that starts inside the margin (retract poses) may be entered if the path never goes deeper than
+# its end point by more than this.
+START_INSIDE_TOL_MM = 0.5
+
+
+@dataclass
+class Settings:
+    move: str
+    filter_on: bool = True
+    geometry: str = "pollen-coarse"
+    margin_mm: float = 8.0
+    abort_mm: float = DEFAULT_ABORT_MM
+    monitor_only: bool = False
+    speed: float = 0.25
+    accept_contact: bool = False
+
+    def validate(self):
+        if self.geometry not in GEOMETRIES:
+            raise ValueError(f"unknown geometry {self.geometry!r}")
+        if self.speed not in SPEEDS:
+            raise ValueError(f"speed must be one of {SPEEDS}")
+        if not (0 <= self.margin_mm <= 12 and 0 <= self.abort_mm <= 10):
+            raise ValueError("margin must be in 0-12 mm and the abort threshold in 0-10 mm")
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", self.move or ""):
+            raise ValueError(f"invalid move name {self.move!r}")
+
+
+@dataclass
+class Plan:
+    traj: Trajectory
+    planned_mm: list
+    requested_mm: list
+    modified: int
+    ticks: int
+    backend: str
+    filter_s: float
+    entry_threshold_mm: float
+    plan_threshold_mm: float  # -inf when the filter is off
+
+
+@dataclass
+class LiveRun:
+    kind: str  # "play" | "neutral"
+    settings: Settings
+    log_path: Path
+    phase: str = "starting"
+    tick: int = 0
+    total_ticks: int = 0
+    stream_start: float | None = None
+    planned: tuple = ((), ())  # playback seconds, mm
+    requested: tuple = ((), ())
+    measured_t: list = field(default_factory=list)
+    measured_mm: list = field(default_factory=list)
+    loop_t0: float | None = None
+    plan_info: dict = field(default_factory=dict)
+    done: bool = False
+    aborted: bool = False
+    reason: str = ""
+    recovery: str = ""
+    summary: dict = field(default_factory=dict)
+    labels: list = field(default_factory=list)
+
+
+def say(text):
+    if shutil.which("say"):
+        subprocess.Popen(["say", text], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def announcement(s: Settings) -> str:
+    name = re.sub(r"\d+$", "", s.move).replace("_", " ").replace("-", " ").strip()
+    speed = {0.25: "quarter speed", 0.5: "half speed", 1.0: "full speed"}[s.speed]
+    mode = f"filtered, {s.margin_mm:g} millimetres" if s.filter_on else "original, unfiltered"
+    guard = "monitor only" if s.monitor_only else f"abort at {s.abort_mm:g}"
+    return f"{name}, {mode}, {speed}, {guard}"
+
+
+def default_clearance(geometry):
+    from reachy_collision import Envelope
+
+    return Envelope(geometry).distance_mm
+
+
+def default_loader(name):
+    from reachy_collision.moves import load_move
+
+    return load_move(name)
+
+
+def native_glue():
+    """``native/glue.py`` if the Rust extension is importable, else None."""
+    try:
+        sys.path.insert(0, str(ROOT / "native"))
+        return importlib.import_module("glue")
+    except ImportError:
+        return None
+    finally:
+        sys.path.remove(str(ROOT / "native"))
+
+
+def proper(head):
+    pose = np.array(head, dtype=float)
+    u, _, vt = np.linalg.svd(pose[:3, :3])
+    pose[:3, :3] = u @ vt
+    pose[3] = (0, 0, 0, 1)
+    return pose
+
+
+def antennas(a):
+    return None if a is None else tuple(float(x) for x in a)
+
+
+def as_trajectory(name, kind, t, heads, yaws, ants):
+    targets = tuple(Target(proper(h), float(y), antennas(a)) for h, y, a in zip(heads, yaws, ants))
+    rate = 1.0 / float(np.median(np.diff(t))) if len(t) > 1 else TARGET_HZ
+    return Trajectory(name, kind, rate, tuple(float(x) for x in t), targets)
+
+
+def speed_caps(traj):
+    caps = np.zeros(3)
+    for i, (a, b) in enumerate(zip(traj.targets, traj.targets[1:]), 1):
+        caps = np.maximum(caps, step_speeds(a, b, traj.times[i] - traj.times[i - 1]))
+    return tuple(caps * FILTER_SPEED_FACTOR)
+
+
+def run_filter(move, geometry, margin_mm, *, use_native=True):
+    """Filter a library move tick by tick. Returns (poses, body yaws, modified flags, backend, seconds)."""
+    from reachy_collision.filter import FilterConfig
+
+    glue = native_glue() if use_native else None
+    start = time.perf_counter()
+    if glue is not None:
+        _, out = glue.run_native(move, FilterConfig(margin_mm=margin_mm), geometry)
+        result = ([o["pose"] for o in out], [o["body_yaw"] for o in out], [("modified" in o["flags"]) for o in out])
+        backend = "native (Rust)"
+    else:
+        from reachy_collision import Envelope
+        from reachy_collision.offline import run
+
+        _, out = run(move, FilterConfig(margin_mm=margin_mm), Envelope(geometry))
+        result = ([r.pose for r in out], [r.body_yaw for r in out], [r.modified for r in out])
+        backend = "Python"
+    return (*result, backend, time.perf_counter() - start)
+
+
+def prepare(s: Settings, move, clearance, *, use_native=True) -> Plan:
+    """Filter (if on) and check the whole plan offline. Raises SafetyError when refused."""
+    requested = as_trajectory(move.name, "requested", move.t, move.head, move.body_yaw,
+                              move.antennas or [None] * len(move))
+    if s.filter_on:
+        poses, yaws, modified, backend, seconds = run_filter(move, s.geometry, s.margin_mm, use_native=use_native)
+        traj = as_trajectory(move.name, "filtered", move.t, poses, yaws, move.antennas or [None] * len(move))
+        n_modified = int(sum(modified))
+    else:
+        traj, backend, seconds, n_modified = requested, "off", 0.0, 0
+    planned = [clearance_mm(clearance, x) for x in traj.targets]
+    req_mm = planned if not s.filter_on else [clearance_mm(clearance, x) for x in requested.targets]
+    start_mm = planned[0]
+    entry = min(s.margin_mm, start_mm - START_INSIDE_TOL_MM)
+    if s.filter_on:
+        plan = min(s.margin_mm - FILTER_PLAN_TOL_MM, start_mm - START_INSIDE_TOL_MM)
+        check_plan(traj, clearance, s.speed, plan, speed_caps(requested))
+    else:
+        # Original targets: the point is to allow planned clearance below the margin. Speed caps, the
+        # body-yaw seam and the segment range checks remain.
+        plan = -math.inf
+        check_plan(traj, clearance, s.speed, plan)
+    return Plan(traj, planned, req_mm, n_modified, len(traj.targets), backend, seconds, entry, plan)
+
+
+class Controller:
+    """Owns one asyncio loop thread; at most one robot operation at a time."""
+
+    def __init__(self, url=DEFAULT_URL, *, log_dir=ROOT / "logs/ui", labels_path=ROOT / "data/labels_live.jsonl",
+                 loader=default_loader, clearance_factory=default_clearance, announce=say, use_native=True):
+        self.url = url
+        self.log_dir, self.labels_path = Path(log_dir), Path(labels_path)
+        self.loader, self.clearance_factory = loader, clearance_factory
+        self.announce, self.use_native = announce, use_native
+        self.loop = asyncio.new_event_loop()
+        self.thread = threading.Thread(target=self.loop.run_forever, name="live-ui-loop", daemon=True)
+        self.thread.start()
+        self.lock = threading.Lock()
+        self.busy = False
+        self.run: LiveRun | None = None
+        self.last_play: LiveRun | None = None
+        self.stop_event = None
+        self.monitor = None
+        self.future = None
+        self._pending_stop = False
+        self._log_lock = threading.Lock()
+        self._log_file = None
+        self._clearance = {}
+
+    # ------------------------------------------------------------------ gate and labels
+    def known_hits(self):
+        hits = set(LABELLED_HITS)
+        if self.labels_path.exists():
+            for line in self.labels_path.read_text(encoding="utf-8").splitlines():
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    continue
+                if row.get("label") in ("light contact", "heavy contact") and not row.get("filter_on", False):
+                    hits.add(row.get("move"))
+        return hits
+
+    def needs_acceptance(self, s: Settings) -> str | None:
+        if not s.filter_on and s.move in self.known_hits():
+            return f"{s.move} touched the shell on this unit when played unfiltered"
+        if s.filter_on and s.move in EXCLUDED_FROM_S0:
+            return f"{s.move} filtered can still touch: {EXCLUDED_FROM_S0[s.move]}"
+        return None
+
+    def gate(self, s: Settings) -> str | None:
+        """Why Play is disabled for these settings, or None."""
+        if self.busy:
+            return "another operation is running"
+        if not s.move:
+            return "pick a move"
+        reason = self.needs_acceptance(s)
+        if reason and not s.accept_contact:
+            return f"tick 'I accept a possible contact': {reason}"
+        return None
+
+    def label(self, run: LiveRun, label: str, note: str = ""):
+        if label not in LABELS:
+            raise ValueError(f"label must be one of {LABELS}")
+        if run is None or not run.done or run.kind != "play":
+            raise ValueError("no finished run to label")
+        row = {"event": "label", "wall_s": time.time(), "time": datetime.now().isoformat(timespec="seconds"),
+               "move": run.settings.move, "filter_on": run.settings.filter_on, "label": label, "note": note,
+               "settings": asdict(run.settings), "run_log": str(self._rel(run.log_path)),
+               "aborted": run.aborted, "reason": run.reason,
+               "min_measured_mm": run.summary.get("min_measured_mm"),
+               "min_planned_mm": run.summary.get("min_planned_mm")}
+        line = json.dumps(row, allow_nan=False) + "\n"
+        with self._log_lock:
+            with open(run.log_path, "a", encoding="utf-8") as f:
+                f.write(line)
+            self.labels_path.parent.mkdir(parents=True, exist_ok=True)
+            with open(self.labels_path, "a", encoding="utf-8") as f:
+                f.write(line)
+        run.labels.append(label)
+        return row
+
+    @staticmethod
+    def _rel(path):
+        try:
+            return Path(path).resolve().relative_to(ROOT)
+        except ValueError:
+            return Path(path)
+
+    # ------------------------------------------------------------------ live threshold changes
+    def set_abort(self, abort_mm: float, monitor_only: bool):
+        """Apply a measured-abort change to the running monitor (if any); logged."""
+        threshold = -math.inf if monitor_only else float(abort_mm)
+        if not monitor_only and not 0 <= threshold <= 10:
+            raise ValueError("abort threshold must be in 0-10 mm")
+
+        def apply():
+            if self.run is not None and not self.run.done:
+                self.run.settings.abort_mm, self.run.settings.monitor_only = float(abort_mm), bool(monitor_only)
+            if self.monitor is not None:
+                self.monitor.threshold = threshold
+                self._log("threshold_change", abort_mm=float(abort_mm), monitor_only=bool(monitor_only))
+
+        return asyncio.run_coroutine_threadsafe(self._call(apply), self.loop).result(2)
+
+    @staticmethod
+    async def _call(fn):
+        return fn()
+
+    # ------------------------------------------------------------------ operations
+    def start(self, s: Settings) -> LiveRun:
+        s.validate()
+        with self.lock:
+            reason = self.gate(s)
+            if reason:
+                raise SafetyError(f"Play refused: {reason}")
+            run = self._new_run("play", s, f"{s.move}_{'on' if s.filter_on else 'off'}")
+            self.future = asyncio.run_coroutine_threadsafe(self._guarded(run, self._play), self.loop)
+        return run
+
+    def return_to_neutral(self, s: Settings) -> LiveRun:
+        with self.lock:
+            if self.busy:
+                raise SafetyError("another operation is running")
+            run = self._new_run("neutral", s, "neutral_return")
+            self.future = asyncio.run_coroutine_threadsafe(self._guarded(run, self._neutral), self.loop)
+        return run
+
+    def stop(self) -> str:
+        """Operator stop: cancel + hold the measured pose. Works with or without a run."""
+        with self.lock:
+            if self.busy and self.stop_event is not None:
+                self.loop.call_soon_threadsafe(self.stop_event.set)
+                if self.run is not None:
+                    self.run.phase = "stopping"
+                return "STOP sent to the running operation (cancel + hold, no retreat)"
+            if self.busy:  # still filtering, nothing sent yet
+                self._pending_stop = True
+                return "STOP: the run is cancelled before any motion"
+        try:
+            asyncio.run_coroutine_threadsafe(self._hold(), self.loop).result(3)
+            return "STOP: moves cancelled, measured hold stored"
+        except Exception as e:
+            return f"STOP FAILED ({type(e).__name__}: {e}); use python stop_now.py --execute --url {self.url}"
+
+    async def _hold(self):
+        async with Daemon(self.url, execute=True) as daemon:
+            await cancel_and_hold(daemon)
+
+    def wait(self, timeout=None):
+        if self.future is not None:
+            self.future.result(timeout)
+
+    def close(self):
+        self.loop.call_soon_threadsafe(self.loop.stop)
+        self.thread.join(2)
+
+    # ------------------------------------------------------------------ internals
+    def _new_run(self, kind, s, suffix):
+        self.log_dir.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        path, n = self.log_dir / f"{stamp}_{suffix}.jsonl", 2
+        while path.exists():  # never overwrite a log
+            path, n = self.log_dir / f"{stamp}-{n}_{suffix}.jsonl", n + 1
+        run = LiveRun(kind, Settings(**asdict(s)), path)
+        self.busy, self.run, self._pending_stop = True, run, False
+        if kind == "play":
+            self.last_play = run
+        return run
+
+    def _log(self, event, **details):
+        with self._log_lock:
+            if self._log_file is not None:
+                self._log_file.write(json.dumps({"event": event, "wall_s": time.time(), **details},
+                                                allow_nan=False, default=str) + "\n")
+
+    def _clearance_for(self, geometry):
+        if geometry not in self._clearance:
+            self._clearance[geometry] = self.clearance_factory(geometry)
+        return self._clearance[geometry]
+
+    def _live_log(self, run):
+        def log(event, **details):
+            if event == "state":
+                if run.loop_t0 is None:
+                    run.loop_t0 = details["received"]
+                run.measured_t.append(details["received"])
+                run.measured_mm.append(details["clearance_mm"])
+            elif event == "tick":
+                if run.stream_start is None:
+                    run.stream_start = details["scheduled"] - details["tick"] / TARGET_HZ
+                run.tick = details["tick"]
+            self._log(event, **details)
+        return log
+
+    async def _guarded(self, run, body):
+        self.stop_event = asyncio.Event()
+        try:
+            with open(run.log_path, "x", encoding="utf-8", buffering=1) as f:
+                self._log_file = f
+                self._log("settings", kind=run.kind, url=self.url, git=git_rev(), **asdict(run.settings))
+                try:
+                    await body(run)
+                except Exception as e:
+                    run.aborted = True
+                    run.reason = run.reason or f"{type(e).__name__}: {e}"
+                    self._log("error", error=run.reason)
+                finally:
+                    run.summary = self._summary(run)
+                    self._log("summary", **run.summary)
+                    self._log_file = None
+        finally:
+            run.phase, run.done = ("aborted" if run.aborted else "completed"), True
+            self.monitor, self.stop_event = None, None
+            self.busy = False
+
+    def _summary(self, run):
+        start = run.stream_start
+        during = [mm for t, mm in zip(run.measured_t, run.measured_mm) if start is not None and t >= start]
+        plan = run.plan_info
+        return {"move": run.settings.move, "kind": run.kind, "filter_on": run.settings.filter_on,
+                "completed": not run.aborted, "aborted": run.aborted, "reason": run.reason, "recovery": run.recovery,
+                "min_measured_mm": min(run.measured_mm) if run.measured_mm else None,
+                "min_measured_playback_mm": min(during) if during else None,
+                "min_planned_mm": min(run.planned[1]) if run.planned[1] else None,
+                "ticks_sent": run.tick + 1 if start is not None else 0, "ticks_total": run.total_ticks,
+                "ticks_modified": plan.get("modified"), "filter_frames": plan.get("frames"),
+                "filter_backend": plan.get("backend"), "filter_s": plan.get("filter_s")}
+
+    async def _session(self, run, clearance, entry_threshold, abort_mm, monitor_only):
+        """Pre-flight, monitor and guard. Yields (daemon, monitor, guard) or raises before any write."""
+        daemon = Daemon(self.url, execute=True)
+        await daemon.__aenter__()
+        try:
+            run.phase = "pre-flight"
+            preflight = await daemon.preflight()
+            self._log("preflight", **preflight)
+            if preflight["problems"]:
+                raise SafetyError("pre-flight refused: " + "; ".join(preflight["problems"]))
+            if self.stop_event.is_set() or self._pending_stop:
+                raise SafetyError("operator stop before motion")
+            monitor = Monitor(daemon, clearance, abort_mm, self._live_log(run))
+            if monitor_only:
+                monitor.threshold = -math.inf
+            return daemon, monitor, Guard(daemon, monitor, self.stop_event, plan_threshold_mm=entry_threshold)
+        except BaseException:
+            await daemon.__aexit__(None, None, None)
+            raise
+
+    async def _play(self, run):
+        s = run.settings
+        run.phase = "filtering" if s.filter_on else "checking"
+        clearance = self._clearance_for(s.geometry)
+        move = await asyncio.to_thread(self.loader, s.move)
+        plan = await asyncio.to_thread(prepare, s, move, self.clearance_factory(s.geometry),
+                                       use_native=self.use_native)
+        t = [x / s.speed for x in plan.traj.times]
+        run.planned = (t, plan.planned_mm)
+        run.requested = (t, plan.requested_mm) if s.filter_on else ((), ())
+        run.total_ticks = math.ceil(plan.traj.duration / s.speed * TARGET_HZ) + 1
+        run.plan_info = {"backend": plan.backend, "filter_s": plan.filter_s, "modified": plan.modified,
+                         "frames": plan.ticks, "entry_threshold_mm": plan.entry_threshold_mm,
+                         "plan_threshold_mm": plan.plan_threshold_mm if math.isfinite(plan.plan_threshold_mm) else None}
+        self._log("plan", min_planned_mm=min(plan.planned_mm), min_requested_mm=min(plan.requested_mm),
+                  duration_s=plan.traj.duration / s.speed, **run.plan_info)
+        if self.stop_event.is_set() or self._pending_stop:
+            raise SafetyError("operator stop before motion")
+        self.announce(announcement(s))
+        daemon, monitor, guard = await self._session(run, clearance, plan.entry_threshold_mm, s.abort_mm,
+                                                     s.monitor_only)
+        try:
+            async with monitor:
+                self.monitor = monitor
+                run.phase = "waiting for telemetry"
+                await guard.ready()
+                current = await daemon.preflight()
+                if current["problems"]:
+                    raise SafetyError("pre-flight changed: " + "; ".join(current["problems"]))
+                try:
+                    Segment(guard.check().measured, plan.traj.targets[0]).check(clearance, plan.entry_threshold_mm)
+                except ValueError as e:
+                    raise SafetyError(f"entry path rejected: {e}") from e
+                guard.check()
+                try:
+                    await guard.disable_offsets()
+                    self._log("offsets_disabled")
+                    run.phase = "checked slow entry"
+                    await guard.checked_goto(plan.traj.targets[0])
+                    run.phase = "playing"
+                    guard.plan_threshold = plan.plan_threshold_mm
+                    await stream(guard, plan.traj, s.speed, self._live_log(run))
+                    self._log("completed")
+                except Exception as e:
+                    await self._abort(run, guard, e, s.margin_mm)
+        finally:
+            await daemon.__aexit__(None, None, None)
+
+    async def _abort(self, run, guard, error, retreat_mm):
+        run.phase = "aborting"
+        run.aborted, run.reason = True, f"{type(error).__name__}: {error}"
+        guard.plan_threshold = retreat_mm  # automatic retreat keeps the planned margin
+        try:
+            run.recovery = await guard.abort()
+        except Exception as stop_error:
+            run.recovery = (f"automatic stop reported errors ({stop_error}); "
+                            f"run python stop_now.py --execute --url {self.url}")
+        self._log("abort", error=run.reason, recovery=run.recovery)
+
+    async def _neutral(self, run):
+        """Checked, slow return to neutral: the path may not go deeper than the measured start pose."""
+        s = run.settings
+        clearance = self._clearance_for(s.geometry)
+        daemon, monitor, guard = await self._session(run, clearance, s.margin_mm, s.abort_mm, s.monitor_only)
+        try:
+            async with monitor:
+                self.monitor = monitor
+                run.phase = "waiting for telemetry"
+                start = await guard.ready()
+                start_mm = clearance_mm(clearance, start.measured)
+                guard.plan_threshold = min(s.margin_mm, start_mm - START_INSIDE_TOL_MM)
+                self._log("neutral_path", start_mm=start_mm, threshold_mm=guard.plan_threshold)
+                try:
+                    await guard.disable_offsets()
+                    run.phase = "returning to neutral (slow)"
+                    await guard.checked_goto(NEUTRAL)
+                    self._log("completed")
+                except Exception as e:
+                    run.phase = "aborting"
+                    run.aborted, run.reason = True, f"{type(e).__name__}: {e}"
+                    try:
+                        held = await guard._cancel_hold()
+                        run.recovery = f"cancelled and hold stored at {clearance_mm(clearance, held.measured):.1f} mm"
+                    except Exception as stop_error:
+                        run.recovery = f"stop reported errors ({stop_error}); run python stop_now.py --execute"
+                    self._log("abort", error=run.reason, recovery=run.recovery)
+        finally:
+            await daemon.__aexit__(None, None, None)
+
+
+def git_rev():
+    try:
+        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True,
+                              text=True, timeout=2).stdout.strip() or None
+    except Exception:
+        return None
+
+
+def checker_verdicts(names, geometry, loader=default_loader):
+    """Offline checker verdict per move (plain move, checker default margin, retract poses allowed)."""
+    from reachy_collision import Envelope
+    from reachy_collision import check as ck
+    from reachy_collision.kinematics import Kinematics
+
+    env, kin, out = Envelope(geometry), Kinematics(), {}
+    for name in names:
+        try:
+            r = ck.check(loader(name), geometry, allow_retract=True, env=env, kin=kin)
+            out[name] = (r["verdict"], r["scenarios"][0].min_clearance_mm, r["margin_mm"])
+        except Exception as e:
+            out[name] = (f"error: {e}", math.nan, math.nan)
+    return out

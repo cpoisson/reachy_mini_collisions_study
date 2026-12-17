@@ -166,6 +166,8 @@ The clearance is the signed distance between the head hull and the shell pieces:
 
 `demo/s0/` holds the prefiltered trajectories for the S0 robot demo (8 mm margin), with the requested versions for comparison.
 
+Live operator console: `python -m demo.live_ui --url http://<robot-ip>:8000` plays moves with or without the filter, with live thresholds, a clearance plot and contact labelling ([docs/live_ui.md](docs/live_ui.md)).
+
 ## Manual limit sampling vs model calibration
 
 The planned method has three steps:
@@ -235,6 +237,7 @@ Two-rate architecture: a validated-pose safety tier at ≤50 Hz and an interpola
 | `reachy_collision/`, `pyproject.toml` | core library (clearance, geometry profiles, frames, kinematics, moves) and the reference filter |
 | `filter_b2a.py`, `export_s0.py`, `tests/` | offline filter evaluation, S0 demo export, golden and behaviour tests |
 | `demo/s0/` | prefiltered trajectories for the S0 robot demo |
+| `demo/live_ui.py`, `demo/live_core.py` | live operator console (play with/without the filter, live thresholds, labelling) |
 | `common.py`, `motions.py` | geometry (coal), Rust IK reachability, pose conventions, motion loaders |
 | `envelope.py` | runtime candidates (table, proxy, hull/plane filter, projection) |
 | `fit_plane.py`, `plane_eval.py` | plane-filter proposal: reduced head hull, shell half-spaces, evaluation |

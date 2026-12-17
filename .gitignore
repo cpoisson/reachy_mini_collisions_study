@@ -11,4 +11,6 @@ results/table_*.npz
 results/trajectories.npz
 # robot session logs written by record_limits.py / verify_slow.py
 *.jsonl
+# live contact labels are the ground-truth set: keep them
+!data/labels_live.jsonl
 *.egg-info/
