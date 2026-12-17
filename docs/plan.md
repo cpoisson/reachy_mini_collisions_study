@@ -104,6 +104,12 @@ All findings in this repo come from **one robot with one shell**. They do not im
 | **C2** | Viewer and demo generated from C1 outputs (static three.js). | C1 |
 | **S3 🤖👤** | Robot session 3: **C3** filtered runs (validation question 3). Prefiltered paths are played with competing sources disabled; the joints and yaw actually accepted, timing and skipped ticks are verified. **A6**: native and filter cost per tick class. | B, A7, A3 port |
 | **A3b** | Port the chosen filter to native, single call, parity test < 0.1 mm against Python. | B, A3 |
+| **A3c** | Port filter v2 to Rust: causal mode for the daemon hook, full mode for known moves; shared config for margins (#29). | filter v2, A3b |
+| **B4** | Per-side margin tuning: rod 5 (right), back rods 3/4, front-left head bias (#30). | A3c config |
+| **C4 🤖👤** | Limit-sweep test moves in the live UI, played through the filter for visual checks (#31). | filter v2 |
+| **E1b** | Full v2 on the daemon's recorded-move path (#32). | A3c, E1 |
+| **M1** | Contact detection from the motor tracking error (#33). | labels |
+| **I1** | Merge the d1-package and e1-daemon-hook branches into main (#34). | A3c |
 | **V2 🤖👤** | Retest filter v2 on the robot (#28). | filter v2 |
 | **D1a** | Python package `reachy-mini-safeshell`: `protect()`, `check()`, per-tick check; code only (Apache 2.0), collision pieces regenerated from the `reachy_mini` meshes and cached (#24). | V2 |
 | **D1b** | Wheels via maturin + GitHub Actions (aarch64, x86_64, macOS), TestPyPI then PyPI (#25). | D1a |
