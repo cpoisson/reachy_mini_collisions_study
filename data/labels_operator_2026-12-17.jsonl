@@ -1,0 +1,37 @@
+{"date": "2026-12-17T20:39:33", "move": "dance2", "part": "original", "label": "contact", "note": "shell + Stewart rod", "speed": 1.0, "filter": null}
+{"date": "2026-12-17T20:39:33", "move": "dance2", "part": "filtered", "label": "light contact", "note": "much better; very light shell contact, mostly a rod", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "dance3", "part": "original", "label": "heavy contact", "note": "touches a lot", "speed": 1.0, "filter": null}
+{"date": "2026-12-17T20:39:33", "move": "dance3", "part": "filtered", "label": "contact", "note": "touches less, shell only", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "lonely1", "part": "original", "label": "contact", "note": "", "speed": 1.0, "filter": null}
+{"date": "2026-12-17T20:39:33", "move": "lonely1", "part": "filtered", "label": "light contact", "note": "when the head turns left, the bottom of the right cheek touches at the front", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "fear1", "part": "original", "label": "heavy contact", "note": "hits hard at the back", "speed": 1.0, "filter": null}
+{"date": "2026-12-17T20:39:33", "move": "fear1", "part": "filtered", "label": "heavy contact", "note": "still hits hard at the back", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "side_peekaboo", "part": "original", "label": "light contact", "note": "", "speed": 1.0, "filter": null}
+{"date": "2026-12-17T20:39:33", "move": "side_peekaboo", "part": "filtered", "label": "no contact", "note": "much less expressive: less amplitude along y", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "headbanger_combo", "part": "original", "label": "heavy contact", "note": "back of the head hits hard", "speed": 1.0, "filter": null}
+{"date": "2026-12-17T20:39:33", "move": "headbanger_combo", "part": "filtered", "label": "light contact", "note": "much less, but a small clack", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "irritated2", "part": "original", "label": "contact", "note": "right cheek", "speed": 1.0, "filter": null}
+{"date": "2026-12-17T20:39:33", "move": "irritated2", "part": "filtered", "label": "light contact", "note": "much better, very light, acceptable", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "dying1", "part": "original", "label": "heavy contact", "note": "", "speed": 1.0, "filter": null}
+{"date": "2026-12-17T20:39:33", "move": "dying1", "part": "filtered", "label": "light contact", "note": "way better but lost expressiveness, likely the missing amplitude along y", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "scared1", "part": "original", "label": "contact", "note": "", "speed": 1.0, "filter": null}
+{"date": "2026-12-17T20:39:33", "move": "scared1", "part": "filtered", "label": "no contact", "note": "a bit less expressive, acceptable", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "helpful1", "part": "original", "label": "contact", "note": "right cheek", "speed": 1.0, "filter": null}
+{"date": "2026-12-17T20:39:33", "move": "helpful1", "part": "filtered", "label": "light contact", "note": "right cheek on the second movement, small clack: not acceptable", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "amazed1", "part": "both", "label": "no contact", "note": "no visible change", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "downcast1", "part": "both", "label": "no contact", "note": "no visible change", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "waiting", "part": "original", "label": "gentle contact", "note": "touches very slowly: acceptable", "speed": 1.0, "filter": null}
+{"date": "2026-12-17T20:39:33", "move": "waiting", "part": "filtered", "label": "no contact", "note": "NOT OK: the head does not go down and moves up when it should stay down", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "mini-deep-sleep", "part": "original", "label": "gentle contact", "note": "same as waiting", "speed": 1.0, "filter": null}
+{"date": "2026-12-17T20:39:33", "move": "mini-deep-sleep", "part": "filtered", "label": "no contact", "note": "NOT OK: same issue as waiting", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "side_to_side_sway", "part": "original", "label": "contact", "note": "Stewart rods hit the shell on both sides when moving along y", "speed": 1.0, "filter": null}
+{"date": "2026-12-17T20:39:33", "move": "yes1", "part": "both", "label": "no contact", "note": "no visible change", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "no1", "part": "both", "label": "no contact", "note": "no visible change", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "curious1", "part": "both", "label": "no contact", "note": "no visible change", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "cheerful1", "part": "both", "label": "no contact", "note": "no visible change", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "welcoming2", "part": "both", "label": "no contact", "note": "no visible change", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "laughing2", "part": "both", "label": "no contact", "note": "no visible change", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "understanding2", "part": "both", "label": "no contact", "note": "no visible change", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "thoughtful2", "part": "both", "label": "no contact", "note": "no visible change", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "simple_nod", "part": "both", "label": "no contact", "note": "no visible change", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T20:39:33", "move": "yeah_nod", "part": "both", "label": "no contact", "note": "no visible change", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
