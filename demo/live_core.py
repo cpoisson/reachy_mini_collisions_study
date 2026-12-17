@@ -24,7 +24,7 @@ import time
 import numpy as np
 
 from demo.play_filtered import FILTER_SPEED_FACTOR, check_plan, step_speeds, stream
-from demo.trajectory import EXCLUDED_FROM_S0, Trajectory
+from demo.trajectory import EXCLUDED_FROM_S0, Trajectory, load as load_trajectory
 from safety import Daemon, Guard, Monitor, SafetyError
 from safety.daemon import TARGET_HZ
 from safety.geometry import NEUTRAL, Segment, Target, clearance_mm
@@ -56,7 +56,12 @@ BACK_OFF_MM = 4.0
 # Simple page: fixed settings, no gate, measured abort off (monitor and log only).
 SIMPLE = dict(geometry="pollen-coarse", margin_mm=8.0, speed=1.0, abort_mm=DEFAULT_ABORT_MM, monitor_only=True,
               accept_contact=True)
-SIMPLE_MODES = {"original": (False,), "filtered": (True,), "both": (False, True)}
+SIMPLE_MODES = {"original": ("original",), "filtered": ("filtered",), "both": ("original", "filtered"),
+                "optimized": ("optimized",), "both_optimized": ("original", "optimized")}
+# Offline-optimised moves (tools/optimize_trajectory.py): demo/s0/<move>.optimized.json, checked against their
+# own geometry and margin (at least this one) before play.
+OPTIMIZED_DIR = ROOT / "demo/s0"
+OPTIMIZED_MIN_MARGIN_MM = 3.0
 SIMPLE_ENTRY_MIN_S = 1.0  # entry/return goto floor
 # Entry/return peak speeds on the simple page (3x the advanced page's 10 mm/s, 15 deg/s): about 1 s for a
 # start within 16 mm / 24 deg. The path is still checked; library moves themselves go far faster.
@@ -83,8 +88,11 @@ class Settings:
     monitor_only: bool = False
     speed: float = 0.25
     accept_contact: bool = False
+    optimized: bool = False  # play demo/s0/<move>.optimized.json (filter_on must be True)
 
     def validate(self):
+        if self.optimized and not self.filter_on:
+            raise ValueError("an optimized move is a filtered move: filter_on must be True")
         if self.geometry not in GEOMETRIES:
             raise ValueError(f"unknown geometry {self.geometry!r}")
         if self.speed not in SPEEDS:
@@ -177,6 +185,8 @@ def announcement(s: Settings) -> str:
     name = re.sub(r"\d+$", "", s.move).replace("_", " ").replace("-", " ").strip()
     speed = {0.25: "quarter speed", 0.5: "half speed", 1.0: "full speed"}[s.speed]
     mode = f"filtered, {s.margin_mm:g} millimetres" if s.filter_on else "original, unfiltered"
+    if s.optimized:
+        mode = "optimized"
     guard = "monitor only" if s.monitor_only else f"abort at {s.abort_mm:g}"
     return f"{name}, {mode}, {speed}, {guard}"
 
@@ -249,10 +259,38 @@ def run_filter(move, geometry, margin_mm, *, use_native=True):
     return (*result, backend, time.perf_counter() - start)
 
 
-def prepare(s: Settings, move, clearance, *, use_native=True) -> Plan:
+def load_optimized(directory, move):
+    """(trajectory, filter metadata, modified frames) of <directory>/<move>.optimized.json, schema-checked."""
+    path = Path(directory) / f"{move}.optimized.json"
+    if not path.exists():
+        raise SafetyError(f"no optimized trajectory for {move} ({path.name})")
+    traj = load_trajectory(path, plan_threshold_mm=OPTIMIZED_MIN_MARGIN_MM)
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    if doc["filter"].get("geometry") not in GEOMETRIES:
+        raise SafetyError(f"optimized trajectory checked on an unknown geometry {doc['filter'].get('geometry')!r}")
+    return traj, doc["filter"], sum(bool(f.get("modified")) for f in doc["frames"])
+
+
+def prepare(s: Settings, move, clearance, *, use_native=True, optimized_dir=OPTIMIZED_DIR,
+            clearance_factory=None) -> Plan:
     """Filter (if on) and check the whole plan offline. Raises SafetyError when refused."""
     requested = as_trajectory(move.name, "requested", move.t, move.head, move.body_yaw,
                               move.antennas or [None] * len(move))
+    if s.optimized:
+        traj, meta, n_modified = load_optimized(optimized_dir, s.move)
+        # Offline: the file's own geometry and margin on every frame and segment, the library speed cap and
+        # at most 1.25x the original's speeds, as for a filtered plan.
+        own = (clearance_factory or default_clearance)(meta["geometry"])
+        start_own = clearance_mm(own, traj.targets[0])
+        own_threshold = min(float(meta["margin_mm"]) - FILTER_PLAN_TOL_MM, start_own - START_INSIDE_TOL_MM)
+        check_plan(traj, own, s.speed, own_threshold, speed_caps(requested))
+        # Live, every streamed segment is checked with the monitor's geometry: never below what was checked here.
+        planned = [clearance_mm(clearance, x) for x in traj.targets]
+        plan = min(planned) - FILTER_PLAN_TOL_MM
+        check_plan(traj, clearance, s.speed, plan)
+        req_mm = [clearance_mm(clearance, x) for x in requested.targets]
+        return Plan(traj, planned, req_mm, n_modified, len(traj.targets), "offline optimiser", 0.0,
+                    min(s.margin_mm, planned[0] - START_INSIDE_TOL_MM), plan)
     if s.filter_on:
         poses, yaws, modified, backend, seconds = run_filter(move, s.geometry, s.margin_mm, use_native=use_native)
         traj = as_trajectory(move.name, "filtered", move.t, poses, yaws, move.antennas or [None] * len(move))
@@ -279,11 +317,12 @@ class Controller:
 
     def __init__(self, url=DEFAULT_URL, *, log_dir=ROOT / "logs/ui", labels_path=ROOT / "data/labels_live.jsonl",
                  loader=default_loader, clearance_factory=default_clearance, contact_factory=default_contact,
-                 announce=say, use_native=True):
+                 announce=say, use_native=True, optimized_dir=OPTIMIZED_DIR):
         self.url = url
         self.log_dir, self.labels_path = Path(log_dir), Path(labels_path)
         self.loader, self.clearance_factory, self.contact_factory = loader, clearance_factory, contact_factory
         self.announce, self.use_native = announce, use_native
+        self.optimized_dir = Path(optimized_dir)
         self.loop = asyncio.new_event_loop()
         self.thread = threading.Thread(target=self.loop.run_forever, name="live-ui-loop", daemon=True)
         self.thread.start()
@@ -417,7 +456,10 @@ class Controller:
     # ------------------------------------------------------------------ plan cache and the simple page
     @staticmethod
     def _plan_key(s: Settings):
-        return (s.move, s.filter_on, s.geometry, float(s.margin_mm), float(s.speed))
+        return (s.move, s.filter_on, s.optimized, s.geometry, float(s.margin_mm), float(s.speed))
+
+    def has_optimized(self, move: str) -> bool:
+        return bool(move) and (self.optimized_dir / f"{move}.optimized.json").exists()
 
     def plan_for(self, s: Settings, clearance=None) -> Plan:
         """Filtered (or original) and checked plan, cached. Raises the refusal again if it was refused."""
@@ -427,7 +469,8 @@ class Controller:
         if hit is None:
             try:
                 hit = prepare(s, self.loader(s.move), clearance or self.clearance_factory(s.geometry),
-                              use_native=self.use_native)
+                              use_native=self.use_native, optimized_dir=self.optimized_dir,
+                              clearance_factory=self._clearance_for)
             except (SafetyError, ValueError) as e:
                 hit = SafetyError(f"plan refused: {describe(e)}")
             with self._plans_lock:
@@ -440,12 +483,13 @@ class Controller:
         """Background: cache the simple page's plans; yields to any running operation."""
         def work():
             clearance = self.clearance_factory(SIMPLE["geometry"])
-            jobs = [(m, f) for m in moves for f in filter_modes]
-            for i, (move, filter_on) in enumerate(jobs):
+            jobs = [(m, f, False) for m in moves for f in filter_modes]
+            jobs += [(m, True, True) for m in moves if self.has_optimized(m)]
+            for i, (move, filter_on, optimized) in enumerate(jobs):
                 while self.busy:
                     time.sleep(0.2)
                 try:
-                    self.plan_for(Settings(move, filter_on, **SIMPLE), clearance)
+                    self.plan_for(Settings(move, filter_on, optimized=optimized, **SIMPLE), clearance)
                 except Exception:
                     pass  # cached refusal, shown when pressed
                 self.precomputed = (i + 1, len(jobs))
@@ -454,10 +498,14 @@ class Controller:
         return thread
 
     def simple_start(self, move: str, mode: str) -> LiveRun:
-        """Original, filtered, or both (original, checked return to neutral, pause, filtered)."""
+        """Original, filtered, optimized, or original then filtered/optimized (checked return to neutral and
+        a pause between the two)."""
         if mode not in SIMPLE_MODES:
             raise ValueError(f"mode must be one of {list(SIMPLE_MODES)}")
-        parts = [Settings(move, f, **SIMPLE) for f in SIMPLE_MODES[mode]]
+        if "optimized" in SIMPLE_MODES[mode] and not self.has_optimized(move):
+            raise SafetyError(f"no optimized trajectory for {move}")
+        parts = [Settings(move, kind != "original", optimized=kind == "optimized", **SIMPLE)
+                 for kind in SIMPLE_MODES[mode]]
         for p in parts:
             p.validate()
         with self.lock:
@@ -472,7 +520,7 @@ class Controller:
     def _open_part(self, s: Settings, run=None):
         self.log_dir.mkdir(parents=True, exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-        suffix = f"{s.move}_{'on' if s.filter_on else 'off'}"
+        suffix = f"{s.move}_{'opt' if s.optimized else 'on' if s.filter_on else 'off'}"
         path, n = self.log_dir / f"{stamp}_{suffix}.jsonl", 2
         while path.exists():
             path, n = self.log_dir / f"{stamp}-{n}_{suffix}.jsonl", n + 1
@@ -497,8 +545,10 @@ class Controller:
         m = run.summary
         during = m.get("min_measured_playback_mm")
         mm = "–" if during is None else f"{during:.1f} mm"
-        if run.settings.filter_on:
-            share = 100 * (m.get("ticks_modified") or 0) / max(1, m.get("filter_frames") or 1)
+        share = 100 * (m.get("ticks_modified") or 0) / max(1, m.get("filter_frames") or 1)
+        if run.settings.optimized:
+            line = f"optimized: min clearance {mm}, {share:.0f} % of ticks modified by the offline optimiser"
+        elif run.settings.filter_on:
             line = f"filtered: min clearance {mm}, {share:.0f} % of ticks modified by the filter"
         else:
             line = f"original: min clearance {mm}, 0 % of ticks modified (unfiltered)"
@@ -612,7 +662,8 @@ class Controller:
             if self.stop_event.is_set() or self._pending_stop:
                 raise SafetyError("operator stop before motion")
             self.announce(announcement(parts[0]) if len(parts) == 1 else
-                          f"{announcement(parts[0]).split(',')[0]}, original then filtered")
+                          f"{announcement(parts[0]).split(',')[0]}, original then "
+                          f"{'optimized' if parts[1].optimized else 'filtered'}")
             daemon = await self._simple_daemon()
             run.phase = "connecting"
             status = await daemon.request("GET", "/api/daemon/status")  # warms the session; the one check

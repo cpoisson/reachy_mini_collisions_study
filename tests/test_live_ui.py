@@ -364,6 +364,60 @@ class SimplePageTests(LiveBase):
         self.assertEqual(gets.count("/api/daemon/status"), 1)
         self.assertNotIn("/api/apps/current-app-status", gets)
 
+    def write_optimized(self, name="dying1", dx=0.0005):
+        """A synthetic <move>.optimized.json: the synthetic sweep shifted along x (modified on every frame)."""
+        from demo.trajectory import SCHEMA
+
+        tr = synthetic(name, self.seconds)
+        frames = []
+        for k, t in enumerate(tr.t):
+            head = tr.head[k].copy()
+            head[0, 3] += dx
+            frames.append({"t": round(float(t), 4), "head": head.tolist(), "body_yaw": 0.0, "antennas": [0.0, 0.0],
+                           "clearance_mm": 10.0, "modified": True})
+        doc = {"schema": SCHEMA, "move": name, "source": "emotions", "kind": "filtered", "known_hit": True,
+               "filter": {"margin_mm": 3.0, "geometry": "rim60", "geometry_hash": "test", "git": "test",
+                          "method": "test optimiser"}, "rate_hz": 50, "frames": frames}
+        self.c.optimized_dir = self.tmp
+        (self.tmp / f"{name}.optimized.json").write_text(json.dumps(doc))
+
+    def test_original_then_optimized(self):
+        self.write_optimized()
+        self.assertTrue(self.c.has_optimized("dying1"))
+        self.assertFalse(self.c.has_optimized("yes1"))
+        self.c.precompute(["dying1"]).join()
+        self.simple("dying1", "both_optimized")
+        names = [p.name.split("_", 1)[1] for p in self.logs()]
+        self.assertEqual(names, ["dying1_off.jsonl", "dying1_opt.jsonl"])
+        off, opt = ([json.loads(x) for x in p.read_text().splitlines()] for p in self.logs())
+        self.assertTrue(opt[0]["optimized"] and opt[0]["filter_on"])
+        self.assertTrue(all(e["completed"] for e in (off[-1], opt[-1])), (off[-1]["reason"], opt[-1]["reason"]))
+        plan = next(e for e in opt if e["event"] == "plan")
+        self.assertEqual(plan["backend"], "offline optimiser")
+        sent = [e["requested"]["head"][0][3] for e in opt if e["event"] == "tick"]
+        self.assertAlmostEqual(sent[0], 0.0035)  # the optimized frames were streamed, not the original
+        self.assertEqual(len(self.fake.goto_durations), 4)
+        np.testing.assert_allclose(self.fake.head, np.eye(4), atol=1e-9)
+        self.assertRegex(self.c.simple_result, r"^original: .* · optimized: min clearance [\d.]+ mm, 100 % of ticks "
+                                               r"modified by the offline optimiser$")
+
+    def test_optimized_alone_and_refusals(self):
+        with self.assertRaisesRegex(SafetyError, "no optimized trajectory for dying1"):
+            self.c.simple_start("dying1", "optimized")
+        self.write_optimized()
+        self.simple("dying1", "optimized")
+        self.assertRegex(self.c.simple_result, r"^optimized: min clearance")
+        self.assertNotIn("stopped", self.c.simple_result)
+        # Faster than 1.25x the original (a jump on one frame): the plan check refuses it before any motion.
+        doc = json.loads((self.tmp / "dying1.optimized.json").read_text())
+        doc["frames"][10]["head"][0][3] += 0.01
+        (self.tmp / "dying1.optimized.json").write_text(json.dumps(doc))
+        self.c._plans.clear()
+        n_posts = len(self.posts())
+        self.simple("dying1", "optimized")
+        self.assertIn("plan refused", self.c.simple_result)
+        self.assertEqual(len(self.posts()), n_posts)
+
     def test_measured_abort_is_off(self):
         self.clearance = lambda *_: 1.0  # far below the 5 mm abort and 8 mm margin, measured and planned
         self.simple("yes1", "original")

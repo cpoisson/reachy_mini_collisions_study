@@ -2,7 +2,8 @@
 
     python -m demo.live_ui [--url http://<robot-ip>:8000] [--port 7860] [--advanced]
 
-The default page plays a move original, filtered, or both at 1x; --advanced gives every control.
+The default page plays a move original, filtered, or both at 1x (and optimized, or original then optimized,
+when demo/s0/<move>.optimized.json exists); --advanced gives every control.
 
 Served on localhost only. Pressing Play moves the robot; see docs/live_ui.md.
 """
@@ -261,7 +262,7 @@ def simple_status(c: Controller):
     cache = "" if done >= total else f" (preparing filtered moves {done}/{total})"
     if run is None or (run.done and not c.busy):
         return f"Ready.{cache}"
-    kind = "filtered" if run.settings.filter_on else "original"
+    kind = "optimized" if run.settings.optimized else "filtered" if run.settings.filter_on else "original"
     tick = f", tick {run.tick}/{run.total_ticks - 1}" if run.stream_start is not None else ""
     return f"{run.settings.move} {kind}: {run.phase}{tick}{cache}"
 
@@ -276,6 +277,12 @@ def build_simple(c: Controller):
             original = gr.Button("Original", variant="secondary", elem_classes="big-btn")
             filtered = gr.Button("Filtered", variant="primary", elem_classes="big-btn")
             both = gr.Button("Original then filtered", variant="primary", elem_classes="big-btn")
+        # Shown only when demo/s0/<move>.optimized.json exists (offline whole-move optimisation).
+        has_opt = c.has_optimized(choices[0])
+        with gr.Row():
+            optimized = gr.Button("Optimized", variant="primary", elem_classes="big-btn", visible=has_opt)
+            both_opt = gr.Button("Original then optimized", variant="primary", elem_classes="big-btn",
+                                 visible=has_opt)
         stop = gr.Button("STOP", variant="stop", elem_id="stop-btn")
         status = gr.Markdown(simple_status(c))
         result = gr.Markdown()
@@ -292,6 +299,14 @@ def build_simple(c: Controller):
         original.click(go("original"), move, status, queue=False)
         filtered.click(go("filtered"), move, status, queue=False)
         both.click(go("both"), move, status, queue=False)
+        optimized.click(go("optimized"), move, status, queue=False)
+        both_opt.click(go("both_optimized"), move, status, queue=False)
+
+        def on_move(name):
+            shown = c.has_optimized(name)
+            return gr.update(visible=shown), gr.update(visible=shown)
+
+        move.change(on_move, move, [optimized, both_opt], queue=False)
         stop.click(lambda: f"**{c.stop()}**", None, status, queue=False)
         timer = gr.Timer(0.5)
         timer.tick(lambda: (simple_status(c), c.simple_result), None, [status, result], show_progress="hidden",

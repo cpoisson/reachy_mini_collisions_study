@@ -83,17 +83,19 @@ def load(path, *, plan_threshold_mm=S0_MARGIN_MM):
         f"_{m}_" in f"_{normalized}_" for m in KNOWN_HITS)
     if hit and (kind == "requested" or UNFILTERED.intersection(name_parts)):
         raise ValueError("refusing a requested/unfiltered trajectory for a known hit")
-    if path.name != f"{move}.{kind}.json":
-        raise ValueError("filename must agree with metadata: <move>.<kind>.json")
+    optimized = kind == "filtered" and isinstance(obj["filter"], dict) and "method" in obj["filter"]
+    if path.name != f"{move}.{kind}.json" and not (optimized and path.name == f"{move}.optimized.json"):
+        raise ValueError("filename must agree with metadata: <move>.<kind>.json (or <move>.optimized.json for "
+                         "a filtered file with filter.method)")
     provenance = obj["filter"]
     if kind == "requested":
         if provenance is not None:
             raise ValueError("filter must be null for requested trajectories")
     else:
-        fields(provenance, ("margin_mm", "geometry", "geometry_hash", "git"))
+        fields(provenance, ("margin_mm", "geometry", "geometry_hash", "git"), ("method",))
         if number(provenance["margin_mm"], "margin_mm") < plan_threshold_mm:
             raise ValueError(f"filtered trajectory requires at least {plan_threshold_mm:g} mm margin")
-        for key in ("geometry", "geometry_hash", "git"):
+        for key in ("geometry", "geometry_hash", "git") + (("method",) if "method" in provenance else ()):
             if not isinstance(provenance[key], str) or not provenance[key].strip():
                 raise ValueError(f"filter.{key} must be a non-empty string")
 

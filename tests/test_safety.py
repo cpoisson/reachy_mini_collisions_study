@@ -564,6 +564,15 @@ class TrajectoryTests(unittest.TestCase):
         self.obj.update(move="curious1", kind="requested", known_hit=False, filter=None)
         self.assertEqual(self.read().kind, "requested")
 
+    def test_optimized_file_name_needs_a_method(self):
+        with self.assertRaisesRegex(ValueError, "filename must agree"):
+            self.read("dance2.optimized.json")
+        self.obj["filter"]["method"] = "offline optimiser"
+        self.assertEqual(self.read("dance2.optimized.json").kind, "filtered")
+        self.obj["filter"]["method"] = ""
+        with self.assertRaisesRegex(ValueError, "filter.method"):
+            self.read("dance2.optimized.json")
+
     def test_refuses_hit_unfiltered_by_metadata_or_filename(self):
         with self.assertRaisesRegex(ValueError, "known hit"):
             self.read("dance2.unfiltered.json")

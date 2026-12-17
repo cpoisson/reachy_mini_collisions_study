@@ -73,7 +73,7 @@ def step_speeds(a, b, seconds):
 
 def requested_speed_caps(path):
     """Max per-frame speeds of the sibling requested file, read raw (it may be a refused known hit)."""
-    sibling = Path(str(path).replace(".filtered.json", ".requested.json"))
+    sibling = Path(str(path).replace(".filtered.json", ".requested.json").replace(".optimized.json", ".requested.json"))
     if sibling == Path(path) or not sibling.exists():
         return None
     frames = json.loads(sibling.read_text())["frames"]
