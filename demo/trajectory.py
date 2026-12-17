@@ -48,7 +48,7 @@ class Trajectory:
         return Segment(a, b).at(u)
 
 
-def load(path):
+def load(path, *, plan_threshold_mm=S0_MARGIN_MM):
     path = Path(path)
     with path.open(encoding="utf-8") as f:
         obj = json.load(f, object_pairs_hook=unique_fields)
@@ -75,8 +75,8 @@ def load(path):
             raise ValueError("filter must be null for requested trajectories")
     else:
         fields(provenance, ("margin_mm", "geometry", "geometry_hash", "git"))
-        if number(provenance["margin_mm"], "margin_mm") < S0_MARGIN_MM:
-            raise ValueError(f"filtered trajectory requires at least {S0_MARGIN_MM:g} mm margin")
+        if number(provenance["margin_mm"], "margin_mm") < plan_threshold_mm:
+            raise ValueError(f"filtered trajectory requires at least {plan_threshold_mm:g} mm margin")
         for key in ("geometry", "geometry_hash", "git"):
             if not isinstance(provenance[key], str) or not provenance[key].strip():
                 raise ValueError(f"filter.{key} must be a non-empty string")
@@ -88,6 +88,7 @@ def load(path):
     if not isinstance(frames, list) or not frames:
         raise ValueError("frames must be a non-empty array")
     times, targets = [], []
+    seen_modified = False
     for i, frame in enumerate(frames):
         fields(frame, ("t", "head", "body_yaw"), ("antennas", "clearance_mm", "modified"))
         t = number(frame["t"], "t")
@@ -95,11 +96,18 @@ def load(path):
                 or abs(t - i / rate) > 1e-5):
             raise ValueError(f"frame {i}: times must start at zero and follow rate_hz within 10 us")
         if "clearance_mm" in frame:
-            number(frame["clearance_mm"], "clearance_mm")
+            mm = number(frame["clearance_mm"], "clearance_mm")
+        else:
+            mm = None
+        if hit and (mm is None or mm < plan_threshold_mm):
+            raise ValueError(f"known hit frame {i} requires clearance_mm >= {plan_threshold_mm:g}")
         if "modified" in frame and type(frame["modified"]) is not bool:
             raise ValueError("modified must be boolean")
+        seen_modified |= frame.get("modified") is True
         antennas = frame.get("antennas")
         targets.append(Target(matrix(frame["head"]), number(frame["body_yaw"], "body_yaw"),
                               None if antennas is None else vector(antennas, 2, "antennas")))
         times.append(t)
+    if hit and not seen_modified:
+        raise ValueError("filtered known hit requires at least one frame with modified: true")
     return Trajectory(move, kind, rate, tuple(times), tuple(targets))

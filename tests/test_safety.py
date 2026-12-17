@@ -4,9 +4,14 @@ import asyncio
 from datetime import datetime, timezone
 import io
 import json
+import os
 from pathlib import Path
+import pty
 import tempfile
+import time
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 from contextlib import redirect_stderr, redirect_stdout
 from uuid import uuid4
 
@@ -14,10 +19,10 @@ from aiohttp import web
 from aiohttp.test_utils import TestServer
 import numpy as np
 
-from demo.play_filtered import stream
+from demo.play_filtered import check_plan, operator_keys, run, stream
 from demo.trajectory import SCHEMA, Trajectory, load
 from safety import Daemon, Guard, Monitor, SafetyError
-from safety.geometry import Target
+from safety.geometry import NEUTRAL, Target
 from stop_now import stop_now
 
 
@@ -33,13 +38,35 @@ class FakeDaemon:
         self.fail_poll = False
         self.target_delay = 0
         self.head = np.eye(4)
+        self.stream_hz = None
+        self.clock_speed = 1.0
+        self.wall_start = time.time()
+        self.real_start = time.monotonic()
+        self.sdk_failures = self.rest_stop_failures = 0
+        self.sdk_delay = self.rest_stop_delay = 0
+        self.reject_target = False
+        self.active_goto = None
+        self.saw_goto_running = False
+        self.mode_change_on_tracking = False
+
+    def update_goto(self):
+        if self.active_goto is None:
+            return
+        uid, start, duration, a, b = self.active_goto
+        t = min(1.0, (time.monotonic() - start) / duration)
+        self.x = a + (b - a) * (10*t**3 - 15*t**4 + 6*t**5)
+        if t == 1:
+            self.moves.remove(uid)
+            self.active_goto = None
 
     def state(self):
+        self.update_goto()
         self.head[0, 3] = self.x
+        timestamp = self.wall_start + (time.monotonic() - self.real_start) * self.clock_speed
         return {"head_pose": {"m": self.head.ravel().tolist()}, "body_yaw": 0.0,
                 "antennas_position": [0.1, -0.2], "control_mode": self.mode,
                 "head_joints": [0] * 7, "target_head_joints": [0] * 7,
-                "timestamp": datetime.now(timezone.utc).isoformat()}
+                "timestamp": datetime.fromtimestamp(timestamp, timezone.utc).isoformat()}
 
     async def dispatch(self, request):
         path = request.path
@@ -48,7 +75,7 @@ class FakeDaemon:
         if path == "/api/state/ws/full":
             if not self.ws_available:
                 raise web.HTTPNotFound()
-            self.frequency = float(request.query["frequency"])
+            self.frequency = self.stream_hz or float(request.query["frequency"])
             ws = web.WebSocketResponse()
             await ws.prepare(request)
             while not ws.closed:
@@ -62,6 +89,12 @@ class FakeDaemon:
                     pass  # The fake server's idle interval, not a telemetry error.
             return ws
         if path == "/ws/sdk":
+            if self.sdk_delay:
+                await asyncio.sleep(self.sdk_delay)
+                raise web.HTTPServiceUnavailable()
+            if self.sdk_failures:
+                self.sdk_failures -= 1
+                raise web.HTTPServiceUnavailable()
             ws = web.WebSocketResponse()
             await ws.prepare(request)
             async for msg in ws:
@@ -72,17 +105,30 @@ class FakeDaemon:
                 await asyncio.sleep(0.120)
             return web.json_response(self.state())
         if path == "/api/move/running":
+            self.update_goto()
+            self.saw_goto_running |= self.active_goto is not None
             return web.json_response([{"uuid": m} for m in self.moves])
         if path == "/api/move/stop":
+            if self.rest_stop_delay:
+                await asyncio.sleep(self.rest_stop_delay)
+                raise web.HTTPServiceUnavailable()
+            if self.rest_stop_failures:
+                self.rest_stop_failures -= 1
+                raise web.HTTPServiceUnavailable()
+            self.update_goto()
             self.moves.remove(data["uuid"])
+            if self.active_goto and self.active_goto[0] == data["uuid"]:
+                self.active_goto = None
             return web.json_response({"message": "stopped"})
         if path == "/api/move/set_target":
             if self.target_delay:
                 await asyncio.sleep(self.target_delay)
-            return web.json_response({"status": "ignored" if self.moves else "ok"})
+            return web.json_response({"status": "ignored" if self.moves or self.reject_target else "ok"})
         if path == "/api/move/goto":
-            self.x = data["head_pose"]["m"][3]
-            return web.json_response({"uuid": str(uuid4())})
+            uid = str(uuid4())
+            self.moves.append(uid)
+            self.active_goto = (uid, time.monotonic(), data["duration"], self.x, data["head_pose"]["m"][3])
+            return web.json_response({"uuid": uid})
         if path == "/api/daemon/status":
             return web.json_response({"version": "1.15.1", "state": "running"})
         if path == "/api/apps/current-app-status":
@@ -93,6 +139,9 @@ class FakeDaemon:
             self.mode = path.rsplit("/", 1)[-1]
             return web.json_response({"mode": self.mode})
         if path.startswith("/api/media/"):
+            if path == "/api/media/tracking/disable" and self.mode_change_on_tracking:
+                self.mode = "disabled"
+                await asyncio.sleep(0.030)
             return web.json_response({"status": "ok", "enabled": False})
         raise web.HTTPNotFound()
 
@@ -167,9 +216,8 @@ class SafetyTests(unittest.IsolatedAsyncioTestCase):
                 with self.assertRaises(TimeoutError):
                     await guard.target(frames[0])
                 writes = sum(method == "POST" for method, _, _ in fake.events)
-                with self.assertRaisesRegex(SafetyError, "command result uncertain"):
-                    await guard.abort()
-                self.assertEqual(sum(method == "POST" for method, _, _ in fake.events), writes)
+                self.assertIn("no retreat after an ambiguous command", await guard.abort())
+                self.assertEqual(sum(method == "POST" for method, _, _ in fake.events), writes + 1)
                 self.assertIn(("WS", "/ws/sdk", {"type": "stop_move"}), fake.events)
 
     async def test_clearance_threshold(self):
@@ -222,7 +270,7 @@ class SafetyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(result["motor_mode"], "enabled")
             self.assertTrue(result["ready_except_tracking_wobble"])
             with self.assertRaisesRegex(RuntimeError, "require --execute"):
-                await daemon.disable_offsets()
+                await daemon.disable_tracking()
             with redirect_stdout(io.StringIO()):
                 await stop_now(fake.url, "disabled", False)
             self.assertTrue(all(m == "GET" for m, _, _ in fake.events))
@@ -235,6 +283,184 @@ class SafetyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(fake.mode, "disabled")
             self.assertEqual([path for meth, path, _ in fake.events if meth == "POST"],
                              ["/api/move/stop", "/api/motors/set_mode/disabled"])
+
+    async def test_independent_stop_defaults_to_hold(self):
+        async with FakeDaemon() as fake:
+            fake.moves = [str(uuid4())]
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                await stop_now(fake.url, execute=True)
+            self.assertEqual(fake.mode, "enabled")
+            posts = [(path, body) for method, path, body in fake.events if method == "POST"]
+            self.assertEqual([path for path, _ in posts], ["/api/move/stop", "/api/move/set_target"])
+            self.assertEqual(posts[1][1]["target_head_pose"]["m"][3], fake.x)
+
+    async def test_independent_hold_requires_ack(self):
+        async with FakeDaemon() as fake:
+            fake.reject_target = True
+            with redirect_stderr(io.StringIO()), self.assertRaisesRegex(ExceptionGroup, "cancel and hold failed") as exc:
+                await stop_now(fake.url, execute=True)
+            self.assertIn("target was not stored", str(exc.exception.exceptions[-1]))
+            self.assertEqual(fake.mode, "enabled")
+
+    async def test_operator_key_without_enter(self):
+        stop = asyncio.Event()
+        master, slave = pty.openpty()
+        try:
+            with os.fdopen(slave, "r") as terminal, patch("sys.stdin", terminal), operator_keys(stop):
+                os.write(master, b"q")
+                await asyncio.wait_for(stop.wait(), 0.3)
+        finally:
+            os.close(master)
+
+    async def test_operator_stop_never_retreats(self):
+        async with FakeDaemon() as fake, Daemon(fake.url, execute=True) as daemon:
+            stop = asyncio.Event()
+            async with Monitor(daemon, lambda *_: 20, 5, discard) as monitor:
+                guard = Guard(daemon, monitor, stop)
+                await guard.ready()
+                stop.set()
+                with self.assertRaisesRegex(SafetyError, "operator stop"):
+                    await guard.target(NEUTRAL)
+                self.assertIn("suppress", await guard.abort())
+            posts = [path for meth, path, _ in fake.events if meth == "POST"]
+            self.assertEqual(posts, ["/api/move/set_target"])
+
+    async def test_retreat_succeeds_after_hold(self):
+        async with FakeDaemon() as fake, Daemon(fake.url, execute=True) as daemon:
+            fake.moves = [str(uuid4())]
+            async with Monitor(daemon, lambda *_: 20, 5, discard) as monitor:
+                guard = Guard(daemon, monitor, asyncio.Event())
+                await guard.ready()
+                self.assertIn("neutral retreat completed", await guard.abort())
+            posts = [path for meth, path, _ in fake.events if meth == "POST"]
+            self.assertEqual(posts, ["/api/move/stop", "/api/move/set_target", "/api/move/goto"])
+            self.assertTrue(fake.saw_goto_running)
+            self.assertAlmostEqual(fake.x, 0.0)
+
+    async def test_entry_checks_planned_not_measured_margin(self):
+        async with FakeDaemon() as fake, Daemon(fake.url, execute=True) as daemon:
+            def clearance(T, yaw):
+                return 6 if 0.001 <= T[0, 3] <= 0.002 else 20
+            async with Monitor(daemon, clearance, 5, discard) as monitor:
+                guard = Guard(daemon, monitor, asyncio.Event(), plan_threshold_mm=8)
+                await guard.ready()
+                with self.assertRaisesRegex(SafetyError, "segment rejected"):
+                    await guard.checked_goto(NEUTRAL)
+            self.assertFalse(any(m == "POST" for m, _, _ in fake.events))
+
+    async def test_stable_entry_needs_fresh_samples(self):
+        async with FakeDaemon() as fake, Daemon(fake.url, execute=True) as daemon:
+            async with Monitor(daemon, lambda *_: 20, 5, discard) as monitor:
+                guard = Guard(daemon, monitor, asyncio.Event())
+                first = await guard.ready()
+                later = await guard.stable_start()
+                self.assertGreaterEqual(later.received - first.received, 0.05)
+                fake.sending = False
+                with self.assertRaisesRegex(SafetyError, "stale|timeout"):
+                    await guard.checked_goto(NEUTRAL)
+            self.assertFalse(any(m == "POST" for m, _, _ in fake.events))
+
+    async def test_sdk_stop_failure_still_holds_then_reports(self):
+        async with FakeDaemon() as fake, Daemon(fake.url, execute=True) as daemon:
+            fake.sdk_failures = 3
+            async with Monitor(daemon, lambda *_: 20, 5, discard) as monitor:
+                guard = Guard(daemon, monitor, asyncio.Event())
+                await guard.ready()
+                with self.assertLogs("safety.daemon", "WARNING") as retry, self.assertRaisesRegex(
+                        ExceptionGroup, "hold stored; cancellation reported errors"):
+                    await guard.abort()
+            self.assertEqual(len(retry.records), 2)
+            self.assertEqual(sum(p == "/ws/sdk" for _, p, _ in fake.events), 3)
+            self.assertEqual([p for m, p, _ in fake.events if m == "POST"], ["/api/move/set_target"])
+
+    async def test_rest_stop_retries_then_holds(self):
+        async with FakeDaemon() as fake, Daemon(fake.url, execute=True) as daemon:
+            fake.moves = [str(uuid4())]
+            fake.rest_stop_failures = 2
+            stop = asyncio.Event()
+            async with Monitor(daemon, lambda *_: 20, 5, discard) as monitor:
+                guard = Guard(daemon, monitor, stop)
+                await guard.ready()
+                stop.set()
+                with self.assertLogs("safety.daemon", "WARNING"):
+                    self.assertIn("hold stored", await guard.abort())
+            posts = [p for m, p, _ in fake.events if m == "POST"]
+            self.assertEqual(posts, ["/api/move/stop"] * 3 + ["/api/move/set_target"])
+
+    async def test_rest_move_remaining_blocks_hold(self):
+        async with FakeDaemon() as fake, Daemon(fake.url, execute=True) as daemon:
+            fake.moves = [str(uuid4())]
+            fake.rest_stop_failures = 3
+            async with Monitor(daemon, lambda *_: 20, 5, discard) as monitor:
+                with self.assertLogs("safety.daemon", "WARNING"), self.assertRaisesRegex(
+                        ExceptionGroup, "cancel and hold failed") as exc:
+                    await Guard(daemon, monitor, asyncio.Event()).abort()
+                self.assertIn("REST moves still running, no hold sent", str(exc.exception.exceptions[-1]))
+            self.assertEqual([p for m, p, _ in fake.events if m == "POST"], ["/api/move/stop"] * 3)
+
+    async def test_cancel_retry_budget_on_slow_network(self):
+        async with FakeDaemon() as fake, Daemon(fake.url, execute=True) as daemon:
+            fake.moves = [str(uuid4())]
+            fake.rest_stop_delay = fake.sdk_delay = 0.3
+            start = time.monotonic()
+            with self.assertLogs("safety.daemon", "WARNING"), self.assertRaisesRegex(
+                    ExceptionGroup, "failed after three attempts"):
+                await daemon.cancel()
+            self.assertLess(time.monotonic() - start, 0.55)
+            self.assertEqual(sum(p == "/api/move/stop" for _, p, _ in fake.events), 3)
+            self.assertEqual(sum(p == "/ws/sdk" for _, p, _ in fake.events), 3)
+
+    async def test_low_rate_and_backlog(self):
+        for config, reason in [(dict(stream_hz=35), "rate .* < 50"), (dict(clock_speed=0.5), "backlogged")]:
+            with self.subTest(config=config):
+                async with FakeDaemon() as fake, Daemon(fake.url) as daemon:
+                    vars(fake).update(config)
+                    async with Monitor(daemon, lambda *_: 20, 5, discard) as monitor:
+                        with self.assertRaisesRegex(SafetyError, reason):
+                            await asyncio.wait_for(monitor.ready(), 0.8)
+
+    async def test_slow_clearance_fails_closed(self):
+        asyncio.get_running_loop().slow_callback_duration = 0.2
+
+        def slow(*_):
+            time.sleep(0.11)
+            return 20
+        async with FakeDaemon() as fake, Daemon(fake.url) as daemon:
+            async with Monitor(daemon, slow, 5, discard) as monitor:
+                with self.assertRaisesRegex(SafetyError, "clearance check took 100 ms"):
+                    await monitor.ready()
+                self.assertIsNone(monitor.latest)
+
+    async def test_motor_mode_change_blocks_next_offset_write(self):
+        async with FakeDaemon() as fake, Daemon(fake.url, execute=True) as daemon:
+            fake.mode_change_on_tracking = True
+            async with Monitor(daemon, lambda *_: 20, 5, discard) as monitor:
+                guard = Guard(daemon, monitor, asyncio.Event())
+                await guard.ready()
+                with self.assertRaisesRegex(SafetyError, "motor mode changed to disabled"):
+                    await guard.disable_offsets()
+            self.assertEqual([p for m, p, _ in fake.events if m == "POST"], ["/api/media/tracking/disable"])
+
+    async def test_run_gates_on_preflight_tty_and_checked_plan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "test.requested.json"
+            path.write_text(json.dumps({"schema": SCHEMA, "move": "test", "source": "emotions",
+                "kind": "requested", "known_hit": False, "filter": None, "rate_hz": 50,
+                "frames": [{"t": 0, "head": np.eye(4).tolist(), "body_yaw": 0}]}), encoding="utf-8")
+            for mode, tty, expected in [("disabled", True, "preflight refused"),
+                                        ("enabled", False, "interactive TTY"),
+                                        ("enabled", True, "frame 0 is below")]:
+                with self.subTest(expected=expected):
+                    async with FakeDaemon() as fake:
+                        fake.mode = mode
+                        args = SimpleNamespace(file=path, url=fake.url, execute=True, speed=0.25,
+                                               log=Path(tmp) / "log.jsonl", plan_threshold_mm=8, abort_threshold_mm=5)
+                        with patch("sys.stdin.isatty", return_value=tty), patch(
+                                "demo.play_filtered.mesh_clearance", return_value=lambda *_: 0), redirect_stdout(io.StringIO()):
+                            with self.assertRaisesRegex(SafetyError, expected):
+                                await run(args)
+                        self.assertTrue(all(m == "GET" for m, _, _ in fake.events))
+                        self.assertFalse(args.log.exists())
 
     async def test_initial_goto_and_target_rate(self):
         a, b = np.eye(4), np.eye(4)
@@ -250,7 +476,7 @@ class SafetyTests(unittest.IsolatedAsyncioTestCase):
             async with Monitor(daemon, lambda *_: 20, 8, log) as monitor:
                 guard = Guard(daemon, monitor, asyncio.Event())
                 await guard.ready()
-                await daemon.disable_offsets()
+                await guard.disable_offsets()
                 await guard.checked_goto(frames[0])
                 await stream(guard, traj, 1.0, log)
             ticks = [d for e, d in records if e == "tick"]
@@ -261,8 +487,11 @@ class SafetyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(ticks[-1]["trajectory_s"], 1.0)
             self.assertEqual(ticks[-1]["response"], {"status": "ok"})
             self.assertTrue(any(d["daemon_ik_joints"] == [0] * 7 for e, d in records if e == "state"))
-            self.assertEqual([x[1] for x in fake.events if x[0] == "POST"][:4], [
+            posts = [(path, body) for method, path, body in fake.events if method == "POST"]
+            self.assertEqual([path for path, _ in posts[:4]], [
                 "/api/media/tracking/disable", "/api/media/wobbling/disable", "/api/move/goto", "/api/move/set_target"])
+            self.assertEqual(posts[2][1]["duration"], 3.0)
+            self.assertTrue(fake.saw_goto_running)
 
 
 class TrajectoryTests(unittest.TestCase):
@@ -270,8 +499,8 @@ class TrajectoryTests(unittest.TestCase):
         self.obj = {"schema": SCHEMA, "move": "fear1", "source": "emotions", "kind": "filtered",
                     "known_hit": True, "filter": {"margin_mm": 8, "geometry": "pollen-coarse",
                                                 "geometry_hash": "test", "git": "test"}, "rate_hz": 50,
-                    "frames": [{"t": t, "head": np.eye(4).tolist(), "body_yaw": 0, "antennas": None}
-                               for t in (0, 0.02)]}
+                    "frames": [{"t": t, "head": np.eye(4).tolist(), "body_yaw": 0, "antennas": None,
+                                "modified": t == 0.02, "clearance_mm": 12.0} for t in (0, 0.02)]}
 
     def read(self, name):
         with tempfile.TemporaryDirectory() as tmp:
@@ -290,6 +519,37 @@ class TrajectoryTests(unittest.TestCase):
         self.obj.update(kind="requested", known_hit=False, filter=None)
         with self.assertRaisesRegex(ValueError, "known hit"):
             self.read("fear1.requested.json")
+
+    def test_known_hit_requires_modified_and_clearance_and_recomputes(self):
+        frame = self.obj["frames"][1]
+        frame["modified"] = False
+        with self.assertRaisesRegex(ValueError, "modified: true"):
+            self.read("fear1.filtered.json")
+        frame["modified"] = True
+        frame["clearance_mm"] = 7.9
+        with self.assertRaisesRegex(ValueError, "requires clearance_mm"):
+            self.read("fear1.filtered.json")
+        del frame["clearance_mm"]
+        with self.assertRaisesRegex(ValueError, "requires clearance_mm"):
+            self.read("fear1.filtered.json")
+        frame["clearance_mm"] = 100.0
+        frame["head"][0][3] = 0.001
+        traj = self.read("fear1.filtered.json")
+        with self.assertRaisesRegex(SafetyError, "segment rejected"):
+            check_plan(traj, lambda p, y: 7 if p[0, 3] else 20, 0.25, 8)
+
+    def test_speed_caps_cover_translation_rotation_and_body_yaw(self):
+        a, b = np.eye(4), np.eye(4)
+        translation = b.copy()
+        translation[0, 3] = 0.05
+        rotation = b.copy()
+        rotation[0, 0] = rotation[1, 1] = -1
+        for label, target in [("translation", Target(translation, 0)), ("rotation", Target(rotation, 0)),
+                              ("body-yaw", Target(b, 1))]:
+            with self.subTest(label=label):
+                trajectory = Trajectory("demo", "filtered", 50, (0, 0.02), (Target(a, 0), target))
+                with self.assertRaisesRegex(SafetyError, f"{label} speed .* at 0.25×"):
+                    check_plan(trajectory, lambda *_: 20, 0.25, 8)
 
     def test_provenance_rotation_and_cadence(self):
         filt = self.obj.pop("filter")

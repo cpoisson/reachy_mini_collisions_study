@@ -1,18 +1,26 @@
-"""Independent network stop: cancel moves, then request the selected stop mode."""
+"""Independent network stop: cancel and hold the measured pose by default."""
 
 import argparse
 import asyncio
 import sys
 
 from safety import Daemon
+from safety.monitor import cancel_and_hold
+
+DROP_WARNING = "the head drops onto the shell: put a hand under it first"
 
 
-async def stop_now(url, mode, execute):
+async def stop_now(url, mode="hold", execute=False):
+    warning = f" Disabled: {DROP_WARNING}." if mode == "disabled" else ""
     if not execute:
-        print(f"DRY RUN: would cancel moves and request motors {mode} at {url}. Add --execute.")
+        print(f"DRY RUN: would cancel moves and request {mode} at {url}. Add --execute.{warning}")
         return
-    print(f"Stopping {url}; requesting {mode}. Support the head; torque can be lost.", file=sys.stderr, flush=True)
+    print(f"Stopping {url}; requesting {mode}.{warning}", file=sys.stderr, flush=True)
     async with Daemon(url, execute=True) as daemon:
+        if mode == "hold":
+            await cancel_and_hold(daemon)
+            print("Measured hold stored; motor mode unchanged")
+            return
         errors = []
         try:
             await daemon.cancel()
@@ -31,8 +39,9 @@ async def stop_now(url, mode, execute):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--url", default="http://reachy-mini.local:8000")
-    ap.add_argument("--mode", choices=("disabled", "gravity_compensation"), required=True,
-                    help="disabled cuts torque; gravity_compensation requires a supported backend")
+    ap.add_argument("--mode", choices=("hold", "disabled", "gravity_compensation"), default="hold",
+                    help=f"default: hold the measured pose; disabled: {DROP_WARNING}; "
+                         "gravity_compensation requires a supported backend")
     ap.add_argument("--execute", action="store_true")
     asyncio.run(stop_now(**vars(ap.parse_args())))
 
