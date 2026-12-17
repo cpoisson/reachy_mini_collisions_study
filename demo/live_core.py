@@ -63,6 +63,8 @@ SIMPLE_ENTRY_MIN_S = 1.0  # entry/return goto floor
 SIMPLE_ENTRY_PEAK = dict(peak_m_s=0.03, peak_rad_s=math.radians(45))
 SIMPLE_PAUSE_S = 1.0  # pause at neutral between the original and the filtered move
 SIMPLE_NEUTRAL_MIN_S = 1.5  # end-of-run return to the idle posture
+# The idle posture on the simple page also brings the antennas back to rest (NEUTRAL leaves them).
+SIMPLE_IDLE = Target(np.eye(4), 0.0, (0.0, 0.0))
 SIMPLE_SETTLE_S = 0.5  # after a stop/error hold, before returning to neutral
 # Simple-page path rule: a goto may not go below min(start, end clearance) minus this (never blocked by
 # being near the shell); a start in contact (< 0 mm) backs off along the normal first.
@@ -560,7 +562,7 @@ class Controller:
 
     async def _simple_neutral(self, run, guard, clearance, contact, kin):
         run.phase = "back to neutral"
-        await self._simple_reach(guard, clearance, contact, kin, NEUTRAL, "neutral", SIMPLE_NEUTRAL_MIN_S)
+        await self._simple_reach(guard, clearance, contact, kin, SIMPLE_IDLE, "neutral", SIMPLE_NEUTRAL_MIN_S)
         self._log("at_neutral", clearance_mm=clearance_mm(clearance, guard.check().measured))
 
     async def _simple_recover(self, run, guard, clearance, contact, kin, error):
