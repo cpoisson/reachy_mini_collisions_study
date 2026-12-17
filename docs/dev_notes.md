@@ -1,0 +1,62 @@
+# Dev notes
+
+A running journal of the study: what was done, what was decided, what is open. Newest entry first. The roadmap and ticket states live in [plan.md](plan.md); this file records the reasoning and the state of play.
+
+## 2026-12-17, end of day
+
+### Where we are
+
+Nothing is running: no agent, the live UI is stopped, and the robot is in use by another app. Everything below is on `main`.
+
+**Ready but not yet tried on the robot**
+- **Filter v2** ([filter_v2.md](filter_v2.md)), the default "Filtered (v2)" on the live UI simple page:
+  - **Geometry:** rim60 plus the exact head hull.
+  - **Head margin per region:** 3 mm plus a bias of 2.6–6.7 mm.
+  - **Rods** as a cheap second step: the rod crossing the rim plane and the inner wall down to 25 mm, with an effective radius of 4.4 mm.
+  - **Prediction:** the per-motor lag model gives look-ahead on predicted measured poses.
+  - **Retract poses:** allowed, with the gentle approach (≤ 6 mm/s).
+  - **y amplitude:** kept where possible.
+  - **Implementation:** Python, precomputed at UI start-up (1–2 min).
+- **Predicted v2 results:**
+  - every labelled residual contact under v1 is cleared: helpful1, lonely1, fear1, headbanger_combo, irritated2, dance2, side_to_side_sway;
+  - y amplitude goes from 0.60 to 0.89 on dying1 and from 0.81 to 1.00 on side_peekaboo;
+  - waiting and mini-deep-sleep go down slowly and stay down (2 % of ticks modified, against 100 % with v1);
+  - 18.7 % of library ticks are modified, against 26.3 % with v1.
+- **Caveat:** the regional head bias was tuned on the same moves that touched under v1, so the offline check is partly circular. Only a robot session tests it.
+- **Side effects:**
+  - calming1 is pinned on the back lip by its rods (velocity correlation 0.05);
+  - dying1's roll range grows 1.19×;
+  - cheerful1 and welcoming2 change by up to 4 mm / 9°, only on frames the IK cannot reach.
+- **Optimised versions of dying1 and headbanger_combo** ([trajectory_optimisation.md](trajectory_optimisation.md)): whole-move optimisation with the lag model, giving dying1 a velocity correlation of 0.92 and amplitudes of 0.83–0.99. The predicted minimum is optimistic by 1.2–3.8 mm, and a 6 mm margin is an option. Not played yet.
+
+**Tried on the robot today** (operator session, [operator_session_2026-12-17.md](operator_session_2026-12-17.md))
+- **Filter v1** (pollen-coarse 8 mm, per tick, at 1×):
+  - removes or reduces most contacts and leaves typical moves unchanged;
+  - still touches on fear1 (hard, back), headbanger_combo (clack), helpful1 (right cheek, not acceptable), lonely1 (bottom right cheek, front), and dance2 (mostly a rod);
+  - loses y amplitude on dying1 and side_peekaboo;
+  - breaks the retract poses (waiting, mini-deep-sleep).
+- **Contact detection from the IMU (~80 Hz) and the robot mic:** not conclusive, since motion and motor noise dominate. The next candidate is the motor tracking error.
+
+### What we learned today
+
+- **Lag more than overshoot.** The robot lags its targets: motor dead time is 20–48 ms and the body's is 57 ms, with step overshoot of only about 1 %. A filter that checks only commanded targets is late at 1×. Prediction over a short horizon fixes most of it.
+- **The rods are real.** The Stewart rods hit the shell: on side_to_side_sway on both sides, and on dance2. A cheap rim-crossing test matches the full capsule model.
+- **The coarse blocks are optimistic at the front-right,** which explains the right-cheek contacts (helpful1, lonely1). They are too conservative in the rest region.
+- **Horns sit on their stops.** Pollen's joint limits are the horn-on-tricap angles; within 3° of a limit a horn is 0–0.3 mm from the tricap.
+- **Per-tick filtering costs expressiveness:** it reacts late and catches up slowly. Whole-move optimisation keeps rhythm and peaks, so it is the better tool for known animations. The per-tick filter remains the safety net for live offsets (tracking, wobble).
+
+### Reference cases to keep
+
+waiting and mini-deep-sleep (retract), side_to_side_sway (rods), fear1 (lag), helpful1 and lonely1 (front-right cheek), dying1 and side_peekaboo (y expressiveness).
+
+### Fixes made on the real robot (safety tooling and live UI)
+
+The daemon's float32 pose needs a 1e-3 orthonormality tolerance. Telemetry runs at 48.8 Hz, so the minimum is 40 Hz. The arrival gate is 8 mm / 6° with antennas ignored. Ack timeouts are 150–300 ms. The robot is reached by IP, not mDNS. Return to neutral and back-off work from contact. Antennas return to rest. TTS is off by default.
+
+### Next
+
+1. **Robot session (operator):** restart the UI, replay the v1 residual cases with v2 (helpful1, lonely1, fear1, headbanger_combo, dance2, side_to_side_sway, waiting, mini-deep-sleep), and compare dying1 optimised against v2.
+2. **Port v2 to Rust** (prediction, look-ahead, rod step) for real-time use in the daemon. Measure the CM4 cost (A6).
+3. **S1:** hand-guided contacts, and check rods 3/4 against the back lip. Decide on a 2–3° joint margin from the URDF limits.
+4. **Contact detection:** try the motor tracking error as an automatic contact signal.
+5. **Upstream and publication:** confirm the meshes licence with Pollen (CC BY-SA-NC version), then send the collision-model report (E5) and make the repo public.

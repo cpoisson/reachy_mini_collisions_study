@@ -250,6 +250,8 @@ Two-rate architecture: a validated-pose safety tier at ≤50 Hz and an interpola
 | `data/played_2026-12-16/` | 13 labelled real-world runs + `play.py` |
 | `results/` | text/JSON outputs, small proxies; tables are rebuilt by `build_all.sh` |
 
+Running journal of the study: [docs/dev_notes.md](docs/dev_notes.md).
+
 ## Licence
 
 - Code, documentation and data produced by this study: [Apache 2.0](LICENSE).
