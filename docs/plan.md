@@ -102,6 +102,11 @@ All findings in this repo come from **one robot with one shell**. They do not im
 | **C2** | Viewer and demo generated from C1 outputs (static three.js). | C1 |
 | **S3 🤖👤** | Robot session 3: **C3** filtered runs (validation question 3). Prefiltered paths are played with competing sources disabled; the joints and yaw actually accepted, timing and skipped ticks are verified. **A6**: native and filter cost per tick class. | B, A7, A3 port |
 | **A3b** | Port the chosen filter to native, single call, parity test < 0.1 mm against Python. | B, A3 |
+| **V2 🤖👤** | Retest filter v2 on the robot (#28). | filter v2 |
+| **D1a** | Python package `reachy-collision`: `protect()`, `check()`, per-tick check; code only (Apache 2.0), collision pieces regenerated from the `reachy_mini` meshes and cached (#24). | V2 |
+| **D1b** | Wheels via maturin + GitHub Actions (aarch64, x86_64, macOS), TestPyPI then PyPI (#25). | D1a |
+| **D1c 🤖👤** | Pilot in santa_factory on a branch (#26). | D1a |
+| **D1d** | Publish on PyPI as `reachy-collision`, community project, not affiliated with Pollen (#27). | D1b, D1c, meshes licence |
 | **D1** | App package and API. The geometry-hash check is specified only once the daemon exposes the hash (else a version check). | B |
 | **D2** | Guide plus coding-agent prompt. | D1, A5 |
 | **E1** | Daemon patch (hook after tracking and wobble; joint-space paths via FK; off/log/enforce; geometry profiles, default log, enforce opt-in, unknown profile = no enforcement; per-tick timing; tests). | B, A3b |
