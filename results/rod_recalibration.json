@@ -1,0 +1,811 @@
+{
+ "fits": {
+  "predicted": [
+   0.29136847649518394,
+   0.0,
+   0.0375
+  ],
+  "measured": [
+   1.374751407675153,
+   0.05,
+   0.0275
+  ]
+ },
+ "runs": {
+  "20261217-155449_dance2_on": {
+   "label": "ROD HIT",
+   "measured": {
+    "min_mm": 2.2009552579663065,
+    "speed_mm_s": 128.83973648247328,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 0.12249584168285085,
+    "speed_mm_s": 70.27211405251397,
+    "rod": 3
+   },
+   "score_predicted": -3.084160424378691,
+   "score_measured": -1.3921374953017085
+  },
+  "20261217-155628_dance2_off": {
+   "label": "ROD HIT",
+   "measured": {
+    "min_mm": 2.202101508146451,
+    "speed_mm_s": 147.23652021332248,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 0.108950756886774,
+    "speed_mm_s": 67.89740397444316,
+    "rod": 3
+   },
+   "score_predicted": -3.5606837629693464,
+   "score_measured": -1.8969027977199167
+  },
+  "20261217-155650_dance2_on": {
+   "label": "ROD HIT",
+   "measured": {
+    "min_mm": 2.0504717299426947,
+    "speed_mm_s": 143.0140658935429,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 0.16128328054715602,
+    "speed_mm_s": 62.75468562289092,
+    "rod": 3
+   },
+   "score_predicted": -3.670228029062583,
+   "score_measured": -2.7863872840838857
+  },
+  "20261217-155717_dance2_off": {
+   "label": "ROD HIT",
+   "measured": {
+    "min_mm": 2.102328376456298,
+    "speed_mm_s": 127.49793207149453,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 0.17916378301204597,
+    "speed_mm_s": 58.08981549405841,
+    "rod": 3
+   },
+   "score_predicted": -2.7550210998302633,
+   "score_measured": -1.6653062417935565
+  },
+  "20261217-155746_dance2_off": {
+   "label": "ROD HIT",
+   "measured": {
+    "min_mm": 2.10328173211206,
+    "speed_mm_s": 124.44431359891101,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 0.1170649180327325,
+    "speed_mm_s": 62.288069708212454,
+    "rod": 3
+   },
+   "score_predicted": -3.574579720232529,
+   "score_measured": -1.4642303769463076
+  },
+  "20261217-155812_dance2_on": {
+   "label": "ROD HIT",
+   "measured": {
+    "min_mm": 1.9536516407942028,
+    "speed_mm_s": 143.18261173554197,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 0.25227057704121897,
+    "speed_mm_s": 83.98501935503091,
+    "rod": 3
+   },
+   "score_predicted": -3.255583603175415,
+   "score_measured": -2.0338701819332012
+  },
+  "20261217-161320_curious1_off": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 2.2097272776452006,
+    "speed_mm_s": 27.108469458269568,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 0.4709202992900271,
+    "speed_mm_s": 1.5006826387388095,
+    "rod": 3
+   },
+   "score_predicted": 0.34688565866229293,
+   "score_measured": 1.4142443675427878
+  },
+  "20261217-161337_curious1_on": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 2.310846178140481,
+    "speed_mm_s": 27.9223800898335,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 0.46329119122127,
+    "speed_mm_s": 2.303552761757066,
+    "rod": 3
+   },
+   "score_predicted": 0.29136847649518394,
+   "score_measured": 1.4929807256700602
+  },
+  "20261217-161412_curious1_off": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 2.2048987273311442,
+    "speed_mm_s": 27.56422941358809,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 0.4635179149361063,
+    "speed_mm_s": 1.501591727052548,
+    "rod": 3
+   },
+   "score_predicted": 0.34191686371904395,
+   "score_measured": 1.396882418457472
+  },
+  "20261217-161428_curious1_on": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 2.405851597375915,
+    "speed_mm_s": 24.035726885898278,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 0.46192694112465643,
+    "speed_mm_s": 2.6400899077880013,
+    "rod": 3
+   },
+   "score_predicted": 0.3613321713406895,
+   "score_measured": 1.6948691080137128
+  },
+  "20261217-161449_yes1_off": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 12.391927958570786,
+    "speed_mm_s": 0.0,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 14.090503929582495,
+    "speed_mm_s": 0.0,
+    "rod": 4
+   },
+   "score_predicted": 14.090503929582495,
+   "score_measured": 12.341927958570786
+  },
+  "20261217-161457_yes1_on": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 12.525393381361665,
+    "speed_mm_s": 0.0,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 14.022243670185883,
+    "speed_mm_s": 0.0,
+    "rod": 4
+   },
+   "score_predicted": 14.022243670185883,
+   "score_measured": 12.475393381361664
+  },
+  "20261217-161703_dance2_off": {
+   "label": "ROD HIT",
+   "measured": {
+    "min_mm": 2.0319859395780324,
+    "speed_mm_s": 140.86321763672876,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 0.18734517080231755,
+    "speed_mm_s": 56.91056943609185,
+    "rod": 3
+   },
+   "score_predicted": -3.8352653753643913,
+   "score_measured": -1.8917525454320085
+  },
+  "20261217-161724_dance2_on": {
+   "label": "ROD HIT",
+   "measured": {
+    "min_mm": 2.093708952023467,
+    "speed_mm_s": 131.105382419695,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 0.11901189463400624,
+    "speed_mm_s": 58.58193233978923,
+    "rod": 3
+   },
+   "score_predicted": -3.5193497221886627,
+   "score_measured": -1.561689064518145
+  },
+  "20261217-161833_curious1_off": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 2.2274810611041573,
+    "speed_mm_s": 29.190169215600157,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 0.4712194563938516,
+    "speed_mm_s": 1.7942264990757684,
+    "rod": 3
+   },
+   "score_predicted": 0.3404689503433199,
+   "score_measured": 1.374751407675153
+  },
+  "20261217-161849_curious1_on": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 2.293105979875724,
+    "speed_mm_s": 24.09397401965192,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 0.4717656318362612,
+    "speed_mm_s": 1.142169089391204,
+    "rod": 3
+   },
+   "score_predicted": 0.3218981643145503,
+   "score_measured": 1.5805216943352962
+  },
+  "20261217-161910_yes1_off": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 12.354239329259686,
+    "speed_mm_s": 0.0,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 14.093298302803694,
+    "speed_mm_s": 0.0,
+    "rod": 4
+   },
+   "score_predicted": 14.093298302803694,
+   "score_measured": 12.304239329259685
+  },
+  "20261217-161918_yes1_on": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 12.452043573383895,
+    "speed_mm_s": 0.0,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 14.05405936337655,
+    "speed_mm_s": 0.0,
+    "rod": 4
+   },
+   "score_predicted": 14.05405936337655,
+   "score_measured": 12.402043573383894
+  },
+  "20261217-162111_dance2_off": {
+   "label": "ROD HIT",
+   "measured": {
+    "min_mm": 2.0670362418975134,
+    "speed_mm_s": 120.55869201991172,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 0.17715997842873835,
+    "speed_mm_s": 67.71798939478587,
+    "rod": 3
+   },
+   "score_predicted": -3.234074013166514,
+   "score_measured": -1.5092815640785004
+  },
+  "20261217-162133_dance2_on": {
+   "label": "ROD HIT",
+   "measured": {
+    "min_mm": 2.077240683721154,
+    "speed_mm_s": 131.89172646696008,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 0.12198574475024196,
+    "speed_mm_s": 64.86473133140976,
+    "rod": 3
+   },
+   "score_predicted": -3.589590583985337,
+   "score_measured": -1.599781794120248
+  },
+  "20261217-192119_amazed1_off": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 9.164071014074297,
+    "speed_mm_s": 13.887473539603867,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 11.876200649425426,
+    "speed_mm_s": 2.1819837888632065,
+    "rod": 3
+   },
+   "score_predicted": 11.794376257343057,
+   "score_measured": 8.73216549173519
+  },
+  "20261217-192127_amazed1_on": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 9.189316478358778,
+    "speed_mm_s": 12.181034359392395,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 11.884915661320411,
+    "speed_mm_s": 1.7449733331324602,
+    "rod": 3
+   },
+   "score_predicted": 11.819479161327944,
+   "score_measured": 8.804338033475487
+  },
+  "20261217-201228_dance2_off": {
+   "label": "ROD HIT",
+   "measured": {
+    "min_mm": 2.053869028769669,
+    "speed_mm_s": 118.37246196280549,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 0.10816747433703633,
+    "speed_mm_s": 54.19675029493593,
+    "rod": 3
+   },
+   "score_predicted": -3.976741627735134,
+   "score_measured": -1.6680668123439255
+  },
+  "20261217-201308_dance2_on": {
+   "label": "ROD HIT",
+   "measured": {
+    "min_mm": 2.045164861714657,
+    "speed_mm_s": 138.5124492765674,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 0.2123156304556565,
+    "speed_mm_s": 62.73885542909839,
+    "rod": 3
+   },
+   "score_predicted": -3.8911809881763357,
+   "score_measured": -1.8139274933909462
+  },
+  "20261217-201348_dance3_off": {
+   "label": "shell only (weak)",
+   "measured": {
+    "min_mm": 0.5550787540296053,
+    "speed_mm_s": 98.57867012522988,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 0.01802521202680963,
+    "speed_mm_s": 96.61871910217461,
+    "rod": 3
+   },
+   "score_predicted": -3.605176754304738,
+   "score_measured": -2.2058346744142163
+  },
+  "20261217-201420_dance3_on": {
+   "label": "shell only (weak)",
+   "measured": {
+    "min_mm": 1.000272197605508,
+    "speed_mm_s": 92.71858572586542,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 0.07300913169088681,
+    "speed_mm_s": 104.18926001301006,
+    "rod": 3
+   },
+   "score_predicted": -3.83408811879699,
+   "score_measured": -1.5994889098557912
+  },
+  "20261217-201503_dance3_on": {
+   "label": "shell only (weak)",
+   "measured": {
+    "min_mm": 0.9941525924473144,
+    "speed_mm_s": 105.89811965836336,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 0.11982195983424744,
+    "speed_mm_s": 89.54906309116963,
+    "rod": 3
+   },
+   "score_predicted": -3.567037492081226,
+   "score_measured": -1.968045698157678
+  },
+  "20261217-201526_dance3_on": {
+   "label": "shell only (weak)",
+   "measured": {
+    "min_mm": 0.9691574319161257,
+    "speed_mm_s": 87.43016680860718,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 0.04505829942346528,
+    "speed_mm_s": 112.57797444090033,
+    "rod": 3
+   },
+   "score_predicted": -4.176615742110297,
+   "score_measured": -1.6211144958788042
+  },
+  "20261217-201559_dance3_off": {
+   "label": "shell only (weak)",
+   "measured": {
+    "min_mm": 0.6062408538427886,
+    "speed_mm_s": 105.2334872318771,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 0.04376932877590191,
+    "speed_mm_s": 85.35806957750549,
+    "rod": 4
+   },
+   "score_predicted": -4.289846919483235,
+   "score_measured": -2.3556819583040713
+  },
+  "20261217-202741_amazed1_off": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 9.150923150189175,
+    "speed_mm_s": 11.980371688936842,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 11.883283581709321,
+    "speed_mm_s": 1.702139601556052,
+    "rod": 3
+   },
+   "score_predicted": 11.819453346650969,
+   "score_measured": 8.77146292874341
+  },
+  "20261217-202756_amazed1_on": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 9.266853431654512,
+    "speed_mm_s": 10.637762809057172,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 11.877898857154946,
+    "speed_mm_s": 2.192423116290687,
+    "rod": 3
+   },
+   "score_predicted": 11.795682990294045,
+   "score_measured": 8.924314954405439
+  },
+  "20261217-202812_downcast1_off": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 2.821275301988862,
+    "speed_mm_s": 20.068701758851116,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 4.268386087240639,
+    "speed_mm_s": 3.4701713606912765,
+    "rod": 4
+   },
+   "score_predicted": 4.116795524673101,
+   "score_measured": 2.2015000951645254
+  },
+  "20261217-202840_downcast1_on": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 2.7757793054832955,
+    "speed_mm_s": 22.930058289018838,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 4.352149633215476,
+    "speed_mm_s": 3.1267515536961277,
+    "rod": 4
+   },
+   "score_predicted": 4.1602182386508595,
+   "score_measured": 2.0952027025352775
+  },
+  "20261217-203324_yes1_off": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 11.443835095959642,
+    "speed_mm_s": 3.4574102435487752,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 14.090802589912679,
+    "speed_mm_s": 0.0,
+    "rod": 4
+   },
+   "score_predicted": 14.090802589912679,
+   "score_measured": 11.29875631426205
+  },
+  "20261217-203332_yes1_on": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 12.024106440505662,
+    "speed_mm_s": 0.0,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 14.034268722921112,
+    "speed_mm_s": 0.0,
+    "rod": 4
+   },
+   "score_predicted": 14.034268722921112,
+   "score_measured": 11.974106440505661
+  },
+  "20261217-203347_no1_off": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 9.500294771814763,
+    "speed_mm_s": 8.842082351443281,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 10.55229405381542,
+    "speed_mm_s": 1.1113485925296374,
+    "rod": 4
+   },
+   "score_predicted": 10.510618481595557,
+   "score_measured": 9.06354906369115
+  },
+  "20261217-203354_no1_on": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 9.321772548967067,
+    "speed_mm_s": 5.5570433678246545,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 10.550940949686487,
+    "speed_mm_s": 0.7752912396624012,
+    "rod": 4
+   },
+   "score_predicted": 10.521867528199147,
+   "score_measured": 9.118953856351888
+  },
+  "20261217-203437_cheerful1_off": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 4.455797873772225,
+    "speed_mm_s": 1.3723523199252075,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 5.930249034590853,
+    "speed_mm_s": 34.509633476128386,
+    "rod": 3
+   },
+   "score_predicted": 4.636137779236038,
+   "score_measured": 4.348649419191421
+  },
+  "20261217-203448_cheerful1_on": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 4.706999999282528,
+    "speed_mm_s": 2.6254640337620483,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 6.480611413770198,
+    "speed_mm_s": 0.0,
+    "rod": 3
+   },
+   "score_predicted": 6.480611413770198,
+   "score_measured": 4.584799738354072
+  },
+  "20261217-203503_welcoming2_off": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 13.154403544251856,
+    "speed_mm_s": 0.0,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 13.349674913809269,
+    "speed_mm_s": 0.0,
+    "rod": 4
+   },
+   "score_predicted": 13.349674913809269,
+   "score_measured": 13.104403544251856
+  },
+  "20261217-203511_welcoming2_on": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 13.442003098299187,
+    "speed_mm_s": 0.0,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 13.342038350059488,
+    "speed_mm_s": 0.0,
+    "rod": 4
+   },
+   "score_predicted": 13.342038350059488,
+   "score_measured": 13.392003098299186
+  },
+  "20261217-203532_laughing2_off": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 5.09936718371398,
+    "speed_mm_s": 4.614404686360851,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 6.5764857849768985,
+    "speed_mm_s": 14.147918885850963,
+    "rod": 4
+   },
+   "score_predicted": 6.045938826757487,
+   "score_measured": 4.76902695775619
+  },
+  "20261217-203556_understanding2_off": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 3.004116360473264,
+    "speed_mm_s": 12.721069532971585,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 3.2953746907806942,
+    "speed_mm_s": 9.520177514704775,
+    "rod": 4
+   },
+   "score_predicted": 2.9383680339792653,
+   "score_measured": 1.949500311759846
+  },
+  "20261217-203605_thoughtful2_off": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 5.9040480252437115,
+    "speed_mm_s": 4.831991761136267,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 7.800573711990335,
+    "speed_mm_s": 2.0778351835020192,
+    "rod": 4
+   },
+   "score_predicted": 7.722654892609009,
+   "score_measured": 5.6807971515085915
+  },
+  "20261217-203627_simple_nod_off": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 17.035904634954623,
+    "speed_mm_s": 0.0,
+    "rod": 4
+   },
+   "predicted": {
+    "min_mm": 16.95245719133135,
+    "speed_mm_s": 0.0,
+    "rod": 3
+   },
+   "score_predicted": 16.95245719133135,
+   "score_measured": 16.985904634954622
+  },
+  "20261217-203644_simple_nod_on": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 16.964722042862363,
+    "speed_mm_s": 0.0,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 16.839662263458198,
+    "speed_mm_s": 0.0,
+    "rod": 3
+   },
+   "score_predicted": 16.839662263458198,
+   "score_measured": 16.914722042862362
+  },
+  "20261217-203704_yeah_nod_off": {
+   "label": "clear",
+   "measured": {
+    "min_mm": 17.228581674668053,
+    "speed_mm_s": 0.0,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 16.864248417912634,
+    "speed_mm_s": 0.0,
+    "rod": 3
+   },
+   "score_predicted": 16.864248417912634,
+   "score_measured": 17.178581674668052
+  },
+  "20261217-203731_side_to_side_sway_off": {
+   "label": "ROD HIT",
+   "measured": {
+    "min_mm": 3.1774594857314034,
+    "speed_mm_s": 120.16969140053604,
+    "rod": 2
+   },
+   "predicted": {
+    "min_mm": 2.249408724995625,
+    "speed_mm_s": 66.36188427021766,
+    "rod": 2
+   },
+   "score_predicted": -1.2806186864658091,
+   "score_measured": -1.9558181322517152
+  },
+  "20261217-203747_side_to_side_sway_on": {
+   "label": "ROD HIT",
+   "measured": {
+    "min_mm": 3.129392731682573,
+    "speed_mm_s": 119.86614781764708,
+    "rod": 2
+   },
+   "predicted": {
+    "min_mm": 2.294373909914676,
+    "speed_mm_s": 86.52089777866152,
+    "rod": 2
+   },
+   "score_predicted": -1.4762528405649347,
+   "score_measured": -1.7535612267574727
+  },
+  "20261217-224022_dance2_off": {
+   "label": "ROD HIT",
+   "measured": {
+    "min_mm": 2.106174027797932,
+    "speed_mm_s": 134.46714351731944,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 0.19218313932898856,
+    "speed_mm_s": 70.43293150686713,
+    "rod": 3
+   },
+   "score_predicted": -3.545191473023573,
+   "score_measured": -1.6416724189283523
+  },
+  "20261217-224044_dance2_v2": {
+   "label": "ROD HIT",
+   "measured": {
+    "min_mm": 2.490464429875099,
+    "speed_mm_s": 145.86902130761575,
+    "rod": 3
+   },
+   "predicted": {
+    "min_mm": 1.5429670976300807,
+    "speed_mm_s": 59.84959227396935,
+    "rod": 3
+   },
+   "score_predicted": -2.126093899065868,
+   "score_measured": -3.4957025195943454
+  },
+  "20261217-224127_side_to_side_sway_off": {
+   "label": "ROD HIT",
+   "measured": {
+    "min_mm": 3.1109355240422367,
+    "speed_mm_s": 252.41168997229875,
+    "rod": 2
+   },
+   "predicted": {
+    "min_mm": 2.2582359987101346,
+    "speed_mm_s": 72.21123376398175,
+    "rod": 2
+   },
+   "score_predicted": -1.3327959640208804,
+   "score_measured": -3.8803859501959783
+  },
+  "20261217-224140_side_to_side_sway_v2": {
+   "label": "ROD HIT",
+   "measured": {
+    "min_mm": 3.3535284470772138,
+    "speed_mm_s": 191.87109935966964,
+    "rod": 2
+   },
+   "predicted": {
+    "min_mm": 3.1014914337470203,
+    "speed_mm_s": 73.94249531978123,
+    "rod": 5
+   },
+   "score_predicted": -0.29724978686997616,
+   "score_measured": -1.972926785313701
+  }
+ }
+}

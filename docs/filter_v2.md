@@ -72,7 +72,14 @@ Per tick at 50 Hz, with the request known 140 ms ahead (`reachy_collision/filter
 
 The predicted minimum of a labelled contact sits up to 6.7 mm above zero. Even the measured pose of fear1 reads +2.7 mm. The model is optimistic exactly where the contacts happened.
 
-**Rods: the operator's simple model, tested.** The rods only reach the shell where they cross the rim of the opening, so a cheap test is enough. The rim is not flat (its crest is at z 150 mm at the front, 133 at the back and 104 on the sides), so a single horizontal plane does not fit it. The test therefore uses one entry per degree of azimuth, built from Pollen's visual shell mesh:
+**Rods, update after the robot retest (2026-12-17, 22:40).** With v2, the rods still hit on dance2 and side_to_side_sway. The 4.4 mm radius below failed for two reasons:
+
+- the tracking model predicted the rod positions 0.6–4 mm too optimistically;
+- a pure distance threshold cannot separate the labels on measured poses: curious1 comes closer than dance2 does under v2, but slowly.
+
+The rod channel now uses a tracking model refitted on all 150 runs at 1× (`results/overshoot_model_rods.json`). Its criterion depends on the approach speed: a rod hits when its centre-line distance c < τ·v (τ = 37.5 ms calibrated, R = 0). The filter applies 55 ms, caps the requirement at 4.5 mm and adds a 0.25 mm margin. The head channel is unchanged. The details are in [stewart_rods.md](stewart_rods.md#filter-v2-retest-the-rods-on-the-measured-poses-2026-12-17-2240), and the evaluation table below uses this model. The rest of this section is the first calibration, kept for the record.
+
+**Rods: the operator's simple model, tested (first calibration).** The rods only reach the shell where they cross the rim of the opening, so a cheap test is enough. The rim is not flat (its crest is at z 150 mm at the front, 133 at the back and 104 on the sides), so a single horizontal plane does not fit it. The test therefore uses one entry per degree of azimuth, built from Pollen's visual shell mesh:
 
 - the lip: the innermost point within 8 mm of the local crest;
 - the inner wall, every mm down to 25 mm below the crest. Without these rows the test missed contacts: the back lip curls inward, and a rod tilted back touches the wall about 10 mm below it.
@@ -110,7 +117,7 @@ The alternatives the operator suggested (a tilt limit per rod, a 2D table over t
 
 Pipeline: original targets, then each filter's output, then the predicted measured pose, using the daemon's
 IK and the tracking model as above (`results/filter_v2_eval.txt`). A **predicted contact** means the head is
-within 0.1 mm of its region's contact level (H), or a rod's lip clearance is below 0 (R). The bias equals the
+within 0.1 mm of its region's contact level (H), or a rod meets the calibrated speed criterion c < 37.5 ms × v (R). The bias equals the
 labelled v1 minimum in its region, so the check that v1 predicts these contacts is partly circular: it checks
 that the labelled contacts are at or below their region's level. The useful part is that v2 keeps 3 mm above
 that level. Ticks modified counts changes above 1 mm or 1°; velocity correlation and amplitude ratio are
@@ -122,9 +129,9 @@ measured per body-frame axis against the original.
 | lonely1 (light) | H / H / – | −3.6 / +0.1 | | 23 / 37 % | 0.97 / 0.94 | 1.00 / 1.00 |
 | fear1 (heavy) | H / H / – | −3.0 / +0.3 | | 27 / 30 % | 0.82 / 0.98 | 0.65 / 1.00 |
 | headbanger_combo (clack) | H / H / – | −3.1 / +2.0 | | 71 / 82 % | 0.94 / 0.94 | – |
-| dance2 (rod, light shell) | HR / HR / – | −4.4 / +0.1 | −0.6 / +0.7 | 28 / 19 % | 0.88 / 0.97 | 0.91 / 1.00 |
+| dance2 (rod, light shell) | HR / HR / – | −4.4 / +0.1 | −3.3 / +1.3 | 28 / 24 % | 0.88 / 0.95 | 0.91 / 1.00 |
 | irritated2 (light) | H / H / – | −6.0 / +0.2 | | 48 / 52 % | 0.83 / 0.84 | 0.97 / 0.98 |
-| side_to_side_sway (rods, original) | R / R / – | | −0.7 / +0.7 | 0 / 21 % | 1.00 / 1.00 | 1.00 / 0.98 |
+| side_to_side_sway (rods, original) | R / R / – | | −0.8 / +1.5 | 0 / 54 % | 1.00 / 1.00 | 1.00 / 0.97 |
 | dying1 (light) | H / H / – | −4.0 / +0.2 | | 83 / 87 % | 0.60 / 0.66 | **0.60 / 0.89** |
 | side_peekaboo (none, less y) | H / H / – | −3.1 / +0.0 | | 87 / 62 % | 0.84 / 0.85 | **0.81 / 1.00** |
 | waiting, mini-deep-sleep, toc-toc-toc (G6) | H / H / H (allowed) | | | 100 / 2 % | | |
@@ -155,14 +162,14 @@ The head goes all the way down and stays there. v1 modified 100 % of these ticks
 
 | | original | v1 | v2 |
 |---|---|---|---|
-| moves with a predicted head / rod contact | 32 / 13 | 26 / 10 | 3 / 0 (the retract poses, by design) |
-| ticks modified | | 26.3 % | 18.7 % |
-| on the 66 moves with no predicted contact | | 7.3 % (44 untouched) | 3.1 % (46 untouched) |
+| moves with a predicted head / rod contact | 32 / 9 | 26 / 7 | 3 (the retract poses, by design) / 1 (go_away1, −0.0 mm) |
+| ticks modified | | 26.3 % | 19.0 % |
+| on the 69 moves with no predicted contact | | 9.3 % (44 untouched) | 3.2 % (46 untouched) |
 | velocity correlation of modified moves (mean) | | 0.82 | 0.87 |
 
 The lowest predicted head slack outside the retract poses is +0.01 mm (enthusiastic2). The worst expressive
-case is calming1: its rods sit on the back lip for most of the move (−4.3 mm predicted), so v2 changes every
-tick, with a velocity correlation of 0.05. All 25 moves of the simple page pass the live UI's plan checks:
+case is calming1: its rods sit near the back lip for most of the move, so v2 changes 98 % of its ticks, with a
+velocity correlation of 0.10. All 25 moves of the simple page pass the live UI's plan checks:
 
 - rim60 at 2.9 mm (retract poses: their own deepest frame), on frames and segments;
 - the library speed cap;

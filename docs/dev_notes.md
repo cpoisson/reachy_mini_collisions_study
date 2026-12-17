@@ -2,6 +2,23 @@
 
 A running journal of the study: what was done, what was decided, what is open. Newest entry first. The roadmap and ticket states live in [plan.md](plan.md); this file records the reasoning and the state of play.
 
+## 2026-12-17, night: the rods, recalibrated on the measured retest
+
+- **Ground truth.** The v2 retest logs hold the measured poses and joints, so the rods were placed where the robot really put them (`tools/rod_retest.py`).
+  - dance2: rod 3 touches on the crest of the back-left lip, mid-shaft, centre-line 2.1 mm (original) and 2.45 mm (v2).
+  - side_to_side_sway: rods 2 and 5 touch the side crests at head y ±43 mm (3.1 / 3.3 mm).
+- **The geometry was right.** The lip test agrees with the mesh within 0.06 mm. The measured joints give the same rods as the IK, and no socket or wall below the lip is involved.
+- **The tracking model was wrong for these strokes.** It was fitted on dying1 and headbanger_combo only, and predicted the rods 0.6–4 mm too optimistically: sway predicted ±38–40 mm, measured ±43. On dance2, v2 moved the target 3 mm and the measured peak 0.4 mm.
+- **Speed, not distance.** curious1 (no hit) comes closer than dance2 under v2 (hit), but slowly: 27 mm/s against 146. Every labelled hit approaches at ≥ 109 mm/s and every no-hit at ≤ 29. The labels are impacts.
+- **Change.**
+  - Rod channel: tracking model refitted on 150 runs (`results/overshoot_model_rods.json`), and a velocity-damper criterion c < τ·v (τ = 37.5 ms calibrated, 55 ms in the filter, capped at 4.5 mm, margin 0.25 mm).
+  - Head channel: unchanged.
+  - The criterion reproduces all 48 labelled runs, but with only 0.29 mm of label margin on predicted poses.
+- **Open.**
+  - The static term is 0, which means slow rod grazes are allowed. The 2-minute manual rod check ([stewart_rods.md](stewart_rods.md#manual-rod-check-2-minutes)) should measure whether the real lip sits where the mesh says.
+  - helpful1 (head, right cheek with base rotation) is untouched by this change.
+  - go_away1 still reads −0.0 mm on the rods. calming1 is pinned on the back lip (velocity correlation 0.10).
+
 ## 2026-12-17, evening: filter v2 on the robot
 
 - **Fixed:** lonely1, fear1, headbanger_combo. mini-deep-sleep perfect; waiting almost perfect, with a slight tremor going down (the gentle-approach speed limit probably chatters near the shell).

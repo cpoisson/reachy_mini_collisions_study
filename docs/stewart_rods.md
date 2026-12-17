@@ -44,9 +44,68 @@ Cost on the Mac (Python, library frames): the median check goes from 173 µs to 
 
 **Recommendation.** Keep the rods off by default and out of the hard margin for now. During S1, with torque off and the head supported, move the head back and sideways and check whether rods 3/4 touch the back lip, and at what pose. Keep a 2–3° joint margin from the URDF limits as a separate candidate rule, to keep the horns off the tricap. Neither change is in the filter yet.
 
+## Filter v2 retest: the rods on the measured poses (2026-12-17, 22:40)
+
+With filter v2 the rods still hit on dance2 and side_to_side_sway ([operator_session_2026-12-17.md](operator_session_2026-12-17.md)). The v2 runs and their originals were played at 1×. Their logs hold the commanded targets and the measured poses and joints, so the rods can be placed where the robot actually put them (`tools/rod_retest.py`, `results/rod_retest.json`). Distances below are centre-line distances from the rod axis to the rim (the shaft radius is 2.5 mm).
+
+| run | closest rod | where | measured | predicted by v2 | approach speed (measured) |
+|---|---|---|---|---|---|
+| dance2 original / v2 | rod 3 | back-left lip, on the crest (z 128 mm), mid-shaft (26 mm from the head ball) | 2.10 / 2.45 mm | 3.87 / 5.11 mm | 134 / 146 mm/s |
+| side_to_side_sway original / v2 | rod 2 (rod 5 on the other side) | left lip, on the crest (z 104 mm), mid-shaft (38 mm from the head ball), head at y ≈ +43 mm | 3.09 / 3.31 | 3.65 / 4.97 | 122 / 109 |
+| curious1 (no hit) | rod 3 | back-left lip, crest (z 130 mm) | 2.22 | 4.72 | 27 |
+| downcast1, understanding2 (no hit) | rod 4 | back-right lip, crest | 2.82, 3.00 | 6.09, 7.04 | 20, 13 |
+
+**The geometry was not the problem.**
+
+- Every closest approach is on the crest of the lip (0 mm below it), not lower on the inner wall.
+- The rim-lip test agrees with Pollen's visual mesh within 0.06 mm on these frames.
+- Placing the rods from the measured motor angles instead of the IK of the measured pose changes nothing: the median closure error is 0.1–1.3 mm and the distances agree within 0.04 mm.
+- The sockets play no part, since the contact is mid-shaft. The horns stay away.
+
+**The tracking model was the problem.**
+
+- **v2 moved the targets but not the head.** On dance2, v2 pulled the target 3 mm forward at the critical moment (x −21.5 → −18.4 mm), yet the measured peak moved only 0.4 mm (−20.0 → −19.6): the head overshot the flattened target.
+- **The model under-predicts the strokes.** On side_to_side_sway the targets swing ±40 mm and the head reaches ±43, but the model (fitted on dying1 and headbanger_combo only) predicted ±38–40. Its rod predictions were therefore 0.6–4 mm optimistic.
+- **Refitting helps.** Refitted on all 150 runs at 1× (`results/overshoot_model_rods.json`, `tools/rod_recalibrate.py --refit`), the joint RMS error on the held-out retest runs drops from 2.1–2.9° to 1.5–2.1°, and the predicted strokes match: sway ±43 mm, dance2 x −22 mm.
+
+**A distance threshold cannot separate the labels.** On measured poses curious1 comes closer (2.22 mm, no hit) than dance2 with v2 (2.45 mm, hit). The approach speed does separate them. Every labelled hit approaches the lip at 109–146 mm/s; every no-hit approaches at 29 mm/s or less. The labels are impacts. A slow graze, if it happens, is neither heard nor seen.
+
+**New rod model.** A rod hits when its centre-line distance c < R + τ·v, where v is its approach speed toward the lip over the last 100 ms (counted only within 12 mm of the rim). Fitted for the largest label margin (`results/rod_recalibration.txt`), the static term R comes out at 0: the criterion is a velocity damper, as G6 is for the head.
+
+- On measured poses: R = 0.05 mm, τ = 27.5 ms, label margin 1.37 mm.
+- On poses predicted with the refitted model (what the filter sees): R = 0, τ = 37.5 ms, label margin 0.29 mm.
+
+Both reproduce the labels:
+
+- hits: all 18 dance2 and side_to_side_sway runs (original, v1 and v2);
+- clear: 30 runs of curious1, downcast1, amazed1, yes1, no1, cheerful1, welcoming2, laughing2, understanding2, thoughtful2, simple_nod, yeah_nod;
+- clear in the library prediction: proud3.
+
+The five runs of dance3 also read as rod hits; the operator reported "shell only" for them.
+
+The filter applies 1.5× the calibrated τ (55 ms), with the requirement capped at 4.5 mm and a 0.25 mm margin. The extra τ costs nothing on slow approaches.
+
+## Manual rod check (2 minutes)
+
+The goal is to check where the rods really touch with the head still. The model says: rod 2 on the left lip at head y ≈ +43 mm, rod 5 on the right lip at y ≈ −43 mm, and rod 3 on the back-left lip at head x ≈ −20, y ≈ +13 mm.
+
+1. **Safe mode.** Stop every app and leave the live UI idle. Hold the head with one hand, then run `python record_limits.py record --host 192.168.1.41 --out data/rod_check.jsonl --allow-disabled`. This turns the torque off (gravity compensation needs Placo), records the pose and joints at 20 Hz, and sends no motion. Keep supporting the head: it sinks without torque.
+2. **Left and right.** Keep the head level at its normal height and slide it slowly to its left, along +y, until a rod touches the lip, or until the head stops. At the first touch, press `c`; press `n` about 2 mm before it. Do the same to the right.
+3. **Back.** Move the head straight back, then back-left and back-right, and tag the same way.
+4. **What to look at for each direction:**
+   - does a rod touch before the head shell does?
+   - which rod: left or right side, front or back of the pair;
+   - where: the top edge of the lip, or the inner wall below it (how far down);
+   - roughly how far the head has moved;
+   - whether pressing a little harder makes a sound.
+5. **Finish.** Press `q`. Bring the head back to neutral by hand. Re-enable torque from the dashboard with the head supported at neutral.
+6. **Report back:** the answers to step 4 for each direction, plus `data/rod_check.jsonl`. The rod clearance at each tagged sample then shows the static error of the model at the lip (R) separately from the speed effect (τ).
+
 ## Reproduce
 
 ```sh
 PYTHONPATH=. HF_HUB_OFFLINE=1 python tools/rods_eval.py      # about 8 min on 10 cores; writes results/stewart_rods.{json,txt}
+PYTHONPATH=. HF_HUB_OFFLINE=1 python tools/rod_retest.py     # the v2 retest on measured poses: results/rod_retest.json
+PYTHONPATH=. HF_HUB_OFFLINE=1 python tools/rod_recalibrate.py --refit   # refit + speed criterion: results/rod_recalibration.txt
 PYTHONPATH=. python -m pytest tests/test_rods.py
 ```

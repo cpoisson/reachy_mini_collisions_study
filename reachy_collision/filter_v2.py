@@ -22,7 +22,9 @@ Per tick k (50 Hz), with the request known ``preview_s`` ahead:
    head target clearance >= ``head_target_mm`` with a displacement-bound segment check from the last
    output; and the **predicted measured poses** (tracking model of results/overshoot_model.json, fed with the
    outputs already sent, the candidate, then the candidate held) at every tick of the next ``horizon_s``
-   and at steady state keep head >= ``head_target_mm`` + bias(region) and rods >= ``rod_margin_mm``.
+   and at steady state keep head >= ``head_target_mm`` + bias(region). The rods use their own refitted
+   tracking model (results/overshoot_model_rods.json): each rod's centre-line distance to the rim band must
+   stay above ``rod_tau_s`` x its approach speed (capped at ``rod_cap_mm``) + ``rod_margin_mm``.
    Checking the candidate held makes holding the last output (nearly) always acceptable. Otherwise: the
    candidate projected onto the gate's own constraint (slide along the boundary), then bisection from the
    last output, then hold. From inside the margins the slack may not decrease.
@@ -33,7 +35,8 @@ Per tick k (50 Hz), with the request known ``preview_s`` ahead:
    closest head point is at most ``g6_tangential_mm_s``.
 
 Geometry: rim60 + exact head hull for the head (native parry queries when ``reachy_collision_native`` is
-importable, else coal), and the cheap rim-lip rod test (``reachy_collision.rod_lip``).
+importable, else coal), and the cheap rim-lip rod test (``reachy_collision.rod_lip``, centre-line distances
+with the speed criterion recalibrated on the robot retest, tools/rod_recalibrate.py).
 """
 
 from __future__ import annotations
@@ -55,6 +58,11 @@ from .rod_lip import LipRadii, RodLip
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = ROOT / "results/overshoot_model.json"
+ROD_MODEL_PATH = ROOT / "results/overshoot_model_rods.json"  # refit on every 1x run (tools/rod_recalibrate.py)
+# Calibrated rod contact criterion on predicted poses (tools/rod_recalibrate.py): contact when c < tau * v.
+ROD_CONTACT_STATIC_MM = 0.0
+ROD_CONTACT_TAU_S = 0.0375
+ROD_SPEED_BAND_MM = 12.0  # approach speeds are only counted with the rod this close to the rim band
 SCALE = np.array([1e3, 1e3, 1e3, 180 / math.pi, 180 / math.pi, 180 / math.pi])  # axes -> mm, deg
 JOINTS = ("body_yaw", "stewart_1", "stewart_2", "stewart_3", "stewart_4", "stewart_5", "stewart_6")
 
@@ -70,7 +78,15 @@ class V2Config:
     rate_hz: float = 50.0
     head_target_mm: float = 3.0  # head-shell margin on targets; the predicted pose adds the regional bias
     head_bias_mm: dict = field(default_factory=lambda: dict(HEAD_BIAS_MM))
-    rod_margin_mm: float = 0.15  # rod-lip margin on the predicted poses (0.13 mm = lip model vs mesh)
+    # Rods (tools/rod_recalibrate.py, docs/stewart_rods.md): on the pose predicted with the refitted model, a rod
+    # touches when its centre-line distance to the rim band c < rod_static_mm + rod_tau_s * v, v being its
+    # approach speed toward the lip over the last rod_window_s. The labelled hits all approach at >= 118 mm/s
+    # (measured), the closest no-hits at <= 29 mm/s: the criterion is a velocity damper, as G6 for the head.
+    rod_static_mm: float = 0.0
+    rod_tau_s: float = 0.055  # 1.5 x the calibrated ROD_CONTACT_TAU_S: costs nothing on slow approaches
+    rod_window_s: float = 0.1
+    rod_cap_mm: float = 4.5  # the speed term only matters near the lip: requirement capped (hits read c < 3.1)
+    rod_margin_mm: float = 0.25
     rods: bool = True
     predict: bool = True
     horizon_s: float = 0.14
@@ -128,6 +144,18 @@ class Tracking:
 
     def static(self, y):
         return y + y @ self.K.T + self.b
+
+    def predict_seq(self, hist, q_new):
+        """Predicted measured joints (H+1, 6) at ticks k..k+H (k: now, independent of q_new), then the steady
+        state of q_new held (row H+1). ``hist`` as for ``predict``."""
+        Q = np.vstack([hist, q_new])
+        dq = np.diff(Q, axis=0)
+        lag = np.arange(self.M - 1, -1, -1)
+        out = np.empty((self.H + 2, 6))
+        for j in range(0, self.H + 1):
+            out[j] = Q[0] + np.sum(dq * self.G[:, lag + j].T, axis=0)
+        out[self.H + 1] = q_new
+        return self.static(out)
 
     def predict(self, hist, q_new):
         """Predicted measured joints (H+1, 6): ticks k+1..k+H after sending q_new at tick k and holding it,
@@ -229,19 +257,26 @@ class _Eval:
     head_n: np.ndarray
     rod: float
     pred_head: float  # min predicted (head clearance - regional margin)
-    pred_rod: float
+    pred_rod: float  # min predicted rod slack before the margin: c - rod_static_mm - rod_tau_s * v
     slack: float
+    rod_c0: np.ndarray | None = None  # predicted per-rod centre-line distance now (tick k), for the speed history
 
 
 class FilterV2:
-    def __init__(self, config: V2Config | None = None, *, use_native=True, model_path=MODEL_PATH):
+    def __init__(self, config: V2Config | None = None, *, use_native=True, model_path=MODEL_PATH,
+                 rod_model_path=ROD_MODEL_PATH):
         self.cfg = config or V2Config()
         self.kin = Kinematics(automatic_body_yaw=True)
         self.kin0 = Kinematics(automatic_body_yaw=False)
         self.head = HeadShell("rim60", use_native)
         self.lip = RodLip(LipRadii(), self.kin0)
         dt = 1.0 / self.cfg.rate_hz
-        self.track = Tracking(model_path, dt, horizon_ticks=max(1, int(round(self.cfg.horizon_s * self.cfg.rate_hz))))
+        H = max(1, int(round(self.cfg.horizon_s * self.cfg.rate_hz)))
+        self.track = Tracking(model_path, dt, horizon_ticks=H)
+        self.track_rods = Tracking(rod_model_path, dt, horizon_ticks=H)
+        self.rod_model_path = Path(rod_model_path)
+        self._rod_w = max(1, int(round(self.cfg.rod_window_s * self.cfg.rate_hz)))
+        self._rod_hist = []  # predicted per-rod centre-line distances at the last ticks
         az = np.array(sorted(self.cfg.head_bias_mm))
         self._bias_az = np.r_[az, az[0] + 360]
         self._bias = np.r_[[self.cfg.head_bias_mm[a] for a in az], self.cfg.head_bias_mm[az[0]]]
@@ -296,6 +331,27 @@ class FilterV2:
         self.fk_failures += 1
         return None
 
+    def rod_centres(self, T, q6=None):
+        """Per-rod centre-line distance [mm] to the rim band (6,), or None out of reach."""
+        r = self.lip.per_rod(T, q6)
+        return None if r is None else r[0]
+
+    def rod_requirement(self, v):
+        """Centre-line distance [mm] a rod approaching the lip at v [mm/s] must keep (before the margin)."""
+        return np.minimum(self.cfg.rod_static_mm + self.cfg.rod_tau_s * np.maximum(v, 0.0), self.cfg.rod_cap_mm)
+
+    def approach_speeds(self, C):
+        """C (m, 6) per-rod centre-line distances at consecutive ticks -> approach speed [mm/s] at each tick:
+        the largest closing speed over the last rod_window_s."""
+        rate = self.cfg.rate_hz
+        V = np.vstack([np.zeros((1, C.shape[1])), -np.diff(C, axis=0) * rate])
+        near = np.vstack([np.zeros((1, C.shape[1]), bool), (C[1:] < ROD_SPEED_BAND_MM) & (C[:-1] < ROD_SPEED_BAND_MM)])
+        V = np.where(near, V, 0.0)  # far from the lip the rim-band distance is not continuous (window switches)
+        out = np.empty_like(V)
+        for i in range(len(V)):
+            out[i] = V[max(0, i - self._rod_w + 1):i + 1].max(axis=0)
+        return np.maximum(out, 0.0)
+
     def rod_mm(self, T, q6):
         if not self.cfg.rods:
             return math.inf
@@ -308,14 +364,19 @@ class FilterV2:
         return self.head.contact(T)[0] - self.cfg.head_target_mm
 
     def predicted_slack(self, P):
-        """Slack of a predicted measured body pose: regional head slack and rod-lip slack."""
-        q = self.ik6(P)
-        if q is None:
+        """Regional head slack of a predicted measured body pose."""
+        if self.ik6(P) is None:
             return math.nan
-        s = self.regional(P)[1]
-        if self.cfg.rods:
-            s = min(s, self.lip.clearance_mm(P, q) - self.cfg.rod_margin_mm)
-        return s
+        return self.regional(P)[1]
+
+    def rod_slack_at(self, v):
+        """Slack function of a rod-model predicted pose for per-rod approach speeds v (6,) [mm/s]."""
+        need = self.rod_requirement(np.asarray(v)) + self.cfg.rod_margin_mm
+
+        def slack(P):
+            c = self.rod_centres(P)
+            return math.nan if c is None else float(np.min(c - need))
+        return slack
 
     def correction(self, a, slack_of=None):
         """Weighted projection: correction (scaled axes) that brings the slack of pose ``a`` (scaled axes)
@@ -428,19 +489,24 @@ class FilterV2:
                 lead = 2  # ticks: dead time and lag between a command and the pose it produces
                 for _ in range(cfg.shape_rounds):
                     pred = predict_move(self, [pose_from_xyzrpy(*(d / SCALE)) for d in D])
-                    bad = [k for k in range(n) if pred["poses"][k] is not None
-                           and not (pred["head_slack"][k] >= 0 and pred["rod"][k] >= cfg.rod_margin_mm)]
-                    if not bad:
+                    bad_h = [k for k in range(n) if pred["poses"][k] is not None and not pred["head_slack"][k] >= 0]
+                    bad_r = [k for k in range(n) if cfg.rods and pred["rod_poses"][k] is not None
+                             and not pred["rod_slack"][k] >= cfg.rod_margin_mm]
+                    if not bad_h and not bad_r:
                         break
                     corr = np.zeros_like(A)
-                    for k in bad:
+                    for k in bad_h:
                         Pk = xyzrpy_from_pose(pred["poses"][k]) * SCALE
-                        corr[k] = self.correction(Pk, self.predicted_slack)
+                        corr[k] += self.correction(Pk, self.predicted_slack)
+                    for k in bad_r:  # rods: second step, only where violated, with the approach speed held
+                        Pk = xyzrpy_from_pose(pred["rod_poses"][k]) * SCALE
+                        corr[k] += self.correction(Pk, self.rod_slack_at(pred["rod_v"][k]))
                     D = D + self._taper(corr, lead)
             for k in range(n):  # the blend itself may need a touch-up on the target
                 if np.any(D[k] != A[k]):
                     D[k] = D[k] + self.correction(D[k])
         # 3. per tick gate
+        self._rod_hist = []
         out = []
         hist = None
         prev, prev_by = None, None
@@ -462,6 +528,8 @@ class FilterV2:
                 acc = _Eval(Tr, self.ik6(Tr), *self.head.contact(Tr), math.inf, math.inf, math.inf, math.inf)
             hist = np.vstack([hist[1:], acc.q])
             prev, prev_by = acc, by
+            if acc.rod_c0 is not None:
+                self._rod_hist = (self._rod_hist + [acc.rod_c0])[-self._rod_w:]
             Wp = body_to_world(acc.T, by)
             dl, da = pose_delta(acc.T, Tr)
             modified = dl > 1e-7 or da > 1e-7
@@ -482,18 +550,40 @@ class FilterV2:
             return None
         c, w, nrm = self.head.contact(T)
         rod = self.rod_mm(T, q)
-        ph, pr = math.inf, math.inf
+        ph, pr, c0 = math.inf, math.inf, None
         if cfg.predict and hist is not None and not allowed:
             P = None
             for qp in self.track.predict(hist, q):
                 P = self.fk6(qp, P, T)
-                if P is None:
-                    continue
-                ph = min(ph, self.regional(P)[1])
-                if cfg.rods:
-                    pr = min(pr, self.lip.clearance_mm(P, qp))
+                if P is not None:
+                    ph = min(ph, self.regional(P)[1])
+            if cfg.rods:
+                pr, c0 = self._rod_predicted(hist, q, T)
         slack = min(c - cfg.head_target_mm, ph, pr - cfg.rod_margin_mm)
-        return _Eval(T, q, c, w, nrm, rod, ph, pr, slack)
+        return _Eval(T, q, c, w, nrm, rod, ph, pr, slack, c0)
+
+    def _rod_predicted(self, hist, q, T):
+        """(min over the horizon of c - requirement(v), per-rod c now) for a candidate held, with the rod
+        model; the approach speed uses the predicted distances of the last ticks."""
+        seq = self.track_rods.predict_seq(hist, q)
+        C, P = [], None
+        for qp in seq[:-1]:
+            P = self.fk6(qp, P, T)
+            c = self.rod_centres(P, qp) if P is not None else None
+            C.append(c if c is not None else np.full(6, np.inf))
+        C = np.array(C)
+        past = np.array(self._rod_hist[-self._rod_w:]) if self._rod_hist else np.empty((0, 6))
+        S = np.vstack([past, C])
+        S = np.where(np.isfinite(S), S, np.nan)
+        S = np.where(np.isnan(S), np.nanmax(np.r_[S.ravel(), 1e3]), S)
+        V = self.approach_speeds(S)[len(past):]
+        slack = float(np.min(C - self.rod_requirement(V)))
+        Pss = self.fk6(seq[-1], P, T)
+        if Pss is not None:
+            css = self.rod_centres(Pss, seq[-1])
+            if css is not None:
+                slack = min(slack, float(np.min(css)) - self.cfg.rod_static_mm)
+        return slack, C[0]
 
     def _rate_limit(self, Ta, Tb, cap_mm, cap_deg):
         """Largest step from Ta toward Tb within the body-frame caps (per tick) and the world-frame caps of
@@ -631,12 +721,27 @@ def filter_move(move, config: V2Config | None = None, *, use_native=True, tag=No
     return f, f.run(move.head, move.body_yaw, tag or move.name)
 
 
+def _lagged(f: FilterV2, Q, model_path, track):
+    n = len(Q)
+    joints = json.loads(Path(model_path).read_text())["joints"]
+    g = np.array([step_response(**joints[j], tau=np.arange(n) / f.cfg.rate_hz) for j in JOINTS[1:]])
+    dQ = np.diff(Q, axis=0, prepend=Q[:1])
+    return track.static(Q[0] + np.column_stack([np.convolve(dQ[:, i], g[i])[:n] for i in range(6)]))
+
+
 def predict_move(f: FilterV2, body_poses):
     """Predicted measured poses of a commanded sequence of body-frame head poses (sent at rate_hz from rest
-    on the first one). Returns a dict of per-tick arrays: ``head`` clearance [mm], ``azimuth`` of the head
-    witness [deg, body frame, 0 = front, 90 = left], ``head_slack`` (clearance - head_target_mm -
-    bias(azimuth)), ``rod`` lip clearance [mm], and the predicted ``poses``; NaN where the IK or FK fails."""
-    cfg = f.cfg
+    on the first one). Returns a dict of per-tick arrays:
+
+    * head channel (results/overshoot_model.json): ``head`` clearance [mm], ``azimuth`` of the worst head
+      witness [deg, body frame, 0 = front, 90 = left], ``head_slack`` (clearance - head_target_mm -
+      bias(azimuth)), the predicted ``poses``;
+    * rod channel (results/overshoot_model_rods.json): ``rod_c`` per-rod centre-line distance to the rim band
+      (n, 6), ``rod_v`` approach speeds (n, 6), ``rod_slack`` = min over rods of c - rod_static_mm -
+      rod_tau_s * v (the filter's requirement), ``rod`` = the same with the calibrated contact criterion
+      (ROD_CONTACT_*; < 0: a predicted rod hit), ``rod_poses``.
+
+    NaN where the IK or FK fails."""
     n = len(body_poses)
     Q = np.full((n, 6), np.nan)
     for k, T in enumerate(body_poses):
@@ -644,23 +749,33 @@ def predict_move(f: FilterV2, body_poses):
         if q is not None:
             Q[k] = q
     ok = np.all(np.isfinite(Q), axis=1)
-    out = {key: np.full(n, np.nan) for key in ("head", "azimuth", "head_slack", "rod")}
+    out = {key: np.full(n, np.nan) for key in ("head", "azimuth", "head_slack", "rod", "rod_slack")}
+    out["rod_c"] = np.full((n, 6), np.nan)
+    out["rod_v"] = np.zeros((n, 6))
     out["poses"] = [None] * n
+    out["rod_poses"] = [None] * n
     if not ok.any():
         return out
     for k in range(n):  # an unreachable command: the daemon keeps its last joints
         if not ok[k]:
             Q[k] = Q[k - 1] if k else Q[int(np.argmax(ok))]
-    dt = 1.0 / cfg.rate_hz
-    joints = json.loads(f.model_path.read_text())["joints"]
-    g = np.array([step_response(**joints[j], tau=np.arange(n) * dt) for j in JOINTS[1:]])
-    dQ = np.diff(Q, axis=0, prepend=Q[:1])
-    Y = f.track.static(Q[0] + np.column_stack([np.convolve(dQ[:, i], g[i])[:n] for i in range(6)]))
+    Y = _lagged(f, Q, f.model_path, f.track)
+    Yr = _lagged(f, Q, f.rod_model_path, f.track_rods)
     for k in range(n):
         F = f.fk6(Y[k], out["poses"][k - 1] if k else None, body_poses[k])
         out["poses"][k] = F
-        if F is None:
-            continue
-        out["head"][k], out["head_slack"][k], out["azimuth"][k] = f.regional(F)
-        out["rod"][k] = f.lip.clearance_mm(F, Y[k])
+        if F is not None:
+            out["head"][k], out["head_slack"][k], out["azimuth"][k] = f.regional(F)
+        if f.cfg.rods:
+            Fr = f.fk6(Yr[k], out["rod_poses"][k - 1] if k else None, body_poses[k])
+            out["rod_poses"][k] = Fr
+            c = f.rod_centres(Fr, Yr[k]) if Fr is not None else None
+            if c is not None:
+                out["rod_c"][k] = c
+    if f.cfg.rods:
+        C = out["rod_c"]
+        filled = np.where(np.isnan(C), np.nanmax(np.r_[C.ravel(), 1e3]), C)
+        out["rod_v"] = f.approach_speeds(filled)
+        out["rod_slack"] = np.min(C - f.rod_requirement(out["rod_v"]), axis=1)
+        out["rod"] = np.min(C - ROD_CONTACT_STATIC_MM - ROD_CONTACT_TAU_S * out["rod_v"], axis=1)
     return out

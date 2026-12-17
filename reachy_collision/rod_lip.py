@@ -101,7 +101,11 @@ class LipRadii:
     results/overshoot_model.json), see docs/filter_v2.md: side_to_side_sway (sides) and dance2 (back lip) are
     rod hits at 3.7 and 3.7-4.0 mm centre-line distance, curious1 is a no-hit at 4.7 (sides) and 5.6 (back),
     downcast1 at 6.1 (back). One radius of 4.4 mm separates them in both regions; the nominal shaft radius is
-    2.5 mm, the rest is the tracking model's error on the rods."""
+    2.5 mm, the rest is the tracking model's error on the rods.
+
+    First calibration, kept for ``clearance``. After the robot retest of filter v2, the filter uses the
+    centre-line distances (``per_rod``) with a speed-dependent criterion instead (filter_v2.ROD_CONTACT_*,
+    docs/stewart_rods.md)."""
 
     back_mm: float = 4.4
     side_mm: float = 4.4

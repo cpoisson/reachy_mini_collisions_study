@@ -85,6 +85,22 @@ class RodLip(unittest.TestCase):
                 self.assertLess(cen[i] - d, 0.5)
 
 
+class RodSpeedCriterion(unittest.TestCase):
+    def test_slow_approach_allowed_fast_one_not(self):
+        C = np.full((12, 6), 8.0)
+        C[:, 2] = np.linspace(4.0, 1.5, 12)  # 2.5 mm in 0.22 s: about 11 mm/s, ends 1.5 mm from the lip
+        slow = np.min(C - F.rod_requirement(F.approach_speeds(C)))
+        C[:, 2] = np.r_[np.full(6, 8.0), np.linspace(8.0, 2.0, 6)]  # 6 mm in 0.1 s: 60 mm/s
+        fast = np.min(C - F.rod_requirement(F.approach_speeds(C)))
+        self.assertGreater(slow, 0.0)
+        self.assertLess(fast, 0.0)
+
+    def test_far_rods_have_no_speed(self):
+        C = np.full((6, 6), 30.0)
+        C[3, 1] = 15.0  # a jump of the rim-band distance far from the lip
+        self.assertEqual(float(F.approach_speeds(C).max()), 0.0)
+
+
 class Filter(unittest.TestCase):
     def run_move(self, name):
         m = load_move(name)
@@ -112,8 +128,9 @@ class Filter(unittest.TestCase):
         m, ticks = self.run_move("side_to_side_sway")
         orig = predict_move(F, [t.request_body_pose for t in ticks])
         out = predict_move(F, [t.body_pose for t in ticks])
-        self.assertLess(np.nanmin(orig["rod"]), 0.0)
-        self.assertGreaterEqual(np.nanmin(out["rod"]), F.cfg.rod_margin_mm - 0.05)
+        self.assertLess(np.nanmin(orig["rod"]), 0.0)  # calibrated contact criterion: a rod hit
+        self.assertGreater(np.nanmin(out["rod"]), 0.5)
+        self.assertGreaterEqual(np.nanmin(out["rod_slack"]), F.cfg.rod_margin_mm - 0.1)  # the filter's own
         y = lambda key: np.ptp([xyzrpy_from_pose(getattr(t, key))[1] for t in ticks])  # noqa: E731
         self.assertGreater(y("body_pose") / y("request_body_pose"), 0.95)  # y amplitude kept
 
