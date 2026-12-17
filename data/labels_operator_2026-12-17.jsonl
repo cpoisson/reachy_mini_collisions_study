@@ -35,3 +35,13 @@
 {"date": "2026-12-17T20:39:33", "move": "thoughtful2", "part": "both", "label": "no contact", "note": "no visible change", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
 {"date": "2026-12-17T20:39:33", "move": "simple_nod", "part": "both", "label": "no contact", "note": "no visible change", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
 {"date": "2026-12-17T20:39:33", "move": "yeah_nod", "part": "both", "label": "no contact", "note": "no visible change", "speed": 1.0, "filter": "pollen-coarse 8 mm per-tick (simple page)"}
+{"date": "2026-12-17T22:53:10", "move": "helpful1", "part": "filtered v2", "label": "light contact", "note": "still touches a little: the corner of the right cheek, mostly on the second movement, with the base rotating", "speed": 1.0, "filter": "filtered v2"}
+{"date": "2026-12-17T22:53:10", "move": "lonely1", "part": "filtered v2", "label": "no contact", "note": "OK", "speed": 1.0, "filter": "filtered v2"}
+{"date": "2026-12-17T22:53:10", "move": "fear1", "part": "filtered v2", "label": "no contact", "note": "OK", "speed": 1.0, "filter": "filtered v2"}
+{"date": "2026-12-17T22:53:10", "move": "headbanger_combo", "part": "filtered v2", "label": "no contact", "note": "OK", "speed": 1.0, "filter": "filtered v2"}
+{"date": "2026-12-17T22:53:10", "move": "dance2", "part": "filtered v2", "label": "rod contact", "note": "rods still hit", "speed": 1.0, "filter": "filtered v2"}
+{"date": "2026-12-17T22:53:10", "move": "side_to_side_sway", "part": "filtered v2", "label": "rod contact", "note": "rods still hit", "speed": 1.0, "filter": "filtered v2"}
+{"date": "2026-12-17T22:53:10", "move": "waiting", "part": "filtered v2", "label": "no contact", "note": "almost perfect; a slight tremor while moving down", "speed": 1.0, "filter": "filtered v2"}
+{"date": "2026-12-17T22:53:10", "move": "mini-deep-sleep", "part": "filtered v2", "label": "no contact", "note": "perfect", "speed": 1.0, "filter": "filtered v2"}
+{"date": "2026-12-17T22:53:10", "move": "dying1", "part": "filtered v2", "label": "unknown", "note": "expressiveness better but not there yet; set aside for a next-level improvement", "speed": 1.0, "filter": "filtered v2"}
+{"date": "2026-12-17T22:53:10", "move": "dying1", "part": "optimized", "label": "light contact", "note": "better, not there yet: very small collisions, and the head should rest down at the end as if dead", "speed": 1.0, "filter": "optimized"}

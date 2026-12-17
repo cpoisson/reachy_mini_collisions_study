@@ -2,6 +2,15 @@
 
 A running journal of the study: what was done, what was decided, what is open. Newest entry first. The roadmap and ticket states live in [plan.md](plan.md); this file records the reasoning and the state of play.
 
+## 2026-12-17, evening: filter v2 on the robot
+
+- **Fixed:** lonely1, fear1, headbanger_combo. mini-deep-sleep perfect; waiting almost perfect, with a slight tremor going down (the gentle-approach speed limit probably chatters near the shell).
+- **Still failing:**
+  - helpful1: corner of the right cheek on the second movement, while the base rotates. Suspects: body-yaw prediction during fast base rotation; front-right bias still too small.
+  - dance2 and side_to_side_sway: the rods still hit. The rim-crossing rod model with a 4.4 mm effective radius is not conservative enough on the robot; it needs a hand check of the real rod/lip contact (S1) and recalibration.
+- **dying1:** set aside for a next-level improvement. The optimised version still grazes slightly. Its end should rest down "as if dead", but the optimiser holds it off the shell, the same issue the retract poses had before G6. Treat its final rest as a retract pose with the gentle approach.
+- **Optimiser, for reference:** per-motor lag model fitted on the 1× logs; a smooth B-spline correction per head axis over the whole move; the cost keeps pose, velocity profile and peak timing; constraints are clearance ≥ 3 mm on the predicted measured pose (rim60, head only, rods not included), joint limits and speed caps; L-BFGS with penalties.
+
 ## 2026-12-17, end of day
 
 ### Where we are

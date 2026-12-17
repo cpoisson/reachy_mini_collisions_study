@@ -47,3 +47,18 @@ These are the 13 labelled runs of the README, plus the operator's first reports:
 - **fear1.** A filter that only looks at commanded targets does not protect it, because of lag/overshoot. It is the reference case for prediction.
 - **helpful1 and lonely1 (front-right cheek).** This is the region where Pollen's coarse shell blocks sit too low.
 - **dying1 and side_peekaboo.** They show the expressiveness cost along y.
+
+## Retest with filter v2 at 1× (live UI simple page, same day, evening)
+
+| Move | With filter v2 |
+|---|---|
+| helpful1 | still touches a little: the corner of the right cheek, mostly on the second movement, while the base rotates |
+| lonely1 | OK |
+| fear1 | OK |
+| headbanger_combo | OK |
+| dance2 | the rods still hit |
+| side_to_side_sway | the rods still hit |
+| waiting | almost perfect; a slight tremor while the head moves down |
+| mini-deep-sleep | perfect |
+| dying1 (v2) | more expressive than v1 but not there yet; set aside for a next-level improvement |
+| dying1 (optimised) | better, not there yet: very small collisions, and the head should end resting down, as if dead |
