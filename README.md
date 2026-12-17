@@ -59,6 +59,26 @@ Clearance is the minimum over present (measured) poses in the rotating body fram
 
 With a 5 mm margin the mesh model catches all 6 hits and passes 6 of the 7 no-hits. The 6D mesh table gives the same verdicts. The remaining error is `waiting` (z −46 mm, pitch +31°, x −23 mm). That is the low, back region around the sleep pose, where the robot physically rests: the mesh model reads −5.9 mm at the SDK sleep pose. So the coarse meshes are about 5 mm conservative there. In the head-up + roll region (fear1) they are at least 3.5 mm optimistic. One global margin cannot be both tight and correct everywhere. This is what the hand-guided calibration below is for. Per-frame details, including the worst frame, the max-|roll| frame and the min-z frame, are in `results/real_eval_m{3,5}.txt`.
 
+**On commanded targets.** The table above uses measured poses. The same runs also logged the commanded head pose, but not the commanded body yaw (`target_body_yaw` is null in every frame). An earlier version of `real_eval.py` silently used the measured body yaw instead. It now takes the body yaw from `target_head_joints[0]`, which is the first output of the daemon's IK (the `yaw_body` joint, after automatic body yaw). We checked that index: running the IK on the logged target pose with that yaw reproduces the logged Stewart joints (median error per run at most 0.9°), better than with the measured yaw (up to 1.3°) or a zero yaw (up to 8.5° on the runs that turn the body). The remaining error comes from the pose and the joints being logged at slightly different instants. Frames without it would be marked missing and left out; none of the 13 runs has one.
+
+| move | observed | target [mm] | measured [mm] |
+|---|---|---:|---:|
+| dying1 | **HEAVY hit** | −37.9 | −6.8 |
+| dance2 | **hit** | −4.8 | −1.7 |
+| lonely1 | **hit** | −3.6 | 0.7 |
+| dance3 | **hit** | −3.3 | −1.1 |
+| side_peekaboo | **slight hit** | −2.2 | −0.2 |
+| fear1 | **hit** | 7.9 | 3.5 |
+| waiting | no hit | −4.7 | −4.8 |
+| downcast1 | no hit | 7.9 | 7.5 |
+| relief1 | no hit | 8.7 | 7.4 |
+| welcoming2 | no hit | 10.0 | 9.9 |
+| proud3 | no hit | 10.5 | 8.0 |
+| curious1 | no hit | 11.7 | 12.7 |
+| amazed1 | no hit | 15.5 | 15.8 |
+
+The correction moves target clearances by at most 0.5 mm (curious1, which turns its body by up to 61°). It does not create a separation: fear1 (a hit) and downcast1 (a no-hit) both read 7.9 mm on their targets, and relief1 8.7 mm. No single margin on targets catches fear1 without also flagging downcast1. On targets, the hits other than fear1 already penetrate the coarse meshes. fear1 is caught on measured poses only, where it overshoots its target by about 4 mm of clearance. Details are in `results/real_eval_m{3,5}.txt`.
+
 **What drives contact.** The labels show combined tilt, not roll alone or z alone. lonely1 hits at roll 23° + pitch 23°. amazed1 (roll 29.5°, pitch 5°) and waiting (pitch 31°, roll 1°) do not. Relative yaw is not the driver: curious1 reaches 50° relative yaw without contact.
 
 `tilt_cone.py` tests a pure tilt cone θ_max(tilt direction, z) taken from the mesh model at x = y = yaw = 0. It gets only 8/13. It wrongly flags downcast1 and waiting, whose head is shifted back (x −17 / −23 mm), which buys room when pitching down. It misses dance2, dance3 and fear1, which carry lateral or forward offsets. The boundary is cone-like in (roll, pitch, z), but x/y shift it by several degrees. A tilt-cone formula would need at least an x term, and its constants should come from measured contacts.
@@ -122,6 +142,29 @@ Clearance sensitivity near the envelope (median |∂d/∂q|, mesh): z 0.79 mm/mm
 - **The table is the cheapest option only in its nearest-cell form** (31 µs on the robot), and that form loses 19 % of real motion. The accurate form needs all 6 dims (multilinear, 33 MB, 294 µs in pure Python). That is no faster than an exact coal distance on the coarse meshes (≈0.4 ms), which needs no table, no δ and no rebuild when the geometry is calibrated.
 - **Recommendation (updated after the [integration review](docs/review_integration_options.md)):** GJK between the full head hull and the 7 convex shell pieces is the cheapest accurate check measured: 16 µs on the Mac, about 1 % of a tick on the CM4 (estimated), 0.05 % range lost. More generally: run an exact mesh distance on the final pose (after tracking and wobble), with a 5 mm margin plus region-wise calibration from hand-guided contacts. Use the 6D table, 5 mm/5° grid with multilinear interpolation, only if a native (Rust) implementation is wanted for projection. Each bisection or gradient step is then sub-µs, and the table is a pure function of the calibrated model.
 
+## Core library and reference filter
+
+`reachy_collision/` is an installable package (`pip install -e .`) that holds what the study converged on:
+
+```python
+from reachy_collision import Envelope
+env = Envelope("pollen-coarse")             # geometry profile, pinned by env.pin (mesh hash + reachy_mini version)
+c = env.clearance(head_pose, body_yaw)      # world head pose (4x4) and the body yaw the IK uses
+c.signed_mm, c.witness_head, c.witness_shell, c.normal, c.piece
+```
+
+The clearance is the signed distance between the head hull and the shell pieces: GJK when apart, EPA penetration depth when they overlap, with a bounding-sphere broad phase per piece. It matches the study's reference to within 0.001 mm. Geometry profiles are pluggable: `pollen-coarse` is built in, and a refined profile can be registered or loaded from a directory with a `profile.json` manifest. The geometry and kinematics of reachy_mini 1.15.1 and 1.16.0 are identical ([diff](docs/geometry_diff.md)).
+
+`reachy_collision.filter` is the Python reference filter (B2a): safety slack, projection, the daemon's automatic body yaw, one acceptance gate with a segment check, hold-last-safe fallback, rate limits, a release ramp, fail-safe enforce mode and a log mode. Design and results are in [docs/filter_b2a.md](docs/filter_b2a.md). In short:
+
+- No move that starts outside the margin ever goes below it, on the 13 runs and the 107 library moves, at 5 mm and at 8 mm.
+- Confirmed no-hit moves other than `waiting` are untouched at 5 mm (0.4 % of ticks touched at 8 mm, by at most 0.9 mm).
+- fear1 is barely changed because its targets keep 7.9 mm. Its contact came from overshoot, which a margin on targets does not cover.
+- Pollen's retract poses read about −4.5 mm on the coarse meshes. Without the allowlist hook, the filter holds them 14–26 mm away.
+- In Python on a Mac, a median ordinary tick costs about 110 µs. Ticks spent near the boundary reach several milliseconds.
+
+`demo/s0/` holds the prefiltered trajectories for the S0 robot demo (8 mm margin), with the requested versions for comparison.
+
 ## Manual limit sampling vs model calibration
 
 The planned method has three steps:
@@ -154,6 +197,9 @@ python tilt_cone_v2.py                  # closed-form cones with x, y, yaw terms
 python fit_plane.py --n 32 && python fit_plane.py --n 70 && python plane_eval.py --margin 5   # plane-filter review
 OMP_NUM_THREADS=1 python bench.py --json results/bench_mac.json
 ./robot_bench.sh                       # optional: CPU-only bench on the robot in a throwaway /tmp venv, cleaned afterwards
+uv pip install -e . pytest && HF_HUB_OFFLINE=1 python -m pytest   # core library and filter tests
+HF_HUB_OFFLINE=1 python filter_b2a.py --margin 5 && HF_HUB_OFFLINE=1 python filter_b2a.py --margin 8
+HF_HUB_OFFLINE=1 python export_s0.py --margin 8                     # demo/s0/
 ```
 
 Conventions: the SDK world frame is x forward, y left, z up; positive yaw turns the head left. A pose relative to the body is `Rz(-body_yaw) @ T_world`. The shell colliders hang off `yaw_body`, so only relative yaw matters. The ground-truth models are (1) the Placo primitives from `robot_simple_collision.urdf` (head cylinder r 49 mm vs 2 discs + 2 boxes) and (2) the coarse convex meshes from `assets/collision/coarse` (commented out in the URDF).
@@ -185,6 +231,9 @@ Two-rate architecture: a validated-pose safety tier at ≤50 Hz and an interpola
 
 | file | role |
 |---|---|
+| `reachy_collision/`, `pyproject.toml` | core library (clearance, geometry profiles, frames, kinematics, moves) and the reference filter |
+| `filter_b2a.py`, `export_s0.py`, `tests/` | offline filter evaluation, S0 demo export, golden and behaviour tests |
+| `demo/s0/` | prefiltered trajectories for the S0 robot demo |
 | `common.py`, `motions.py` | geometry (coal), Rust IK reachability, pose conventions, motion loaders |
 | `envelope.py` | runtime candidates (table, proxy, hull/plane filter, projection) |
 | `fit_plane.py`, `plane_eval.py` | plane-filter proposal: reduced head hull, shell half-spaces, evaluation |

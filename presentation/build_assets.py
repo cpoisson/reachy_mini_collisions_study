@@ -263,11 +263,14 @@ def load_runs():
         fr = json.load(open(f"data/played_2026-12-16/{n}.json"))
         t = np.array([d["t"] - fr[0]["t"] for d in fr])
         Q = np.array([q_from_pose(to_body_frame(pose_from_q(q_of(d["head_pose"])), d["body_yaw"])) for d in fr]) * S
-        # same convention as real_eval.py: target_body_yaw was not recorded -> measured body yaw substituted
-        QT = np.array([q_from_pose(to_body_frame(pose_from_q(q_of(d["target_head_pose"])),
-                                                 d.get("target_body_yaw") or d["body_yaw"])) for d in fr]) * S
+        # same convention as real_eval.py: target_body_yaw was not recorded; the commanded body yaw is
+        # target_head_joints[0] (first IK output). No frame of the 13 runs misses it; fail loudly if one does.
+        tby_rad = np.array([d["target_head_joints"][0] if d.get("target_head_joints") else np.nan for d in fr])
+        assert np.all(np.isfinite(tby_rad)), f"{n}: frames without target_head_joints"
+        QT = np.array([q_from_pose(to_body_frame(pose_from_q(q_of(d["target_head_pose"])), b))
+                       for d, b in zip(fr, tby_rad)]) * S
         by = np.array([d["body_yaw"] for d in fr]) * S[5]
-        tby = np.array([d["target_head_joints"][0] if d.get("target_head_joints") else np.nan for d in fr]) * S[5]
+        tby = tby_rad * S[5]
         runs[n] = dict(t=t, Q=Q, QT=QT, by=by, tby=tby)
     return runs
 
