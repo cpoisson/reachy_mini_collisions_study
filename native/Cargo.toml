@@ -1,0 +1,20 @@
+[package]
+name = "reachy_collision_native"
+version = "0.1.0"
+edition = "2021"
+description = "Head/shell signed clearance for Reachy Mini (parry3d, PyO3)"
+license = "Apache-2.0"
+
+[lib]
+name = "reachy_collision_native"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+parry3d-f64 = "0.31"
+pyo3 = { version = "0.25", features = ["abi3-py312", "extension-module"] }
+numpy = "0.25"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
