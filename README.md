@@ -142,6 +142,29 @@ Clearance sensitivity near the envelope (median |∂d/∂q|, mesh): z 0.79 mm/mm
 - **The table is the cheapest option only in its nearest-cell form** (31 µs on the robot), and that form loses 19 % of real motion. The accurate form needs all 6 dims (multilinear, 33 MB, 294 µs in pure Python). That is no faster than an exact coal distance on the coarse meshes (≈0.4 ms), which needs no table, no δ and no rebuild when the geometry is calibrated.
 - **Recommendation (updated after the [integration review](docs/review_integration_options.md)):** GJK between the full head hull and the 7 convex shell pieces is the cheapest accurate check measured: 16 µs on the Mac, about 1 % of a tick on the CM4 (estimated), 0.05 % range lost. More generally: run an exact mesh distance on the final pose (after tracking and wobble), with a 5 mm margin plus region-wise calibration from hand-guided contacts. Use the 6D table, 5 mm/5° grid with multilinear interpolation, only if a native (Rust) implementation is wanted for projection. Each bisection or gradient step is then sub-µs, and the table is a pure function of the calibrated model.
 
+## Core library and reference filter
+
+`reachy_collision/` is an installable package (`pip install -e .`) that holds what the study converged on:
+
+```python
+from reachy_collision import Envelope
+env = Envelope("pollen-coarse")             # geometry profile, pinned by env.pin (mesh hash + reachy_mini version)
+c = env.clearance(head_pose, body_yaw)      # world head pose (4x4) and the body yaw the IK uses
+c.signed_mm, c.witness_head, c.witness_shell, c.normal, c.piece
+```
+
+The clearance is the signed distance between the head hull and the shell pieces: GJK when apart, EPA penetration depth when they overlap, with a bounding-sphere broad phase per piece. It matches the study's reference to within 0.001 mm. Geometry profiles are pluggable: `pollen-coarse` is built in, and a refined profile can be registered or loaded from a directory with a `profile.json` manifest. The geometry and kinematics of reachy_mini 1.15.1 and 1.16.0 are identical ([diff](docs/geometry_diff.md)).
+
+`reachy_collision.filter` is the Python reference filter (B2a): safety slack, projection, the daemon's automatic body yaw, one acceptance gate with a segment check, hold-last-safe fallback, rate limits, a release ramp, fail-safe enforce mode and a log mode. Design and results are in [docs/filter_b2a.md](docs/filter_b2a.md). In short:
+
+- No move that starts outside the margin ever goes below it, on the 13 runs and the 107 library moves, at 5 mm and at 8 mm.
+- Confirmed no-hit moves other than `waiting` are untouched at 5 mm (0.4 % of ticks touched at 8 mm, by at most 0.9 mm).
+- fear1 is barely changed because its targets keep 7.9 mm. Its contact came from overshoot, which a margin on targets does not cover.
+- Pollen's retract poses read about −4.5 mm on the coarse meshes. Without the allowlist hook, the filter holds them 14–26 mm away.
+- In Python on a Mac, a median ordinary tick costs about 110 µs. Ticks spent near the boundary reach several milliseconds.
+
+`demo/s0/` holds the prefiltered trajectories for the S0 robot demo (8 mm margin), with the requested versions for comparison.
+
 ## Manual limit sampling vs model calibration
 
 The planned method has three steps:
@@ -174,6 +197,9 @@ python tilt_cone_v2.py                  # closed-form cones with x, y, yaw terms
 python fit_plane.py --n 32 && python fit_plane.py --n 70 && python plane_eval.py --margin 5   # plane-filter review
 OMP_NUM_THREADS=1 python bench.py --json results/bench_mac.json
 ./robot_bench.sh                       # optional: CPU-only bench on the robot in a throwaway /tmp venv, cleaned afterwards
+uv pip install -e . pytest && HF_HUB_OFFLINE=1 python -m pytest   # core library and filter tests
+HF_HUB_OFFLINE=1 python filter_b2a.py --margin 5 && HF_HUB_OFFLINE=1 python filter_b2a.py --margin 8
+HF_HUB_OFFLINE=1 python export_s0.py --margin 8                     # demo/s0/
 ```
 
 Conventions: the SDK world frame is x forward, y left, z up; positive yaw turns the head left. A pose relative to the body is `Rz(-body_yaw) @ T_world`. The shell colliders hang off `yaw_body`, so only relative yaw matters. The ground-truth models are (1) the Placo primitives from `robot_simple_collision.urdf` (head cylinder r 49 mm vs 2 discs + 2 boxes) and (2) the coarse convex meshes from `assets/collision/coarse` (commented out in the URDF).
@@ -205,6 +231,9 @@ Two-rate architecture: a validated-pose safety tier at ≤50 Hz and an interpola
 
 | file | role |
 |---|---|
+| `reachy_collision/`, `pyproject.toml` | core library (clearance, geometry profiles, frames, kinematics, moves) and the reference filter |
+| `filter_b2a.py`, `export_s0.py`, `tests/` | offline filter evaluation, S0 demo export, golden and behaviour tests |
+| `demo/s0/` | prefiltered trajectories for the S0 robot demo |
 | `common.py`, `motions.py` | geometry (coal), Rust IK reachability, pose conventions, motion loaders |
 | `envelope.py` | runtime candidates (table, proxy, hull/plane filter, projection) |
 | `fit_plane.py`, `plane_eval.py` | plane-filter proposal: reduced head hull, shell half-spaces, evaluation |

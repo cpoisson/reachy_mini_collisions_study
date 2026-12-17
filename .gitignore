@@ -11,3 +11,4 @@ results/table_*.npz
 results/trajectories.npz
 # robot session logs written by record_limits.py / verify_slow.py
 *.jsonl
+*.egg-info/

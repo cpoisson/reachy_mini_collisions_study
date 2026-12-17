@@ -1,0 +1,9 @@
+S0 prefiltered trajectories, margin 8 mm, geometry pollen-coarse (4e9b7747245c4b51...), code 5203c1d89b14169adc4b46de2062580d8c0e1671
+fear1              emotions hit=True  frames   174 modified   66 min clearance requested    7.2 filtered    8.6 mm; max deviation  1.2 mm  0.9 deg; unreachable 39, joint-clamped 19, fallback 0
+lonely1            emotions hit=True  frames   511 modified  117 min clearance requested   -3.6 filtered    8.0 mm; max deviation  6.8 mm  6.3 deg; unreachable 0, joint-clamped 0, fallback 0
+dying1             emotions hit=True  frames   284 modified  212 min clearance requested  -38.0 filtered    8.0 mm; max deviation 38.9 mm 35.6 deg; unreachable 0, joint-clamped 0, fallback 0
+dance2             emotions hit=True  frames   864 modified  173 min clearance requested   -5.1 filtered    8.0 mm; max deviation 32.9 mm 19.9 deg; unreachable 51, joint-clamped 12, fallback 0
+dance3             emotions hit=True  frames   918 modified   50 min clearance requested   -3.5 filtered    8.0 mm; max deviation  7.7 mm  6.4 deg; unreachable 0, joint-clamped 0, fallback 0
+side_peekaboo      dances   hit=True  frames  1053 modified  535 min clearance requested   -6.4 filtered    8.0 mm; max deviation 27.7 mm 12.1 deg; unreachable 0, joint-clamped 0, fallback 0
+helpful1           emotions hit=False frames   218 modified   18 min clearance requested    1.2 filtered    8.1 mm; max deviation  3.8 mm  3.9 deg; unreachable 0, joint-clamped 0, fallback 0
+headbanger_combo   dances   hit=False frames   422 modified  216 min clearance requested   -2.5 filtered    8.1 mm; max deviation  6.5 mm  5.7 deg; unreachable 75, joint-clamped 10, fallback 0
