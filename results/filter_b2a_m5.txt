@@ -1,62 +1,62 @@
 Reference filter B2a, margin 5 mm, geometry pollen-coarse sha256 4e9b7747245c4b51..., reachy_mini 1.15.1, kinematics reachy_mini.kinematics.AnalyticalKinematics (automatic body yaw)
-rate limits 500 mm/s, 750 deg/s, body yaw 600 deg/s; release 50 mm/s, 50 deg/s; segment step 0.25 mm, max 64 samples; projection 5 gradient steps (+1 mm), 6 bisections
+output speed per tick <= max(request speed, release floor 25 mm/s, 30 deg/s, x0.2 at the margin), absolute caps 500 mm/s, 750 deg/s, body yaw 600 deg/s; segment step 0.25 mm, max 64 samples; projection 5 gradient steps (+1 mm), 6 bisections
 Columns: ticks, modified ticks (incl. rate limiting and release), deviation from the (joint-saturated) request mean/p99/max in mm and deg, min request clearance, min output slack, min segment clearance (sampled), longest release [s], ticks clamped at joint limits, unreachable requests (the previous request is kept, as the daemon does), ticks shortened by the rate limits, ticks per class.
 
 == 13 recorded runs: commanded targets, body yaw from target_head_joints[0], recorded rate (~25 Hz)
 move                     ticks   mod   mod%   dmm   p99   max  ddeg   p99   max  minreq   minS minSeg rel_s clmp  unr rlim ordi rele proj pene fall
-dying1                      99    74  74.7%  19.2  33.5  35.8  16.4  29.5  32.9   -37.9   0.04   5.04  0.00    0    0    1   24    1    4   70    0   [HEAVY hit]
-dance2                     271    11   4.1%   0.2   4.8   5.8   0.1   4.4   5.4    -4.8   0.50   5.26  0.00    5   14    1  259    2    2    8    0   [hit]
-dance3                     286     9   3.1%   0.1   4.4   5.6   0.1   3.6   7.2    -3.3   0.03   5.03  0.20    0    0    0  275    6    2    3    0   [hit]
-side_peekaboo               55     9  16.4%   1.0  14.4  24.8   0.7   8.7  14.3    -2.2   0.35   5.33  0.00    0    0    0   45    1    4    5    0   [slight hit]
-fear1                       71     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0     7.9   2.91   7.91  0.00    6   12    0   71    0    0    0    0   [hit]
-lonely1                    143    25  17.5%   0.5   5.1   5.2   0.5   4.8   4.8    -3.6   0.16   5.16  0.00    0    0    0  117    1   11   14    0   [hit]
-curious1                   187     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    12.0   7.05  12.05  0.00   17    0    0  187    0    0    0    0   [no hit]
+dying1                      99    90  90.9%  18.5  33.2  33.9  17.0  29.1  29.2   -37.9   0.05   5.05  0.00    0    0   66    9   16    4   70    0   [HEAVY hit]
+dance2                     271    46  17.0%   2.0  29.9  32.9   1.5  21.0  22.2    -4.8   2.84   7.84  0.68    5   14   54  225   36    2    8    0   [hit]
+dance3                     286    43  15.0%   0.2   4.7   6.0   0.2   5.3   7.2    -3.3   0.03   5.03  2.26    0    0   54  241   40    2    3    0   [hit]
+side_peekaboo               55    16  29.1%   1.7   7.4   7.7   0.9   5.5   5.5    -2.2   0.35   5.35  0.00    0    0   15   39    7    4    5    0   [slight hit]
+fear1                       71    14  19.7%   1.0  11.9  11.9   0.7   9.6   9.7     7.9   2.91   7.91  0.00    6   12   14   57   14    0    0    0   [hit]
+lonely1                    143    34  23.8%   0.6   5.1   5.2   0.6   4.9   5.1    -3.6   0.16   5.16  1.26    0    0   23  108   10   11   14    0   [hit]
+curious1                   187    17   9.1%   0.1   4.8   5.8   0.3   8.7  11.0    12.0   7.05  12.05  0.00   17    0   17  170   17    0    0    0   [no hit]
 amazed1                     70     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    15.5  10.49  15.49  0.00    0    0    0   70    0    0    0    0   [no hit]
 downcast1                  108     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0     7.9   2.91   7.91  0.00    0    0    0  108    0    0    0    0   [no hit]
-welcoming2                  84     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    10.0   5.02  10.02  0.00    3   17    0   84    0    0    0    0   [no hit]
+welcoming2                  84     8   9.5%   0.2   3.4   4.5   0.3   7.1   8.4    10.0   5.02  10.02  0.00    3   17    8   76    8    0    0    0   [no hit]
 relief1                     91     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0     8.7   3.72   8.72  0.00    0    0    0   91    0    0    0    0   [no hit]
-waiting                    164   164 100.0%  14.3  15.2  16.0   8.8  14.4  14.5    -4.7  -6.74  -1.74  0.00    0    0    4    0    0    0    8  156   [no hit]
-proud3                      69     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    10.5   5.55  10.55  0.00    1   10    0   69    0    0    0    0   [no hit]
-joint-space vs pose-space path, midpoint of each output segment (1685 segments): translation p99 0.50 max 2.31 mm; rotation p99 0.56 max 2.36 deg; clearance difference min -0.54 mm
+waiting                    164   164 100.0%  13.5  16.7  16.8   8.0  12.9  13.0    -4.7  -9.40  -4.40  0.00    0    0  117    0    0    0  164    0   [no hit]
+proud3                      69    15  21.7%   0.3   2.2   2.5   0.9   6.0   6.5    10.5   5.55  10.55  0.00    1   10   13   54   15    0    0    0   [no hit]
+joint-space vs pose-space path, midpoint of each output segment (1685 segments): translation p99 0.34 max 0.96 mm; rotation p99 0.37 max 1.76 deg; clearance difference min -0.54 mm
 hits: min output slack 0.03 mm, min segment clearance 5.03 mm; moves below the margin on the output: []
 
 == focus moves (dataset targets, 50 Hz)
 move                     ticks   mod   mod%   dmm   p99   max  ddeg   p99   max  minreq   minS minSeg rel_s clmp  unr rlim ordi rele proj pene fall
-headbanger_combo           422   109  25.8%   0.8   4.8   4.8   0.6   4.2   4.2    -2.6   0.19   5.19  0.06   10   75    0  297   37   39   49    0
-helpful1                   218    15   6.9%   0.1   2.1   2.3   0.1   2.3   2.4     1.2   1.00   6.00  0.00    0    0    0  202    1   15    0    0
+headbanger_combo           422   366  86.7%   2.4   5.5   5.5   3.9  11.4  12.9    -2.6   1.35   6.35  0.22   10   75  278   55  277   41   49    0
+helpful1                   218    57  26.1%   0.1   1.0   1.0   1.6  11.7  11.8     1.2   1.29   6.29  0.84    0    0   54  160   43   15    0    0
 
 == full library (all emotions at 50 Hz, all dances 4 cycles at 50 Hz)
 move                     ticks   mod   mod%   dmm   p99   max  ddeg   p99   max  minreq   minS minSeg rel_s clmp  unr rlim ordi rele proj pene fall
 amazed1                    171     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    15.4  10.44  15.44  0.00    0    0    0  171    0    0    0    0
-anxiety1                   406    41  10.1%   0.1   2.3   2.9   0.1   2.0   2.6     0.8   0.04   5.04  0.00    0    0    0  361    4   41    0    0
+anxiety1                   406    72  17.7%   0.1   2.3   2.6   0.2   2.5   3.4     0.8   0.20   5.20  0.30    0    0   67  333   32   41    0    0
 attentive1                 214     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    18.8  13.75  18.75  0.00    0    0    0  214    0    0    0    0
 attentive2                 323     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    20.9  15.89  20.89  0.00    0    0    0  323    0    0    0    0
 boredom1                   785     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    12.1   7.07  12.07  0.00    0    0    0  785    0    0    0    0
 boredom2                   709     1   0.1%   0.0   0.0   0.1   0.0   0.0   0.2     7.9   2.93   7.89  0.00    0    0    1  708    1    0    0    0
-calming1                   303    70  23.1%   0.4   2.6   2.6   0.1   0.9   0.9     3.0   0.27   5.27  0.02    6    0    0  232    2   69    0    0
-cheerful1                  140     1   0.7%   0.0   0.0   0.1   0.0   0.0   0.1    31.3  26.27  31.27  0.00   44   87    1  139    1    0    0    0
-come1                      158     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    18.2  13.18  18.18  0.00    9   11    0  158    0    0    0    0
-confused1                  394     5   1.3%   0.0   0.0   5.4   0.0   0.1  12.5    20.1  15.06  20.06  0.00  222  106    3  389    5    0    0    0
-contempt1                  178     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    21.4  16.39  21.39  0.00    9  100    0  178    0    0    0    0
-curious1                   589     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    12.0   7.04  12.04  0.00   62    0    0  589    0    0    0    0
+calming1                   303    89  29.4%   0.5   2.6   2.6   0.2   0.9   0.9     3.0   0.27   5.27  0.38    6    0   60  213   21   69    0    0
+cheerful1                  140    97  69.3%   1.7   5.7   6.5   3.7  12.2  13.1    31.3  26.27  31.27  0.00   44   87   75   44   96    0    0    0
+come1                      158    42  26.6%   0.6   5.2   5.6   0.8   5.5   5.6    18.2  13.18  18.18  0.00    9   11   35  116   42    0    0    0
+confused1                  394   257  65.2%   2.3  13.7  14.6   8.1  38.7  39.3    20.1  18.29  23.29  0.00  222  106  209  137  257    0    0    0
+contempt1                  178    41  23.0%   0.3   3.4   6.5   0.5   4.5   8.4    21.4  16.39  21.39  0.00    9  100   39  138   40    0    0    0
+curious1                   589    63  10.7%   0.2   5.4   6.5   0.4   9.0  11.4    12.0   7.04  12.04  0.00   62    0   60  526   63    0    0    0
 dance1                     162     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    19.3  14.26  19.26  0.00    0    0    0  162    0    0    0    0
-dance2                     864    68   7.9%   0.7  18.8  25.9   0.2   5.0   6.6    -5.1   0.33   5.33  0.02   12   51    3  796   37    7   24    0
-dance3                     918    24   2.6%   0.1   3.7   5.8   0.1   3.2   4.7    -3.5   0.03   5.03  0.04    0    0    1  891    8    9   10    0
+dance2                     864   156  18.1%   2.4  37.3  39.2   1.9  35.8  36.4    -5.1   1.62   6.62  0.56   12   51  156  708  125    7   24    0
+dance3                     918    76   8.3%   0.2   5.4   6.5   0.1   4.5   5.5    -3.5   0.03   5.03  0.80    0    0   73  839   60    9   10    0
 disgusted1                 347     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0     7.0   2.03   7.03  0.00    0    0    0  347    0    0    0    0
 displeased1                168     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    12.1   7.11  12.11  0.00    0    0    0  168    0    0    0    0
 displeased2                147     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    20.0  15.03  20.03  0.00    0    0    0  147    0    0    0    0
 downcast1                  294     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0     7.9   2.91   7.91  0.00    0    0    0  294    0    0    0    0
-dying1                     284   202  71.1%  16.4  34.7  35.2  14.3  32.1  32.5   -38.0   0.03   5.03  0.04    0    0    8   83    5   11  185    0
+dying1                     284   202  71.1%  17.5  33.3  34.1  17.5  40.4  43.4   -38.0   0.03   5.03  0.04    0    0  190   83    5   11  185    0
 electric1                  175     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    12.4   7.35  12.35  0.00    0    0    0  175    0    0    0    0
-enthusiastic1              136     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    11.0   6.00  11.00  0.00    4    4    0  136    0    0    0    0
-enthusiastic2              171    17   9.9%   0.1   1.8   2.0   0.1   1.9   2.2     1.4   0.46   5.46  0.00    0    0    0  153    1   17    0    0
-exhausted1                 914    64   7.0%   0.3   5.2   5.4   0.1   2.1   2.2    -0.4   0.09   5.09  0.00    0    0    0  849    1   53   11    0
-fear1                      174     2   1.1%   0.0   0.1   1.2   0.0   0.0   0.6     7.2   2.22   7.22  0.00   19   39    1  172    2    0    0    0
-frustrated1                298    19   6.4%   0.2   3.2   3.2   0.2   3.0   3.0    -0.1   0.19   5.19  0.00    0    0    0  278    1   15    4    0
-furious1                   286     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0     7.6   2.57   7.57  0.00   11    0    0  286    0    0    0    0
-go_away1                   242    69  28.5%   0.4   2.2   2.4   0.2   1.0   1.0     3.2   0.07   5.07  0.02   12    0    0  168    9   65    0    0
+enthusiastic1              136    16  11.8%   0.1   1.9   2.3   0.1   1.4   1.7    11.0   6.00  11.00  0.00    4    4   17  120   16    0    0    0
+enthusiastic2              171    35  20.5%   0.2   1.7   1.8   0.2   2.0   2.3     1.4   0.97   5.97  0.36    0    0   30  135   19   17    0    0
+exhausted1                 914    81   8.9%   0.3   5.2   5.4   0.1   2.1   2.2    -0.4   0.23   5.23  0.34    0    0   39  832   18   53   11    0
+fear1                      174    52  29.9%   1.4  10.3  10.4   0.7   5.1   5.6     7.2   2.22   7.22  0.00   19   39   45  122   52    0    0    0
+frustrated1                298    31  10.4%   0.2   2.8   2.9   0.2   4.0   4.1    -0.1   0.19   5.19  0.24    0    0   32  266   13   15    4    0
+furious1                   286     4   1.4%   0.0   0.1   0.2   0.0   0.1   0.1     7.6   2.57   7.57  0.00   11    0    4  282    4    0    0    0
+go_away1                   242   137  56.6%   0.7   4.8   5.6   0.5   5.5   6.5     3.2   0.08   5.08  0.50   12    0  128  104   73   65    0    0
 grateful1                  125     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0     9.1   4.05   9.05  0.00    0    0    0  125    0    0    0    0
-helpful1                   218    15   6.9%   0.1   2.1   2.3   0.1   2.3   2.4     1.2   1.00   6.00  0.00    0    0    0  202    1   15    0    0
+helpful1                   218    57  26.1%   0.1   1.0   1.0   1.6  11.7  11.8     1.2   1.29   6.29  0.84    0    0   54  160   43   15    0    0
 helpful2                   192     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    19.8  14.75  19.75  0.00    0    0    0  192    0    0    0    0
 impatient1                 201     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    24.4  19.37  24.37  0.00    0    0    0  201    0    0    0    0
 impatient2                 195     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    15.6  10.55  15.55  0.00    0    0    0  195    0    0    0    0
@@ -66,94 +66,95 @@ inquiring1                 107     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0 
 inquiring2                 129     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    19.5  14.51  19.51  0.00    0    0    0  129    0    0    0    0
 inquiring3                 146     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    23.2  18.20  23.20  0.00    0    0    0  146    0    0    0    0
 irritated1                 124     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0     8.9   3.94   8.94  0.00    0    0    0  124    0    0    0    0
-irritated2                 263    90  34.2%   1.2  12.3  12.6   1.1  11.7  12.3   -17.5   0.02   5.02  0.08   19    0    0  169    9   56   29    0
+irritated2                 263   148  56.3%   1.3  11.2  11.5   1.4  12.6  13.2   -17.5   0.18   5.18  0.26   19    0  140  115   63   56   29    0
 laughing1                  232     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    12.3   7.29  12.29  0.00    0    0    0  232    0    0    0    0
 laughing2                  146     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    17.8  12.80  17.80  0.00    0    0    0  146    0    0    0    0
-lonely1                    511    98  19.2%   0.6   5.1   5.2   0.6   4.8   4.8    -3.6   0.17   5.17  0.00    0    0    0  412    1   43   55    0
-lost1                      406    27   6.7%   0.2   3.0   3.1   0.2   2.9   3.1    -0.2   0.08   5.08  0.00    0    0    0  378    1   23    4    0
+lonely1                    511   119  23.3%   0.6   5.1   5.2   0.6   4.8   5.1    -3.6   0.41   5.41  0.42    0    0   71  391   22   43   55    0
+lost1                      406    63  15.5%   0.2   3.0   3.1   0.2   3.0   3.1    -0.2   0.08   5.08  0.72    0    0   55  342   37   23    4    0
 loving1                    280     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0     9.3   4.32   9.32  0.00    0    0    0  280    0    0    0    0
-mini-deep-sleep            800   800 100.0%  14.8  17.1  17.2   9.9  23.7  23.8    -4.6  -8.65  -3.65  0.00    0    0   14    0    0    0   22  778
+mini-deep-sleep            800   800 100.0%  14.2  18.1  18.2   8.9  20.7  20.8    -4.6  -9.45  -4.45  0.00    0    0  263    0    0    0  367  433
 no1                        134     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    16.4  11.36  16.36  0.00    0    0    0  134    0    0    0    0
 no_excited1                225     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0     8.6   3.60   8.60  0.00    0    0    0  225    0    0    0    0
-no_sad1                    352    13   3.7%   0.0   0.9   1.0   0.0   0.8   0.9     4.2   0.18   5.18  0.00    0    0    0  338    1   13    0    0
-oops1                      123     8   6.5%   0.2   4.3   4.5   0.1   3.3   3.6    -1.4   0.61   5.61  0.04    0    0    0  114    3    2    4    0
-oops2                      135     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    17.5  12.45  17.45  0.00    9    0    0  135    0    0    0    0
+no_sad1                    352    27   7.7%   0.0   0.9   1.0   0.0   0.8   0.9     4.2   0.18   5.18  0.28    0    0   18  324   15   13    0    0
+oops1                      123    11   8.9%   0.2   4.3   4.5   0.2   3.3   3.6    -1.4   0.61   5.61  0.10    0    0   12  111    6    2    4    0
+oops2                      135    27  20.0%   0.5   4.3   4.5   0.1   2.1   2.6    17.4  13.64  18.64  0.00    9    0   22  108   27    0    0    0
 proud1                     188     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    19.2  14.24  19.24  0.00    0    0    0  188    0    0    0    0
 proud2                     159     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    16.4  11.37  16.37  0.00    0    0    0  159    0    0    0    0
-proud3                     168     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    10.3   5.27  10.27  0.00    3   34    0  168    0    0    0    0
-rage1                      254     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    18.4  13.36  18.36  0.00  103    9    0  254    0    0    0    0
+proud3                     168    42  25.0%   0.4   3.7   5.4   1.0   7.2   7.6    10.3   5.27  10.27  0.00    3   34   39  126   42    0    0    0
+rage1                      254    87  34.3%   0.3   3.2   4.4   0.5   4.5   5.6    18.4  13.36  18.36  0.00  103    9   76  167   87    0    0    0
 relief1                    250     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0     8.7   3.66   8.66  0.00    0    0    0  250    0    0    0    0
-relief2                    345    50  14.5%   0.2   1.9   1.9   0.2   2.0   2.1     1.7   0.17   5.17  0.00   18    0    0  294    1   50    0    0
-reprimand1                 235    21   8.9%   0.4   8.8  11.2   0.1   5.1   7.4     4.6   0.05   5.05  0.00   22   43    2  213   19    3    0    0
-reprimand2                 557    36   6.5%   0.5  16.0  21.6   0.0   0.3   2.3     6.6   1.59   6.59  0.00   68   22    3  521   36    0    0    0
-reprimand3                 214    30  14.0%   0.1   2.2   3.7   1.1  16.9  19.0    12.1   7.07  12.07  0.00    8   84    2  184   30    0    0    0
+relief2                    345    53  15.4%   0.2   1.9   1.9   0.2   2.0   2.1     1.7   0.43   5.43  0.06   18    0   11  291    4   50    0    0
+reprimand1                 235   132  56.2%   4.2  20.2  21.5   1.1  12.1  13.2     4.6   1.50   6.50  0.30   22   43   91  103  130    2    0    0
+reprimand2                 557   206  37.0%   1.4  18.4  21.6   0.4   4.7   5.8     6.6   1.59   6.59  0.00   68   22  170  351  206    0    0    0
+reprimand3                 214    42  19.6%   0.5   7.3   7.6   3.3  32.2  33.3    12.1  10.60  15.60  0.00    8   84   23  172   42    0    0    0
 resigned1                  237     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    14.2   9.19  14.19  0.00    0    0    0  237    0    0    0    0
-sad1                       451   131  29.0%   1.4   6.4   6.6   0.7   3.6   3.7    -2.5   0.10   5.10  0.02    0    0    0  319    2   57   73    0
-sad2                       367     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0     7.1   2.11   7.11  0.00   22    0    0  367    0    0    0    0
-scared1                    360    42  11.7%   0.2   2.9   3.6   0.2   3.0   3.6    -1.2   0.01   5.01  0.02    3   35    0  312   10   34    4    0
+sad1                       451   137  30.4%   1.5   6.5   6.7   0.8   5.6   5.8    -2.5   0.10   5.10  0.14    0    0  128  313    8   57   73    0
+sad2                       367    10   2.7%   0.0   0.3   0.8   0.0   0.3   0.8     7.1   2.11   7.11  0.00   22    0   10  357   10    0    0    0
+scared1                    360    77  21.4%   0.3   3.6   5.1   0.5   6.6  12.8    -1.2   0.02   5.02  0.18    3   35   80  281   42   33    4    0
 serenity1                  229     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    20.4  15.43  20.43  0.00    0    0    0  229    0    0    0    0
 shy1                       390     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0     5.8   0.83   5.83  0.00    0    0    0  390    0    0    0    0
-sleep1                     989     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    14.3   9.25  14.25  0.00  108   91    0  989    0    0    0    0
-success1                   113     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0     7.7   2.74   7.74  0.00   16   15    0  113    0    0    0    0
-success2                   121     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    24.0  18.98  23.98  0.00    3    0    0  121    0    0    0    0
-surprised1                 124     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    12.8   7.78  12.78  0.00    4    0    0  124    0    0    0    0
-surprised2                 151     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    12.9   7.91  12.91  0.00    6    0    0  151    0    0    0    0
-switch-personality         149    90  60.4%   9.2  19.5  19.6   3.6  12.1  12.1    -5.4   0.01   5.01  0.00    0    0    0   58    1   12   78    0
+sleep1                     989   111  11.2%   0.4   7.7   8.9   0.5  13.1  14.2    14.3   9.25  14.25  0.00  108   91   95  878  104    0    0    7
+success1                   113    29  25.7%   1.3   7.5   7.8   0.3   3.4   4.0     7.7   2.74   7.74  0.00   16   15   19   85   28    0    0    0
+success2                   121     1   0.8%   0.0   0.0   0.1   0.0   0.0   0.1    24.0  18.98  23.98  0.00    3    0    1  120    1    0    0    0
+surprised1                 124     7   5.6%   0.0   0.2   0.9   0.0   0.2   0.7    12.8   7.78  12.78  0.00    4    0    7  117    7    0    0    0
+surprised2                 151     8   5.3%   0.0   0.9   1.3   0.0   0.6   1.1    12.9   7.91  12.91  0.00    6    0    8  143    8    0    0    0
+switch-personality         149   120  80.5%   9.8  17.7  18.1   4.3  13.0  13.1    -5.4   0.01   5.01  0.00    0    0   92   29   30   12   78    0
 thoughtful1                295     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    19.5  14.53  19.53  0.00    0    0    0  295    0    0    0    0
 thoughtful2                273     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    10.7   5.72  10.72  0.00    0    0    0  273    0    0    0    0
-tired1                     372     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    13.1   8.14  13.14  0.00    9    0    0  372    0    0    0    0
-toc-toc-toc                669   669 100.0%  16.0  16.2  16.5   6.7   8.1   8.7    -4.5  -8.44  -3.44  0.00    0    0   14    0    0    0   27  642
+tired1                     372    13   3.5%   0.0   1.4   2.3   0.0   0.7   1.5    13.1   8.14  13.14  0.00    9    0   10  359   13    0    0    0
+toc-toc-toc                669   669 100.0%  13.4  15.2  15.3   6.9   7.7   7.7    -4.5  -9.24  -4.24  0.00    0    0  285    0    0    0  454  215
 uncertain1                 307     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    22.1  17.10  22.10  0.00    0    0    0  307    0    0    0    0
 uncomfortable1             301     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    14.8   9.82  14.82  0.00    0    0    0  301    0    0    0    0
 understanding1             197   196  99.5%   3.9   9.3   9.8   6.4  16.4  17.1    25.3  33.00  38.00  0.00    0  197    0    0    0    0    0  197
-understanding2             131     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    24.1  19.11  24.11  0.00   14   12    0  131    0    0    0    0
-waiting                    498   498 100.0%  15.2  16.3  16.3   8.0  12.7  13.0    -4.6  -8.64  -3.64  0.00    0    0   14    0    0    0   23  475
-wake-mini-up               784   135  17.2%   1.6  16.1  16.7   1.8  29.0  31.4    -5.3  -9.04  -4.04  0.00    0    0   20  648   24    8   37   67
+understanding2             131    45  34.4%   0.5   3.2   3.6   0.6   3.8   4.0    24.1  19.96  24.96  0.00   14   12   35   87   44    0    0    0
+waiting                    498   498 100.0%  13.4  16.7  16.8   8.0  13.3  13.5    -4.6  -9.43  -4.43  0.00    0    0  368    0    0    0  497    1
+wake-mini-up               784   394  50.3%   6.7  27.4  27.9  11.0  66.1  66.2    -5.3  -9.86  -4.86  5.64    0    0  391  389  283    8  104    0
 welcoming1                 173     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    21.5  16.47  21.47  0.00    0    0    0  173    0    0    0    0
-welcoming2                 216     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0     9.9   4.89   9.89  0.00   10   59    0  216    0    0    0    0
-write-tag                  250    66  26.4%   2.3  12.8  15.8   0.8   5.2   5.6    -2.3   0.01   5.01  0.00    0    0    0  183    1   33   33    0
-yes1                       170     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    29.0  24.01  29.01  0.00   42   70    0  170    0    0    0    0
-yes_sad1                   254     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    30.0  24.99  29.99  0.00   57  158    0  254    0    0    0    0
+welcoming2                 216    22  10.2%   0.2   3.7   4.1   0.3   7.0   8.1     9.9   4.89   9.89  0.00   10   59   17  194   22    0    0    0
+write-tag                  250    70  28.0%   2.2  10.7  10.7   0.8   5.9   6.2    -2.3   0.01   5.01  0.08    0    0   76  179    5   33   33    0
+yes1                       170    25  14.7%   0.2   2.8   3.2   0.4   5.4   5.7    29.0  25.43  30.43  0.00   42   70   19  145   25    0    0    0
+yes_sad1                   254    15   5.9%   0.0   1.0   2.6   0.1   2.3   2.4    30.0  24.99  29.99  0.00   57  158   15  239   15    0    0    0
 simple_nod                 422     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    10.5   5.52  10.52  0.00    0    0    0  422    0    0    0    0
 head_tilt_roll             422     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    18.3  13.31  18.31  0.00    0    0    0  422    0    0    0    0
 side_to_side_sway          422     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    21.5  16.47  21.47  0.00    0    0    0  422    0    0    0    0
 dizzy_spin                 422     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    12.8   7.85  12.85  0.00    0    0    0  422    0    0    0    0
 stumble_and_recover        422     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    13.0   8.03  13.03  0.00    0    0    0  422    0    0    0    0
-headbanger_combo           422   109  25.8%   0.8   4.8   4.8   0.6   4.2   4.2    -2.6   0.19   5.19  0.06   10   75    0  297   37   39   49    0
-interwoven_spirals         843    20   2.4%   0.0   0.7   0.8   0.0   0.7   0.8     4.5   0.04   5.04  0.00    0    0    0  819    4   20    0    0
+headbanger_combo           422   366  86.7%   2.4   5.5   5.5   3.9  11.4  12.9    -2.6   1.35   6.35  0.22   10   75  278   55  277   41   49    0
+interwoven_spirals         843   751  89.1%   0.0   0.4   0.6   0.4   2.7   2.8     4.5   0.16   5.16  4.12    0    0  751   92  731   20    0    0
 sharp_side_tilt            632     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    14.6   9.56  14.56  0.00    0    0    0  632    0    0    0    0
-side_peekaboo             1053   457  43.4%   1.9   9.7  25.4   1.4   6.7  11.8    -6.4   0.02   5.02  0.02    0    0    5  584   16  225  228    0
-yeah_nod                   422     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    13.1   8.12  13.12  0.00    0    0    1  422    0    0    0    0
+side_peekaboo             1053   879  83.5%   5.3  12.3  12.6   2.1   9.1   9.2    -6.4   0.16   5.16  0.88    0    0  702  163  437  225  228    0
+yeah_nod                   422     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    13.1   8.12  13.12  0.00    0    0    0  422    0    0    0    0
 uh_huh_tilt                422     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    11.9   6.88  11.88  0.00    0    0    0  422    0    0    0    0
-neck_recoil                422    40   9.5%   0.3   4.9   5.0   0.0   0.0   0.0    14.6   9.61  14.61  0.00    0    0    8  382   40    0    0    0
+neck_recoil                422    80  19.0%   0.5   4.9   5.0   0.0   0.0   0.0    14.6   9.61  14.61  0.00    0    0    9  342   80    0    0    0
 chin_lead                  422     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0     5.1   0.14   5.14  0.00    0    0    0  422    0    0    0    0
 groovy_sway_and_roll       422     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    18.2  13.24  18.24  0.00    0    0    0  422    0    0    0    0
-chicken_peck               422   195  46.2%   1.8   9.0   9.1   0.2   2.4   2.4     4.2   0.02   5.02  0.20    0    0   16  212  167   43    0    0
+chicken_peck               422   328  77.7%   3.3   9.0   9.0   0.3   2.5   2.5     4.2   0.02   5.02  0.38    0    0   86   79  300   43    0    0
 side_glance_flick          422     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0     9.9   4.89   9.89  0.00    0    0    0  422    0    0    0    0
 polyrhythm_combo           632     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    15.3  10.35  15.35  0.00    0    0    0  632    0    0    0    0
-grid_snap                  422   336  79.6%   0.0   0.0   0.0  10.1  25.0  25.4     5.3   0.85   5.85  0.00    0    0   19   86  336    0    0    0
+grid_snap                  422   337  79.9%   0.0   0.0   0.0  12.5  26.8  28.0     5.3   0.85   5.85  0.00    0    0  204   85  337    0    0    0
 pendulum_swing             422     0   0.0%   0.0   0.0   0.0   0.0   0.0   0.0    13.1   8.09  13.09  0.00    0    0    0  422    0    0    0    0
-jackson_square            1053   364  34.6%   1.6  11.4  14.7   0.9   5.9   8.6    -8.7   0.01   5.01  0.02  105   70   22  685   48  241   79    0
-library: 107 moves in 22 s
+jackson_square            1053  1006  95.5%   4.4  14.3  15.9   1.5  17.3  20.8    -8.7   0.63   5.63  3.66  105   70  997   48  685  241   79    0
+library: 107 moves in 19 s
 
 == known-safe retract poses (Pollen's design) with the coarse geometry, without and with the allowlist hook
-mini-deep-sleep  min request clearance   -4.6 mm; ticks below the margin 800/800; without allowlist: modified 800 ticks, max deviation 17.2 mm / 23.8 deg; with allowlist: modified 0, max deviation 0.0 mm / 0.0 deg
-waiting          min request clearance   -4.6 mm; ticks below the margin 498/498; without allowlist: modified 498 ticks, max deviation 16.3 mm / 13.0 deg; with allowlist: modified 0, max deviation 0.0 mm / 0.0 deg
-toc-toc-toc      min request clearance   -4.5 mm; ticks below the margin 669/669; without allowlist: modified 669 ticks, max deviation 16.5 mm / 8.7 deg; with allowlist: modified 0, max deviation 0.0 mm / 0.0 deg
-sleep            min request clearance   -5.9 mm; ticks below the margin 46/101; without allowlist: modified 46 ticks, max deviation 14.2 mm / 6.4 deg; with allowlist: modified 0, max deviation 0.0 mm / 0.0 deg
+mini-deep-sleep  min request clearance   -4.6 mm; ticks below the margin 800/800; without allowlist: modified 800 ticks, max deviation 18.2 mm / 20.8 deg; with allowlist: modified 0, max deviation 0.0 mm / 0.0 deg
+waiting          min request clearance   -4.6 mm; ticks below the margin 498/498; without allowlist: modified 498 ticks, max deviation 16.8 mm / 13.5 deg; with allowlist: modified 0, max deviation 0.0 mm / 0.0 deg
+toc-toc-toc      min request clearance   -4.5 mm; ticks below the margin 669/669; without allowlist: modified 669 ticks, max deviation 15.3 mm / 7.7 deg; with allowlist: modified 0, max deviation 0.0 mm / 0.0 deg
+sleep            min request clearance   -5.9 mm; ticks below the margin 46/101; without allowlist: modified 46 ticks, max deviation 13.8 mm / 4.4 deg; with allowlist: modified 0, max deviation 0.0 mm / 0.0 deg
 
 == pooled
-recorded no-hit runs (targets)               ticks    773  modified 21.22%  deviation p99 15.18 mm / 13.52 deg, max 16.0 mm / 14.5 deg
-recorded hit runs (targets)                  ticks    925  modified 13.84%  deviation p99 32.63 mm / 28.51 deg, max 35.8 mm / 32.9 deg
-library, all moves                           ticks  36778  modified 13.92%  deviation p99 16.20 mm / 16.48 deg, max 35.2 mm / 32.5 deg
-library outside the 6 observed hits          ticks  32974  modified 12.94%  deviation p99 16.19 mm / 13.44 deg, max 21.6 mm / 31.4 deg
-library, the 7 confirmed no-hit moves        ticks   2186  modified 22.78%  deviation p99 16.27 mm / 12.14 deg, max 16.3 mm / 13.0 deg
-library, confirmed no-hit moves except waiting ticks   1688  modified  0.00%  deviation p99 0.00 mm / 0.00 deg, max 0.0 mm / 0.0 deg
-library moves touched: 39/107
+recorded no-hit runs (targets)               ticks    773  modified 26.39%  deviation p99 16.39 mm / 12.58 deg, max 16.8 mm / 13.0 deg
+recorded hit runs (targets)                  ticks    925  modified 26.27%  deviation p99 32.29 mm / 28.02 deg, max 33.9 mm / 29.2 deg
+library, all moves                           ticks  36778  modified 25.72%  deviation p99 17.76 mm / 24.36 deg, max 39.2 mm / 66.2 deg
+library outside the 6 observed hits          ticks  32974  modified 24.19%  deviation p99 16.52 mm / 20.83 deg, max 27.9 mm / 66.2 deg
+library, the 7 confirmed no-hit moves        ticks   2186  modified 28.59%  deviation p99 16.53 mm / 12.73 deg, max 16.8 mm / 13.5 deg
+library, confirmed no-hit moves except waiting ticks   1688  modified  7.52%  deviation p99 3.82 mm / 7.57 deg, max 6.5 mm / 11.4 deg
+library moves touched: 58/107
+output speed vs request: max (output max / max(request max, release floor)) 1.000 translation, 1.000 rotation; worst per-tick excess over max(request step, release floor) 0 mm, 0.0025 deg
 
 == per-tick cost by class (Mac, Python, includes IK, FK check, clearance, segment check) [us]
-ordinary     n  35593  p50     109  p99    1236  max   18678
-releasing    n    914  p50     173  p99    4036  max   30576
-projecting   n   1291  p50     521  p99   14373  max   33362
-penetrating  n   1234  p50    1133  p99   14601  max   48376
-fallback     n   4220  p50    2104  p99   11813  max   37528
+ordinary     n  30862  p50     136  p99     398  max   12181
+releasing    n   5636  p50     206  p99    2983  max   20079
+projecting   n   1293  p50     363  p99    2033  max   23398
+penetrating  n   3959  p50    1337  p99    4401  max   23374
+fallback     n   1502  p50    2116  p99    2597  max    3108

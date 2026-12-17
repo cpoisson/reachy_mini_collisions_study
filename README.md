@@ -153,15 +153,16 @@ c = env.clearance(head_pose, body_yaw)      # world head pose (4x4) and the body
 c.signed_mm, c.witness_head, c.witness_shell, c.normal, c.piece
 ```
 
-The clearance is the signed distance between the head hull and the shell pieces: GJK when apart, EPA penetration depth when they overlap, with a bounding-sphere broad phase per piece. It matches the study's reference to within 0.001 mm. Geometry profiles are pluggable: `pollen-coarse` is built in, and a refined profile can be registered or loaded from a directory with a `profile.json` manifest. The geometry and kinematics of reachy_mini 1.15.1 and 1.16.0 are identical ([diff](docs/geometry_diff.md)).
+The clearance is the signed distance between the head hull and the shell pieces: GJK when apart, EPA penetration depth when they overlap, with a bounding-sphere broad phase per piece. It matches the study's reference to within 0.001 mm. Geometry profiles are pluggable: `pollen-coarse` is the default, `rim60` (the refined rim pieces and exact head hull of `geometry/`) is built in for comparison, and another profile can be registered or loaded from a directory with a `profile.json` manifest. The geometry and kinematics of reachy_mini 1.15.1 and 1.16.0 are identical ([diff](docs/geometry_diff.md)).
 
-`reachy_collision.filter` is the Python reference filter (B2a): safety slack, projection, the daemon's automatic body yaw, one acceptance gate with a segment check, hold-last-safe fallback, rate limits, a release ramp, fail-safe enforce mode and a log mode. Design and results are in [docs/filter_b2a.md](docs/filter_b2a.md). In short:
+`reachy_collision.filter` is the Python reference filter (B2a): safety slack, projection, the daemon's automatic body yaw, one acceptance gate with a segment check, hold-last-safe fallback, a speed limit (never faster than the request, plus a small release floor), a release ramp, fail-safe enforce mode and a log mode. Design and results are in [docs/filter_b2a.md](docs/filter_b2a.md). In short:
 
 - No move that starts outside the margin ever goes below it, on the 13 runs and the 107 library moves, at 5 mm and at 8 mm.
-- Confirmed no-hit moves other than `waiting` are untouched at 5 mm (0.4 % of ticks touched at 8 mm, by at most 0.9 mm).
+- The output never moves faster than the request at the same tick, except for a release floor of 25 mm/s and 30°/s, which shrinks near the shell.
+- Confirmed no-hit moves other than `waiting` are touched on 7.5 % of ticks at 5 mm. This happens only around frames where the request is unreachable or saturates a joint (the unfiltered robot jumps there), with p99 deviations of 3.8 mm and 7.6°.
 - fear1 is barely changed because its targets keep 7.9 mm. Its contact came from overshoot, which a margin on targets does not cover.
-- Pollen's retract poses read about −4.5 mm on the coarse meshes. Without the allowlist hook, the filter holds them 14–26 mm away.
-- In Python on a Mac, a median ordinary tick costs about 110 µs. Ticks spent near the boundary reach several milliseconds.
+- Pollen's retract poses read about −4.5 mm on the coarse meshes and −0.8 to −1.8 mm on rim60. Without the allowlist hook, the filter holds them away (up to 14–25 mm with the coarse meshes, 6–12 mm with rim60 at 3 mm).
+- In Python on a Mac, a median ordinary tick costs about 140 µs (280 µs with rim60). Ticks spent near the boundary reach several milliseconds.
 
 `demo/s0/` holds the prefiltered trajectories for the S0 robot demo (8 mm margin), with the requested versions for comparison.
 
