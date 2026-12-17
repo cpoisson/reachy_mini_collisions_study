@@ -9,6 +9,6 @@ Format (`"schema": "reachy-collision-trajectory/1"`): `frames` at 50 Hz, each wi
 
 `summary.txt` lists, per move, the frames modified, the minimum clearance before and after, and the frames where the request was unreachable or saturated at a joint limit. For those frames, the filtered file holds what the robot would really do (the previous pose, or the pose at the joint limit).
 
-**Before playing fear1:** its filtered version differs from the requested one by at most 1.2 mm and 0.9°. Its targets keep 7.9 mm on the coarse meshes, and the observed contact came from the robot overshooting its target. At 8 mm the filter barely changes it, so playing it would amount to replaying a known hit unfiltered. Leave it out of S0 or decide on a larger margin for it first.
+**fear1 is excluded from S0.** The player refuses both versions; the files are retained for offline comparison only. The filtered version differs from the requested one by at most 1.2 mm and 0.9°. That small change does not address the observed contact from overshoot, so playing it would risk replaying a known hit.
 
 Regenerate with `HF_HUB_OFFLINE=1 python export_s0.py --margin 8`.

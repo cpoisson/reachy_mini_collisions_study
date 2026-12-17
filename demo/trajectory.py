@@ -6,11 +6,23 @@ import json
 from pathlib import Path
 import re
 
+import numpy as np
+
 from safety.geometry import S0_MARGIN_MM, Segment, Target, matrix, number, vector
 
 SCHEMA = "reachy-collision-trajectory/1"
 KNOWN_HITS = {"dying1", "dance2", "dance3", "side_peekaboo", "fear1", "lonely1"}
 UNFILTERED = {"requested", "unfiltered"}
+EXCLUDED_FROM_S0 = {"fear1": "filtered output differs by at most 1.2 mm and can replay a known hit"}
+
+
+def exported_matrix(value):
+    # S0 export rounds entries to six decimal places; accept only this small
+    # drift, then use the same canonical rotation for validation and playback.
+    pose = matrix(value, rotation_atol=3e-6)
+    u, _, vh = np.linalg.svd(pose[:3, :3])
+    pose[:3, :3] = u @ vh
+    return pose
 
 
 def fields(obj, required, optional=()):
@@ -63,6 +75,10 @@ def load(path, *, plan_threshold_mm=S0_MARGIN_MM):
     name = path.stem.lower()
     name_parts = [p for p in re.split(r"[^a-z0-9]+", name) if p]
     normalized = "_".join(name_parts)
+    if kind == "filtered":
+        for excluded, reason in EXCLUDED_FROM_S0.items():
+            if move.lower() == excluded or f"_{excluded}_" in f"_{normalized}_":
+                raise ValueError(f"{excluded} is excluded from S0: {reason}")
     hit = obj["known_hit"] or move.lower() in KNOWN_HITS or any(
         f"_{m}_" in f"_{normalized}_" for m in KNOWN_HITS)
     if hit and (kind == "requested" or UNFILTERED.intersection(name_parts)):
@@ -105,7 +121,7 @@ def load(path, *, plan_threshold_mm=S0_MARGIN_MM):
             raise ValueError("modified must be boolean")
         seen_modified |= frame.get("modified") is True
         antennas = frame.get("antennas")
-        targets.append(Target(matrix(frame["head"]), number(frame["body_yaw"], "body_yaw"),
+        targets.append(Target(exported_matrix(frame["head"]), number(frame["body_yaw"], "body_yaw"),
                               None if antennas is None else vector(antennas, 2, "antennas")))
         times.append(t)
     if hit and not seen_modified:

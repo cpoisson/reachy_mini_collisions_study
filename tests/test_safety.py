@@ -36,6 +36,7 @@ class FakeDaemon:
         self.mode = "enabled"
         self.server = None
         self.fail_poll = False
+        self.fail_preflight = False
         self.target_delay = 0
         self.head = np.eye(4)
         self.stream_hz = None
@@ -78,11 +79,15 @@ class FakeDaemon:
             self.frequency = self.stream_hz or float(request.query["frequency"])
             ws = web.WebSocketResponse()
             await ws.prepare(request)
+            loop = asyncio.get_running_loop()
+            period = 1 / self.frequency
+            next_frame = loop.time()
             while not ws.closed:
                 if self.sending:
                     await ws.send_json(self.state())
+                next_frame = max(next_frame + period, loop.time() + period / 2)
                 try:
-                    msg = await ws.receive(timeout=1 / self.frequency)
+                    msg = await ws.receive(timeout=next_frame - loop.time())
                     if msg.type in (web.WSMsgType.CLOSE, web.WSMsgType.CLOSED, web.WSMsgType.ERROR):
                         break
                 except TimeoutError:
@@ -130,6 +135,8 @@ class FakeDaemon:
             self.active_goto = (uid, time.monotonic(), data["duration"], self.x, data["head_pose"]["m"][3])
             return web.json_response({"uuid": uid})
         if path == "/api/daemon/status":
+            if self.fail_preflight:
+                raise web.HTTPServiceUnavailable()
             return web.json_response({"version": "1.15.1", "state": "running"})
         if path == "/api/apps/current-app-status":
             return web.json_response(None)
@@ -462,6 +469,22 @@ class SafetyTests(unittest.IsolatedAsyncioTestCase):
                         self.assertTrue(all(m == "GET" for m, _, _ in fake.events))
                         self.assertFalse(args.log.exists())
 
+    async def test_dry_run_reports_plan_on_preflight_503_without_writes(self):
+        path = Path(__file__).resolve().parents[1] / "demo/s0/headbanger_combo.filtered.json"
+        tmp = self.enterContext(tempfile.TemporaryDirectory())
+        async with FakeDaemon() as fake:
+            fake.fail_preflight = True
+            log = Path(tmp) / "no-write.jsonl"
+            args = SimpleNamespace(file=path, url=fake.url, execute=False, speed=0.25, log=log,
+                                   plan_threshold_mm=8, abort_threshold_mm=5)
+            with redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(await run(args), 1)
+            self.assertIn("DRY RUN:", output.getvalue())
+            self.assertIn("503", output.getvalue())
+            self.assertIn("Offline plan accepted", output.getvalue())
+            self.assertTrue(all(m == "GET" for m, _, _ in fake.events))
+            self.assertFalse(log.exists())
+
     async def test_initial_goto_and_target_rate(self):
         a, b = np.eye(4), np.eye(4)
         a[0, 3], b[0, 3] = 0.003, 0.004
@@ -496,45 +519,52 @@ class SafetyTests(unittest.IsolatedAsyncioTestCase):
 
 class TrajectoryTests(unittest.TestCase):
     def setUp(self):
-        self.obj = {"schema": SCHEMA, "move": "fear1", "source": "emotions", "kind": "filtered",
+        self.obj = {"schema": SCHEMA, "move": "dance2", "source": "emotions", "kind": "filtered",
                     "known_hit": True, "filter": {"margin_mm": 8, "geometry": "pollen-coarse",
                                                 "geometry_hash": "test", "git": "test"}, "rate_hz": 50,
                     "frames": [{"t": t, "head": np.eye(4).tolist(), "body_yaw": 0, "antennas": None,
                                 "modified": t == 0.02, "clearance_mm": 12.0} for t in (0, 0.02)]}
 
-    def read(self, name):
+    def read(self, name=None):
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / name
+            path = Path(tmp) / (name or f"{self.obj['move']}.{self.obj['kind']}.json")
             path.write_text(json.dumps(self.obj), encoding="utf-8")
             return load(path)
 
     def test_filtered_and_requested(self):
-        self.assertEqual(self.read("fear1.filtered.json").duration, 0.02)
+        self.assertEqual(self.read().duration, 0.02)
         self.obj.update(move="curious1", kind="requested", known_hit=False, filter=None)
-        self.assertEqual(self.read("curious1.requested.json").kind, "requested")
+        self.assertEqual(self.read().kind, "requested")
 
     def test_refuses_hit_unfiltered_by_metadata_or_filename(self):
         with self.assertRaisesRegex(ValueError, "known hit"):
-            self.read("fear1.unfiltered.json")
+            self.read("dance2.unfiltered.json")
         self.obj.update(kind="requested", known_hit=False, filter=None)
         with self.assertRaisesRegex(ValueError, "known hit"):
-            self.read("fear1.requested.json")
+            self.read()
+
+    def test_fear1_stays_excluded_even_with_filtered_metadata(self):
+        with self.assertRaisesRegex(ValueError, "fear1 is excluded"):
+            self.read("fear1.filtered.json")
+        self.obj.update(move="fear1", known_hit=False)
+        with self.assertRaisesRegex(ValueError, "fear1 is excluded"):
+            self.read()
 
     def test_known_hit_requires_modified_and_clearance_and_recomputes(self):
         frame = self.obj["frames"][1]
         frame["modified"] = False
         with self.assertRaisesRegex(ValueError, "modified: true"):
-            self.read("fear1.filtered.json")
+            self.read()
         frame["modified"] = True
         frame["clearance_mm"] = 7.9
         with self.assertRaisesRegex(ValueError, "requires clearance_mm"):
-            self.read("fear1.filtered.json")
+            self.read()
         del frame["clearance_mm"]
         with self.assertRaisesRegex(ValueError, "requires clearance_mm"):
-            self.read("fear1.filtered.json")
+            self.read()
         frame["clearance_mm"] = 100.0
         frame["head"][0][3] = 0.001
-        traj = self.read("fear1.filtered.json")
+        traj = self.read()
         with self.assertRaisesRegex(SafetyError, "segment rejected"):
             check_plan(traj, lambda p, y: 7 if p[0, 3] else 20, 0.25, 8)
 
@@ -551,17 +581,22 @@ class TrajectoryTests(unittest.TestCase):
                 with self.assertRaisesRegex(SafetyError, f"{label} speed .* at 0.25×"):
                     check_plan(trajectory, lambda *_: 20, 0.25, 8)
 
+    def test_robust_cap_rejects_sub_old_max_jump_at_quarter_speed(self):
+        self.obj["frames"][1]["head"][0][3] = 0.012  # 0.6 m/s at 1×: between old and robust caps.
+        with self.assertRaisesRegex(SafetyError, "frame 1: translation speed .* at 0.25×"):
+            check_plan(self.read(), lambda *_: 20, 0.25, 8)
+
     def test_provenance_rotation_and_cadence(self):
         filt = self.obj.pop("filter")
         self.obj["filter"] = None
         with self.assertRaises(ValueError):
-            self.read("fear1.filtered.json")
+            self.read()
         self.obj["filter"] = filt
         frame = self.obj["frames"][1]
         frame["head"][2][2] = -1
         with self.assertRaisesRegex(ValueError, "proper rigid"):
-            self.read("fear1.filtered.json")
+            self.read()
         frame["head"][2][2] = 1
         frame["t"] = 0.021
         with self.assertRaisesRegex(ValueError, "rate_hz"):
-            self.read("fear1.filtered.json")
+            self.read()

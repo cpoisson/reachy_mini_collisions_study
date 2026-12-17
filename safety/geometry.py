@@ -23,14 +23,14 @@ def vector(value, n, label):
     return tuple(number(x, label) for x in value)
 
 
-def matrix(value):
+def matrix(value, *, rotation_atol=1e-6):
     if not isinstance(value, list) or len(value) != 4:
         raise ValueError("head must be a 4x4 matrix")
     pose = np.array([vector(row, 4, "head row") for row in value])
     r = pose[:3, :3]
     if (not np.allclose(pose[3], [0, 0, 0, 1], atol=1e-6, rtol=0)
-            or not np.allclose(r.T @ r, np.eye(3), atol=1e-6, rtol=0)
-            or not math.isclose(np.linalg.det(r), 1.0, abs_tol=1e-6)):
+            or not np.allclose(r.T @ r, np.eye(3), atol=rotation_atol, rtol=0)
+            or not math.isclose(np.linalg.det(r), 1.0, abs_tol=rotation_atol, rel_tol=0)):
         raise ValueError("head must be a proper rigid transform")
     return pose
 
@@ -46,14 +46,9 @@ NEUTRAL = Target(np.eye(4), 0.0)  # Do not move antennas during retreat.
 
 
 def mesh_clearance() -> Clearance:
-    from common import Clearance as Mesh, to_body_frame
+    from reachy_collision import Envelope
 
-    mesh = Mesh("mesh")
-
-    def clearance(pose, body_yaw):
-        return 1000.0 * mesh(to_body_frame(pose, body_yaw))
-
-    return clearance
+    return Envelope("pollen-coarse").distance_mm
 
 
 def clearance_mm(clearance, target):

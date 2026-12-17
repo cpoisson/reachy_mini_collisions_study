@@ -12,6 +12,7 @@ import signal
 import sys
 import time
 
+import aiohttp
 import numpy as np
 from scipy.spatial.transform import Rotation
 
@@ -20,13 +21,13 @@ if not __package__:
 
 from demo.trajectory import load
 from safety import Daemon, Guard, Monitor, SafetyError, mesh_clearance
-from safety.daemon import TARGET_HZ
+from safety.daemon import TARGET_HZ, ProtocolError
 from safety.geometry import S0_MARGIN_MM, Segment, clearance_mm, number
 
 DEFAULT_URL = "http://reachy-mini.local:8000"
 DEFAULT_ABORT_MM = 5.0
-# Global maxima over motions.load()'s 50 Hz world targets (see README).
-LIBRARY_SPEED_CAPS = (1.5789404303202828, 34.90658503988659, 15.8767)  # m/s, rad/s, rad/s
+# Pooled p99.9 of cleaned 50 Hz library target speeds (see README).
+LIBRARY_SPEED_CAPS = (0.4039311989772677, 17.293838122470472, 5.547246650000003)  # m/s, rad/s, rad/s
 HOLD_STOP = "python stop_now.py --mode hold --execute"
 
 
@@ -61,9 +62,14 @@ def operator_keys(stop):
 
 
 def check_speed(a, b, seconds, speed):
+    raw_yaw = b.body_yaw - a.body_yaw
+    yaw = math.remainder(raw_yaw, math.tau)
+    # Dataset speed statistics wrap yaw, but SDK commands interpolate it as
+    # a scalar. A seam crossing would travel the long way on this path.
+    if abs(raw_yaw) > math.pi:
+        raise ValueError("body-yaw step crosses the wrap seam of scalar SDK interpolation")
     displacement = (np.linalg.norm(b.head[:3, 3] - a.head[:3, 3]),
-                    Rotation.from_matrix(a.head[:3, :3].T @ b.head[:3, :3]).magnitude(),
-                    abs(b.body_yaw - a.body_yaw))
+                    Rotation.from_matrix(a.head[:3, :3].T @ b.head[:3, :3]).magnitude(), abs(yaw))
     for axis, delta, cap in zip(("translation", "rotation", "body-yaw"), displacement, LIBRARY_SPEED_CAPS):
         rate, limit = delta / seconds, cap * speed
         if rate > limit * (1 + 1e-9):
@@ -113,13 +119,20 @@ async def run(args):
     if not 0 <= abort_mm <= plan_mm:
         raise ValueError("thresholds must satisfy 0 <= measured abort <= planned path")
     hold_stop = HOLD_STOP if args.url == DEFAULT_URL else f"{HOLD_STOP} --url {shlex.quote(args.url)}"
+    print(f"{'EXECUTE' if args.execute else 'DRY RUN'}: {args.file} at {args.speed:g}×; "
+          f"{TARGET_HZ} Hz targets; {plan_mm:g} mm planned, {abort_mm:g} mm measured abort", flush=True)
     traj = load(args.file, plan_threshold_mm=plan_mm)
-    print(f"{'EXECUTE' if args.execute else 'DRY RUN'}: {traj.move} ({traj.kind}), {len(traj.times)} frames "
-          f"at {traj.rate:g} Hz; {traj.duration / args.speed:.2f} s at {args.speed:g}× after checked entry; "
-          f"{TARGET_HZ} Hz targets; {plan_mm:g} mm planned, {abort_mm:g} mm measured abort")
+    print(f"{traj.move} ({traj.kind}): {len(traj.times)} frames at {traj.rate:g} Hz; "
+          f"{traj.duration / args.speed:.2f} s after checked entry", flush=True)
     async with Daemon(args.url, execute=args.execute) as daemon:
-        preflight = await daemon.preflight()
-        print(json.dumps({"preflight": preflight}))
+        try:
+            preflight = await daemon.preflight()
+        except (aiohttp.ClientError, TimeoutError, ProtocolError) as e:
+            reason = f"preflight unavailable: {str(e) or type(e).__name__}"
+            if args.execute:
+                raise SafetyError(reason) from e
+            preflight = {"ready_except_tracking_wobble": False, "problems": [reason]}
+        print(json.dumps({"preflight": preflight}), flush=True)
         if args.execute and preflight["problems"]:
             raise SafetyError("preflight refused: " + "; ".join(preflight["problems"]))
         if args.execute and not sys.stdin.isatty():
@@ -127,6 +140,8 @@ async def run(args):
         clearance = mesh_clearance()
         check_plan(traj, clearance, args.speed, plan_mm)
         if not args.execute:
+            print("Offline plan accepted; " + ("read-only preflight passed" if not preflight["problems"]
+                  else "not ready to execute: " + "; ".join(preflight["problems"])), flush=True)
             return 0 if preflight["ready_except_tracking_wobble"] else 1
         stop = asyncio.Event()
         with open(args.log, "x", encoding="utf-8", buffering=1) as output, operator_keys(stop):
@@ -173,7 +188,11 @@ def main():
     ap.add_argument("--abort-threshold-mm", type=float, default=DEFAULT_ABORT_MM, help="measured abort clearance (default: 5 mm)")
     ap.add_argument("--log", default="s0-play.jsonl", help="new JSONL path (execute only; never overwritten)")
     ap.add_argument("--execute", action="store_true")
-    return asyncio.run(run(ap.parse_args()))
+    try:
+        return asyncio.run(run(ap.parse_args()))
+    except (ValueError, SafetyError) as e:
+        print(f"REFUSED: {e}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
