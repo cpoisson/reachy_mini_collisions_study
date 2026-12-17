@@ -1,0 +1,88 @@
+# Plan: from study to head/shell protection
+
+Status: v3. Not started.
+
+All findings in this repo come from **one robot with one shell**. They do not imply protection on other units.
+
+## Context
+
+- The daemon (1.15.1, AnalyticalKinematics) clamps only yaw (relative head–body 65°, body 160°). It has no roll/pitch/z envelope and no speed limit. Face tracking and wobble offsets are added daemon-side, after the app's `set_target` and before IK.
+- 13 moves were labelled on the robot: 6 hits, 7 no-hits. Contact was lateral, against the shell rim. Combined roll+pitch tilt, shifted by x/y, explains it; yaw alone did not explain these contacts.
+- Best candidate so far is the GJK distance between the full head convex hull and the 7 convex shell pieces. On measured poses at a 5 mm margin it gets 12/13 labels and 0.05 % false-unsafe frames against the mesh reference (δ = 0.04 mm). It runs in ~16 µs on a Mac; it has not been measured on the robot.
+- Target-side numbers are **not yet verified.** The recordings did not capture `target_body_yaw`, and `real_eval.py` substitutes the measured yaw. So the apparent separation on commanded targets (fear1 7.8 mm, a hit, versus downcast1 7.9 mm, a no-hit) is unconfirmed. Target body yaw can be reconstructed from `target_head_joints[0]`.
+- The meshes read negative clearance at rest: −5.9 mm at the SDK sleep pose, −4.8 mm on `waiting`, which is a no-hit. 99 % of `waiting`'s measured frames are below 5 mm.
+
+## Goals
+
+| ID | Goal | Done when |
+|---|---|---|
+| G1 | Filter that changes motion as little as possible while protecting the shells | Safety slack `s = clearance − regional_margin`. From a safe start, `s ≥ 0` on every output and on the segment to it. From an unsafe start, `s` is non-decreasing until it reaches ≥ 0, with no snap. Every output passes a single acceptance gate (finite FK, joint limits, clearance, segment). Zero missed contacts on the three validation sets below. Motion impact is reported per move and pooled, with targets (not guarantees): < 1 % ticks modified on confirmed no-hit moves, p99 deviation ≤ 3 mm / 3° outside hits, and explicit translation/rotation rate limits respected. Sleep/wake trajectories are validated separately. |
+| G2 | Cost measured, with a native path | p50/p99/max on the CM4 under daemon load, **per tick class**: ordinary, projecting, penetrating, fallback (including IK/FK and logging). Control-loop jitter and missed deadlines compared with the baseline. Budgets (engineering targets): native check ≤ 100 µs, worst-class filter tick ≤ 1 ms. Language choice justified mainly on packaging. |
+| G3 | Before/after on the risky animations, with a demo | Offline report generated from the filter outputs, and a viewer built from that report. Filtered real-robot runs labelled by the operator. Known hits are never replayed unfiltered. |
+| G4 | Integration for app developers, with a fix-your-app prompt | CLI move checker, a package and API, a guide, and a prompt validated on one pilot app with the maintainer's agreement. |
+| G5 | Integration for Reachy Mini | Daemon patch with off/log/enforce and geometry profiles, run on the robot (log, then enforce), rollback tested, and an upstream issue/PR package. |
+
+### Three validation questions (kept separate)
+
+1. **Static geometry:** hand-recorded contacts plus independent near-contact negatives, on measured poses, split by region and session (not adjacent samples). Answers "is the margin map right?"
+2. **Detection on commanded trajectories:** the historical 13 runs plus the motion library, on targets with reconstructed body yaw. Answers "would the filter have caught these?"
+3. **Actual filtered runs:** contact-free outcome on the robot. Answers "does it work end-to-end?"
+
+## Enforcement semantics
+
+- **log mode:** pass-through plus logging, and fail-open on errors.
+- **enforce mode: fail-safe, never fail-open.** An invalid or late filter output is rejected, and the last validated command is retained. Repeated failures latch the filter and report; recovery is controlled. Activation seeds from the measured state. Exceptions, deadline overruns and stale state are tested.
+
+## Safety rules for physical tests
+
+- Never replay a known hit unfiltered, in any mode (log mode and pilot "before" runs included). The "before" evidence is the 13 existing recordings, plus video.
+- Before any session: tracking, wobble and competing motion sources are disabled, and no app holds the robot.
+- Abort chain (ticket A7): an independent operator stop (motors to a safe mode), cancellation of active moves first, a watchdog on stale telemetry, and a retreat path that is itself checked before moving (no unconditional goto to neutral).
+- Hand-guided sessions: support the head, make a gentle first contact, never force it. Restore torque only with the target matched to the present pose, under supervision. Restore the analytical engine before any motion session.
+- Amplitude and speed are increased separately and one step at a time.
+
+## Tickets (dependency lists)
+
+🤖 = needs the robot, 👤 = needs the operator present.
+
+| ID | Ticket | Depends on |
+|---|---|---|
+| **A1** | Core library `reachy_collision/` (signed distance with EPA, witness, normal, frame conversions, pinned geometry). **First task:** fix the body-yaw fallback in `real_eval.py`, reconstruct target body yaw from `target_head_joints[0]`, mark missing data explicitly, and recompute the target-side table. Diff the geometry between 1.15.1 and 1.16.x. Golden tests. | — |
+| **A1b** | Refined collision geometry where it matters. The 7 coarse shell blocks fit the real shell poorly near the rim, which is where every contact happens; the lower part is irrelevant. Their placement also comes from a commented-out block of `robot_simple_collision.urdf`. Build a finer convex decomposition (e.g. CoACD) of the visual shell restricted to the rim band, and of the lower part of the head, then re-evaluate the 13 labels, the rest-pose error and the cost. Note on seams: gaps between adjacent convex pieces are accepted. The head is much wider than any seam and is wrapped in a single convex shape, so it can't enter one without touching a neighbouring piece. Seams are reported, but closing them is not a goal. This follows Pollen's own approach: their coarse collision model already splits the shell into separate convex blocks with gaps between them. A1b only refines those blocks where contact happens. | A1 |
+| **A5** | Animation checker `reachy-collision-check`, for animators as well as CI. It reports the risky frames of a recorded or procedural move (targets, optional face-tracking anchor and wobble; simulated flags reported separately from observed contacts), and once B exists it **proposes a corrected animation**: filtered, smoothed, and exported in the dataset format so it can be reviewed and re-recorded. | A1 (correction: B) |
+| **L1** | Library-wide expressivity study: run each candidate filter over the full emotions and dances libraries (plus speech gestures) and report, per move and per family, ticks modified, deviation, and whether the move still reads the same. Feeds the strategy decision and E4. | A1, B2a |
+| **A7** | Safe test tooling: operator stop, cancel-first, telemetry watchdog, checked retreat path, ≥ 50 Hz monitoring with no swallowed exceptions. Dry-run tests. | A1 |
+| **A3** | Native distance prototype (Rust, parry3d, PyO3, abi3 aarch64 wheel; or extend `reachy_mini_rust_kinematics`). Distance only, with a bounding-sphere quick accept. | A1 |
+| **B2a** | Reference filter prototype (Python): one projection method plus a hold-last-safe fallback, automatic body yaw resolved inside the candidate loop, a single acceptance gate, a segment check on the joint-interpolation path (bounded subdivision or a displacement bound), slack semantics, rate limits, fail-safe enforce semantics. | A1 |
+| **S1 🤖👤** | Robot session 1: **A4** hand contacts plus near-contact negatives; A2 Python cost on the CM4. | A7 |
+| **B1a** | Static margin map from S1 (validation question 1), rest region handled explicitly. | S1, A1 |
+| **S2 🤖👤** | Robot session 2: **slow boundary verification** with B1a, then **B3**: overshoot/lag with conservative interior moves, raising amplitude and speed separately. Ends with a validated speed envelope or an explicit operating-speed restriction. | B1a, B2a, A7 |
+| **B** | Final margin map and filter (B1 + B2) against validation questions 1 and 2. | S2 |
+| **C1** | Offline before/after report (per move and pooled; confirmed no-hits separated from unlabelled stress gestures). | B |
+| **C2** | Viewer and demo generated from C1 outputs (static three.js). | C1 |
+| **S3 🤖👤** | Robot session 3: **C3** filtered runs (validation question 3). Prefiltered paths are played with competing sources disabled; the joints and yaw actually accepted, timing and skipped ticks are verified. **A6**: native and filter cost per tick class. | B, A7, A3 port |
+| **A3b** | Port the chosen filter to native, single call, parity test < 0.1 mm against Python. | B, A3 |
+| **D1** | App package and API. The geometry-hash check is specified only once the daemon exposes the hash (else a version check). | B |
+| **D2** | Guide plus coding-agent prompt. | D1, A5 |
+| **E1** | Daemon patch (hook after tracking and wobble; joint-space paths via FK; off/log/enforce; geometry profiles, default log, enforce opt-in, unknown profile = no enforcement; per-tick timing; tests). | B, A3b |
+| **S4 🤖👤** | Robot session 4: **E2** daemon in log then enforce mode with the pilot app; rollback tested first; jitter compared with the baseline. **D3** pilot app before/after (filtered only). | E1, D2, S3, pilot availability |
+| **E3** | Upstream issue/PR package. | S4, C1 |
+| **E4** | Proposed adjustments to moves that reached the shell on this unit (observed contacts only). | B |
+
+**Critical path:** A1 → A7 → S1 → B1a → S2 → B → A3b → (S3 ∥ E1) → S4 → E3. **The four robot sessions set the pace.** In parallel: A5, A3 and B2a right after A1; C1/C2, D1/D2 and A3b after B.
+
+## Risks
+
+- Mesh fidelity and unit-to-unit variation: per-region calibration, validation split by region and session, and re-calibration on other units.
+- Non-default shells or head accessories: geometry profiles, no enforcement for unknown profiles.
+- SDK version skew (apps venv 1.16.0, daemon 1.15.1): geometry diff in A1, version check in D1.
+- Daemon changes on a live robot: branch, tested rollback, log mode first, fail-safe enforce semantics.
+
+## Intentional gentle contact
+
+Some animations should come close to the shell, or rest against it, without rubbing or hitting. A hard margin everywhere forbids that. The candidate approach is to treat near-contact as a speed limit rather than a wall. The speed toward the shell is limited in proportion to the remaining clearance (a velocity damper), so the head can only arrive slowly. Tangential speed is limited while within a contact band, so the head doesn't rub. Optionally, motor stiffness is lowered in that band. Contact becomes allowed per animation (an explicit flag), not by default. Ticket **G6**: design and evaluate it after S2, since it needs the speed envelope.
+
+## Later
+
+- Two-rate architecture (`docs/future_work.md`).
+- Antennas and external obstacles.
