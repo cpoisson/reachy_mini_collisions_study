@@ -42,7 +42,7 @@ Compared with `body_top_3dprint.stl` (made watertight by removing one duplicated
 
 - The blocks sit **4.5 mm** from the real inner wall on average (p95 11 mm).
 - They intrude into the opening by up to **13.7 mm**, at the back and back-right. They are 3.8 mm too small at most.
-- At the front-right and the left, the block tops are below the real crest by up to 25 mm. Over the whole rim the median is 2.2 mm and the p95 is 6.3 mm. In the lowest part of the rim, the front-right crest at z ≈ 145 mm is 4 mm above the block tops.
+- At the front-right and the left, the block tops are below the real crest by up to 25 mm. Over the whole rim the median is 2.2 mm and the p95 is 6.3 mm. For example, the real contact point of one recorded run (lonely1) is at the front-right crest, z ≈ 145 mm, 4 mm above the block tops.
 - 11 % of rays through the rim band pass through no block.
 - Below the rim band, the blocks bulge up to 20 mm into the opening.
 - Gaps between adjacent blocks are 0.9 to 3.3 mm (`geometry/seams.txt`). We did not find these to matter for a head-sized convex shape.
