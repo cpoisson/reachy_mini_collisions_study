@@ -14,6 +14,9 @@ from .daemon import STATE, STALE_S, ProtocolError
 from .geometry import NEUTRAL, S0_MARGIN_MM, Segment, Target, clearance_mm, matrix, number, vector
 
 
+MIN_TELEMETRY_HZ = 40
+
+
 class SafetyError(RuntimeError):
     pass
 
@@ -32,7 +35,12 @@ class Sample:
     @classmethod
     def parse(cls, raw, received):
         rows = vector(raw["head_pose"]["m"], 16, "measured head matrix")
-        target = Target(matrix([list(rows[i:i + 4]) for i in range(0, 16, 4)]),
+        # The daemon streams the measured pose in float32 from forward kinematics, so its rotation
+        # is orthonormal only to ~1e-4. Accept 1e-3 and re-orthonormalise; a real fault is far larger.
+        measured = matrix([list(rows[i:i + 4]) for i in range(0, 16, 4)], rotation_atol=1e-3)
+        u, _, vt = np.linalg.svd(measured[:3, :3])
+        measured[:3, :3] = u @ vt
+        target = Target(measured,
                         number(raw["body_yaw"], "measured body_yaw"),
                         vector(raw["antennas_position"], 2, "measured antennas"))
         vector(raw["head_joints"], 7, "measured joints")
@@ -46,11 +54,16 @@ class Sample:
 
 
 def same_pose(a, b):
-    """Measured arrival/reseed gate: 1 mm, 1° head/body, 2° antennas if requested."""
-    return (np.linalg.norm(a.head[:3, 3] - b.head[:3, 3]) <= 0.001
-            and Rotation.from_matrix(a.head[:3, :3].T @ b.head[:3, :3]).magnitude() <= math.radians(1)
-            and abs(a.body_yaw - b.body_yaw) <= math.radians(1)
-            and (b.antennas is None or all(abs(x - y) <= math.radians(2) for x, y in zip(a.antennas, b.antennas))))
+    """Measured arrival/reseed gate: 8 mm, 6° head, 3° body yaw.
+
+    The real robot holds a static error of a few degrees (about 3-4° and 3-6 mm on the head, mostly a z sag, and 10° on the
+    antennas at rest, measured on the 1.15.1 unit), so a 1 mm / 1° gate never closes. This gate is
+    not what keeps the head off the shell: the live clearance check on measured poses does that.
+    Antennas are ignored; they cannot reach the shell.
+    """
+    return (np.linalg.norm(a.head[:3, 3] - b.head[:3, 3]) <= 0.008
+            and Rotation.from_matrix(a.head[:3, :3].T @ b.head[:3, :3]).magnitude() <= math.radians(6)
+            and abs(a.body_yaw - b.body_yaw) <= math.radians(3))
 
 
 async def cancel_and_hold(daemon, *, newer_than=None):
@@ -160,8 +173,11 @@ class Monitor:
                     times.popleft()
                 if now - times[0] >= 0.5:
                     self.rate = (len(times) - 1) / (now - times[0])
-                    if self.rate < 50:
-                        raise SafetyError(f"telemetry rate {self.rate:.1f} Hz < 50 Hz")
+                    # The daemon control loop itself runs at about 48.8 Hz (measured), so it can't
+                    # publish 50 Hz. 40 Hz still gives a sample every 25 ms; the 100 ms stale
+                    # watchdog stays the hard limit.
+                    if self.rate < MIN_TELEMETRY_HZ:
+                        raise SafetyError(f"telemetry rate {self.rate:.1f} Hz < {MIN_TELEMETRY_HZ} Hz")
                 self.changed.set()
         except Exception as e:
             self.fault = e   # Latch before potentially blocking socket cleanup.
@@ -269,7 +285,7 @@ class Guard:
         move = await self._write(self.daemon.goto, target, duration)
         loop = self.monitor.loop
         earliest = loop.time() + duration
-        until = earliest + 1.0
+        until = earliest + 3.0  # the daemon can report the goto as running a little past its duration
         poll_at = loop.time()
         while loop.time() < until:
             await self.wait(0.02)

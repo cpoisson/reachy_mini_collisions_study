@@ -152,7 +152,10 @@ class Daemon:
         if errors:
             raise ExceptionGroup("move cancellation attempt failed", errors)
 
-    async def set_target(self, target, *, timeout=0.05):
+    # Wi-Fi acks are usually 7-10 ms but spike past 50 ms (seen on the robot); every target sent
+    # was already checked offline, so a late ack is not unsafe. Beyond 150 ms the write is
+    # treated as ambiguous and the run stops.
+    async def set_target(self, target, *, timeout=0.15):
         response = await self.request("POST", "/api/move/set_target",
                                       {"target_head_pose": {"m": target.head.ravel().tolist()},
                                        "target_body_yaw": target.body_yaw, "target_antennas": target.antennas},

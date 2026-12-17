@@ -87,7 +87,8 @@ class GeometryProfile:
         """Max distance from the SDK head origin to any head vertex (for displacement bounds)."""
         r = 0.0
         for p in self.head:
-            v = (self.T_head_xl[:3, :3] @ p.vertices.T).T + self.T_head_xl[:3, 3]
+            T = self.T_head_xl @ p.T  # include the piece placement (pollen-coarse has a non-identity p.T)
+            v = (T[:3, :3] @ p.vertices.T).T + T[:3, 3]
             r = max(r, float(np.linalg.norm(v, axis=1).max()))
         return r
 
