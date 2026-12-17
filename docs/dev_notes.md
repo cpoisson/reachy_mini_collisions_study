@@ -102,4 +102,5 @@ The daemon's float32 pose needs a 1e-3 orthonormality tolerance. Telemetry runs 
 3. **S1:** hand-guided contacts, and check rods 3/4 against the back lip. Decide on a 2–3° joint margin from the URDF limits.
 4. **Contact detection:** try the motor tracking error as an automatic contact signal.
 5. **Python package for apps (D1a–D1d):** `reachy-mini-safeshell` on PyPI after the v2 retest; code only, collision pieces regenerated from the `reachy_mini` meshes; pilot in santa_factory on a branch.
-6. **Upstream and publication:** confirm the meshes licence with Pollen (CC BY-SA-NC version), then send the collision-model report (E5) and make the repo public.
+6. **fish-os (public variant)** before going public (#35): AGENTS.md block, docs as an OKF bundle, branch/PR workflow.
+7. **Upstream and publication:** confirm the meshes licence with Pollen (CC BY-SA-NC version), then send the collision-model report (E5) and make the repo public.
