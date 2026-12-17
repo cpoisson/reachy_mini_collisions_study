@@ -43,7 +43,7 @@ def lip_table() -> np.ndarray:
     """(360, ROWS, 3) points of the rim band [m], shell frame: per degree of azimuth about the shell axis
     (x = y = 0), the innermost point of Pollen's visual shell at each depth 0, 1, ... ROWS-1 mm below the
     local crest (NaN where the section has no wall at that depth). Row 0 is the lip itself."""
-    import coal
+    from ._coal import coal
 
     root = ET.parse(_urdf_path()).getroot()
     link = next(l for l in root.findall("link") if l.get("name") == "body_down_3dprint")

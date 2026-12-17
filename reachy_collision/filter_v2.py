@@ -54,7 +54,10 @@ from .kinematics import Kinematics
 from .rod_lip import LipRadii, RodLip
 
 ROOT = Path(__file__).resolve().parents[1]
+# the study's tracking model; the package ships a copy (data/overshoot_model.json, kept identical by the tests)
 MODEL_PATH = ROOT / "results/overshoot_model.json"
+if not MODEL_PATH.exists():
+    MODEL_PATH = Path(__file__).resolve().parent / "data/overshoot_model.json"
 SCALE = np.array([1e3, 1e3, 1e3, 180 / math.pi, 180 / math.pi, 180 / math.pi])  # axes -> mm, deg
 JOINTS = ("body_yaw", "stewart_1", "stewart_2", "stewart_3", "stewart_4", "stewart_5", "stewart_6")
 
@@ -146,12 +149,9 @@ class Tracking:
 # ------------------------------------------------------------------------------------------ head geometry
 def _native_glue():
     try:
-        sys.path.insert(0, str(ROOT / "native"))
-        return importlib.import_module("glue")
+        return importlib.import_module("reachy_collision._native")
     except ImportError:
         return None
-    finally:
-        sys.path.remove(str(ROOT / "native"))
 
 
 class HeadShell:

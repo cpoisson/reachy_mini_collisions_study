@@ -112,7 +112,7 @@ I only looked at the installed wheel (v1.0.3), not its source repository, so thi
 | `src/lib.rs` | clearance core (hulls, broad phase, GJK/EPA) and the `Clearance` PyO3 class |
 | `src/filter.rs`, `src/geom.rs` | the filter in plain Rust, pose helpers |
 | `src/py_filter.rs` | the `Filter` PyO3 class |
-| `glue.py` | builds the native objects from the Python geometry profiles and kinematics data; `run_native`, `NativeEnvelope` |
+| `glue.py` | builds the native objects from the Python geometry profiles and kinematics data; `run_native`, `NativeEnvelope` (re-exported from `reachy_collision/_native.py`, which the package uses) |
 | `tests/test_native.py`, `tests/parity.py` | clearance: pytest and a verbose report |
 | `tests/test_filter_native.py` | filter tests |
 | `filter_parity.py`, `filter_parity_mac.txt` | filter parity over the library |

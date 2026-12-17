@@ -1,0 +1,14 @@
+# sdist of reachy-mini-safeshell: the library, its tests of the public API, and the docs. No study data, no mesh.
+prune geometry
+prune native
+prune results
+prune data
+prune demo
+prune presentation
+prune safety
+prune tools
+prune docs
+prune tests
+include README_PYPI.md CHANGELOG.md LICENSE pyproject.toml
+global-exclude *.stl *.obj *.dae *.ply *.npz *.png *.mp4 *.pyc
+exclude README.md

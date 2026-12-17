@@ -94,7 +94,7 @@ class GeometryProfile:
 
 
 def _load_convex(path: str, T: np.ndarray, name: str) -> Piece:
-    import coal
+    from ._coal import coal
 
     loader = coal.MeshLoader()
     bvh = loader.load(path, np.ones(3))
@@ -163,7 +163,7 @@ T_HEAD_VISUAL = urdf_T([-0.0535717, -0.0190178, 0.0256147], [1.79194, -1.01151, 
 
 
 def _read_stl_vertices(path: str) -> np.ndarray:
-    import coal
+    from ._coal import coal
 
     bvh = coal.MeshLoader().load(path, np.ones(3))
     return np.array(bvh.vertices(), dtype=float)
@@ -171,7 +171,7 @@ def _read_stl_vertices(path: str) -> np.ndarray:
 
 def exact_head_hull() -> Piece:
     """Exact convex hull of Pollen's visual head parts (never smaller than the real head), xl_330 frame."""
-    import coal
+    from ._coal import coal
     import reachy_mini
 
     assets = os.path.join(os.path.dirname(reachy_mini.__file__), "descriptions/reachy_mini/urdf/assets")
@@ -199,9 +199,14 @@ def rim60() -> GeometryProfile:
     Pollen's visual shell (body_down frame, metres), and the exact hull of Pollen's visual head parts."""
     import glob
 
-    files_ = sorted(glob.glob(os.path.join(geometry_dir(), "shell_rim_60", "piece_*.stl")))
-    if len(files_) != 60:
-        raise FileNotFoundError(f"expected 60 pieces in {geometry_dir()}/shell_rim_60, found {len(files_)}")
+    from .build_geometry import rim60_pieces_dir
+
+    # the study's reference pieces in a checkout, else the pieces built from the installed reachy_mini meshes
+    # in the user cache (reachy_collision.build_geometry; no mesh ships with the package)
+    pieces = str(rim60_pieces_dir())
+    files_ = sorted(glob.glob(os.path.join(pieces, "piece_*.stl")))
+    if not files_:
+        raise FileNotFoundError(f"no rim60 pieces in {pieces}")
     shell = [_load_convex(f, np.eye(4), os.path.basename(f)[:-4]) for f in files_]
     return _finish(GeometryProfile(
         name="rim60", head=[exact_head_hull()], shell=shell, reachy_mini_version=_reachy_version(),

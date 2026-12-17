@@ -1,16 +1,26 @@
-"""Head/shell collision envelope and reference safety filter for Reachy Mini.
+"""Head/shell collision protection for Reachy Mini apps (community project, not affiliated with or endorsed
+by Pollen Robotics). User-facing import: ``import reachy_mini_safeshell``.
 
-    from reachy_collision import Envelope
-    env = Envelope("pollen-coarse")
-    c = env.clearance(head_pose_4x4, body_yaw)   # Contact(signed_mm, witness_head, witness_shell, normal, piece)
+    import reachy_mini_safeshell as safeshell
 
-See README.md and docs/filter_b2a.md.
+    traj = safeshell.protect("dying1")        # filtered library move (cached on disk)
+    verdict = safeshell.check("curious1")     # OK / near the margin / hits the model (reachy_collision.api.check)
+    f = safeshell.SafePoseFilter()            # per-tick filter for live targets
+    pose, body_yaw = f.step(head_pose, body_yaw)
+    safeshell.play(traj, mini)                # set_target loop through the reachy_mini SDK
+
+Lower level (study API): ``Envelope`` (signed head/shell clearance), geometry profiles, frames.
 """
 
-from .envelope import Contact, Envelope
-from .frames import body_to_world, pose_from_xyzrpy, world_to_body, xyzrpy_from_pose
-from .geometry import GeometryProfile, available_profiles, get_profile, load_manifest, register_profile
-
-__all__ = ["Contact", "Envelope", "GeometryProfile", "available_profiles", "body_to_world", "get_profile",
-           "load_manifest", "pose_from_xyzrpy", "register_profile", "world_to_body", "xyzrpy_from_pose"]
 __version__ = "0.1.0"
+
+# ``check`` (the function) is exported by reachy_mini_safeshell; here ``reachy_collision.check`` stays the checker module
+from .api import SafePoseFilter, Verdict, load, play, protect, to_dataset  # noqa: E402
+from .envelope import Contact, Envelope  # noqa: E402
+from .frames import body_to_world, pose_from_xyzrpy, world_to_body, xyzrpy_from_pose  # noqa: E402
+from .geometry import GeometryProfile, available_profiles, get_profile, load_manifest, register_profile  # noqa: E402
+from .moves import Trajectory  # noqa: E402
+
+__all__ = ["Contact", "Envelope", "GeometryProfile", "SafePoseFilter", "Trajectory", "Verdict", "available_profiles",
+           "body_to_world", "get_profile", "load", "load_manifest", "play", "pose_from_xyzrpy", "protect",
+           "register_profile", "to_dataset", "world_to_body", "xyzrpy_from_pose"]

@@ -16,3 +16,6 @@ results/trajectories.npz
 *.egg-info/
 # local study videos and shareable exports
 /data/videos/
+# python packaging
+dist/
+build/

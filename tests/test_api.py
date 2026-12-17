@@ -1,0 +1,138 @@
+"""Public API of the package (D1a): protect, check, SafePoseFilter, the alias package, the distance backends,
+the geometry build verification and the fallback when rim60 is not built."""
+
+import json
+import os
+import sys
+import warnings
+
+import numpy as np
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+
+import reachy_mini_safeshell as safeshell  # noqa: E402
+from reachy_collision import geometry  # noqa: E402
+from reachy_collision._coal import numpy_coal as nc  # noqa: E402
+
+
+def _dataset():
+    from reachy_collision.moves import load_move
+
+    try:
+        load_move("curious1")
+    except Exception:  # noqa: BLE001
+        pytest.skip("emotions dataset not available")
+
+
+@pytest.fixture
+def cache(tmp_path, monkeypatch):
+    monkeypatch.setenv("REACHY_SAFESHELL_CACHE", str(tmp_path))
+    return tmp_path
+
+
+def test_alias_exports():
+    for n in ("protect", "check", "SafePoseFilter", "play", "to_dataset", "load", "Verdict", "Trajectory"):
+        assert hasattr(safeshell, n), n
+    import reachy_collision
+    import reachy_collision.check  # noqa: F401
+
+    assert safeshell.__version__ == reachy_collision.__version__ == "0.1.0"
+    assert hasattr(reachy_collision.check, "main")  # the checker module is not shadowed by the function
+
+
+def test_overshoot_model_copy_is_identical():
+    src = os.path.join(ROOT, "results", "overshoot_model.json")
+    if not os.path.exists(src):
+        pytest.skip("not a study checkout")
+    pkg = os.path.join(ROOT, "reachy_collision", "data", "overshoot_model.json")
+    assert json.load(open(src)) == json.load(open(pkg)), "copy results/overshoot_model.json to reachy_collision/data/"
+
+
+def test_numpy_backend_matches_coal():
+    coal = pytest.importorskip("coal")
+    from scipy.spatial.transform import Rotation
+
+    p = geometry.get_profile("pollen-coarse")
+    h = p.head[0]
+    hn = nc.Convex(np.asarray(h.convex.points()))
+    shell = [(s.convex, nc.Convex(np.asarray(s.convex.points())), s.T) for s in p.shell]
+    rng = np.random.default_rng(3)
+    pen = 0
+    for k in range(600):
+        R = Rotation.from_rotvec(rng.normal(size=3) * 0.5).as_matrix()
+        t = rng.normal(size=3) * 0.06 + [0, 0, 0.12]
+        sc, sn, Ts = shell[k % len(shell)]
+        kind = k % 3
+        gc, gn = ((h.convex, hn), (coal.Capsule(0.003, 0.05), nc.Capsule(0.003, 0.05)),
+                  (coal.Sphere(0.004), nc.Sphere(0.004)))[kind]
+        rc, rn = coal.DistanceResult(), nc.DistanceResult()
+        dc = coal.distance(gc, coal.Transform3s(R, t), sc, coal.Transform3s(Ts[:3, :3], Ts[:3, 3]), coal.DistanceRequest(), rc)
+        dn = nc.distance(gn, nc.Transform3s(R, t), sn, nc.Transform3s(Ts[:3, :3], Ts[:3, 3]), None, rn)
+        assert abs(dc - dn) < 2e-6, (k, dc, dn)
+        if dc < 0:
+            pen += 1
+            assert np.linalg.norm(np.asarray(rc.normal) - rn.normal) < 1e-3
+    assert pen > 50
+
+
+def test_reference_probes_reproduce_on_the_study_pieces():
+    from reachy_collision.build_geometry import probe_clearances, reference, source_hashes, study_dir
+
+    if study_dir() is None:
+        pytest.skip("not a study checkout")
+    ref = reference()
+    assert source_hashes() == ref["sources"]
+    c = probe_clearances(study_dir(), ref["probes"])
+    assert np.max(np.abs(c - [p["clearance_mm"] for p in ref["probes"]])) < 1e-3
+
+
+def test_check_and_protect(cache):
+    _dataset()
+    v = safeshell.check("dying1")
+    assert v.verdict == "hits the model" and not v.ok and v.ranges
+    assert safeshell.check("curious1").verdict == "OK"
+    tr = safeshell.protect("curious1")
+    assert tr.meta["filter"] == "v2" and tr.meta["geometry"] == "rim60" and not tr.meta.get("cached")
+    again = safeshell.protect("curious1")
+    assert again.meta["cached"] and np.allclose(again.head, tr.head) and np.allclose(again.body_yaw, tr.body_yaw)
+    assert list((cache / "protected").glob("curious1-*.npz"))
+    d = safeshell.to_dataset(tr)
+    assert len(d["set_target_data"]) == len(tr) and d["set_target_data"][0]["check_collision"] is False
+
+
+def test_fallback_without_rim60(cache, monkeypatch):
+    _dataset()
+    from reachy_collision import build_geometry
+
+    def missing(auto_build=True):
+        raise build_geometry.GeometryNotBuilt("rim60 geometry not built (test)")
+
+    monkeypatch.setattr(build_geometry, "rim60_pieces_dir", missing)
+    monkeypatch.setattr(geometry, "_CACHE", {k: v for k, v in geometry._CACHE.items() if k != "rim60"})
+    from reachy_collision import api
+
+    monkeypatch.setattr(api, "_RIM60_MISSING", False)
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
+        tr = safeshell.protect("curious1")
+    assert tr.meta["geometry"] == "pollen-coarse" and tr.meta["filter"] == "v1"
+    assert any("Falling back" in str(x.message) for x in w)
+
+
+@pytest.mark.parametrize("native", [False, True])
+def test_safe_pose_filter_one_tick(native):
+    if native:
+        pytest.importorskip("reachy_collision_native")
+    f = safeshell.SafePoseFilter(native=native)
+    assert f.backend.startswith("native" if native else "python")
+    pose, by = f.step(np.eye(4), 0.0)
+    assert np.allclose(pose, np.eye(4)) and by == 0.0 and f.last["cls"] == "ordinary"
+    # a target well inside the shell is not passed through
+    from reachy_collision.frames import pose_from_xyzrpy
+
+    bad = pose_from_xyzrpy(0.0, 0.0, -0.045, 0.0, 0.0, 0.6)
+    out, _ = f.step(bad, 0.0)
+    assert not np.allclose(out, bad)
