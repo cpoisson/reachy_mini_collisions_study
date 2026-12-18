@@ -274,17 +274,54 @@ The causal p99 target of ≤ 1 ms on the Mac is met: 0.92 ms (library 0.96 ms), 
 - `shape_rounds` 1 and `proj_iters` 4: no change;
 - `skip_bound=False`: 2× slower.
 
-The cascade attacks the per-query cost instead. With the same Mac-to-CM4 ratio (5.4× at p99, 7.2× at p50), the expected CM4 figures are about 1.1–1.5 ms p50 and 5–6.6 ms p99, against a target of ≤ 5 ms p99 (25 % of the 20 ms tick). That is an estimate. `python -m reachy_mini_safeshell.bench` (`safeshell-bench`) measures it on the robot: no motion and no daemon call, only the native filter fed with library moves.
+**CM4, measured with the cascade** (8c8f9ee, `safeshell-bench`, daemon backend stopped; `results/v2_native_cm4_cascade.txt`, per-move figures in the `.json` files next to it). The rim60 geometry build on the CM4 took 37 s.
 
-Three deployment options, evaluated but not implemented (the figures are estimates from the measurements above):
-
-| option | expected cost on the control loop | what it gives up |
+| CM4, causal, ms p50 / p99 / max | before (07151e0) | cascade |
 |---|---|---|
-| **Another core, same tick** (the filter in a worker thread; the control loop waits for the result) | Unchanged: the step already releases the GIL (`py.allow_threads`), so other daemon threads already run alongside it. The control loop still waits p99 ≈ 5–7 ms. | Nothing, and it gains nothing either. It only helps if the daemon's own Python work competes with the filter, which the CM4 run with the backend stopped did not measure. |
-| **Pipelined one tick ahead** (tick k's request is filtered during tick k on another core, and its output is applied at tick k+1) | The control loop only picks up the result, a few µs. The filter gets the whole 20 ms period: even 07151e0 (p99 13.9 ms) fits, and the cascade (≈ 5–7 ms) leaves ¾ of the core free. | +20 ms latency on every move. The lag model must include that extra tick of dead time; otherwise the prediction is one tick optimistic. The request extrapolation is one tick staler, so more spurious corrections at reversals (cheerful1, yeah_nod already show them). An overrun must still hold the last applied output. |
-| **Gate at 25 Hz, interpolate between** (the filter runs every other tick; the tick in between sends the midpoint of two accepted outputs) | Mean CPU halves (≈ 0.6–0.8 ms p50). The tick that runs the gate costs the same, so p99 stays ≈ 5–7 ms. Combined with pipelining, the filter gets 40 ms. | The reaction time doubles to 40 ms. The speed rule and the lag model are fitted at 50 Hz: the history must keep the interpolated ticks, or the model must be refitted. The segment check covers the interpolated poses for the target clearance but not for the predicted poses, so they need extra margin, still to be measured. |
+| labelled + typical, all ticks | 3.9 / 13.9 / 18.7 | **1.9 / 6.9 / 9.8** |
+| ordinary | 3.2 / 6.6 / 11.0 | 1.6 / 2.7 / 3.4 |
+| projected | 10.5 / 14.6 / 16.4 | 4.1 / 5.3 / 7.2 |
+| bisected | 13.0 / 18.7 / 18.7 | 6.6 / 9.8 / 9.8 |
+| held | 12.0 / 16.2 / 18.0 | 6.2 / 7.3 / 7.6 |
+| library (107 moves), all ticks | – | 1.7 / 9.3 / 14.0 (held 8.9 / 11.6, bisected 7.2 / 11.0) |
+| labelled, cascade off | – | 1.9 / 10.6 / 12.8 |
 
-The order of preference is to measure the cascade first. If the CM4 p99 is above 5 ms, pipelining is the next step. Its +20 ms is small next to the robot's own 20–57 ms dead time, but it must be added to the lag model.
+The CM4 runs at 7–9× the Mac: ordinary 1,643 against 179 µs, and the p99 6.9 ms against 0.94 ms. The p99 target of ≤ 5 ms is **missed**, on the bisected and held ticks (5–7 gate evaluations each).
+
+**understanding1: no output on all 197 ticks.** Every frame of this move is out of reach of the daemon's IK (NaN on stewart 1 or 2), so 07151e0 also flagged all 197 ticks `unreachable`. The daemon would have kept its joints for the whole move either way, because its own IK fails. After the fail-safe fix, the unreachable seed was reported as an `error` on every tick. It is now an unreachable seed: no output (`no_safe_output`, the adapter raises), no error and no latch, and the first reachable request seeds normally (test `test_enforce_seed_failure_returns_no_pose`, and the adapter test). Over the library, the only change in error, budget, deadline, latch or unreachable flags against 07151e0 is understanding1's `no_safe_output`; the 18 moves that hit the budget at 07151e0 no longer do.
+
+**Where the remaining time goes** (Mac, labelled and typical moves, timers around each stage, causal mode):
+
+| stage | share |
+|---|---|
+| rod-lip test (`RodLip::per_rod_bounded`, 6 rods × 18 predicted or current poses per ordinary tick; 62 exact window searches, about 110 row-group bounds and 150 point distances each) | 33 % |
+| exact regional GJK (stage 2) | 26 % |
+| FK of the predicted poses (`fk6`, chord Newton on the analytic IK: about 34 FK and 270 IK per ordinary tick) | 23 % |
+| target contact (stage 2) | 9 % |
+| stage-1 bounds, IK of the request, lag model, rate limit and the rest | 9 % |
+
+Ordinary ticks make about 9 GJK calls, so their 1.6 ms on the CM4 is almost entirely rods and FK.
+
+**Exact speedups, outputs bit-identical** (labelled and typical moves plus 5 library moves, compared pose by pose against 8c8f9ee): the rod search starts from the row group that held the closest point last time, scans points with squared distances, and allocates nothing per call. The Mac goes from p50/p99 211/942 to 204/918 µs, −3 %; ordinary ticks 179 → 175 µs and bisected 905 → 875 µs. On the CM4 (×7.5) that is about 1.5 ms p50 and 6.9 ms p99, so the target is still missed.
+
+Other ideas from the review do not keep the outputs bit-identical, and none of them gave a measured gain:
+
+- **Caching predicted poses across ticks or across candidates.** The only candidate-independent prediction is the rod channel's row 0, and its FK depends on the candidate's seed (Newton path), so results differ at 1e-10.
+- **Several cached Jacobians for the FK.** Recomputes went from 15 to 0.8 per tick, but Newton iterations rose and the cost did not drop. Outputs shifted by up to 3e-9 mm, and one boundary decision flipped on chicken_peck. Reverted.
+- **An incremental lag-model update.** It is a convolution over the 30-tick memory; it is a small share.
+- **FK only where stage 1 needs it.** Stage 1 needs the pose, and the rods need the head-ball positions, so every predicted pose needs FK.
+
+**Deployment options, evaluated offline** (labelled and typical moves; outputs played through the true lag model at 50 Hz; `max_queries` 600):
+
+| option | filter cost | safety (min predicted head slack / rod criterion, labelled) | fidelity | latency |
+|---|---|---|---|---|
+| now (one call per tick) | Mac p50/p99 210/926 µs per tick; CM4 1.9/6.9 ms | −0.00 / +0.31 mm | mean velocity correlation 0.863; dying1 y amplitude 0.86, velocity correlation 0.59 | 0 |
+| **pipelined one tick ahead on another core** | the control loop only picks up the result (µs); the filter has the whole 20 ms period, and CM4 p99 6.9 ms (library 9.3, max 14) fits | unchanged, −0.00 / +0.31: the lag model is time-invariant, so a one-tick delay shifts the predicted poses without changing them | unchanged against the delayed timeline (against the original, the 20 ms shift lowers velocity correlation, 0.86 → 0.68, from timing alone) | **+20 ms** on every command. An overrun needs a policy: hold the last applied output, as now. |
+| **gate at 25 Hz, interpolate between** | one gate call every 2 ticks: Mac 139/756 µs per call (fewer predicted poses at 40 ms steps), so CM4 ≈ 1.1/5.7 ms on the gate tick and ≈ 0 on the other | −0.01 / +0.44 mm (the interpolated midpoints are not gated) | mean velocity correlation 0.863 → 0.834; fear1 0.85 → 0.76; dying1 0.59 → 0.61 and y amplitude 0.86 → 0.99 | reaction 40 ms instead of 20 ms; the lag model is fitted at 50 Hz and used at 25 Hz |
+| **coarser tail** (140–320 ms) | the head channel only: one predicted pose fewer per evaluation, about 3 % | dying1+wobble replay: `tail_step_s` 0.09 −0.06 mm, a single sample at 0.26 s −1.46 mm, against −0.05 mm now | – | 0 |
+
+The coarser tail does not keep the gap fix (the bar was ≥ −0.05 mm), so it is not implemented. The options that reach the 5 ms target on the control loop are pipelining (+20 ms latency, no change in safety or decisions) or pipelining combined with the 25 Hz gate. My recommendation is pipelining: the 20 ms is small next to the robot's own 20–57 ms dead time, and the filter's decisions stay exactly what they are.
+
 
 **The lag-horizon gap: cause and fix** (`results/e1_daemon_sim_v2causal/report.txt`). In the daemon simulation, dying1+wobble went to a predicted −1.5 mm with 07151e0. Replaying the recorded hook input offline separates the causes:
 

@@ -484,6 +484,9 @@ pub struct RodLip {
     pub head_ball: [V3; 6],
     pub t_bd0_inv: M4,
     pub z_offset: f64,
+    /// per rod, the row group (azimuth * 8 + group) that held the closest point last time: scanned first, so
+    /// the bound that prunes the other groups is tight from the start (same minimum, fewer groups scanned)
+    warm: [std::sync::atomic::AtomicU32; 6],
 }
 
 fn sphere_of(pts: &[[f64; 3]]) -> (V3, f64) {
@@ -498,7 +501,7 @@ fn sphere_of(pts: &[[f64; 3]]) -> (V3, f64) {
 impl RodLip {
     pub fn new(band: Vec<[[f64; 3]; ROWS]>, t_motor: [M4; 6], head_ball: [V3; 6], t_bd0_inv: M4, z_offset: f64) -> Self {
         let groups = band.iter().map(|rows| std::array::from_fn(|g| sphere_of(&rows[g * GROUP..((g + 1) * GROUP).min(ROWS)]))).collect();
-        RodLip { band, groups, t_motor, head_ball, t_bd0_inv, z_offset }
+        RodLip { band, groups, t_motor, head_ball, t_bd0_inv, z_offset, warm: std::array::from_fn(|_| std::sync::atomic::AtomicU32::new(u32::MAX)) }
     }
 
     /// Bounding sphere (centre, radius) of each azimuth's band points, for the far-rod bound.
@@ -554,7 +557,7 @@ impl RodLip {
             }
             let base = az.round_ties_even() as i64;
             let dd = dot(&d, &d);
-            let mut order: Vec<(f64, i64)> = (-WINDOW..=WINDOW).map(|w| (f64::NEG_INFINITY, (base + w).rem_euclid(360))).collect();
+            let mut order: [(f64, i64); 2 * WINDOW as usize + 1] = std::array::from_fn(|i| (f64::NEG_INFINITY, (base + i as i64 - WINDOW).rem_euclid(360)));
             if let Some((sph, mm)) = far {
                 // sphere lower bound per azimuth: skip the far rod, and visit the window nearest first
                 let mut lb = f64::INFINITY;
@@ -572,21 +575,41 @@ impl RodLip {
                 }
                 // exact search: the rows at the base azimuth give an upper bound, then every row group whose
                 // sphere bound is below the best distance so far is scanned (no sort, no allocation)
-                let dist = |e: &[f64; 3]| {
+                // squared distances for the point scan (sqrt is monotonic: the same minimum), the best distance
+                // itself for the sphere bounds
+                let dist2 = |e: &[f64; 3]| {
                     let el = sub(e, &lo);
                     let tt = (dot(&el, &d) / dd).clamp(0.0, 1.0);
                     let v = sub(e, &add(&lo, &scale(&d, tt)));
-                    (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt()
+                    v[0] * v[0] + v[1] * v[1] + v[2] * v[2]
                 };
                 let kb = base.rem_euclid(360);
-                let mut best = f64::INFINITY;
+                let mut best2 = f64::INFINITY;
                 let mut best_k = kb;
-                for e in &self.band[kb as usize] {
-                    let x = dist(e);
-                    if x < best {
-                        best = x;
+                let mut best_g = (kb, 0usize);
+                let w = self.warm[r].load(std::sync::atomic::Ordering::Relaxed);
+                if w != u32::MAX {
+                    let (wk, wg) = ((w / 8) as i64, (w % 8) as usize);
+                    if order.iter().any(|o| o.1 == wk) && wk != kb {
+                        for e in &self.band[wk as usize][wg * GROUP..((wg + 1) * GROUP).min(ROWS)] {
+                            let x = dist2(e);
+                            if x < best2 {
+                                best2 = x;
+                                best_k = wk;
+                                best_g = (wk, wg);
+                            }
+                        }
                     }
                 }
+                for (i, e) in self.band[kb as usize].iter().enumerate() {
+                    let x = dist2(e);
+                    if x < best2 || (x == best2 && best_k != kb) {
+                        best2 = x;
+                        best_k = kb;
+                        best_g = (kb, i / GROUP);
+                    }
+                }
+                let mut best = best2.sqrt();
                 for &(lbk, k) in &order {
                     if !(lbk < best) {
                         continue; // the whole azimuth's band is farther than the best distance
@@ -601,14 +624,17 @@ impl RodLip {
                             continue;
                         }
                         for e in &self.band[k as usize][g * GROUP..((g + 1) * GROUP).min(ROWS)] {
-                            let x = dist(e);
-                            if x < best {
-                                best = x;
+                            let x = dist2(e);
+                            if x < best2 {
+                                best2 = x;
+                                best = x.sqrt();
                                 best_k = k;
+                                best_g = (k, g);
                             }
                         }
                     }
                 }
+                self.warm[r].store((best_g.0 * 8 + best_g.1 as i64) as u32, std::sync::atomic::Ordering::Relaxed);
                 cen[r] = best * 1e3;
                 azo[r] = best_k as f64;
                 continue;
