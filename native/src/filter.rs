@@ -51,7 +51,10 @@ pub mod flag {
     pub const ERROR: u32 = 128;
     pub const LATCHED: u32 = 256;
     pub const LOG: u32 = 512;
-    pub const NAMES: [(u32, &str); 10] = [
+    /// enforce mode, no accepted output to hold (failed seed, or a failure right after a reset): the returned
+    /// pose is NaN and must not be sent; the caller keeps its previous command
+    pub const NO_SAFE_OUTPUT: u32 = 1024;
+    pub const NAMES: [(u32, &str); 11] = [
         (MODIFIED, "modified"),
         (RATE_LIMITED, "rate_limited"),
         (LIMIT_CLAMPED, "limit_clamped"),
@@ -62,6 +65,7 @@ pub mod flag {
         (ERROR, "error"),
         (LATCHED, "latched"),
         (LOG, "log"),
+        (NO_SAFE_OUTPUT, "no_safe_output"),
     ];
     pub fn names(f: u32) -> Vec<&'static str> {
         NAMES.iter().filter(|(b, _)| f & b != 0).map(|(_, n)| *n).collect()
@@ -143,9 +147,9 @@ pub struct KinParams {
     pub max_body_yaw: f64,
 }
 
-struct Kin {
+pub(crate) struct Kin {
     k: Kinematics,
-    p: KinParams,
+    pub(crate) p: KinParams,
 }
 
 fn na4(m: &M4) -> nalgebra::Matrix4<f64> {
@@ -157,7 +161,7 @@ fn from_na4(m: &nalgebra::Matrix4<f64>) -> M4 {
 }
 
 impl Kin {
-    fn new(p: KinParams) -> Self {
+    pub(crate) fn new(p: KinParams) -> Self {
         let mut k = Kinematics::new(p.motor_arm_length, p.rod_length);
         for (b, t, s) in &p.branches {
             k.add_branch(nalgebra::Vector3::new(b[0], b[1], b[2]), na4(t), *s);
@@ -166,7 +170,7 @@ impl Kin {
     }
 
     /// 7 joints [body_yaw, stewart_1..6], NaN when unreachable (Kinematics.ik with automatic body yaw).
-    fn ik(&mut self, pose: &M4, body_yaw: f64) -> [f64; 7] {
+    pub(crate) fn ik(&mut self, pose: &M4, body_yaw: f64) -> [f64; 7] {
         let mut p = *pose;
         p[2][3] += self.p.head_z_offset;
         let (mr, mb) = (self.p.max_relative_yaw, self.p.max_body_yaw);
@@ -174,6 +178,28 @@ impl Kin {
         match catch_unwind(AssertUnwindSafe(|| k.inverse_kinematics_safe(na4(&p), Some(body_yaw), Some(mr), Some(mb)))) {
             Ok(j) if j.len() == 7 => std::array::from_fn(|i| j[i]),
             _ => [f64::NAN; 7],
+        }
+    }
+
+    /// Fixed body yaw (Kinematics(automatic_body_yaw=False).ik): [body_yaw, stewart_1..6], NaN when unreachable.
+    pub(crate) fn ik_fixed(&mut self, pose: &M4, body_yaw: f64) -> [f64; 7] {
+        let mut p = *pose;
+        p[2][3] += self.p.head_z_offset;
+        let k = &mut self.k;
+        match catch_unwind(AssertUnwindSafe(|| k.inverse_kinematics(na4(&p), Some(body_yaw)))) {
+            Ok(j) if j.len() == 6 => [body_yaw, j[0], j[1], j[2], j[3], j[4], j[5]],
+            _ => [f64::NAN; 7],
+        }
+    }
+
+    /// World head pose for 7 joints after `iters` Newton iterations seeded at `seed` (Kinematics.fk).
+    pub(crate) fn fk_n(&mut self, joints: &[f64; 7], seed: &M4, iters: usize) -> M4 {
+        match self.fk_iter(joints, seed, iters) {
+            Some(mut f) => {
+                f[2][3] -= self.p.head_z_offset;
+                f
+            }
+            None => [[f64::NAN; 4]; 4],
         }
     }
 
@@ -203,7 +229,7 @@ impl Kin {
     }
 
     /// World head pose for 7 joints (Kinematics.fk, 10 Newton iterations seeded at `seed`).
-    fn fk(&mut self, joints: &[f64; 7], seed: &M4) -> M4 {
+    pub(crate) fn fk(&mut self, joints: &[f64; 7], seed: &M4) -> M4 {
         match self.fk_iter(joints, seed, 10) {
             Some(mut f) => {
                 f[2][3] -= self.p.head_z_offset;
@@ -213,11 +239,11 @@ impl Kin {
         }
     }
 
-    fn clamp(&self, j: &[f64; 7]) -> [f64; 7] {
+    pub(crate) fn clamp(&self, j: &[f64; 7]) -> [f64; 7] {
         std::array::from_fn(|i| j[i].max(self.p.joint_limits[i][0]).min(self.p.joint_limits[i][1]))
     }
 
-    fn within_limits(&self, j: &[f64; 7], tol: f64) -> bool {
+    pub(crate) fn within_limits(&self, j: &[f64; 7], tol: f64) -> bool {
         (0..7).all(|i| j[i].is_finite() && j[i] >= self.p.joint_limits[i][0] - tol && j[i] <= self.p.joint_limits[i][1] + tol)
     }
 }

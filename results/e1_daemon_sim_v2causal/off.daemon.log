@@ -1,0 +1,74 @@
+reachy_mini.daemon.daemon - INFO - Daemon version: 1.16.0
+reachy_mini.daemon.daemon - INFO - Media disabled (--no-media). No camera, audio, or media server.
+uvicorn.error - INFO - Started server process [14502]
+uvicorn.error - INFO - Waiting for application startup.
+reachy_mini.daemon.daemon - INFO - Daemon start parameters: sim=False, mockup_sim=True, serialport=auto, scene=empty, wake_up_on_start=True, check_collision=False, kinematics_engine=AnalyticalKinematics, headless=True, hardware_config_filepath=/private/tmp/rm34_reachy_mini/src/reachy_mini/assets/config/hardware_config.yaml
+reachy_mini.daemon.daemon - INFO - Starting Reachy Mini daemon...
+reachy_mini.daemon.backend.abstract - INFO - Using AnalyticalKinematics kinematics engine
+reachy_mini.daemon.daemon - INFO - JSON-RPC app relay wired to the DataChannel
+reachy_mini.daemon.daemon - INFO - Waking up Reachy Mini...
+reachy_mini.daemon.daemon - INFO - Daemon started successfully.
+uvicorn.error - INFO - Application startup complete.
+uvicorn.error - INFO - Uvicorn running on http://127.0.0.1:8123 (Press CTRL+C to quit)
+uvicorn.access - INFO - 127.0.0.1:55061 - "GET /api/daemon/status HTTP/1.1" 200
+uvicorn.error - INFO - 127.0.0.1:55084 - "WebSocket /ws/sdk" [accepted]
+uvicorn.error - INFO - connection open
+uvicorn.access - INFO - 127.0.0.1:55120 - "POST /api/move/play/recorded-move-dataset/pollen-robotics/reachy-mini-emotions-library/dying1 HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55126 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55127 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55128 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55129 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55130 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55131 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55132 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55133 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55134 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55135 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55136 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55137 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55138 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55139 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55140 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55141 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55142 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55143 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55144 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55145 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55146 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55147 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55148 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55149 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55150 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55151 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55152 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55153 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55154 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55156 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55158 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55161 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55164 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55166 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55169 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55171 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55175 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55179 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55181 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55183 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55184 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55186 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55188 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55189 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55191 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55192 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55193 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55194 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55195 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.error - INFO - Shutting down
+uvicorn.error - INFO - Waiting for application shutdown.
+reachy_mini.daemon.app.main - INFO - Shutting down app manager...
+reachy_mini.daemon.app.main - INFO - Shutting down daemon...
+reachy_mini.daemon.daemon - INFO - Stopping Reachy Mini daemon...
+reachy_mini.daemon.daemon - INFO - Putting Reachy Mini to sleep...
+reachy_mini.daemon.daemon - INFO - Daemon stopped successfully.
+uvicorn.error - INFO - Application shutdown complete.
+uvicorn.error - INFO - Finished server process [14502]

@@ -16,9 +16,10 @@ v1 also cost y amplitude on dying1 and side_peekaboo.
 
 Code: `reachy_collision/filter_v2.py` (filter), `reachy_collision/rod_lip.py` (rod test),
 `reachy_collision/rod_shell.py` (capsule reference), `tools/v2_eval.py`, `tools/rod_lip_eval.py`,
-`tools/v2_calibrate.py`. **Python.** Porting it to native would not be simple: it adds a tracking-model
-prediction, a look-ahead over the whole move, regional margins and a new rod test on top of the A3b filter.
-For this demo it runs offline, and the live UI precomputes it at startup, v2 first.
+`tools/v2_calibrate.py`. The tunable parameters live in `reachy_collision/filter_v2_config.json`, shared with
+the native port. These are the head bias per region, the rod rule per rod, the lag models and the release
+floor; tuning needs no rebuild. The live UI precomputes v2 in Python at startup, v2 first. A native port in Rust
+has a full mode, with the same output, and a causal mode for the daemon hook (see "Native port" below).
 
 ```sh
 PYTHONPATH=. HF_HUB_OFFLINE=1 python tools/v2_eval.py --labelled --library   # results/filter_v2_eval{.txt,_all.json}, 2.5 min on 10 cores
@@ -34,7 +35,7 @@ Per tick at 50 Hz, with the request known 140 ms ahead (`reachy_collision/filter
 1. **Geometry.** The head and shell use rim60 + the exact head hull, through native parry queries when available. The rods use the rim-lip test below.
 2. **Prediction.** The tracking model of `results/overshoot_model.json` gives the pose the robot will actually reach: per-motor dead time, a second-order lag and the static Stewart offset, followed by FK. The **gate** accepts a candidate target only if three conditions hold:
    - its own clearance is at least 3 mm, segment included;
-   - the predicted measured poses at every tick of the next 140 ms keep the margins, with the outputs already sent, then the candidate, then the candidate held;
+   - the predicted measured poses at every tick of the next 140 ms keep the margins, with the outputs already sent, then the candidate, then the candidate held; the head poses are also checked every 60 ms up to 320 ms (`tail_s`, `tail_step_s`), where the fitted step responses peak, and at steady state;
    - the steady state of the candidate held keeps them too.
 
    Because the gate checks the candidate held, holding the last output always remains acceptable.
@@ -181,6 +182,162 @@ velocity correlation of 0.10. All 25 moves of the simple page pass the live UI's
 
 **Cost:** 6 ms per tick on average in Python on the Mac (worst move p99 0.11 s, maximum 0.27 s), plus the
 shaping. That is 0.1–18 s per move, 1–2 min for the page's 25 moves in the background. It is offline only.
+
+## Native port
+
+`native/src/v2.rs` is filter v2 in Rust (PyO3 class `FilterV2`, built by `native/glue.py:build_v2`; usage in
+native/README.md). One core with two modes.
+
+- **Full mode** gets the whole requested move, as the Python filter does. It runs the same steps with the same arithmetic.
+- **Causal mode** is for the daemon hook `(head_pose, body_yaw, now) -> (head_pose, body_yaw)`, one call per tick, with no future input:
+  - the lag model runs on the history of the outputs already sent;
+  - the request is extrapolated over the 140 ms horizon (constant velocity by default; constant acceleration clamped; or hold);
+  - shaping corrections are kept per tick, and a correction found for a future tick accumulates over the following ticks, in place of the full mode's 3 rounds;
+  - everything else is the full mode's: the regional head margins, the rod step with the approach-speed rule, G6, the speed rule (request peak over the last 0.5 s, with the release floor), the gate and hold;
+  - the slide projects onto the binding constraint only, because the full mode's finite-difference projection costs about 50 gate evaluations;
+  - head queries go through a two-stage cascade (below);
+  - work per tick is bounded by a query cap (600 GJK calls, split between shaping and the gate; out of budget, the best checked candidate is kept or the output held) and a deadline (off by default; an overrun holds the last accepted output, three in a row latch).
+
+The factory is `reachy_collision.daemon_hook:make_filter_v2_causal` ("v2-causal").
+
+All tunable values are read from `reachy_collision/filter_v2_config.json`, by Python and native alike: the head bias per region, the rod rule per rod (rods 1..6, which covers the planned per-side tuning of rod 5 and the back rods 3/4), the lag models and the release floor.
+
+**Parity, full mode against Python** (`native/v2_parity.py`, `native/v2_parity_mac.txt`; the 25 live-UI moves plus 15 library moves, 39 distinct). 34/39 moves are identical: same class on every tick, output within 0.1 mm / 0.1°. The predicted-contact verdicts are identical on all 39. The other five:
+
+- **dance3, calming1, dance2, irritated2.** The Python filter moves by as much against itself when its input moves by 1 nm: 20.8 mm, 5.7 mm, 0.13 mm and 0.13°. In dance3 and calming1 the rod projection is ill-conditioned: rods approach at 280–320 mm/s and corrections reach 20 mm per tick. Every individual correction matches to 1e-6.
+- **jackson_square.** One tick sits on the gate boundary (0.33 mm).
+
+The native full mode is 4.3× faster per move.
+
+**The cascade (causal mode).** Every head query is answered in two stages, in the same Rust runtime (`native/src/lib.rs`, `Core::for_each_piece_bound` and `Core::best_contact`; `native/src/v2.rs`):
+
+1. **Stage 1, a cheap lower bound, no narrow phase.** Per rim60 piece, the best of three bounds of the signed distance, each exact: the bounding spheres; the separating axis along the last GJK normal of that piece (two hill-climbing support calls, warm-started, so nearly exact while the pose moves little); and the separating axis between the sphere centres. For the regional slack, each piece's bound also subtracts the largest bias its head witness can have: the witness lies within |d| of the piece, so its azimuth lies within asin(|d| / r) of the piece's azimuth interval. That bound is precomputed per piece for 12 steps of |d|, rounded up.
+2. **Stage 2, the exact rim60 + hull GJK/EPA**, only when stage 1 cannot settle the pose. Stage 1 settles a pose when its bound is at least `cascade_band_mm` above the decision (10 mm, in slack units). A settled value is therefore at least 10 mm, so it never becomes a negative floor, and the reported clearances above 10 mm are lower bounds. When stage 2 runs, it is best-first: pieces are queried in the order of their stage-1 bounds, and only while a bound is below the best value found.
+
+The rod step is unchanged. Its search was only reorganised, with identical results: the base azimuth's rows first, then only the row groups whose bound is below the best distance, with no sort and no allocation.
+
+- **Stage 1 is conservative.** `native/cascade_check.py` (`results/v2_cascade_check.txt`) checks 127,377 poses: every pose of the 107 library moves and the 6 limit sweeps, plus two copies of each moved by up to 12 mm and 12°, which reach deep inside the shell. The bound never exceeds the exact value: 0 violations for the distance and 0 for the regional slack. The largest excess is 1e-13 mm, which is round-off. The bound as the filter calls it, with an acceptance threshold (5, 13 or 30 mm), never exceeds the exact value either. Pieces skipped by their sphere bound count at the threshold, and an early stop returns −inf. The test is `native/tests/test_v2_native.py::test_cascade_stage1_is_conservative`.
+- **Same decisions.** With no budget, the causal outputs with and without the cascade are bit-identical (`test_cascade_changes_cost_only`). The cascade changes the cost only.
+- **Stage-1 figures.** Over the labelled and typical moves (`python -m reachy_mini_safeshell.bench`), 26 % of the stage-1 bounds settle the request without narrow phase and 74 % go on to GJK. Most of the head requests of these moves sit within the 10 mm band of the rim. The predicted poses of far ticks mostly never reach stage 1: the displacement bound from the last exact pose settles them first. The gain is in stage 2, which takes 1.5–2.5 GJK calls per exact query against 6–17 before (best-first, warm-started normals). GJK calls per tick: p50 62 → 9, p99 630 → 138. The 600 cap is never reached on the labelled moves (before: 643 budget ticks on side_peekaboo, 70 on dying1). A band of 0 mm (stage 1 settles everything it can) makes more poses settle but costs as much, because the remaining exact queries are the expensive ones.
+
+Three other changes, all exact: the causal gate evaluates the candidate once and decides from that evaluation, instead of a gate check followed by the slide's own evaluation; the gate's early exit checks the rods or the head poses first, depending on which last rejected a candidate, and computes the rods once; and the head hull's support search starts from a cube-map table of maximising vertices.
+
+**Causal against full** (`native/v2_eval.py`, `results/v2_native_eval.txt`). Both outputs go through the same lag-model prediction. Slack is the min predicted head slack (≥ 0 keeps 3 mm above the region's contact level). Rod is the calibrated rod criterion (< 0 is a predicted hit). Causal values are given as before → now (before: 07151e0, `max_queries` 600 binding).
+
+| move | head slack full / causal | rod full / causal | modified full / causal | y amplitude full / causal | velocity corr. full / causal |
+|---|---|---|---|---|---|
+| helpful1 | +0.05 / +0.00 | +6.4 / +6.4 | 24 / 23 % | 1.00 / 0.96 → 0.95 | 0.97 / 0.92 |
+| lonely1 | +0.12 / +0.15 | +7.6 / +7.8 | 37 / 35 % | 1.00 / 1.00 | 0.94 / 0.91 |
+| fear1 | +0.26 / +0.01 | +4.8 / +4.8 | 30 / 36 % | 1.00 / 0.97 | 0.98 / 0.85 |
+| headbanger_combo | +1.98 / +1.15 → +1.23 | +15.6 / +14.6 | 82 / 74 % | – | 0.94 / 0.94 → 0.93 |
+| dance2 | +0.10 / +0.00 | +1.7 / +2.3 | 33 / 39 % | 1.00 / 0.99 | 0.94 / 0.92 |
+| dance3 | +0.28 / +0.04 | +2.1 / +2.6 | 24 / 28 % | 1.00 / 0.99 | 0.93 / 0.95 → 0.96 |
+| side_to_side_sway | +10.8 / +10.6 | +3.2 / +2.4 | 72 / 58 % | 0.89 / 0.93 | 0.99 / 0.99 |
+| dying1 | +0.18 / +0.00 | +0.7 / +1.4 → +0.3 | 87 / 86 % | 0.89 / 0.83 → 0.86 | 0.66 / 0.48 → 0.59 |
+| side_peekaboo | +0.03 / −0.00 | +7.7 / +9.4 → +7.2 | 62 / 78 → 54 % | 1.00 / 0.85 → 1.00 | 0.85 / 0.29 → 0.83 |
+| waiting, mini-deep-sleep (G6) | same as full | | 2 / 2 % | | |
+| 10 typical moves | same as full (≥ +0.2) | ≥ +0.5 | 0–31 / 0–31 % | 1.00 / ≥ 0.95 | ≥ 0.71 |
+
+All labelled contacts are cleared in both modes. Over the library (107 moves, `results/v2_native_eval_library.json`), causal mode also clears every predicted head and rod contact: min head slack −0.001 mm (before −0.01), min rod criterion +0.10 mm. It modifies 21.0 % of ticks (before 22.0 %) against 19.7 % for full mode, with a mean velocity correlation of 0.85 (before 0.83) against 0.88.
+
+What the changes cost in fidelity and margins, against 07151e0:
+
+- **Gains.** With no budget truncation, side_peekaboo no longer holds and catches up: y amplitude 0.85 → 1.00, velocity correlation 0.29 → 0.83. dying1 goes from 0.83 to 0.86 and from 0.48 to 0.59.
+- **Losses.** The predicted rod criterion drops where the budget used to hold the head back, which kept the rods away as a side effect: dying1 +1.4 → +0.3 mm, side_peekaboo +9.4 → +7.2 mm. Both still clear the calibrated rule, and dying1's own rod gate is +0.01 mm. Velocity correlation falls by 0.01 on headbanger_combo and helpful1's y amplitude by 0.01; both come from the tail checks.
+- **Latency.** Unchanged: the same outputs, one call per tick.
+
+Where causal is still worse than full, and why:
+
+- **Late, larger corrections.** Without the request ahead, a correction starts only when the extrapolated request or its prediction shows the violation, at most 140 ms ahead. It arrives later and is larger. fear1: max deviation 9.7 against 3.4 mm, velocity correlation 0.85 against 0.98. dying1: velocity correlation 0.59 against 0.66.
+- **Changes on clear typical moves.** Constant-velocity extrapolation overshoots at reversals and finds violations the request never reaches. The typical moves then change slightly where full mode leaves them alone: cheerful1 31 % of ticks (full 9 %), curious1 4 % (full 0 %, up to 7.7 mm, rod rule), yeah_nod 8 % (≤ 0.5 mm).
+- **Less conservative.** side_to_side_sway is less conservative causally (rod gate −0.01 against +0.28, 58 % against 72 % of ticks) because each tick adds only one predicted correction.
+
+**Cost per tick on the Mac** (M2 Pro, single process, µs p50 / p99 / max; labelled and typical moves, 8,807 ticks; library in brackets; before = 07151e0):
+
+| class | causal before | causal now | full mode, gate only |
+|---|---|---|---|
+| ordinary | 400 / 1,139 / 2,131 | 177 / 367 / 441 (167 / 354 / 668) | 678 / 858 / 1,010 |
+| shaped | 679 / 2,222 / 2,669 | 282 / 670 / 816 | 714 / 1,014 / 1,247 |
+| projected | 1,716 / 2,583 / 2,990 | 546 / 771 / 1,001 | 7,079 / 21,632 / 34,397 |
+| bisected | 1,802 / 3,135 / 3,204 | 884 / 1,250 / 1,273 | 1,308 / 7,894 / 10,568 |
+| held | 2,406 / 2,800 / 2,918 | 773 / 1,028 / 1,034 | 674 / 722 / 725 |
+| allowed (G6) | 222 / 1,074 / 1,144 | 26 / 132 / 159 | 81 / 382 / 411 |
+| all | 538 / 2,577 / 3,204 (457 / 2,596 / 5,982) | **208 / 915 / 1,273** (191 / 957 / 1,810) | 680 / 9,347 / 34,397 |
+
+The causal p99 target of ≤ 1 ms on the Mac is met: 0.92 ms (library 0.96 ms), with a worst tick of 1.3 ms (library 1.8 ms). A cap of 150 queries is now reached on 70 ticks, 56 of them on side_peekaboo, and changes fidelity by at most 0.01 (`results/v2_native_eval_cap150.txt`). Before, the same cap collapsed side_peekaboo and dying1. The full mode's shaping adds about 80 µs per tick (median per move).
+
+**CM4.** The lead measured 07151e0 on the robot's CM4 (aarch64 wheel, daemon backend stopped, single process; `results/v2_native_cm4_knobs.txt`). Causal p50/p99 over all ticks was 3.9/13.9 ms, with ordinary ticks at 3.2/6.6 ms; that is 5–8× the Mac. The knobs trade fidelity for cost and leave p50 where it is:
+
+- `max_queries` 300: 3.9/9.3 ms, side_peekaboo y amplitude 0.00;
+- `max_queries` 150: 3.9/7.1 ms, worse still;
+- `extrapolate=hold`: 3.6/15.1 ms, worst head slack −0.48 mm;
+- `shape_rounds` 1 and `proj_iters` 4: no change;
+- `skip_bound=False`: 2× slower.
+
+**CM4, measured with the cascade** (8c8f9ee, `safeshell-bench`, daemon backend stopped; `results/v2_native_cm4_cascade.txt`, per-move figures in the `.json` files next to it). The rim60 geometry build on the CM4 took 37 s.
+
+| CM4, causal, ms p50 / p99 / max | before (07151e0) | cascade |
+|---|---|---|
+| labelled + typical, all ticks | 3.9 / 13.9 / 18.7 | **1.9 / 6.9 / 9.8** |
+| ordinary | 3.2 / 6.6 / 11.0 | 1.6 / 2.7 / 3.4 |
+| projected | 10.5 / 14.6 / 16.4 | 4.1 / 5.3 / 7.2 |
+| bisected | 13.0 / 18.7 / 18.7 | 6.6 / 9.8 / 9.8 |
+| held | 12.0 / 16.2 / 18.0 | 6.2 / 7.3 / 7.6 |
+| library (107 moves), all ticks | – | 1.7 / 9.3 / 14.0 (held 8.9 / 11.6, bisected 7.2 / 11.0) |
+| labelled, cascade off | – | 1.9 / 10.6 / 12.8 |
+
+The CM4 runs at 7–9× the Mac: ordinary 1,643 against 179 µs, and the p99 6.9 ms against 0.94 ms. The p99 target of ≤ 5 ms is **missed**, on the bisected and held ticks (5–7 gate evaluations each).
+
+**understanding1: no output on all 197 ticks.** Every frame of this move is out of reach of the daemon's IK (NaN on stewart 1 or 2), so 07151e0 also flagged all 197 ticks `unreachable`. The daemon would have kept its joints for the whole move either way, because its own IK fails. After the fail-safe fix, the unreachable seed was reported as an `error` on every tick. It is now an unreachable seed: no output (`no_safe_output`, the adapter raises), no error and no latch, and the first reachable request seeds normally (test `test_enforce_seed_failure_returns_no_pose`, and the adapter test). Over the library, the only change in error, budget, deadline, latch or unreachable flags against 07151e0 is understanding1's `no_safe_output`; the 21 moves that hit the budget at 07151e0 no longer do.
+
+**Where the remaining time goes** (Mac, labelled and typical moves, timers around each stage, causal mode):
+
+| stage | share |
+|---|---|
+| rod-lip test (`RodLip::per_rod_bounded`, 6 rods × 18 predicted or current poses per ordinary tick; 62 exact window searches, about 110 row-group bounds and 150 point distances each) | 33 % |
+| exact regional GJK (stage 2) | 26 % |
+| FK of the predicted poses (`fk6`, chord Newton on the analytic IK: about 34 FK and 270 IK per ordinary tick) | 23 % |
+| target contact (stage 2) | 9 % |
+| stage-1 bounds, IK of the request, lag model, rate limit and the rest | 9 % |
+
+Ordinary ticks make about 9 GJK calls, so their 1.6 ms on the CM4 is almost entirely rods and FK.
+
+**Exact speedups, outputs bit-identical** (labelled and typical moves plus 5 library moves, compared pose by pose against 8c8f9ee): the rod search starts from the row group that held the closest point last time, scans points with squared distances, and allocates nothing per call. The Mac goes from p50/p99 211/942 to 204/918 µs, −3 %; ordinary ticks 179 → 175 µs and bisected 905 → 875 µs. On the CM4 (×7.5) that is about 1.5 ms p50 and 6.9 ms p99, so the target is still missed.
+
+Other ideas from the review do not keep the outputs bit-identical, and none of them gave a measured gain:
+
+- **Caching predicted poses across ticks or across candidates.** The only candidate-independent prediction is the rod channel's row 0, and its FK depends on the candidate's seed (Newton path), so results differ at 1e-10.
+- **Several cached Jacobians for the FK.** Recomputes went from 15 to 0.8 per tick, but Newton iterations rose and the cost did not drop. Outputs shifted by up to 3e-9 mm, and one boundary decision flipped on chicken_peck. Reverted.
+- **An incremental lag-model update.** It is a convolution over the 30-tick memory; it is a small share.
+- **FK only where stage 1 needs it.** Stage 1 needs the pose, and the rods need the head-ball positions, so every predicted pose needs FK.
+
+**Deployment options, evaluated offline** (labelled and typical moves; outputs played through the true lag model at 50 Hz; `max_queries` 600):
+
+| option | filter cost | safety (min predicted head slack / rod criterion, labelled) | fidelity | latency |
+|---|---|---|---|---|
+| now (one call per tick) | Mac p50/p99 210/926 µs per tick; CM4 1.9/6.9 ms | −0.00 / +0.31 mm | mean velocity correlation 0.863; dying1 y amplitude 0.86, velocity correlation 0.59 | 0 |
+| **pipelined one tick ahead on another core** | the control loop only picks up the result (µs); the filter has the whole 20 ms period, and CM4 p99 6.9 ms (library 9.3, max 14) fits | unchanged, −0.00 / +0.31: the lag model is time-invariant, so a one-tick delay shifts the predicted poses without changing them | unchanged against the delayed timeline (against the original, the 20 ms shift lowers velocity correlation, 0.86 → 0.68, from timing alone) | **+20 ms** on every command. An overrun needs a policy: hold the last applied output, as now. |
+| **gate at 25 Hz, interpolate between** | one gate call every 2 ticks: Mac 139/756 µs per call (fewer predicted poses at 40 ms steps), so CM4 ≈ 1.1/5.7 ms on the gate tick and ≈ 0 on the other | −0.01 / +0.44 mm (the interpolated midpoints are not gated) | mean velocity correlation 0.863 → 0.834; fear1 0.85 → 0.76; dying1 0.59 → 0.61 and y amplitude 0.86 → 0.99 | reaction 40 ms instead of 20 ms; the lag model is fitted at 50 Hz and used at 25 Hz |
+| **coarser tail** (140–320 ms) | the head channel only: one predicted pose fewer per evaluation, about 3 % | dying1+wobble replay: `tail_step_s` 0.09 −0.06 mm, a single sample at 0.26 s −1.46 mm, against −0.05 mm now | – | 0 |
+
+The coarser tail does not keep the gap fix (the bar was ≥ −0.05 mm), so it is not implemented. The options that reach the 5 ms target on the control loop are pipelining (+20 ms latency, no change in safety or decisions) or pipelining combined with the 25 Hz gate. My recommendation is pipelining: the 20 ms is small next to the robot's own 20–57 ms dead time, and the filter's decisions stay exactly what they are.
+
+
+**The lag-horizon gap: cause and fix** (`results/e1_daemon_sim_v2causal/report.txt`). In the daemon simulation, dying1+wobble went to a predicted −1.5 mm with 07151e0. Replaying the recorded hook input offline separates the causes:
+
+| replay of the recorded hook input (dying1+wobble) | predicted min head slack |
+|---|---|
+| 07151e0's behaviour (cascade off, cap 600) | −1.6 mm |
+| no budget (cascade off, no cap), or the cascade with cap 600 | −0.13 mm |
+| + the head checked past the horizon (`tail_s` 0.32 s, every 60 ms) | −0.05 mm |
+| + the filter's rate set to the simulation's real loop rate (41.5 Hz instead of 50) | 0.0 / −0.02 mm |
+
+1. **Main cause: the hold under an exhausted budget.** On 112 of 244 ticks the 600-query cap ran out, and the tick returned the last output unchecked. Holding is not a safe stop under lag: the fitted responses keep moving the measured pose for 0.22–0.33 s after a step, overshooting by 0.3–1.3 % (head model) and up to 3.3 % (rod model). The cascade avoids the budget exhaustion: no budget flag appears on the labelled moves. The fallback itself is unchanged: a tick that runs out of queries still holds the last output, now with its pose and yaw together, without re-checking it against the current history. A smaller cap has no checked-hold guarantee.
+2. **Second cause: the horizon.** The step responses peak after the 140 ms horizon (stewart 1/2/5 at 0.22 s, 3/4 at 0.32–0.33 s), and the steady state misses the overshoot in between. The head poses are now also predicted at 200, 260 and 320 ms (`tail_s` 0.32, `tail_step_s` 0.06 in filter_v2_config.json), in Python (`Tracking.predict`, `tail_ticks`) and in Rust (`Tracking::predict`, `tail_ticks`), so full-mode parity holds (`native/v2_parity_mac.txt`: 35/39 identical, verdicts 39/39). The rods keep their step (horizon and steady state), as asked.
+3. **Not a cause: the steady state of the lag model**, which is the static map at the held target, as in the whole-move prediction. The release taper is not a cause either: release_s 0.3 changes nothing (−0.13 mm).
+4. **Left as is: the rate.** The hook assumes 50 Hz. The mockup loop ran at about 40 Hz on the Mac, and that accounts for the last 0.05 mm. On the robot the loop runs at 50 Hz; a hook that measured its own rate would remove it.
+
+After the fix, in the daemon simulation (enforce, `results/e1_daemon_sim_v2causal/report.txt`): dying1+wobble −1.5 → −0.0 mm predicted, idle −0.7 → +0.1 mm. Hook cost p50 3.8 → 1.7 ms, p99 6.0 → 3.5 ms (Python call and the daemon's other threads included).
 
 ## Limits
 

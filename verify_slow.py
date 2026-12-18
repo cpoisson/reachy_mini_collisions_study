@@ -137,7 +137,6 @@ def limit_along(tab, ik, q0, p, sign, target_mm, max_val):
 def boundary(a):
     tab = TableEnvelope(a.table, 0.0, 0.0, "linear")
     ik, gt = RustIK(), GroundTruth()
-    col = 2 if "mesh" in a.table else 1
     fr = [float(f) for f in a.fractions.split(",")]
     maxv = dict(x=0.03, y=0.04, z=0.04, roll=np.deg2rad(40), pitch=np.deg2rad(40), yaw=np.deg2rad(90))
     plan = []

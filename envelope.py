@@ -19,8 +19,8 @@ def rel_q(T, body_yaw):
     """(x,y,z [mm], roll,pitch,yaw [deg]) of the head relative to the rotating body.
     Extrinsic xyz euler (= scipy 'xyz' / reachy_mini create_head_pose)."""
     c, s = math.cos(body_yaw), math.sin(body_yaw)
-    r00, r01, r02 = T[0][0], T[0][1], T[0][2]
-    r10, r11, r12 = T[1][0], T[1][1], T[1][2]
+    r00, _r01, _r02 = T[0][0], T[0][1], T[0][2]
+    r10, _r11, _r12 = T[1][0], T[1][1], T[1][2]
     r20, r21, r22 = T[2][0], T[2][1], T[2][2]
     # R_rel = Rz(-by) @ R
     a00 = c * r00 + s * r10

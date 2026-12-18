@@ -21,6 +21,8 @@ use pyo3::prelude::*;
 pub mod filter;
 pub mod geom;
 mod py_filter;
+mod py_v2;
+pub mod v2;
 
 use geom::M4;
 
@@ -44,6 +46,29 @@ pub struct Hull {
     adj_off: Vec<u32>,
     adj: Vec<u32>,
     start: AtomicU32,
+    /// large hulls: the maximising vertex for the centre direction of each cell of a cube map of directions,
+    /// a start near the maximiser for any direction (the climb stays exact from any start)
+    lut: Vec<u32>,
+}
+
+/// cells per cube-map face side (Hull::lut)
+const LUT_N: usize = 8;
+
+/// Cube-map cell of a direction.
+fn lut_cell(d: Vector) -> usize {
+    let a = [d.x.abs(), d.y.abs(), d.z.abs()];
+    let (f, u, v, m) = if a[0] >= a[1] && a[0] >= a[2] {
+        (if d.x >= 0.0 { 0 } else { 1 }, d.y, d.z, a[0])
+    } else if a[1] >= a[2] {
+        (if d.y >= 0.0 { 2 } else { 3 }, d.x, d.z, a[1])
+    } else {
+        (if d.z >= 0.0 { 4 } else { 5 }, d.x, d.y, a[2])
+    };
+    if !(m > 0.0) {
+        return 0;
+    }
+    let c = |x: f64| ((((x / m) + 1.0) * 0.5 * LUT_N as f64) as usize).min(LUT_N - 1);
+    (f * LUT_N + c(u)) * LUT_N + c(v)
 }
 
 impl Hull {
@@ -70,7 +95,26 @@ impl Hull {
             adj.extend(n);
             adj_off.push(adj.len() as u32);
         }
-        Some(Hull { pts, adj_off, adj, start: AtomicU32::new(0) })
+        let mut lut = vec![];
+        if pts.len() > 256 {
+            for f in 0..6 {
+                for iu in 0..LUT_N {
+                    for iv in 0..LUT_N {
+                        let (u, v) = ((iu as f64 + 0.5) / LUT_N as f64 * 2.0 - 1.0, (iv as f64 + 0.5) / LUT_N as f64 * 2.0 - 1.0);
+                        let sgn = if f % 2 == 0 { 1.0 } else { -1.0 };
+                        let d = match f / 2 {
+                            0 => Vector::new(sgn, u, v),
+                            1 => Vector::new(u, sgn, v),
+                            _ => Vector::new(u, v, sgn),
+                        };
+                        let best = (0..pts.len()).max_by(|&a, &b| pts[a].dot(d).total_cmp(&pts[b].dot(d))).unwrap_or(0);
+                        debug_assert_eq!(lut.len(), lut_cell(d));
+                        lut.push(best as u32);
+                    }
+                }
+            }
+        }
+        Some(Hull { pts, adj_off, adj, start: AtomicU32::new(0), lut })
     }
 }
 
@@ -94,6 +138,13 @@ impl Hull {
     fn climb(&self, dir: Vector, start: &AtomicU32) -> Vector {
         let mut i = start.load(Ordering::Relaxed) as usize;
         let mut best = self.pts[i].dot(dir);
+        if !self.lut.is_empty() {
+            let j = self.lut[lut_cell(dir)] as usize;
+            let dj = self.pts[j].dot(dir);
+            if dj > best {
+                (i, best) = (j, dj);
+            }
+        }
         loop {
             let mut moved = false;
             for &j in &self.adj[self.adj_off[i] as usize..self.adj_off[i + 1] as usize] {
@@ -121,6 +172,8 @@ struct Sphere {
 pub struct Core {
     head: Hull,
     head_start: Vec<AtomicU32>,
+    /// warm starts of the head support for the centre-line direction of each piece (stage-1 bounds)
+    head_start_c: Vec<AtomicU32>,
     head_sphere: Sphere,
     shell: Vec<Hull>,
     shell_sphere: Vec<Sphere>,
@@ -130,6 +183,9 @@ pub struct Core {
     z_offset: f64,
     /// narrow-phase calls since creation (cost accounting)
     pub calls: u64,
+    /// last GJK/EPA normal per shell piece (shell frame, from the head toward the piece): the warm-started
+    /// separating direction of the stage-1 bound
+    normals: Vec<Option<Vector>>,
 }
 
 use geom::mm4;
@@ -182,6 +238,9 @@ impl Core {
         let hp: Vec<Vector> = head_pts.iter().map(v).collect();
         let head = Hull::new(&hp).ok_or("degenerate head hull")?;
         let head_sphere = bounding_sphere(&hp);
+        if shell_pieces.is_empty() {
+            return Err("no shell piece".into());
+        }
         let mut shell = vec![];
         let mut shell_sphere = vec![];
         for (i, s) in shell_pieces.iter().enumerate() {
@@ -192,7 +251,9 @@ impl Core {
         let inv = nalgebra::Matrix4::from_fn(|i, j| t_bd0_inv[i][j]).try_inverse().ok_or("t_bd0_inv is singular")?;
         let t_bd0 = std::array::from_fn(|i| std::array::from_fn(|j| inv[(i, j)]));
         let head_start = (0..shell.len()).map(|_| AtomicU32::new(0)).collect();
-        Ok(Core { head, head_start, head_sphere, shell, shell_sphere, shell_id: Pose::IDENTITY, t_bd0_inv, t_bd0, z_offset, calls: 0 })
+        let normals = vec![None; shell.len()];
+        let head_start_c = (0..shell.len()).map(|_| AtomicU32::new(0)).collect();
+        Ok(Core { head, head_start, head_start_c, head_sphere, shell, shell_sphere, shell_id: Pose::IDENTITY, t_bd0_inv, t_bd0, z_offset, calls: 0, normals })
     }
 
     /// GJK/EPA contact between the head at `pose_h` (shell frame) and shell piece `i`, world (shell) frame.
@@ -229,18 +290,23 @@ impl Core {
             if (within_mm.is_none() && lb >= best) || lb > best + w {
                 break;
             }
-            // Tighter bound, still exact pruning: along the unit vector n between the sphere centres, the signed
-            // distance is at least min_shell(n.y) - max_head(n.x) (two hill-climbing support calls, no GJK).
+            // Tighter bounds, still exact pruning (separating axes, two hill-climbing support calls each, no GJK):
+            // along the last GJK normal of this piece (nearly exact while the pose moves little), then along the
+            // unit vector between the sphere centres.
+            let prune = |lb2: f64| (within_mm.is_none() && lb2 >= best) || lb2 > best + w;
+            if let Some(nv) = self.normals[i] {
+                if prune(self.sat_mm(&pose_h, i, nv).0) {
+                    continue;
+                }
+            }
             if let Some(nv) = (self.shell_sphere[i].c - hc).try_normalize() {
-                let hs = pose_h * self.head.climb(pose_h.rotation.inverse() * nv, &self.head_start[i]);
-                let ps = self.shell[i].local_support_point(-nv);
-                let lb2 = (nv.dot(ps) - nv.dot(hs)) * 1e3;
-                if (within_mm.is_none() && lb2 >= best) || lb2 > best + w {
+                if prune(self.sat_mm_from(&pose_h, i, nv, &self.head_start_c[i]).0) {
                     continue;
                 }
             }
             self.calls += 1;
             let Some(c) = self.contact(&pose_h, i) else { continue };
+            self.normals[i] = Some(c.normal1);
             let d = c.dist * 1e3;
             let n = -c.normal1;
             let h = Hit {
@@ -265,6 +331,153 @@ impl Core {
             out.sort_by(|a, b| a.signed_mm.total_cmp(&b.signed_mm));
         }
         out
+    }
+
+    /// Separating-axis bound along the unit vector `n` (shell frame, from the head toward piece `i`): the
+    /// signed distance (and minus the penetration depth) is at least min_piece(n.y) - max_head(n.x) [mm].
+    /// Also returns the distance between the two support points [mm], an upper bound of the distance.
+    fn sat_mm(&self, pose_h: &Pose, i: usize, n: Vector) -> (f64, f64) {
+        self.sat_mm_from(pose_h, i, n, &self.head_start[i])
+    }
+
+    fn sat_mm_from(&self, pose_h: &Pose, i: usize, n: Vector, start: &AtomicU32) -> (f64, f64) {
+        let hs = *pose_h * self.head.climb(pose_h.rotation.inverse() * n, start);
+        let ps = self.shell[i].local_support_point(-n);
+        ((n.dot(ps) - n.dot(hs)) * 1e3, (ps - hs).length() * 1e3)
+    }
+
+    /// Stage 1 of the cascade, per shell piece, no narrow phase: calls `f(piece, lb, dabs)` for every piece
+    /// whose bounding-sphere bound is below `far_mm` (the others are at least `far_mm` away), until `f`
+    /// returns false. `lb` [mm] is the best of three exact lower bounds of the signed distance: the bounding
+    /// spheres, the separating axis along the last GJK normal of that piece (warm start: nearly exact while
+    /// the pose moves little) and along the line between the sphere centres. `dabs` [mm] bounds the size of
+    /// the signed distance: |d| <= dabs (an upper bound of d >= 0 from the support points, -lb for d < 0).
+    pub fn for_each_piece_bound(&self, t_body: &M4, far_mm: f64, mut f: impl FnMut(usize, f64, f64) -> bool) {
+        let pose_h = to_pose(&self.head_in_shell(t_body));
+        let hc = pose_h * self.head_sphere.c;
+        for i in 0..self.shell.len() {
+            if self.sphere_mm(hc, i) >= far_mm {
+                continue;
+            }
+            let (lb, dabs) = self.refine(&pose_h, hc, i);
+            if !f(i, lb, dabs) {
+                return;
+            }
+        }
+    }
+
+    /// Bounding-sphere lower bound [mm] of the distance to piece `i` (head sphere centre `hc`, shell frame).
+    fn sphere_mm(&self, hc: Vector, i: usize) -> f64 {
+        let s = &self.shell_sphere[i];
+        ((hc - s.c).length() - self.head_sphere.r - s.r) * 1e3
+    }
+
+    /// (lower bound, bound of |d|) [mm] of the signed distance to piece `i` (see for_each_piece_bound).
+    fn refine(&self, pose_h: &Pose, hc: Vector, i: usize) -> (f64, f64) {
+        let s = &self.shell_sphere[i];
+        let dc = (hc - s.c).length();
+        let (mut lb, mut ub) = ((dc - self.head_sphere.r - s.r) * 1e3, (dc + self.head_sphere.r + s.r) * 1e3);
+        if let Some(n) = self.normals[i] {
+            let (l, u) = self.sat_mm(pose_h, i, n);
+            (lb, ub) = (lb.max(l), ub.min(u));
+        }
+        if self.normals[i].is_none() {
+            if let Some(n) = (s.c - hc).try_normalize() {
+                let (l, u) = self.sat_mm_from(pose_h, i, n, &self.head_start_c[i]);
+                (lb, ub) = (lb.max(l), ub.min(u));
+            }
+        }
+        (lb, ub.max(-lb).max(0.0))
+    }
+
+    /// The contact (body frame) minimising `val` over the shell pieces, exact, with the narrow phase run in the
+    /// order of per-piece lower bounds and only on the pieces whose bound is below the best value found
+    /// (best-first; a piece is refined from its sphere bound to its separating-axis bounds only when it
+    /// reaches the front). `key(piece, lb, dabs)` must be a lower bound of `val` of that piece's contact,
+    /// given a lower bound `lb` [mm] of its signed distance and |d| <= dabs [mm] (None: unknown).
+    pub fn best_contact(&mut self, t_body: &M4, key: impl Fn(usize, f64, Option<f64>) -> f64,
+                        val: impl Fn(&Contact) -> f64) -> Option<(f64, Contact)> {
+        let pose_h = to_pose(&self.head_in_shell(t_body));
+        let hc = pose_h * self.head_sphere.c;
+        // sphere-level keys, sorted once; refined keys in a short list
+        let mut sq: Vec<(f64, usize)> = (0..self.shell.len()).map(|i| (key(i, self.sphere_mm(hc, i), None), i)).collect();
+        sq.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
+        let mut next = 0;
+        let mut rq: Vec<(f64, usize)> = vec![];
+        let mut best: Option<(f64, Contact)> = None;
+        loop {
+            let r = (0..rq.len()).min_by(|&a, &b| rq[a].0.total_cmp(&rq[b].0));
+            let from_sphere = match (r, sq.get(next)) {
+                (None, None) => break,
+                (None, Some(_)) => true,
+                (Some(_), None) => false,
+                (Some(r), Some(s)) => s.0 < rq[r].0,
+            };
+            let (kv, i) = if from_sphere { sq[next] } else { rq[r.unwrap()] };
+            if best.as_ref().is_some_and(|b| !(kv < b.0)) {
+                break;
+            }
+            if from_sphere {
+                next += 1;
+                let (lb, dabs) = self.refine(&pose_h, hc, i);
+                rq.push((key(i, lb, Some(dabs)), i));
+                continue;
+            }
+            rq.swap_remove(r.unwrap());
+            self.calls += 1;
+            let Some(c) = self.contact(&pose_h, i) else { continue };
+            self.normals[i] = Some(c.normal1);
+            let n = -c.normal1;
+            let h = Hit {
+                signed_mm: c.dist * 1e3,
+                witness_head: [c.point1.x * 1e3, c.point1.y * 1e3, c.point1.z * 1e3],
+                witness_shell: [c.point2.x * 1e3, c.point2.y * 1e3, c.point2.z * 1e3],
+                normal: [n.x, n.y, n.z],
+                piece: i as i64,
+            };
+            let cb = self.to_body(&h);
+            let v = val(&cb);
+            if best.as_ref().is_none_or(|b| v < b.0) {
+                best = Some((v, cb));
+            }
+        }
+        best
+    }
+
+    /// Stage-1 lower bound [mm] of the signed head-shell distance of a body pose. With a finite `accept_mm`
+    /// the search stops at the first piece whose bound is below it and returns -inf ("below the threshold,
+    /// unknown"); otherwise the value is a lower bound in which the pieces skipped by their sphere bound count
+    /// as `accept_mm` (they are at least that far). `accept_mm` = +inf: the tightest bound over every piece.
+    pub fn lower_bound_body(&self, t_body: &M4, accept_mm: f64) -> f64 {
+        let mut lb_min = accept_mm;
+        let mut below = false;
+        self.for_each_piece_bound(t_body, accept_mm, |_, lb, _| {
+            lb_min = lb_min.min(lb);
+            below = lb_min < accept_mm && accept_mm.is_finite();
+            !below
+        });
+        if below { f64::NEG_INFINITY } else { lb_min }
+    }
+
+    /// Shell piece vertices in the SDK body frame [m] (z offset removed), for per-piece precomputations.
+    pub fn pieces_body(&self) -> Vec<Vec<[f64; 3]>> {
+        let t = &self.t_bd0;
+        self.shell
+            .iter()
+            .map(|h| {
+                h.pts
+                    .iter()
+                    .map(|p| {
+                        let mut q = [0.0; 3];
+                        for (r, qr) in q.iter_mut().enumerate() {
+                            *qr = t[r][0] * p.x + t[r][1] * p.y + t[r][2] * p.z + t[r][3];
+                        }
+                        q[2] -= self.z_offset;
+                        q
+                    })
+                    .collect()
+            })
+            .collect()
     }
 
     fn to_body(&self, h: &Hit) -> Contact {
@@ -452,5 +665,6 @@ impl PyClearance {
 fn reachy_collision_native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyClearance>()?;
     m.add_class::<py_filter::PyFilter>()?;
+    m.add_class::<py_v2::PyFilterV2>()?;
     Ok(())
 }

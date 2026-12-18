@@ -56,7 +56,7 @@ class Envelope:
 
     def __init__(self, geometry: str | GeometryProfile = "pollen-coarse", expect_pin: dict | None = None,
                  rods: bool = False):
-        import coal
+        from ._coal import coal
 
         self._coal = coal
         self.profile = get_profile(geometry)

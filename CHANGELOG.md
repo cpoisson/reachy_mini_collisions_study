@@ -1,0 +1,16 @@
+# Changelog
+
+## 0.1.0 (unreleased)
+
+First packaged release of the study's library as `reachy-mini-safeshell` (import `reachy_mini_safeshell`; the
+implementation package stays `reachy_collision`). Community project, not affiliated with or endorsed by Pollen Robotics.
+
+- Public API: `protect` (filter v2 on whole moves, cached in the user cache directory), `check` (the move checker),
+  `SafePoseFilter` (per-tick filter v1, native when available), `play` and `to_dataset`.
+- No mesh ships. `python -m reachy_mini_safeshell.build_geometry` builds the rim60 shell model from the installed
+  `reachy_mini` meshes (CoACD, `geometry` extra) and verifies it against the study's reference; without it the
+  package falls back to Pollen's coarse blocks with a warning.
+- Pure-NumPy GJK/EPA backend where coal has no wheel (Windows, Python 3.14).
+- Optional native wheel `reachy-mini-safeshell-native` (Rust, abi3, Linux x86_64/aarch64, macOS arm64/x86_64,
+  Windows x86_64), built by `.github/workflows/wheels.yml`.
+- Checker CLI: `reachy-collision-check` / `safeshell-check`.

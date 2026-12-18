@@ -11,7 +11,6 @@ study's own code (common.Clearance('mesh') = coal GJK/EPA on the coarse convex m
 
 from __future__ import annotations
 
-import glob
 import json
 import os
 import shutil

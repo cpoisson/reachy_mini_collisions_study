@@ -16,3 +16,8 @@ results/trajectories.npz
 *.egg-info/
 # local study videos and shareable exports
 /data/videos/
+# raw per-tick dumps of tools/e1_daemon_sim.py (regenerate with the tool)
+results/e1_daemon_sim_*/*.npz
+# python packaging
+dist/
+build/

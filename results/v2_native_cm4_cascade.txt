@@ -1,0 +1,48 @@
+== labelled
+
+safeshell native filter v2, causal, 21 moves, overrides none
+host: aarch64 Linux 6.12.62+rpt-rpi-v8, Python 3.12.12, 4 CPUs
+cost per tick in the filter, us p50 / p99 / max, by tick class:
+  ordinary     4131 ticks     1643 /    2673 /    3425
+  shaped       1994 ticks     2319 /    4360 /    5194
+  allowed      1296 ticks      189 /     826 /     901
+  projected    1127 ticks     4119 /    5339 /    7238
+  bisected      172 ticks     6606 /    9795 /    9843
+  held           87 ticks     6205 /    7284 /    7562
+  all          8807 ticks     1881 /    6894 /    9843
+with the Python call: 1898 / 6915 / 9864 us
+GJK/EPA queries per tick: p50 9, p99 150, max 263
+cascade: 129569 stage-1 bounds, 30 % settled without narrow phase, 70 % sent to GJK/EPA; exact head requests in all: 103193
+fail-safe flags: none
+== library
+
+safeshell native filter v2, causal, 107 moves, overrides none
+host: aarch64 Linux 6.12.62+rpt-rpi-v8, Python 3.12.12, 4 CPUs
+cost per tick in the filter, us p50 / p99 / max, by tick class:
+  ordinary    23768 ticks     1594 /    2583 /    4101
+  shaped       5729 ticks     2313 /    4153 /    6082
+  projected    3959 ticks     3776 /    5545 /    7295
+  allowed      1964 ticks      188 /     819 /     872
+  held          732 ticks     8875 /   11643 /   11950
+  bisected      429 ticks     7216 /   11046 /   14041
+  fallback      197 ticks       37 /      70 /     184
+  all         36778 ticks     1744 /    9251 /   14041
+with the Python call: 1759 / 9274 / 14060 us
+GJK/EPA queries per tick: p50 6, p99 140, max 431
+cascade: 497667 stage-1 bounds, 33 % settled without narrow phase, 67 % sent to GJK/EPA; exact head requests in all: 364194
+fail-safe flags: {'error': 197}
+== cascade off
+cost per tick in the filter, us p50 / p99 / max, by tick class:
+  ordinary     3977 ticks     1682 /    3728 /    5580
+  shaped       2139 ticks     2450 /    6956 /    9040
+  allowed      1296 ticks      319 /    1675 /    1726
+  projected     668 ticks     5863 /    9392 /   11089
+  held          642 ticks    10050 /   12267 /   12773
+  bisected       85 ticks     6891 /   12481 /   12650
+  all          8807 ticks     1948 /   10631 /   12773
+with the Python call: 1964 / 10661 / 12795 us
+GJK/EPA queries per tick: p50 26, p99 619, max 631
+cascade: 0 stage-1 bounds, nan % settled without narrow phase, nan % sent to GJK/EPA; exact head requests in all: 152815
+fail-safe flags: {'budget': 605}
+43816
+throttled=0x0

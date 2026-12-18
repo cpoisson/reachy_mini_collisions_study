@@ -1,0 +1,86 @@
+reachy_mini.daemon.daemon - INFO - Daemon version: 1.16.0
+reachy_mini.daemon.daemon - INFO - Media disabled (--no-media). No camera, audio, or media server.
+uvicorn.error - INFO - Started server process [26344]
+uvicorn.error - INFO - Waiting for application startup.
+reachy_mini.daemon.daemon - INFO - Daemon start parameters: sim=False, mockup_sim=True, serialport=auto, scene=empty, wake_up_on_start=True, check_collision=False, kinematics_engine=AnalyticalKinematics, headless=True, hardware_config_filepath=/private/tmp/rm34_reachy_mini/src/reachy_mini/assets/config/hardware_config.yaml
+reachy_mini.daemon.daemon - INFO - Starting Reachy Mini daemon...
+reachy_mini.daemon.backend.abstract - INFO - Using AnalyticalKinematics kinematics engine
+reachy_collision.daemon_hook - INFO - pose filter ready: safeshell v2 causal native (rim60 + rods, enforce)
+reachy_mini.daemon.backend.abstract - INFO - Pose filter: safeshell v2 causal native (rim60 + rods, enforce) (enforce)
+reachy_mini.daemon.daemon - INFO - JSON-RPC app relay wired to the DataChannel
+reachy_mini.daemon.daemon - INFO - Waking up Reachy Mini...
+reachy_mini.daemon.daemon - INFO - Daemon started successfully.
+uvicorn.error - INFO - Application startup complete.
+uvicorn.error - INFO - Uvicorn running on http://127.0.0.1:8123 (Press CTRL+C to quit)
+uvicorn.access - INFO - 127.0.0.1:55501 - "GET /api/daemon/status HTTP/1.1" 200
+reachy_collision.daemon_hook - INFO - safeshell enforce: 192 ticks, 46 modified, min clearance in -8.8 / out 7.8 mm, cost p50 517 / p99 2635 / max 5734 us
+uvicorn.error - INFO - 127.0.0.1:55520 - "WebSocket /ws/sdk" [accepted]
+uvicorn.error - INFO - connection open
+reachy_collision.daemon_hook - INFO - safeshell enforce: 194 ticks, 62 modified, min clearance in 1.2 / out 6.7 mm, cost p50 664 / p99 2084 / max 6171 us
+reachy_collision.daemon_hook - INFO - safeshell enforce: 204 ticks, 163 modified, min clearance in 1.1 / out 6.4 mm, cost p50 800 / p99 2397 / max 2669 us
+reachy_collision.daemon_hook - INFO - safeshell enforce: 199 ticks, 188 modified, min clearance in -3.6 / out 6.4 mm, cost p50 1184 / p99 2375 / max 2820 us
+uvicorn.access - INFO - 127.0.0.1:55562 - "POST /api/move/play/recorded-move-dataset/pollen-robotics/reachy-mini-emotions-library/dying1 HTTP/1.1" 200
+reachy_collision.daemon_hook - INFO - safeshell enforce: 201 ticks, 196 modified, min clearance in -4.1 / out 7.2 mm, cost p50 859 / p99 1828 / max 2091 us
+uvicorn.access - INFO - 127.0.0.1:55565 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55566 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55568 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55574 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55575 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55577 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55578 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55579 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55580 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55582 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55583 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55585 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55587 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55589 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55590 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55591 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55592 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55593 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55594 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55595 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55596 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55597 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55598 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55599 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55600 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55601 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55602 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55603 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55604 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55605 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55606 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55607 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55608 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55609 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55610 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55611 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55612 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55613 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55614 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55615 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55616 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55617 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55618 - "GET /api/move/running HTTP/1.1" 200
+reachy_collision.daemon_hook - INFO - safeshell enforce: 205 ticks, 200 modified, min clearance in -44.7 / out 6.0 mm, cost p50 1644 / p99 3276 / max 3891 us
+uvicorn.access - INFO - 127.0.0.1:55619 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55620 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55621 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55622 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55623 - "GET /api/move/running HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:55624 - "GET /api/move/running HTTP/1.1" 200
+reachy_collision.daemon_hook - INFO - safeshell enforce: 195 ticks, 32 modified, min clearance in -44.7 / out 7.5 mm, cost p50 49 / p99 3519 / max 5306 us
+reachy_collision.daemon_hook - INFO - safeshell enforce: 197 ticks, 0 modified, min clearance in 19.7 / out 19.7 mm, cost p50 18 / p99 77 / max 105 us
+reachy_collision.daemon_hook - INFO - safeshell enforce: 194 ticks, 0 modified, min clearance in 19.7 / out 19.7 mm, cost p50 34 / p99 95 / max 166 us
+uvicorn.error - INFO - Shutting down
+uvicorn.error - INFO - Waiting for application shutdown.
+reachy_mini.daemon.app.main - INFO - Shutting down app manager...
+reachy_mini.daemon.app.main - INFO - Shutting down daemon...
+reachy_mini.daemon.daemon - INFO - Stopping Reachy Mini daemon...
+reachy_mini.daemon.daemon - INFO - Putting Reachy Mini to sleep...
+reachy_collision.daemon_hook - INFO - safeshell enforce: 200 ticks, 0 modified, min clearance in 16.5 / out 16.5 mm, cost p50 22 / p99 703 / max 855 us
+reachy_mini.daemon.daemon - INFO - Daemon stopped successfully.
+uvicorn.error - INFO - Application shutdown complete.
+uvicorn.error - INFO - Finished server process [26344]

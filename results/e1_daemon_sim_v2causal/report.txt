@@ -1,0 +1,30 @@
+E1 daemon pose-filter hook, mockup simulation on the Mac (reachy_mini 1.16.0 + patch)
+safeshell v2 causal native (rim60 + exact head hull, rods, lag-model prediction, max_queries 600); predicted: min head slack (>= 0: 3 mm above the region's contact level) / rod criterion (< 0: predicted rod hit) of the hook input and of the IK input
+
+== mode off
+phase            ticks     Hz  dt p50  dt sd  dt p99  dt max | hook p50    p99    max [us] | offset mm/deg | min clr in IK input [mm] | modif
+stream             309  38.53   26.93   3.34   29.94   29.97 |        -      -      -      |         - |        1.1      1.1      |     - | pred in   +nan/ +nan IK   -5.8/+17.7
+stream+offsets     335  39.87   25.35   3.39   29.87   30.27 |        -      -      -      |         - |       -4.1     -4.1      |     - | pred in   +nan/ +nan IK   -8.5/+16.9
+dying1+wobble      231  39.40   25.40   3.94   29.97   58.96 |        -      -      -      |         - |      -45.0    -45.0      |     - | pred in   +nan/ +nan IK  -50.2/ +0.8
+idle               307  38.29   26.82   3.41   29.96   29.98 |        -      -      -      |         - |       19.7     19.7      |     - | pred in   +nan/ +nan IK  +12.9/+17.3
+
+== mode log
+phase            ticks     Hz  dt p50  dt sd  dt p99  dt max | hook p50    p99    max [us] | offset mm/deg | min clr in IK input [mm] | modif
+stream             317  39.56   25.73   3.31   29.57   29.62 |     1139   2284   2567      |  0.0/ 0.0 |        1.1      1.1      |   259 | pred in   -5.8/+17.7 IK   -5.8/+17.7
+stream+offsets     335  39.79   25.46   3.22   29.52   29.63 |      985   2201   2984      |  6.0/21.2 |       -4.1     -4.1      |   304 | pred in   -8.5/+17.0 IK   -8.5/+17.0
+dying1+wobble      241  41.02   23.99   3.41   29.57   49.20 |     1272   4461   4970      |  4.0/ 3.0 |      -44.8    -45.0      |   236 | pred in  -50.9/ +0.9 IK  -50.9/ +0.9
+idle               313  39.08   26.00   3.37   29.93   29.98 |       53   2182   2348      |  0.0/ 0.0 |       13.3     19.7      |    74 | pred in  +12.9/+17.3 IK  +12.9/+17.3
+hook calls 1921, IK calls 1921; IK input vs hook input: max 0.000 mm
+
+== mode enforce
+phase            ticks     Hz  dt p50  dt sd  dt p99  dt max | hook p50    p99    max [us] | offset mm/deg | min clr in IK input [mm] | modif
+stream             320  40.03   25.22   3.48   29.61   29.71 |      911   2407   2820      |  0.0/ 0.0 |        1.1      6.4      |   264 | pred in   -5.8/+17.7 IK   +0.1/+15.8
+stream+offsets     338  40.19   25.39   3.28   29.57   29.66 |      970   2010   2374      |  6.0/20.9 |       -4.1      7.0      |   325 | pred in   -8.4/+17.0 IK   +0.1/+14.0
+dying1+wobble      236  40.30   24.35   3.63   29.69   56.89 |     1684   3502   3891      |  4.0/ 3.0 |      -44.7      6.0      |   231 | pred in  -49.6/ +0.6 IK   -0.0/ +0.3
+idle               314  39.27   25.81   3.51   29.95   30.42 |       21   2068   5306      |  0.0/ 0.0 |       16.9      7.5      |    10 | pred in  +12.9/+17.3 IK   +0.1/ +0.3
+hook calls 1923, IK calls 1923; IK input vs hook output: max 0.000 mm
+
+Columns: control-loop iterations in the phase, rate, iteration interval [ms] (median, sd, p99, max);
+hook cost per call (Python call included); offset = max translation between the hook input and the raw
+set_target pose (tracking + wobble); min clearance of the hook input (in) and of what IK received;
+modified = ticks the filter changed. Without the hook, 'in' is the IK input.

@@ -212,7 +212,6 @@ def optimise(A0, pred: Predictor, margin, *, knot_s=0.1, vel_weight=0.02, yaw_we
 # ---------------------------------------------------------------------------------------------- comparison
 def evaluate(name, heads, yaws, model, kin_auto, pred, envs):
     """Daemon IK -> predicted measured joints -> clearance of targets and predicted poses per geometry."""
-    n = len(heads)
     Q = np.array([kin_auto.ik(h, y) for h, y in zip(heads, yaws)])
     ok_ik = np.all(np.isfinite(Q), axis=1)
     in_limits = np.array([Kinematics.within_limits(q) for q in Q])

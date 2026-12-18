@@ -52,7 +52,7 @@ class RodShell:
     """Rod-shell clearance for body-frame head poses (SDK head frame in the rotating body frame)."""
 
     def __init__(self, geometry: str = "rim60", radii: RodRadii | None = None, kinematics: Kinematics | None = None):
-        import coal
+        from ._coal import coal
 
         self._coal = coal
         self.radii = radii or RodRadii()

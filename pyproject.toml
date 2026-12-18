@@ -1,30 +1,88 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-license = "Apache-2.0"
-name = "reachy-collision"
+name = "reachy-mini-safeshell"
 version = "0.1.0"
-description = "Head/shell clearance (GJK/EPA on convex pieces) and a reference safety filter for Reachy Mini"
-readme = "README.md"
-requires-python = ">=3.10"
+description = "Community project, not affiliated with or endorsed by Pollen Robotics. Keeps Reachy Mini's head off its body shell: filters moves and live head targets against a convex model of the shell."
+readme = "README_PYPI.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+keywords = ["reachy-mini", "robotics", "collision", "safety"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: Scientific/Engineering",
+]
+# reachy_mini: the meshes the geometry is built from, the kinematics data and the daemon's IK. Every app has it
+# already. The upper bound is deliberate: the geometry and kinematics are verified for 1.15.1 and 1.16.0
+# (identical files); a new SDK release is checked before the bound moves.
+# coal: GJK/EPA distances. No wheels for Windows or Python 3.14, where a pure-NumPy backend is used instead.
 dependencies = [
-    "numpy",
-    "coal-library>=3",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "platformdirs>=3",
     "reachy_mini>=1.15.1,<1.17",
+    "reachy_mini_dances_library>=0.2.1,<0.3",
+    "coal-library>=3,<4; sys_platform != 'win32' and python_version < '3.14'",
 ]
 
 [project.optional-dependencies]
-moves = ["huggingface_hub", "reachy_mini_dances_library"]
-test = ["pytest", "scipy"]
-ui = ["gradio>=5", "aiohttp", "scipy"]
+native = ["reachy-mini-safeshell-native==0.1.0"]
+# build the rim60 shell pieces locally (python -m reachy_mini_safeshell.build_geometry); coacd has no macOS x86_64 wheel
+geometry = [
+    "coacd>=1.0.14,<1.1; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+    "trimesh>=4",
+    "mapbox-earcut>=1.0",
+    "shapely>=2",
+    "networkx>=3",
+    "rtree>=1",
+]
+# the study's live UI (demo/, run from a checkout of the repository)
+ui = ["gradio>=5", "aiohttp"]
+dev = [
+    "reachy-mini-safeshell[geometry]",
+    "pytest",
+    "build",
+    "twine",
+    "maturin>=1.7,<2",
+]
+
+[project.urls]
+Source = "https://github.com/cpoisson/reachy_mini_collisions_study"
+Issues = "https://github.com/cpoisson/reachy_mini_collisions_study/issues"
+Changelog = "https://github.com/cpoisson/reachy_mini_collisions_study/blob/main/CHANGELOG.md"
 
 [project.scripts]
 reachy-collision-check = "reachy_collision.check:main"
+safeshell-check = "reachy_collision.check:main"
+safeshell-build-geometry = "reachy_collision.build_geometry:main"
+safeshell-bench = "reachy_collision.bench:main"
 
 [tool.setuptools]
-packages = ["reachy_collision"]
+# the library only: the study scripts at the repository root, tools/, demo/, native/ and every mesh stay out
+packages = ["reachy_collision", "reachy_mini_safeshell"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+# lag models (copies of results/overshoot_model*.json, kept identical by tests/test_api.py), rim60 reference,
+# and filter v2's tunable parameters (shared with the native port)
+reachy_collision = ["data/*.json", "filter_v2_config.json"]
+
+[tool.ruff.lint]
+# the study scripts use a compact style (one-line statements, short names such as l for a length)
+ignore = ["E701", "E702", "E731", "E741"]
+
+[tool.ruff.lint.per-file-ignores]
+"native/simplify_head.py" = ["E402"]  # imports after the sys.path setup
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

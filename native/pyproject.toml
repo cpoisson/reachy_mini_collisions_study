@@ -3,11 +3,33 @@ requires = ["maturin>=1.7,<2"]
 build-backend = "maturin"
 
 [project]
-license = "Apache-2.0"
-name = "reachy_collision_native"
+name = "reachy-mini-safeshell-native"
 version = "0.1.0"
+description = "Native (Rust, parry3d) head/shell clearance and per-tick safety filter for reachy-mini-safeshell. Community project, not affiliated with or endorsed by Pollen Robotics."
+readme = "README_PYPI.md"
+license = "Apache-2.0"
 requires-python = ">=3.12"
 dependencies = ["numpy"]
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+
+[project.urls]
+Source = "https://github.com/cpoisson/reachy_mini_collisions_study"
 
 [tool.maturin]
 module-name = "reachy_collision_native"
+# the sdist carries the crate only (the study's benches, parity scripts and Python glue stay in the repository)
+exclude = [
+    { path = "bench*.py", format = "sdist" },
+    { path = "*_mac.json", format = "sdist" },
+    { path = "*_mac.txt", format = "sdist" },
+    { path = "filter_parity.py", format = "sdist" },
+    { path = "v2_parity.py", format = "sdist" },
+    { path = "v2_eval.py", format = "sdist" },
+    { path = "simplify_head.py", format = "sdist" },
+    { path = "glue.py", format = "sdist" },
+    { path = "tests/**/*", format = "sdist" },
+]

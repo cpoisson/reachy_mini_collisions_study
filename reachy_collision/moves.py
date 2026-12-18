@@ -32,6 +32,7 @@ class Trajectory:
     body_yaw: np.ndarray  # (n,) body yaw to send [rad]
     antennas: list = field(default_factory=list)
     missing: np.ndarray | None = None  # frames with missing data (recorded runs)
+    meta: dict = field(default_factory=dict)  # how it was made (reachy_collision.api.protect)
 
     def __len__(self):
         return len(self.t)

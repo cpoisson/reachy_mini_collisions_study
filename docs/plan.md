@@ -105,17 +105,17 @@ All findings in this repo come from **one robot with one shell**. They do not im
 | **C2** | Viewer and demo generated from C1 outputs (static three.js). | C1 |
 | **S3 🤖👤** | Robot session 3: **C3** filtered runs (validation question 3). Prefiltered paths are played with competing sources disabled; the joints and yaw actually accepted, timing and skipped ticks are verified. **A6**: native and filter cost per tick class. | B, A7, A3 port |
 | **A3b** | Port the chosen filter to native, single call, parity test < 0.1 mm against Python. | B, A3 |
-| **A3c** | (done on branch native-v2; causal p99 2.6 ms on Mac, too slow for the CM4 estimate; lag-horizon gap open) Port filter v2 to Rust: causal mode for the daemon hook, full mode for known moves; shared config for margins (#29). | filter v2, A3b |
+| **A3c** | (done; with the cascade, causal p99 0.92 ms on the Mac, CM4 to be measured with `safeshell-bench`; lag-horizon gap fixed, #29) Port filter v2 to Rust: causal mode for the daemon hook, full mode for known moves; shared config for margins (#29). | filter v2, A3b |
 | **B4** | Per-side margin tuning: rod 5 (right), back rods 3/4, front-left head bias (#30). | A3c config |
 | **C4 🤖👤** | (done; operator check pending) Limit-sweep test moves in the live UI, played through the filter for visual checks (#31). | filter v2 |
 | **E1b** | Full v2 on the daemon's recorded-move path (#32). | A3c, E1 |
 | **M1** | Contact detection from the motor tracking error (#33). | labels |
 | **I1** | Merge the d1-package and e1-daemon-hook branches into main (#34). | A3c |
 | **V2 🤖👤** | Retest filter v2 on the robot (#28). | filter v2 |
-| **D1a** | Python package `reachy-mini-safeshell`: `protect()`, `check()`, per-tick check; code only (Apache 2.0), collision pieces regenerated from the `reachy_mini` meshes and cached (#24). | V2 |
-| **D1b** | Wheels via maturin + GitHub Actions (aarch64, x86_64, macOS), TestPyPI then PyPI (#25). | D1a |
+| **D1a** | Python package `reachy-mini-safeshell` (import `reachy_mini_safeshell`, implementation still `reachy_collision`): `protect()`, `check()`, `SafePoseFilter`, `play()`, `to_dataset()`; code only (Apache 2.0), rim60 pieces rebuilt from the `reachy_mini` meshes with CoACD into the user cache and verified on 400 probe poses (`python -m reachy_mini_safeshell.build_geometry`), coarse fallback otherwise; pure-NumPy GJK/EPA where coal has no wheel (Windows). Branch `d1-package`, README_PYPI.md, CHANGELOG.md (#24). | V2 |
+| **D1b** | Wheels via maturin + GitHub Actions: `reachy-mini-safeshell-native` abi3 for Linux aarch64/x86_64, macOS arm64/x86_64, Windows x86_64; smoke tests on each, pure Python and native; TestPyPI on manual trigger (trusted publishing), then PyPI (`.github/workflows/wheels.yml`, #25). | D1a |
 | **D1c 🤖👤** | Pilot in santa_factory on a branch (#26). | D1a |
-| **D1d** | Publish on PyPI as `reachy-mini-safeshell`, community project, not affiliated with Pollen (#27). | D1b, D1c, meshes licence |
+| **D1d** | Publish on PyPI as `reachy-mini-safeshell`, community project, not affiliated with or endorsed by Pollen Robotics (#27). | D1b, D1c, meshes licence |
 | **D1** | App package and API. The geometry-hash check is specified only once the daemon exposes the hash (else a version check). | B |
 | **D2** | Guide plus coding-agent prompt. | D1, A5 |
 | **E1** | Daemon patch (hook after tracking and wobble; joint-space paths via FK; off/log/enforce; geometry profiles, default log, enforce opt-in, unknown profile = no enforcement; per-tick timing; tests). | B, A3b |

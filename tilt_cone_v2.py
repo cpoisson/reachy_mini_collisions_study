@@ -360,7 +360,7 @@ for kind in ("v0", "a", "b", "c", "d"):
         ok = not r["missed_hits"] and h["uniform"]["fs"] == 0 and h["band"]["fs"] == 0
         if ok:
             cand.append(f"{kind}|{off}")
-log(f"\ncandidate rule: no missed hit on the 13 runs AND no held-out random pose under the margin passed (uniform and near-boundary).")
+log("\ncandidate rule: no missed hit on the 13 runs AND no held-out random pose under the margin passed (uniform and near-boundary).")
 log(f"candidates: {', '.join(cand) if cand else 'none'}")
 
 mesh_unsafe = float((DL < M).mean())

@@ -1,6 +1,69 @@
-# native/: head/shell clearance and the safety filter in Rust (tickets A3, A3b)
+# native/: head/shell clearance and the safety filters in Rust (tickets A3, A3b, filter v2)
 
-A small Rust library, exposed to Python with PyO3. `Filter` (A3b) is the whole reference filter of `reachy_collision/filter.py` in one call per tick; `Clearance` (A3) returns the signed distance between the Reachy Mini head and its shell. It is the same quantity `common.py` computes today with coal and the coarse convex meshes, but about 3-4x faster per call and callable in batch. Findings apply to one robot with one shell.
+A small Rust library, exposed to Python with PyO3. `FilterV2` is filter v2 (full mode with look-ahead, and a causal mode for the daemon hook). `Filter` (A3b) is the whole reference filter of `reachy_collision/filter.py` in one call per tick; `Clearance` (A3) returns the signed distance between the Reachy Mini head and its shell. It is the same quantity `common.py` computes today with coal and the coarse convex meshes, but about 3-4x faster per call and callable in batch. Findings apply to one robot with one shell.
+
+## Filter v2 (`FilterV2`, `src/v2.rs`)
+
+The native port of `reachy_collision/filter_v2.py` (docs/filter_v2.md "Native port"). One Rust core, two modes:
+
+```python
+from glue import build_v2                       # rim60 + exact head hull, rim-lip rods, both lag models
+f = build_v2(V2Config(rate_hz=50))             # parameters from reachy_collision/filter_v2_config.json
+r = f.run(heads, body_yaws, tag)               # full mode: the whole move, look-ahead; dict of per-tick arrays
+c = build_v2(causal=True, mode="enforce")      # causal mode, for the daemon hook (V2_CAUSAL_DEFAULTS)
+pose, body_yaw, cls, slack_mm, flags = c.step(pose, body_yaw, now, tag=None)   # one call per tick
+c.last; c.reset(); c.set_budget(deadline_s, max_queries); c.predict_move(body_poses)
+```
+
+* **Full mode** is the Python filter step by step, with the same arithmetic: effective request, look-ahead shaping (target, then 3 rounds on the predicted measured poses of the shaped sequence), the per-tick gate, projection onto the gate by finite differences, bisection, hold, G6. IK and FK are Pollen's crate, called as the Python does.
+* **Causal mode** runs on live targets only. The lag model runs on the history of the outputs already sent. The request is extrapolated over the horizon (`extrapolate`: `velocity`, the default; `accel`, constant acceleration that never reverses and is capped at `speed_factor` × the last steps; `hold`). Shaping keeps its corrections per tick: a correction found for a future tick is added to that tick's entry, so detecting it again on the next ticks plays the role of the full mode's rounds. The gate is the full mode's. The slide projects onto the binding constraint only, which is the target, the worst predicted head pose or the worst predicted rod pose. The speed rule uses the request's peak step over the last `speed_window_s` (0.5 s), with the release floor.
+* **Shared parameters.** `reachy_collision/filter_v2_config.json` is read by the Python filter and by `glue.build_v2`. It holds the head bias per region, the rod rule per rod (`rod_static_mm`, `rod_vcap_mm_s`, `rod_tau_s`, `rod_cap_mm`, `rod_margin_mm`, one value per rod 1..6), both lag models (as a path or inline), the release floor, the speed factor and the horizons. Tuning needs no rebuild. `SAFESHELL_V2_CONFIG` points to another file: it sets the defaults of `V2Config()`, and so of `FilterV2()`, `filter_move()` and `build_v2()`, in Python and native alike. It is read once, at import. An explicit `V2Config(...)` or `V2Config.from_file(path)` takes precedence.
+* **Fail-safe in enforce mode.** A failure that leaves no accepted output to hold never passes the request on: a failed or unreachable seed, or a deadline overrun or error right after a reset. An unreachable seed is not an error and does not latch: the next reachable request seeds. The tick returns a NaN pose with the flag `no_safe_output`, and the daemon adapter raises so that the daemon keeps its previous joints. With an accepted output, a failure holds it. A budget hold keeps the pose and the yaw of that output together. A predicted pose that FK cannot solve rejects the candidate (head, rods and steady state), in Python too.
+* **The cascade, causal only** (`cascade`, `cascade_band_mm` 10). Stage 1 is a lower bound per rim60 piece, without narrow phase (`Core::for_each_piece_bound` in `src/lib.rs`): bounding spheres, plus separating axes along the piece's last GJK normal and along the line between the centres. For the regional slack, each piece also subtracts the largest bias its witness can have (`BiasMap`). A pose whose bound is at least `cascade_band_mm` above the decision is settled there. Otherwise stage 2, the exact GJK/EPA, runs best-first: pieces are queried in the order of their bounds, and only while a bound is below the best value (`Core::best_contact`). `cascade_check.py` checks that stage 1 never exceeds the exact value (`results/v2_cascade_check.txt`: 0 violations on 127,377 poses). With no budget, the outputs are bit-identical with and without the cascade.
+* **Head poses past the horizon.** The head channel is also predicted every `tail_step_s` (0.06 s) up to `tail_s` (0.32 s), where the fitted step responses peak, as in the Python filter (parity kept). The rods keep their step.
+* **Exact shortcuts, causal only.** These change the cost and leave the decisions as they are:
+  * analytic IK without allocation, and FK by chord Newton on it, with the Jacobian cached;
+  * a displacement bound chained along the predicted poses, so only poses that may be inside the margin are queried;
+  * sphere bounds per group of rim rows in the rod test;
+  * the analytic clearance gradient in place of finite differences;
+  * a gate evaluation that stops at the first component below the floor;
+  * a steady-state tick that returns the previous result;
+  * one candidate evaluation per gate decision, the rods or the head poses first depending on which last rejected a candidate, and the rods computed once;
+  * the rod test's row groups pruned against the best distance found at the base azimuth, with no sort and no allocation (same result);
+  * the head hull's support search started from a cube-map table of maximising vertices.
+* **Bounded work, fail-safe.** `max_queries` (GJK calls per tick, default 600) is split between shaping (`shape_share` 0.4) and the gate. Out of budget, shaping stops and the gate keeps the best candidate it has already accepted, or holds. A pose that has not passed the gate is never returned, and seeding is not budgeted. `deadline_s` (off by default) is checked before every query. On an overrun the state is restored and the last accepted output is held (flag `deadline`). Three failures in a row latch until `reset`. Log mode passes the request through.
+
+### Parity, full mode against Python (`v2_parity.py`, `v2_parity_mac.txt`)
+
+The 25 moves of the live UI's simple page and 15 library moves (39 distinct):
+
+* **35/39 identical** (rerun with the tail checks; 34/39 before): same class on every tick, output within 0.1 mm / 0.1°. Predicted-contact verdicts are identical on 39/39.
+* **The other five** are explained by the Python filter's own sensitivity. With the request moved by 1 nm, the Python filter itself moves as much: dance3 20.8 mm (native vs Python 26.5 mm), calming1 5.7 mm (4.9), dance2 0.13 mm (0.28) and irritated2 0.13° (0.16°).
+* **Where the sensitivity comes from:** dance3 and calming1 have ill-conditioned rod projections (up to 20 mm per tick, with rods at 280–320 mm/s). Every individual correction matches to 1.3e-6 when given the same input.
+* **jackson_square:** one tick lands on the gate boundary (slack +0.300 against +0.002 mm), 0.33 mm.
+
+The native run is 4.3× faster on the whole move (38 s against 164 s for the 39 moves).
+
+### Causal against full, and cost (`v2_eval.py`, `results/v2_native_eval*.txt`)
+
+See docs/filter_v2.md "Native port" for the table and the explanation. With the cascade, causal costs 208 / 915 / 1,273 µs per tick on the Mac (p50 / p99 / max; before 538 / 2,577 / 3,204), with 9 GJK calls per tick at the median (before 62).
+
+### Timing bench for the robot (`reachy_collision/bench.py`)
+
+`HF_HUB_OFFLINE=1 python -m reachy_mini_safeshell.bench`, also installed as `safeshell-bench`, is a standalone CLI (the moves come from a prepopulated Hugging Face cache; without `HF_HUB_OFFLINE=1` the loader may try the network). It feeds library moves to the causal filter, one `step` per tick, in one process. It reports the cost per tick class (p50 / p99 / max), the GJK calls per tick, the stage-1 settle rate and the fail-safe flags. It sends nothing anywhere: no motion, no daemon call, and the moves come from the local Hugging Face cache. It runs over ssh on the CM4 with the package and the native wheel installed and the rim60 geometry built (`python -m reachy_mini_safeshell.build_geometry`). Use `--library` for every move, `--set key=value` for config overrides and `--json` to keep the per-move figures. Stop the daemon backend first: contention distorts per-tick latencies.
+
+### Tests
+
+`tests/test_v2_native.py` (19 tests, about 15 s):
+
+* full-mode parity on 5 moves;
+* prediction and the per-rod rule against Python, with different parameters per rod;
+* in causal mode: the slack invariant and the rod rule on 4 moves, and the speed bound;
+* deadline (hold, latch, reset), log mode, a tiny budget (never an unchecked pose, no latch);
+* the shared parameter file;
+* the cascade: stage 1 conservative on sampled and perturbed poses, and the same outputs with and without it.
+
+`tests/test_daemon_hook.py` covers the `v2-causal` factory.
 
 ## The filter (A3b)
 
@@ -74,6 +137,9 @@ python tests/parity.py 4000              # verbose clearance parity report
 python bench.py                          # clearance timings, writes bench_mac.json
 python filter_parity.py                  # filter parity over the library, writes filter_parity_mac.txt
 python bench_filter.py --max-queries none,256   # filter timings, writes bench_filter_mac.json
+python v2_parity.py                      # filter v2 full mode vs Python, writes v2_parity_mac.txt
+python v2_eval.py                        # causal vs full + cost (single process), results/v2_native_eval.txt
+python v2_eval.py --library              # the same over the library, results/v2_native_eval_library.txt
 ```
 
 The wheel is abi3 (`cp312-abi3`): one wheel per platform for every Python from 3.12.
@@ -112,7 +178,11 @@ I only looked at the installed wheel (v1.0.3), not its source repository, so thi
 | `src/lib.rs` | clearance core (hulls, broad phase, GJK/EPA) and the `Clearance` PyO3 class |
 | `src/filter.rs`, `src/geom.rs` | the filter in plain Rust, pose helpers |
 | `src/py_filter.rs` | the `Filter` PyO3 class |
-| `glue.py` | builds the native objects from the Python geometry profiles and kinematics data; `run_native`, `NativeEnvelope` |
+| `src/v2.rs`, `src/py_v2.rs` | filter v2 (full and causal modes) and the `FilterV2` PyO3 class |
+| `tests/test_v2_native.py` | filter v2 tests |
+| `v2_parity.py`, `v2_parity_mac.txt` | filter v2 full mode against Python |
+| `v2_eval.py` | filter v2 causal against full, cost per tick class |
+| `glue.py` | builds the native objects from the Python geometry profiles and kinematics data; `run_native`, `NativeEnvelope`, `build_v2` (re-exported from `reachy_collision/_native.py`, which the package uses) |
 | `tests/test_native.py`, `tests/parity.py` | clearance: pytest and a verbose report |
 | `tests/test_filter_native.py` | filter tests |
 | `filter_parity.py`, `filter_parity_mac.txt` | filter parity over the library |

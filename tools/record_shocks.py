@@ -67,7 +67,7 @@ def run_move(ctl, url, move, out_dir):
     th.start()
     time.sleep(1.0)  # quiet baseline
     t_start = time.time()
-    run = ctl.simple_start(move, "both")
+    ctl.simple_start(move, "both")
     while ctl.busy:
         time.sleep(0.2)
     t_end = time.time()
