@@ -1,0 +1,179 @@
+head rule calibration (#42): 32 labelled head contacts, 40 no-hits; predicted with the coupled tracking model; approach speed over 100 ms within 15 mm
+closest predicted approach per run: sector, clearance [mm] @ approach speed [mm/s] (measured min)
+  hit     20261217-201228_dance2_off               FL  -8.75 @    18 (meas  -4.40) shell + rod
+  hit     20261217-201308_dance2_on                FR  -2.77 @    45 (meas   0.24) very light
+  hit     20261217-201348_dance3_off               FL -10.47 @   130 (meas  -4.01) heavy
+  hit     20261217-201420_dance3_on                FR  -0.40 @    92 (meas  -0.35) contact
+  hit     20261217-201503_dance3_on                FR  -0.45 @    92 (meas   0.03) contact
+  hit     20261217-201526_dance3_on                FR  -0.26 @    97 (meas  -0.19) contact
+  hit     20261217-201559_dance3_off               FL -10.29 @   116 (meas  -4.13) heavy
+  hit     20261217-201631_lonely1_off              FR -10.32 @     5 (meas  -1.57) contact
+  hit     20261217-201654_lonely1_on               FR  -1.22 @    20 (meas   0.99) light
+  hit     20261217-201737_lonely1_on               FR  -1.20 @    20 (meas   1.00) light
+  hit     20261217-201808_fear1_off                BL   0.26 @    56 (meas   2.63) heavy
+  hit     20261217-201834_fear1_on                 BL  -0.93 @    42 (meas   2.93) heavy
+  hit     20261217-201908_side_peekaboo_off        B   -8.16 @    23 (meas  -2.23) light
+  hit     20261217-202040_headbanger_combo_off     B    0.04 @   255 (meas  -0.25) heavy
+  hit     20261217-202134_headbanger_combo_on      B    5.97 @   148 (meas   1.69) light (clack)
+  hit     20261217-202215_irritated2_off           FR -25.44 @    65 (meas  -3.74) contact
+  hit     20261217-202237_irritated2_on            FR  -0.20 @    10 (meas   0.17) light
+  hit     20261217-202337_dying1_off               F  -44.84 @     9 (meas -39.34) heavy
+  hit     20261217-202405_dying1_on                FR  -3.99 @    86 (meas   0.69) light
+  hit     20261217-202502_scared1_off              F   -6.00 @    65 (meas  -2.92) contact
+  hit     20261217-202620_helpful1_off             F  -11.11 @    82 (meas  -1.07) contact
+  hit     20261217-202658_helpful1_on              FR  -4.99 @   111 (meas   0.19) light (clack)
+  hit     20261217-202707_helpful1_on              FR  -5.15 @   118 (meas   0.26) light (clack)
+  hit     20261217-223124_helpful1_v2              FR   0.62 @   126 (meas   1.36) light
+  hit     20261217-223258_helpful1_v2              FR   0.79 @   117 (meas   1.43) light
+  hit     20261217-223321_helpful1_v2              FR   3.98 @    76 (meas   1.39) light
+  hit     20261217-223352_helpful1_v2              FR   0.61 @   122 (meas   1.23) light
+  hit     20261217-223412_helpful1_v2              FR   0.62 @   123 (meas   1.24) light
+  hit     20261217-225046_dying1_opt               B   -2.11 @    46 (meas  -0.46) very small
+  hit     20261217-225104_dying1_opt               B   -1.83 @    29 (meas  -0.52) very small
+  hit     20261217-225155_dying1_opt               B   -2.18 @    47 (meas  -0.50) very small
+  hit     20261218-000201_dance3_v2                FL   1.46 @    30 (meas  -0.27) light (left cheek)
+  no hit  20261217-161320_curious1_off             B    2.29 @    47 (meas  10.99) 
+  no hit  20261217-161337_curious1_on              B    2.15 @    49 (meas  11.03) 
+  no hit  20261217-161412_curious1_off             B    2.38 @    43 (meas  11.17) 
+  no hit  20261217-161428_curious1_on              B    2.37 @    47 (meas  10.69) 
+  no hit  20261217-161449_yes1_off                 FL  27.93 @     0 (meas  27.68) 
+  no hit  20261217-161457_yes1_on                  FL  28.03 @     0 (meas  27.97) 
+  no hit  20261217-161833_curious1_off             B    2.39 @    44 (meas  11.07) 
+  no hit  20261217-161849_curious1_on              B    2.10 @    48 (meas  11.11) 
+  no hit  20261217-161910_yes1_off                 FL  27.93 @     0 (meas  27.73) 
+  no hit  20261217-161918_yes1_on                  FL  28.06 @     0 (meas  28.00) 
+  no hit  20261217-192119_amazed1_off              FL  12.80 @     9 (meas  13.05) 
+  no hit  20261217-192127_amazed1_on               FL  12.85 @     8 (meas  13.12) 
+  no hit  20261217-201941_side_peekaboo_on         FR   5.57 @    13 (meas   2.22) slow
+  no hit  20261217-202527_scared1_on               F    0.86 @    25 (meas   0.60) 
+  no hit  20261217-202741_amazed1_off              FL  12.79 @     9 (meas  13.58) 
+  no hit  20261217-202756_amazed1_on               FL  12.75 @     9 (meas  13.63) 
+  no hit  20261217-202812_downcast1_off            FR   6.71 @     8 (meas   5.61) 
+  no hit  20261217-202840_downcast1_on             FR   6.71 @     8 (meas   5.24) 
+  no hit  20261217-203324_yes1_off                 FL  27.93 @     0 (meas  27.85) 
+  no hit  20261217-203332_yes1_on                  FL  28.01 @     0 (meas  28.17) 
+  no hit  20261217-203347_no1_off                  FL  13.87 @    35 (meas  13.37) 
+  no hit  20261217-203354_no1_on                   FL  13.95 @    31 (meas  13.46) 
+  no hit  20261217-203437_cheerful1_off            BL  34.84 @     0 (meas  35.42) 
+  no hit  20261217-203448_cheerful1_on             FR  35.64 @     0 (meas  37.20) 
+  no hit  20261217-203503_welcoming2_off           FR   7.02 @    54 (meas   6.45) 
+  no hit  20261217-203511_welcoming2_on            FR   7.09 @    57 (meas   6.52) 
+  no hit  20261217-203532_laughing2_off            FR  15.39 @     0 (meas  14.71) 
+  no hit  20261217-203556_understanding2_off       FR  24.09 @     0 (meas  23.12) 
+  no hit  20261217-203605_thoughtful2_off          B    6.81 @     5 (meas   5.66) 
+  no hit  20261217-203627_simple_nod_off           F    8.57 @   103 (meas   7.52) 
+  no hit  20261217-203644_simple_nod_on            F    8.62 @   115 (meas   7.56) 
+  no hit  20261217-203704_yeah_nod_off             FR  13.92 @    50 (meas  12.72) 
+  no hit  20261217-223506_lonely1_v2               FR   2.40 @    13 (meas   2.61) 
+  no hit  20261217-223546_fear1_v2                 BL   4.26 @    14 (meas   4.27) 
+  no hit  20261217-223637_headbanger_combo_v2      FL   6.41 @   139 (meas   7.75) 
+  no hit  20261217-223720_headbanger_combo_v2      FL   5.75 @   139 (meas   7.82) 
+  no hit  20261217-232749_dance3_v2                FL   1.40 @    28 (meas   0.59) borderline
+  no hit  20261218-130834_side_peekaboo_v2         FR   6.15 @    14 (meas   5.72) slow
+  no hit  20261218-152152_curious1_off             B    2.37 @    43 (meas  11.25) 
+  no hit  20261218-152209_curious1_v2              B    2.43 @    46 (meas  11.38) 
+  retract 20261217-192137_mini-deep-sleep_off      FL  -2.63 @     9 (meas  -1.53) 
+  retract 20261217-202903_waiting_off              FL  -2.67 @    10 (meas  -0.54) 
+  retract 20261217-202934_waiting_on               FR  -3.11 @     1 (meas  -0.85) 
+  retract 20261217-203018_waiting_off              FL  -2.66 @     9 (meas  -0.25) 
+  retract 20261217-203046_waiting_on               FR  -3.11 @     1 (meas  -1.18) 
+  retract 20261217-203210_mini-deep-sleep_off      FL  -2.63 @     9 (meas  -0.83) 
+  retract 20261217-203246_mini-deep-sleep_on       FR  -3.07 @     1 (meas  -1.38) 
+  retract 20261217-224204_waiting_off              FL  -2.65 @     9 (meas  -0.59) 
+  retract 20261217-224230_waiting_v2               FL  -2.24 @     1 (meas  -1.09) 
+  retract 20261217-224341_mini-deep-sleep_off      FL  -2.61 @     9 (meas  -0.79) 
+  retract 20261217-224414_mini-deep-sleep_v2       FL  -2.22 @     2 (meas  -1.78) 
+  retract 20261217-224818_waiting_v2               FL  -2.25 @     0 (meas  -0.90) 
+  retract 20261218-130635_mini-deep-sleep_off      FL  -2.64 @     9 (meas  -1.55) 
+  retract 20261218-130708_mini-deep-sleep_v2       FL  -2.22 @     2 (meas  -1.46) 
+  retract 20261218-130734_mini-deep-sleep_v2       FL  -2.22 @     1 (meas  -1.50) 
+search (39 no-hits as constraints, hits in their labelled region): vfloor 25 mm/s; per sector static / tau / cap: F 0.00 / 0.060 / 6, FL 1.10 / 0.080 / 2, L 1.10 / 0.080 / 2, BL 4.21 / 0.080 / 8, B 0.02 / 0.045 / 8, BR 3.98 / 0.000 / 2, R 2.35 / 0.045 / 2, FR 2.35 / 0.045 / 2; hits caught 32/32, worst hit -0.43 mm
+configured rule (filter_v2_config.json): per sector static / tau / cap F 0 / 0.06 / 6, FL 1.1 / 0.08 / 2, L 1.1 / 0.08 / 2, BL 4.21 / 0.08 / 8, B 0.02 / 0.045 / 8, BR 3.98 / 0 / 2, R 2.35 / 0.045 / 2, FR 2.35 / 0.045 / 2; vfloor 25 mm/s, margin 0.3 mm. score = min of clearance - requirement (< 0: contact predicted), where
+  hit     20261217-201228_dance2_off               score  -9.85 at FL t 12.29 s, -8.75 mm @   18 mm/s
+  hit     20261217-201308_dance2_on                score  -6.00 at FR t 11.27 s, -2.77 mm @   45 mm/s
+  hit     20261217-201348_dance3_off               score -14.01 at FL t  9.50 s, -10.15 mm @  138 mm/s
+  hit     20261217-201420_dance3_on                score  -4.75 at FR t  2.74 s, -0.40 mm @   92 mm/s
+  hit     20261217-201503_dance3_on                score  -4.80 at FR t  2.64 s, -0.45 mm @   92 mm/s
+  hit     20261217-201526_dance3_on                score  -4.61 at FR t  2.63 s, -0.26 mm @   97 mm/s
+  hit     20261217-201559_dance3_off               score -13.94 at FR t  2.63 s, -9.59 mm @  204 mm/s
+  hit     20261217-201631_lonely1_off              score -12.67 at FR t  9.20 s, -10.32 mm @    5 mm/s
+  hit     20261217-201654_lonely1_on               score  -3.48 at FR t  5.74 s, -1.13 mm @   20 mm/s
+  hit     20261217-201737_lonely1_on               score  -3.46 at FR t  5.75 s, -1.11 mm @   20 mm/s
+  hit     20261217-201808_fear1_off                score  -7.89 at BL t  2.32 s,  0.92 mm @   83 mm/s
+  hit     20261217-201834_fear1_on                 score  -6.83 at BL t  2.34 s,  0.33 mm @   62 mm/s
+  hit     20261217-201908_side_peekaboo_off        score -11.02 at BR t 20.56 s, -7.04 mm @   25 mm/s
+  hit     20261217-202040_headbanger_combo_off     score  -7.98 at B  t  2.22 s,  0.04 mm @  255 mm/s
+  hit     20261217-202134_headbanger_combo_on      score  -0.78 at B  t  2.21 s,  8.03 mm @  148 mm/s
+  hit     20261217-202215_irritated2_off           score -29.58 at FR t  4.24 s, -25.44 mm @   65 mm/s
+  hit     20261217-202237_irritated2_on            score  -3.52 at FR t  3.49 s,  0.83 mm @  106 mm/s
+  hit     20261217-202337_dying1_off               score -49.06 at F  t  3.97 s, -44.79 mm @   96 mm/s
+  hit     20261217-202405_dying1_on                score  -8.34 at FR t  3.75 s, -3.99 mm @   86 mm/s
+  hit     20261217-202502_scared1_off              score  -8.88 at F  t  4.90 s, -5.97 mm @   65 mm/s
+  hit     20261217-202620_helpful1_off             score -16.00 at F  t  2.87 s, -10.80 mm @  103 mm/s
+  hit     20261217-202658_helpful1_on              score  -9.34 at FR t  4.01 s, -4.99 mm @  111 mm/s
+  hit     20261217-202707_helpful1_on              score  -9.50 at FR t  3.99 s, -5.15 mm @  118 mm/s
+  hit     20261217-223124_helpful1_v2              score  -3.73 at FR t  3.98 s,  0.62 mm @  126 mm/s
+  hit     20261217-223258_helpful1_v2              score  -3.56 at FR t  4.00 s,  0.79 mm @  117 mm/s
+  hit     20261217-223321_helpful1_v2              score  -0.43 at FR t  2.78 s,  3.98 mm @   76 mm/s
+  hit     20261217-223352_helpful1_v2              score  -3.74 at FR t  3.99 s,  0.61 mm @  122 mm/s
+  hit     20261217-223412_helpful1_v2              score  -3.73 at FR t  3.98 s,  0.62 mm @  123 mm/s
+  hit     20261217-225046_dying1_opt               score  -5.42 at B  t  4.53 s, -1.27 mm @   60 mm/s
+  hit     20261217-225104_dying1_opt               score  -5.59 at BL t  4.41 s,  6.62 mm @  125 mm/s
+  hit     20261217-225155_dying1_opt               score  -6.36 at BL t  4.40 s,  5.85 mm @  134 mm/s
+  hit     20261218-000201_dance3_v2                score  -0.43 at FL t  6.30 s,  1.53 mm @   36 mm/s
+  no hit  20261217-161320_curious1_off             score  +0.47 at B  t 11.14 s,  2.51 mm @   56 mm/s
+  no hit  20261217-161337_curious1_on              score  +0.18 at B  t 10.58 s,  2.33 mm @   58 mm/s
+  no hit  20261217-161412_curious1_off             score  +0.60 at B  t 11.13 s,  2.66 mm @   55 mm/s
+  no hit  20261217-161428_curious1_on              score  +0.51 at B  t 10.61 s,  2.59 mm @   56 mm/s
+  no hit  20261217-161449_yes1_off                 score +27.19 at FL t  3.64 s, 27.95 mm @    0 mm/s
+  no hit  20261217-161457_yes1_on                  score +27.28 at FL t  3.02 s, 28.05 mm @    0 mm/s
+  no hit  20261217-161833_curious1_off             score  +0.62 at B  t 11.15 s,  2.61 mm @   54 mm/s
+  no hit  20261217-161849_curious1_on              score  +0.01 at B  t 10.59 s,  2.38 mm @   64 mm/s
+  no hit  20261217-161910_yes1_off                 score +27.19 at FL t  3.62 s, 27.95 mm @    0 mm/s
+  no hit  20261217-161918_yes1_on                  score +27.30 at FL t  3.06 s, 28.08 mm @    0 mm/s
+  no hit  20261217-192119_amazed1_off              score +11.70 at FL t  3.46 s, 12.80 mm @    9 mm/s
+  no hit  20261217-192127_amazed1_on               score +11.75 at FL t  3.44 s, 12.85 mm @    8 mm/s
+  no hit  20261217-201941_side_peekaboo_on         score  +3.22 at FR t 11.96 s,  5.57 mm @   13 mm/s
+  no hit  20261217-202527_scared1_on               score  +0.11 at F  t  4.97 s,  1.06 mm @   33 mm/s
+  no hit  20261217-202741_amazed1_off              score +11.69 at FL t  3.46 s, 12.79 mm @    9 mm/s
+  no hit  20261217-202756_amazed1_on               score +11.65 at FL t  3.40 s, 12.75 mm @    9 mm/s
+  no hit  20261217-202812_downcast1_off            score  +4.36 at FR t  4.02 s,  6.71 mm @    8 mm/s
+  no hit  20261217-202840_downcast1_on             score  +4.36 at FR t  4.04 s,  6.71 mm @    8 mm/s
+  no hit  20261217-203324_yes1_off                 score +27.19 at FL t  3.66 s, 27.95 mm @    0 mm/s
+  no hit  20261217-203332_yes1_on                  score +27.26 at FL t  3.58 s, 28.03 mm @    0 mm/s
+  no hit  20261217-203347_no1_off                  score +11.95 at FL t  3.51 s, 13.87 mm @   35 mm/s
+  no hit  20261217-203354_no1_on                   score +12.37 at FL t  3.49 s, 13.95 mm @   31 mm/s
+  no hit  20261217-203437_cheerful1_off            score +30.63 at BL t  3.50 s, 34.84 mm @    0 mm/s
+  no hit  20261217-203448_cheerful1_on             score +33.29 at FR t  4.33 s, 35.64 mm @    0 mm/s
+  no hit  20261217-203503_welcoming2_off           score  +3.34 at FR t  3.85 s,  7.02 mm @   54 mm/s
+  no hit  20261217-203511_welcoming2_on            score  +3.30 at FR t  3.89 s,  7.09 mm @   57 mm/s
+  no hit  20261217-203532_laughing2_off            score +13.04 at FR t  4.32 s, 15.39 mm @    0 mm/s
+  no hit  20261217-203556_understanding2_off       score +21.74 at FR t  3.45 s, 24.09 mm @    0 mm/s
+  no hit  20261217-203605_thoughtful2_off          score  +4.95 at BL t  5.49 s,  7.47 mm @    5 mm/s
+  no hit  20261217-203627_simple_nod_off           score  +3.68 at F  t  7.75 s,  8.59 mm @  103 mm/s
+  no hit  20261217-203644_simple_nod_on            score  +3.14 at F  t  8.27 s,  8.63 mm @  115 mm/s
+  no hit  20261217-203704_yeah_nod_off             score +10.68 at FR t  3.04 s, 14.14 mm @   50 mm/s
+  no hit  20261217-223506_lonely1_v2               score  +0.05 at FR t  5.07 s,  2.40 mm @   13 mm/s
+  no hit  20261217-223546_fear1_v2                 score  +0.05 at BL t  2.11 s,  4.26 mm @   14 mm/s
+  no hit  20261217-223637_headbanger_combo_v2      score  +0.87 at F  t  5.17 s,  6.87 mm @  139 mm/s
+  no hit  20261217-223720_headbanger_combo_v2      score  +0.15 at F  t  2.03 s,  6.15 mm @  139 mm/s
+  no hit  20261217-232749_dance3_v2                score  -0.24 at FL t  5.72 s,  1.42 mm @   32 mm/s
+  no hit  20261218-130834_side_peekaboo_v2         score  +3.62 at FR t  7.46 s,  6.47 mm @   36 mm/s
+  no hit  20261218-152152_curious1_off             score  +0.61 at B  t 11.20 s,  2.55 mm @   52 mm/s
+  no hit  20261218-152209_curious1_v2              score  +0.51 at B  t 10.64 s,  2.61 mm @   56 mm/s
+  retract 20261217-192137_mini-deep-sleep_off      score  -4.69 at FR t  8.41 s, -2.34 mm @   11 mm/s
+  retract 20261217-202903_waiting_off              score  -3.95 at FR t  8.44 s, -1.60 mm @   11 mm/s
+  retract 20261217-202934_waiting_on               score  -5.46 at FR t 10.62 s, -3.11 mm @    1 mm/s
+  retract 20261217-203018_waiting_off              score  -3.96 at FR t  8.44 s, -1.61 mm @   10 mm/s
+  retract 20261217-203046_waiting_on               score  -5.46 at FR t 10.68 s, -3.11 mm @    1 mm/s
+  retract 20261217-203210_mini-deep-sleep_off      score  -4.68 at FR t  8.40 s, -2.33 mm @   11 mm/s
+  retract 20261217-203246_mini-deep-sleep_on       score  -5.42 at FR t 10.66 s, -3.07 mm @    1 mm/s
+  retract 20261217-224204_waiting_off              score  -3.95 at FR t  8.47 s, -1.60 mm @   10 mm/s
+  retract 20261217-224230_waiting_v2               score  -3.82 at FR t 10.06 s, -1.47 mm @    0 mm/s
+  retract 20261217-224341_mini-deep-sleep_off      score  -4.67 at FR t  8.36 s, -2.32 mm @   11 mm/s
+  retract 20261217-224414_mini-deep-sleep_v2       score  -4.09 at FR t  8.25 s, -1.74 mm @    0 mm/s
+  retract 20261217-224818_waiting_v2               score  -3.81 at FR t 10.61 s, -1.46 mm @    0 mm/s
+  retract 20261218-130635_mini-deep-sleep_off      score  -4.70 at FR t  8.36 s, -2.35 mm @   11 mm/s
+  retract 20261218-130708_mini-deep-sleep_v2       score  -4.07 at FR t  2.55 s, -1.72 mm @    0 mm/s
+  retract 20261218-130734_mini-deep-sleep_v2       score  -4.10 at FR t  8.68 s, -1.75 mm @    2 mm/s
+worst hit -0.43 (20261218-000201_dance3_v2), worst no-hit -0.24 (20261217-232749_dance3_v2)

@@ -2,11 +2,11 @@
 
 For every move: the original targets, filter v1 (pollen-coarse 8 mm per tick, native, as on the live UI)
 and filter v2 (reachy_collision.filter_v2). Each command sequence goes through the daemon's IK and the
-tracking model (results/overshoot_model.json) to the predicted measured pose, whose head clearance (rim60 +
+tracking model (``track_model`` of filter_v2_config.json) to the predicted measured pose, whose head clearance (rim60 +
 exact head hull) and rod-lip clearance are reported:
 
-* predicted head contact: predicted clearance below the regional bias (the level at which the labelled v1
-  runs touched), i.e. head slack < -head_target_mm;
+* predicted head contact: the head rule violated on the predicted pose, before its margin (head_rule < 0: the
+  clearance below the region's static term plus the approach-speed term, tools/head_rule_calibrate.py, #42);
 * predicted rod contact: rod-lip clearance < 0 (effective radius 4.4 mm);
 * motion: ticks modified (> 1 mm or 1 deg against the original), max deviation, velocity correlation,
   amplitude ratio per body-frame axis (as tools/optimize_trajectory.py).
@@ -41,8 +41,7 @@ FILTERED_CONTACTS = ("helpful1", "lonely1", "fear1", "headbanger_combo", "dance2
 ROD_HITS = ("side_to_side_sway", "dance2")
 ROD_NO_HITS = ("curious1", "downcast1", "proud3")
 RETRACT = ("waiting", "mini-deep-sleep", "toc-toc-toc")
-# a predicted clearance within this of the regional bias counts as a contact (the bias is the predicted
-# minimum of the worst labelled v1 contact in that region)
+# tolerance of the predicted contact test (head rule and rod criterion below 0)
 CONTACT_TOL_MM = 0.1
 
 
@@ -111,7 +110,8 @@ def evaluate(name, with_v1=True, keep_series=False):
                 sec[s] = min(sec.get(s, math.inf), float(c))
         r = {"min_target_head_mm": float(np.min(tgt)), "min_pred_head_mm": float(np.nanmin(p["head"])),
              "min_pred_head_slack_mm": float(np.nanmin(p["head_slack"])), "min_pred_rod_mm": float(np.nanmin(p["rod"])),
-             "pred_head_contact": bool(np.nanmin(p["head_slack"]) < -f.cfg.head_target_mm + CONTACT_TOL_MM),
+             "min_pred_head_rule_mm": float(np.nanmin(p["head_rule"])),
+             "pred_head_contact": bool(np.nanmin(p["head_rule"]) < -CONTACT_TOL_MM),
              "pred_rod_contact": bool(np.nanmin(p["rod"]) < 0), "pred_sector_min_mm": sec,
              "fk_failures": int(np.sum([P is None for P in p["poses"]]))}
         if k != "original":
@@ -182,7 +182,7 @@ def summarise(out):
     lab = {r["move"]: r for r in out.get("labelled", []) if "error" not in r}
     if lab:
         lines += ["Labelled moves (operator, 2026-12-17): predicted contact (H head, R rod) original / v1 / v2;",
-                  "min predicted head slack v1 / v2 [mm, >= 0 means 3 mm above the regional contact level]; min",
+                  "min predicted head slack v1 / v2 [mm, >= 0: the head rule and its margin hold]; min",
                   "predicted rod-lip clearance v1 / v2 [mm]; ticks modified > 1 mm or 1 deg v1 / v2; v2 max deviation;",
                   "velocity correlation v1 / v2; y amplitude ratio v1 / v2 (moves with a y range > 2 mm)", ""]
         groups = (("labelled filtered contacts", FILTERED_CONTACTS), ("rod reference", ("side_to_side_sway",)),

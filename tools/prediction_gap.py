@@ -6,6 +6,7 @@ For every 1x simple-page run of the given moves (logs/ui), during playback, on a
   the joints PREDICTED from the logged joint targets by the rod lag model (results/overshoot_model_rods.json),
   at the closest measured approach (predicted: the minimum within +-0.1 s), with the measured approach speed
   (largest closing speed over the preceding 100 ms);
+* coupled: the same with the coupled tracking model of #42 (results/tracking_model.json, both channels now);
 * head: per shell region (45-degree sectors of the head witness azimuth, body frame), the minimum rim60 + head
   hull clearance on the measured pose and on the poses predicted with the head lag model
   (results/overshoot_model.json, what the filter's head channel uses) and with the rod lag model.
@@ -34,7 +35,8 @@ if str(ROOT) not in sys.path:
 
 MOVES = ("side_to_side_sway", "dance2", "dance3", "side_peekaboo")
 SECTORS = ("F", "FL", "L", "BL", "B", "BR", "R", "FR")
-MODELS = {"head": "results/overshoot_model.json", "rods": "results/overshoot_model_rods.json"}
+MODELS = {"head": "results/overshoot_model.json", "rods": "results/overshoot_model_rods.json",
+          "coupled": "results/tracking_model.json"}  # #30 head and rod channels; the coupled model of #42
 GRID = 0.01
 
 
@@ -68,8 +70,11 @@ def job(path):
     idx = np.clip(np.searchsorted(run["state_t"], run["t"], side="right") - 1, 0, len(run["states"]) - 1)
     sel = np.where((tl >= 0) & (tl <= ticks[-1] - ticks[0] + 0.3))[0]
     joints = {"meas": run["measured"]}
+    from tools.tracking_model import CoupledModel, clamp
+
     for k, p in MODELS.items():
-        joints[k] = om.TrackingModel.load(ROOT / p).predict(run["target"], GRID, run["measured"][0])
+        m = CoupledModel.load(ROOT / p) if k == "coupled" else om.TrackingModel.load(ROOT / p)
+        joints[k] = m.predict(clamp(run["target"]), GRID, run["measured"][0])
     C = {k: np.full((len(sel), 6), np.nan) for k in joints}
     head = {k: {} for k in joints}
     for key, q in joints.items():
@@ -98,6 +103,7 @@ def job(path):
         v = -np.diff(cm) / GRID  # backward differences on the uniform daemon-time grid, up to the minimum
         back = v[max(0, i - 10):i]  # the intervals of the preceding 100 ms
         rods[r + 1] = {"t": float(t[i]), "measured": float(cm[i]), "predicted": float(np.nanmin(C["rods"][win, r])),
+                       "coupled": float(np.nanmin(C["coupled"][win, r])),
                        "speed_measured": float(np.nanmax(back)) if np.any(np.isfinite(back)) else 0.0}
     return os.path.basename(path)[:-6], {"rods": rods, "head": head}
 
@@ -106,18 +112,20 @@ def main():
     paths = runs(sys.argv[1:] or MOVES)
     with ProcessPoolExecutor(min(10, os.cpu_count() or 1)) as ex:
         res = dict(ex.map(job, paths))
-    lines = ["rods: closest measured approach per rod within 8 mm, centre-line c [mm] measured / predicted (rod lag "
-             "model, +-0.1 s), measured approach speed [mm/s]"]
+    lines = ["rods: closest measured approach per rod within 8 mm, centre-line c [mm] measured / predicted by the #30 "
+             "rod lag model / by the coupled model (+-0.1 s), measured approach speed [mm/s]"]
     for n, d in res.items():
-        lines.append(f"  {n:40s} " + "  ".join(f"rod {r}: {x['measured']:.2f} / {x['predicted']:.2f} @ "
-                                                f"{x['speed_measured']:.0f}" for r, x in d["rods"].items()))
-    lines.append("head: min rim60 clearance per region [mm], measured / predicted head lag model / predicted rod lag "
-                 "model (regions below 8 mm)")
+        lines.append(f"  {n:40s} " + "  ".join(f"rod {r}: {x['measured']:.2f} / {x['predicted']:.2f} / "
+                                                f"{x['coupled']:.2f} @ {x['speed_measured']:.0f}"
+                                                for r, x in d["rods"].items()))
+    lines.append("head: min rim60 clearance per region [mm], measured / predicted #30 head lag model / #30 rod lag "
+                 "model / coupled model (regions below 8 mm)")
     for n, d in res.items():
         h = d["head"]
-        regs = [s for s in SECTORS if min(h["meas"].get(s, 99), h["head"].get(s, 99)) < 8]
+        regs = [s for s in SECTORS if min(h["meas"].get(s, 99), h["head"].get(s, 99), h["coupled"].get(s, 99)) < 8]
         lines.append(f"  {n:40s} " + "  ".join(f"{s} {h['meas'].get(s, math.nan):5.1f} / {h['head'].get(s, math.nan):5.1f}"
-                                                f" / {h['rods'].get(s, math.nan):5.1f}" for s in regs))
+                                                f" / {h['rods'].get(s, math.nan):5.1f} / {h['coupled'].get(s, math.nan):5.1f}"
+                                                for s in regs))
     (ROOT / "results/prediction_gap.txt").write_text("\n".join(lines) + "\n")
     (ROOT / "results/prediction_gap.json").write_text(json.dumps(res, indent=1, default=float) + "\n")
     print("\n".join(lines))

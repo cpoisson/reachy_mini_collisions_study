@@ -88,3 +88,14 @@ Sides are given from the robot's point of view.
 | side_to_side_sway | still touches slightly on the robot's right side, at the rods |
 | side_peekaboo | lost a bit of its expressiveness and fluidity |
 | side_to_side_sway, after PR #39 | still touches a little on the robot's right side, but less (closest measured rod 4.61 mm, against 4.47 before) |
+
+## 2026-12-18, retest with PR #45 (coupled tracking model, head approach-speed rule), 1×
+
+| Move | Observation |
+|---|---|
+| side_to_side_sway | perfect |
+| side_peekaboo | way better, expressive again; the back of the head and the eyes slightly graze (the eye lenses probably stick out of the head collision hull) |
+| dance2 | slightly touches (cheek) |
+| dance3 | slightly touches |
+
+Operator decision: accept these light touches for now, to keep the expressiveness back, until a better method or finer tuning.
