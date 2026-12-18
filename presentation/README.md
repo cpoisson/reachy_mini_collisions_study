@@ -30,6 +30,7 @@ Keys: ← → or PageUp/PageDown, Home/End. Drag a 3D view to rotate it, scroll 
 | `build_assets.py` | all precomputation |
 | `tools/check_distance.mjs` | JS distance vs coal on 415 poses |
 | `tools/screenshots.cjs` | headless check of every slide, sandbox playback test, screenshots |
+| `tools/rods_section.py` | the to-scale rods section of the "Collision model, part 2" slide (`assets/rods_section.svg`), from Pollen's meshes, the study's rod model and a recorded sway log; offline, no robot |
 
 ## Rebuild the data
 

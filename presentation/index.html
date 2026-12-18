@@ -231,33 +231,14 @@
   <h2><span class="kicker">2 · engineering</span>Collision model, part 2: the Stewart rods against the shell's lip</h2>
   <div class="row" style="gap:22px">
     <div class="col" style="width:520px;flex:none;gap:6px">
-      <svg viewBox="0 0 520 400" width="520" height="400" style="background:#070707;border:1px solid var(--rule);border-radius:14px" font-family="ui-monospace, Menlo, monospace" font-size="11">
-        <!-- shell: a cup with an opening at the top -->
-        <path d="M40,140 C40,300 90,370 260,370 C430,370 480,300 480,140 L420,140 C420,250 380,320 260,320 C140,320 100,250 100,140 Z" fill="#141414" stroke="#4a4a4a"/>
-        <text x="420" y="350" fill="#8a8a8a">shell</text>
-        <circle cx="100" cy="140" r="4" fill="#c96a45"/><text x="10" y="128" fill="#c96a45">lip crest</text>
-        <circle cx="420" cy="140" r="4" fill="#4a4a4a"/>
-        <!-- base plate and horns -->
-        <rect x="170" y="285" width="180" height="10" rx="3" fill="#2a2a2a"/>
-        <text x="190" y="312" fill="#8a8a8a">motors + horns (40 mm)</text>
-        <line x1="205" y1="285" x2="180" y2="270" stroke="#8a8a8a" stroke-width="5"/>
-        <line x1="315" y1="285" x2="340" y2="270" stroke="#8a8a8a" stroke-width="5"/>
-        <!-- head moved to the robot's left -->
-        <rect x="70" y="40" width="240" height="96" rx="40" fill="#0b0b0b" stroke="#c9c9c9"/>
-        <text x="150" y="80" fill="#c9c9c9">head</text>
-        <text x="122" y="98" fill="#8a8a8a">moved sideways</text>
-        <!-- rods: horn ball to head ball -->
-        <line x1="180" y1="270" x2="112" y2="128" stroke="#d9a441" stroke-width="5" stroke-linecap="round"/>
-        <line x1="340" y1="270" x2="270" y2="130" stroke="#6a6a6a" stroke-width="5" stroke-linecap="round"/>
-        <circle cx="180" cy="270" r="5" fill="#d9a441"/><circle cx="112" cy="128" r="5" fill="#d9a441"/>
-        <text x="172" y="215" fill="#d9a441">rod, 85 mm</text>
-        <!-- centre-line distance -->
-        <line x1="100" y1="140" x2="119" y2="143" stroke="#fff" stroke-width="1"/>
-        <line x1="40" y1="184" x2="104" y2="146" stroke="#8a8a8a" stroke-width="1" stroke-dasharray="2 2"/>
-        <text x="14" y="196" fill="#fff">c = distance</text><text x="14" y="210" fill="#fff">to the lip</text>
-        <text x="300" y="390" fill="#5a5a5a">schematic, not to scale</text>
-      </svg>
-      <p class="tiny">Six rods link six motor horns to the head. When the head moves back, sideways or turns, a rod's shaft swings toward the lip of the opening.</p>
+      <img src="assets/rods_section.svg" width="520" height="400" alt="Front section of the shell lip with the head moved 43 mm sideways: rod 2 passes 3.09 mm (centre line) from the left lip crest, rod 5 stays 26 mm from its lip">
+      <p class="tiny">To scale, from the study's geometry. Front section 5 mm behind the head centre, through rod 2's closest point on the lip; rods, horns and ball joints projected onto it. Pose: side_to_side_sway, measured, at rod 2's closest approach.</p>
+      <div class="card" style="padding:8px 12px;margin-top:4px">
+        <p class="tiny" style="margin:0">Measured touches read c = 2.1&ndash;4.7 mm (the 2.5 mm shaft radius plus model error), but slow no-hits come as close (curious1, 2.2 mm). So the filter bounds the approach speed v toward the lip:</p>
+        <p class="mono" style="margin:6px 0 2px;font-size:12px">c &ge; static + min(cap, &tau;&middot;(v &minus; v&#8320;)) + margin</p>
+        <p class="mono tiny" style="margin:0">rod 2: 0 + min(8 mm, 0.15 s &times; (v &minus; 20 mm/s)) + 0.3 mm</p>
+        <p class="tiny" style="margin:4px 0 0">A rod may come close to the lip only slowly.</p>
+      </div>
     </div>
     <div class="col grow">
       <h3 style="margin-top:0">What the rods are <span class="tag pollen">Pollen</span></h3>
@@ -272,7 +253,7 @@
       </ul>
     </div>
   </div>
-  <div class="src">docs/stewart_rods.md (what Pollen's package models, model, findings, filter v2 retest on measured poses). Geometry: reachy_mini 1.15.1 robot.urdf, kinematics_data.json.</div>
+  <div class="src">docs/stewart_rods.md (what Pollen's package models, model, findings, filter v2 retest on measured poses). Geometry: reachy_mini 1.15.1 robot.urdf, kinematics_data.json. Figure: presentation/tools/rods_section.py (run 20261217-224127_side_to_side_sway_off, results/rod_retest.json; rule from reachy_collision/filter_v2_config.json).</div>
 </section>
 
 <section class="slide" data-title="Study animations">
