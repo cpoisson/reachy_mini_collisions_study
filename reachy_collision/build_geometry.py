@@ -160,9 +160,11 @@ def build(force: bool = False, quiet: bool = False) -> Path:
                             preprocess_mode=PARAMS["preprocess_mode"], resolution=PARAMS["resolution"],
                             mcts_iterations=PARAMS["mcts_iterations"], merge=PARAMS["merge"],
                             decimate=PARAMS["decimate"], max_ch_vertex=PARAMS["max_ch_vertex"], seed=PARAMS["seed"])
-    tmp = out.with_name(out.name + ".tmp")
-    shutil.rmtree(tmp, ignore_errors=True)
-    tmp.mkdir(parents=True)
+    # a build directory of its own per process (concurrent builds never share it), moved in place at the end
+    import tempfile
+
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(dir=out.parent, prefix=out.name + ".tmp-"))
     h = hashlib.sha256()
     for i, (v, f) in enumerate(parts):
         hull = trimesh.Trimesh(v, f).convex_hull
@@ -180,7 +182,10 @@ def build(force: bool = False, quiet: bool = False) -> Path:
                 sources=source_hashes(), built_at=time.strftime("%Y-%m-%dT%H:%M:%S"))
     (tmp / "build.json").write_text(json.dumps(info, indent=1))
     shutil.rmtree(out, ignore_errors=True)
-    os.replace(tmp, out)
+    try:
+        os.replace(tmp, out)
+    except OSError:  # another process installed its build meanwhile: keep it
+        shutil.rmtree(tmp, ignore_errors=True)
     say(f"  {len(parts)} pieces in {t_build:.1f} s; probe clearance vs the study's reference: max "
         f"{info['probe_max_abs_diff_mm']:.2f} mm, mean {info['probe_mean_abs_diff_mm']:.3f} mm -> "
         + ("verified" if info["verified"] else "NOT verified"))
@@ -216,8 +221,9 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     try:
         if a.verify_only:
-            print(json.dumps(verify(build_dir()), indent=1))
-            return 0
+            info = verify(build_dir())
+            print(json.dumps(info, indent=1))
+            return 0 if info.get("verified") else 1
         out = build(force=a.force)
     except GeometryNotBuilt as e:
         print(f"error: {e}", file=sys.stderr)

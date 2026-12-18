@@ -148,3 +148,35 @@ def test_safe_pose_filter_one_tick(native):
     bad = pose_from_xyzrpy(0.0, 0.0, -0.045, 0.0, 0.0, 0.6)
     out, _ = f.step(bad, 0.0)
     assert not np.allclose(out, bad)
+
+
+def test_to_dataset_keeps_every_frame_without_antennas():
+    from reachy_collision.moves import Trajectory
+
+    tr = Trajectory("x", "sdk", np.arange(3) * 0.02, np.tile(np.eye(4), (3, 1, 1)), np.zeros(3))  # antennas: []
+    d = safeshell.to_dataset(tr)
+    assert len(d["set_target_data"]) == 3 and d["set_target_data"][0]["antennas"] == [0.0, 0.0]
+
+
+def test_cache_write_uses_its_own_temporary_file(tmp_path):
+    """Each writer has its own temporary file and renames it atomically (a stale or concurrent fixed-name
+    temporary does not break or mix the write)."""
+    from reachy_collision.api import _load_npz, _save_npz
+    from reachy_collision.moves import Trajectory
+
+    path = tmp_path / "m.npz"
+    (tmp_path / "m.tmp.npz").mkdir()  # the old fixed temporary name, taken
+    tr = Trajectory("m", "sdk", np.arange(2) * 0.02, np.tile(np.eye(4), (2, 1, 1)), np.zeros(2))
+    _save_npz(path, tr)
+    assert len(_load_npz(path)) == 2
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["m.npz", "m.tmp.npz"]
+
+
+def test_verify_only_exit_code(monkeypatch):
+    from reachy_collision import build_geometry as bg
+
+    monkeypatch.setattr(bg, "verify", lambda d: {"verified": False})
+    monkeypatch.setattr(bg, "build_dir", lambda: "x")
+    assert bg.main(["--verify-only"]) == 1
+    monkeypatch.setattr(bg, "verify", lambda d: {"verified": True})
+    assert bg.main(["--verify-only"]) == 0

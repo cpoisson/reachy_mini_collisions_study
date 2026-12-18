@@ -165,10 +165,19 @@ def protect(move, *, filter: str = "v2", geometry: str = "rim60", cache: bool = 
 def _save_npz(path: Path, tr: Trajectory) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     ant = np.array([[np.nan, np.nan] if a is None else [float(a[0]), float(a[1])] for a in tr.antennas], float)
-    tmp = path.with_suffix(".tmp.npz")
-    np.savez_compressed(tmp, t=tr.t, head=tr.head, body_yaw=tr.body_yaw, antennas=ant,
-                        meta=json.dumps(dict(getattr(tr, "meta", {}), name=tr.name, source=tr.source)))
-    tmp.replace(path)
+    # a temporary file of its own per writer, then an atomic rename: concurrent writers never mix their data
+    import os
+    import tempfile
+
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.stem + ".", suffix=".tmp.npz")
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            np.savez_compressed(fh, t=tr.t, head=tr.head, body_yaw=tr.body_yaw, antennas=ant,
+                                meta=json.dumps(dict(getattr(tr, "meta", {}), name=tr.name, source=tr.source)))
+        os.replace(tmp, path)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
 
 
 def _load_npz(path: Path) -> Trajectory:
@@ -330,10 +339,12 @@ def to_dataset(traj, path=None, description: str | None = None) -> dict:
     note = description or (f"{tr.name}, protected by reachy-mini-safeshell {meta.get('package_version', _version())} "
                            f"(filter {meta.get('filter')}, geometry {meta.get('geometry')})" if meta.get("protected")
                            else tr.name)
-    data = [{"head": np.asarray(T).tolist(),
-             "antennas": [float(a) for a in ant] if ant is not None else [0.0, 0.0],
-             "body_yaw": float(by), "check_collision": False}
-            for T, by, ant in zip(tr.head, tr.body_yaw, tr.antennas)]
+    # antennas are optional (an empty list, or None per frame): never let them shorten the move
+    ants = list(tr.antennas) if tr.antennas is not None else []
+    data = [{"head": np.asarray(tr.head[k]).tolist(),
+             "antennas": [float(a) for a in ants[k]] if k < len(ants) and ants[k] is not None else [0.0, 0.0],
+             "body_yaw": float(tr.body_yaw[k]), "check_collision": False}
+            for k in range(len(tr.head))]
     d = {"description": note, "time": [float(x) for x in tr.t], "set_target_data": data}
     if path is not None:
         Path(path).write_text(json.dumps(d))
