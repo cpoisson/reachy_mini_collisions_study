@@ -171,7 +171,10 @@ class Filter(unittest.TestCase):
         self.assertLess(flips(s[:, 2]), flips(env[:, 2]))
 
     def test_native_config_skips_python_only_keys(self):
-        from reachy_collision._native import v2_config_dict
+        try:
+            from reachy_collision._native import v2_config_dict
+        except ImportError:
+            self.skipTest("reachy_collision_native is not installed")
 
         self.assertNotIn("shape_smooth_ticks", v2_config_dict())
 

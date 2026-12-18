@@ -84,10 +84,9 @@ def job(path):
             r = lip.per_rod(F, q[i, 1:])
             if r is not None:
                 C[key][n] = r[0]
-            if n % 2 == 0:
-                c, w, _ = f.head.contact(F)
-                sec = SECTORS[int(((math.degrees(math.atan2(w[1], w[0])) % 360 + 22.5) % 360) // 45)]
-                head[key][sec] = min(head[key].get(sec, math.inf), float(c))
+            c, w, _ = f.head.contact(F)
+            sec = SECTORS[int(((math.degrees(math.atan2(w[1], w[0])) % 360 + 22.5) % 360) // 45)]
+            head[key][sec] = min(head[key].get(sec, math.inf), float(c))
     t = tl[sel]
     rods = {}
     for r in range(6):
@@ -96,9 +95,10 @@ def job(path):
             continue
         i = int(np.nanargmin(cm))
         win = np.abs(t - t[i]) < 0.1
-        v = -np.gradient(cm, t)
+        v = -np.diff(cm) / np.diff(t)  # backward differences: closing speed over each interval up to the minimum
+        back = v[max(0, i - 10):i]  # the intervals of the preceding 100 ms
         rods[r + 1] = {"t": float(t[i]), "measured": float(cm[i]), "predicted": float(np.nanmin(C["rods"][win, r])),
-                       "speed_measured": float(np.nanmax(v[max(0, i - 10):i + 1]))}
+                       "speed_measured": float(np.nanmax(back)) if np.any(np.isfinite(back)) else 0.0}
     return os.path.basename(path)[:-6], {"rods": rods, "head": head}
 
 
