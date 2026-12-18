@@ -523,9 +523,9 @@
       <h3 style="margin-top:0">A guide and a prompt <span class="tag">app developers</span></h3>
       <ul class="small">
         <li>A short guide plus a prompt for coding agents, so a developer, or their agent, can wire the package into an existing app.</li>
-        <li>Validated on one pilot app with its maintainer's agreement.</li>
+        <li>Validated in a demo app first, then on a pilot app with its maintainer's agreement.</li>
       </ul>
-      <p class="small"><b>State:</b> planned (D2, pilot D1c).</p>
+      <p class="small"><b>State:</b> the prompt is written (package repository); next, a demo app shows the integration end to end (D3 #48).</p>
       <p class="small">An app only protects its own targets. That's why the next card matters.</p>
     </div>
     <div class="card" style="border-color:var(--sage)">
@@ -642,14 +642,15 @@
   <table style="font-size:14px">
     <thead><tr><th style="width:110px">ticket</th><th>what</th><th style="width:330px">why</th></tr></thead>
     <tbody>
-      <tr><td class="mono">A3c #29</td><td>Rod cascade done (61 % of rod checks settled cheaply). Next: measure the pipelined hook inside the daemon on the CM4.</td><td>CM4 p99 6.8 ms inline, target 5 ms.</td></tr>
-      <tr><td class="mono">B4 #30</td><td>Per-side tuning in the shared config: rod 5 (right), the back rods 3/4, the front-left head bias.</td><td>The remaining light touches are one-sided.</td></tr>
-      <tr><td class="mono">A1c, S1</td><td>The 2-minute manual rod check: torque off, head supported, slide it until a rod touches.</td><td>Measures where the real lip sits.</td></tr>
+      <tr><td class="mono">D3 #48</td><td>Integrate safeshell into a demo app: install the package, wire it with the prompt, play risky moves before and after, on the robot.</td><td>Proves the app integration path end to end, and tests the README, the prompt and the wheels.</td></tr>
+      <tr><td class="mono">D1d</td><td>Publish reachy-mini-safeshell on TestPyPI, then PyPI, from its own repository.</td><td>So any app can install it.</td></tr>
+      <tr><td class="mono">S4</td><td>The daemon patch on the robot: log mode, then enforce, pipelined; loop rate and cost while moves and an app run.</td><td>The real CM4 budget, and the main proposal to Pollen.</td></tr>
+      <tr><td class="mono">#44</td><td>Port the coupled tracking model and the head approach-speed rule to Rust.</td><td>Native and Python differ until then.</td></tr>
+      <tr><td class="mono">#46, #47</td><td>The eye lenses in the head model; the light cheek touches on dance2 and dance3.</td><td>The remaining light touches.</td></tr>
       <tr><td class="mono">C4 #31</td><td>The operator plays the limit sweeps and compares with the predicted report.</td><td>First coverage beyond the library.</td></tr>
       <tr><td class="mono">E1b #32</td><td>Full v2, with look-ahead, on the daemon's recorded-move path.</td><td>Better fidelity than causal mode for known moves.</td></tr>
       <tr><td class="mono">M1 #33</td><td>Contact detection from the motor tracking error.</td><td>IMU and microphone weren't conclusive.</td></tr>
-      <tr><td class="mono">D1b–D1d, D2</td><td>Wheels, a pilot app, PyPI, then the guide and the coding-agent prompt.</td><td>Distribution to app developers.</td></tr>
-      <tr><td class="mono">E3, E5</td><td>The upstream package and the collision-mesh report to Pollen.</td><td>Licences to confirm first.</td></tr>
+      <tr><td class="mono">E3, E5</td><td>The daemon hook proposal and the collision-mesh report to Pollen.</td><td>CC BY-NC-SA version to confirm with Pollen.</td></tr>
     </tbody>
   </table>
   <p class="small" style="margin-top:8px">The next three slides show plan v3, the plan as it stood before filter v2.</p>
