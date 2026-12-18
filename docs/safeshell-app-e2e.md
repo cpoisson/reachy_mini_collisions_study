@@ -27,7 +27,7 @@ installed from PyPI, as any user would install it. Commands are run on the robot
    deactivate
    ```
 
-   The [previous CM4 run](../experiments/08_native_cost/cm4_bench_0.1.0a1.txt) measured 2.0 / 8.1 / 20.7 ms (p50 / p99 / max).
+   The [previous CM4 run](../experiments/08_native_cost/results/cm4_bench_0.1.0a1.txt) measured 2.0 / 8.1 / 20.7 ms (p50 / p99 / max).
    PyPI is the main index (the dependencies), TestPyPI the extra one. Pin the version: `--extra-index-url` lets
    pip take a same-named package from either index. Run it as the
    user the apps run as. The shell model is stored in that user's cache (`~/.cache/reachy-mini-safeshell`),

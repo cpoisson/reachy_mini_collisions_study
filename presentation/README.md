@@ -19,7 +19,7 @@ Keys: ← → or PageUp/PageDown, Home/End. Drag a 3D view to rotate it, scroll 
 |---|---|
 | `index.html` | slide text and tables |
 | `assets/js/main.js` | navigation and the set-up of each slide |
-| `assets/js/geom.js` | pose conventions of `common.py`, and the signed distance between convex polyhedra: GJK when apart, minimum separating axis (faces and edge pairs) when overlapping |
+| `assets/js/geom.js` | pose conventions of `experiments/shared/common.py`, and the signed distance between convex polyhedra: GJK when apart, minimum separating axis (faces and edge pairs) when overlapping |
 | `assets/js/view3d.js` | three.js head and shell view; colours the head by clearance and each shell piece by its own distance (light red overlapping, orange inside the margin) |
 | `assets/js/charts.js` | small SVG charts |
 | `assets/js/plan-data.js` | plan data: goals, tickets and dependencies, critical path, sessions, safety rules. Edit it to update the plan slides; the graph is redrawn from `tickets[].deps`. |
@@ -34,14 +34,14 @@ Keys: ← → or PageUp/PageDown, Home/End. Drag a 3D view to rotate it, scroll 
 
 ## Rebuild the data
 
-With the study environment (`requirements.txt`: reachy_mini 1.15.1, coal, placo) and the emotions dataset revision pinned in `motions.py` in the local Hugging Face cache:
+With the study environment (`requirements.txt`: reachy_mini 1.15.1, coal, placo) and the emotions dataset revision pinned in `experiments/shared/motions.py` in the local Hugging Face cache:
 
 ```sh
 python presentation/build_assets.py        # about 50 s; reads results/ and data/, writes only presentation/assets/
 node presentation/tools/check_distance.mjs  # must stay under 0.5 mm
 ```
 
-It needs the untracked tables from `build_all.sh` (`results/table_mesh_*.npz`) and `results/trajectories.npz` from `trajectories.py`.
+It needs the untracked tables from `experiments/01_envelopes/build_all.sh` (`experiments/01_envelopes/results/table_mesh_*.npz`) and `experiments/01_envelopes/results/trajectories.npz` from `experiments/01_envelopes/trajectories.py`.
 
 What it computes for the slides, on top of what is in `results/`:
 

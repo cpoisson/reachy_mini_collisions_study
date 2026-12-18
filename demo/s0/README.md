@@ -15,4 +15,4 @@ The filtered output never moves faster than the requested move at the same frame
 
 **fear1 is excluded from S0.** The player refuses both versions; the files are retained for offline comparison only. Its targets keep 7.9 mm on the coarse meshes, so at 8 mm the filter adds well under 1 mm of clearance. Its larger deviations, up to 10.5 mm, are lag behind the request after unreachable frames, not extra distance from the shell. That does not address the observed contact from overshoot, so playing it would risk replaying a known hit.
 
-Regenerate with `HF_HUB_OFFLINE=1 python export_s0.py --margin 8`.
+Regenerate with `HF_HUB_OFFLINE=1 python experiments/04_filter_v1/export_s0.py --margin 8`.

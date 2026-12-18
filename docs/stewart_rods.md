@@ -14,11 +14,11 @@ All the geometry here is Pollen's. It comes from `descriptions/reachy_mini/urdf/
 
 ## Model
 
-Each rod is a capsule from the horn ball to the head ball, with radius 2.5 mm, plus a 6 mm sphere at each ball for the sockets. The spheres are conservative because the discs can roll. The rod ends come from the head pose through the daemon's IK (`reachy_mini_rust_kinematics`), so every rod is 85 mm long to within 0.001 mm. Joint angles and poses in the logs are not sampled at the same moment and can disagree by several mm on fast moves, so the IK is used instead of the logged joints. Horns are computed with their exact meshes, because a horn's position depends only on its own motor angle. Distances to the shell, the head and the fixed parts use Pollen's visual meshes (`tools/rods_scene.py`). A legitimate joint is never counted: the 12 mm of each rod next to its own head ball is excluded, and so are pairs that share a joint or two head-end sockets (their centres are fixed 14 mm apart).
+Each rod is a capsule from the horn ball to the head ball, with radius 2.5 mm, plus a 6 mm sphere at each ball for the sockets. The spheres are conservative because the discs can roll. The rod ends come from the head pose through the daemon's IK (`reachy_mini_rust_kinematics`), so every rod is 85 mm long to within 0.001 mm. Joint angles and poses in the logs are not sampled at the same moment and can disagree by several mm on fast moves, so the IK is used instead of the logged joints. Horns are computed with their exact meshes, because a horn's position depends only on its own motor angle. Distances to the shell, the head and the fixed parts use Pollen's visual meshes (`experiments/06_rods/rods_scene.py`). A legitimate joint is never counted: the 12 mm of each rod next to its own head ball is excluded, and so are pairs that share a joint or two head-end sockets (their centres are fixed 14 mm apart).
 
 ## Findings
 
-All numbers come from `results/stewart_rods.txt` (`tools/rods_eval.py`). Positive values agree with the convex `rim60` pieces within 0.2 mm. Negative values mean the parts overlap; their size depends on the model, because the shell wall is thin.
+All numbers come from `experiments/06_rods/results/stewart_rods.txt` (`experiments/06_rods/rods_eval.py`). Positive values agree with the convex `rim60` pieces within 0.2 mm. Negative values mean the parts overlap; their size depends on the model, because the shell wall is thin.
 
 - **Horns never reach the shell.** They stay at least 4.9 mm away in every frame analysed, and about 5 mm at worst across the whole joint range. They never reach the head either: the head stays at least 36 mm above them.
 - **Rods 3 and 4 (at the back) reach the back lip of the shell opening.** This happens when the head moves back, sideways or turns, while the head itself stays 14–30 mm from the shell. Just below the head, the rods pass within a few mm of the opening's inner edge (inner radius about 50–56 mm, z 120–132 mm).
@@ -46,7 +46,7 @@ Cost on the Mac (Python, library frames): the median check goes from 173 µs to 
 
 ## Filter v2 retest: the rods on the measured poses (2026-12-17, 22:40)
 
-With filter v2 the rods still hit on dance2 and side_to_side_sway ([operator_session_2026-12-17.md](operator_session_2026-12-17.md)). The v2 runs and their originals were played at 1×. Their logs hold the commanded targets and the measured poses and joints, so the rods can be placed where the robot actually put them (`tools/rod_retest.py`, `results/rod_retest.json`). Distances below are centre-line distances from the rod axis to the rim (the shaft radius is 2.5 mm).
+With filter v2 the rods still hit on dance2 and side_to_side_sway ([operator_session_2026-12-17.md](operator_session_2026-12-17.md)). The v2 runs and their originals were played at 1×. Their logs hold the commanded targets and the measured poses and joints, so the rods can be placed where the robot actually put them (`experiments/06_rods/rod_retest.py`, `experiments/06_rods/results/rod_retest.json`). Distances below are centre-line distances from the rod axis to the rim (the shaft radius is 2.5 mm).
 
 | run | closest rod | where | measured | predicted by v2 | approach speed (measured) |
 |---|---|---|---|---|---|
@@ -66,11 +66,11 @@ With filter v2 the rods still hit on dance2 and side_to_side_sway ([operator_ses
 
 - **v2 moved the targets but not the head.** On dance2, v2 pulled the target 3 mm forward at the critical moment (x −21.5 → −18.4 mm), yet the measured peak moved only 0.4 mm (−20.0 → −19.6): the head overshot the flattened target.
 - **The model under-predicts the strokes.** On side_to_side_sway the targets swing ±40 mm and the head reaches ±43, but the model (fitted on dying1 and headbanger_combo only) predicted ±38–40. Its rod predictions were therefore 0.6–4 mm optimistic.
-- **Refitting helps.** Refitted on all 150 runs at 1× (`results/overshoot_model_rods.json`, `tools/rod_recalibrate.py --refit`), the joint RMS error on the held-out retest runs drops from 2.1–2.9° to 1.5–2.1°, and the predicted strokes match: sway ±43 mm, dance2 x −22 mm.
+- **Refitting helps.** Refitted on all 150 runs at 1× (`experiments/06_rods/results/overshoot_model_rods.json`, `experiments/06_rods/rod_recalibrate.py --refit`), the joint RMS error on the held-out retest runs drops from 2.1–2.9° to 1.5–2.1°, and the predicted strokes match: sway ±43 mm, dance2 x −22 mm.
 
 **A distance threshold cannot separate the labels.** On measured poses curious1 comes closer (2.22 mm, no hit) than dance2 with v2 (2.45 mm, hit). The approach speed does separate them. Every labelled hit approaches the lip at 109–146 mm/s; every no-hit approaches at 29 mm/s or less. The labels are impacts. A slow graze, if it happens, is neither heard nor seen.
 
-**New rod model.** A rod hits when its centre-line distance c < R + τ·v, where v is its approach speed toward the lip over the last 100 ms (counted only within 12 mm of the rim). Fitted for the largest label margin (`results/rod_recalibration.txt`), the static term R comes out at 0: the criterion is a velocity damper, as G6 is for the head.
+**New rod model.** A rod hits when its centre-line distance c < R + τ·v, where v is its approach speed toward the lip over the last 100 ms (counted only within 12 mm of the rim). Fitted for the largest label margin (`experiments/06_rods/results/rod_recalibration.txt`), the static term R comes out at 0: the criterion is a velocity damper, as G6 is for the head.
 
 - On measured poses: R = 0.05 mm, τ = 27.5 ms, label margin 1.37 mm.
 - On poses predicted with the refitted model (what the filter sees): R = 0, τ = 37.5 ms, label margin 0.29 mm.
@@ -87,7 +87,7 @@ The filter applies 1.5× the calibrated τ (55 ms), with the requirement capped 
 
 ## Second retest: an approach-speed cap near the lip (2026-12-17, 23:25)
 
-With the first speed criterion (c < 37.5 ms × v), the rods still touched: dance2 slightly, side_to_side_sway on both sides, and dance3 slightly at the back, where the head contact was gone. In the logs of that session (`tools/rod_recalibrate.py`, `results/rod_recalibration.txt`):
+With the first speed criterion (c < 37.5 ms × v), the rods still touched: dance2 slightly, side_to_side_sway on both sides, and dance3 slightly at the back, where the head contact was gone. In the logs of that session (`experiments/06_rods/rod_recalibrate.py`, `experiments/06_rods/results/rod_recalibration.txt`):
 
 | v2 run | measured: closest / speed there | predicted by v2: closest / speed there | largest predicted approach speed within 8 mm |
 |---|---|---|---|
@@ -107,17 +107,17 @@ The filter applies 0.15 s × (v − 20 mm/s), capped at 8 mm, plus 0.3 mm. A rod
 
 ## Third retest: the right side (2026-12-18)
 
-side_to_side_sway still touched slightly at the rods on the robot's right side. On the measured joints, rod 5 reached 4.51–4.66 mm, while the filter had predicted 7.8 mm. Rod 2, on the left, reached 4.69–4.99 mm and did not touch. Unfiltered, rod 5 stops at 3.43–3.67 mm, against 3.10–3.20 for rod 2, so the right side touches about 0.4 mm earlier. The prediction is 3.3 mm optimistic on every rod of the filtered runs: the robot does not follow the short z/x correction v2 adds at each end of the stroke, and its lateral stroke stays at ±42–44 mm. Rod 5 now has its own approach-speed rule (`rod_vcap_mm_s` 0, `rod_tau_s` 0.25 s). The analysis, the margins left and why the back rods 3/4 are unchanged are in [filter_v2.md](filter_v2.md) ("Third update"), and the per-run numbers in `results/prediction_gap.txt` (`tools/prediction_gap.py`).
+side_to_side_sway still touched slightly at the rods on the robot's right side. On the measured joints, rod 5 reached 4.51–4.66 mm, while the filter had predicted 7.8 mm. Rod 2, on the left, reached 4.69–4.99 mm and did not touch. Unfiltered, rod 5 stops at 3.43–3.67 mm, against 3.10–3.20 for rod 2, so the right side touches about 0.4 mm earlier. The prediction is 3.3 mm optimistic on every rod of the filtered runs: the robot does not follow the short z/x correction v2 adds at each end of the stroke, and its lateral stroke stays at ±42–44 mm. Rod 5 now has its own approach-speed rule (`rod_vcap_mm_s` 0, `rod_tau_s` 0.25 s). The analysis, the margins left and why the back rods 3/4 are unchanged are in [filter_v2.md](filter_v2.md) ("Third update"), and the per-run numbers in `experiments/03_lag_tracking/results/prediction_gap.txt` (`experiments/03_lag_tracking/prediction_gap.py`).
 
 ## The tracking model behind the gap (#42)
 
-The 3.3 mm was the per-motor lag model, not the rods. The six servos drive one rigid head, and a lateral sway is the slowest and least damped mode of that head. The robot keeps its lateral momentum through v2's short z/x correction, which a model with one lag per motor cannot reproduce. The rod channel now uses the coupled model of `results/tracking_model.json` (`tools/tracking_model.py`), the same as the head channel. On the latest v2 sway runs it predicts rod 2 at 5.3–6.0 mm against 4.6–5.0 measured (before: 7.6–8.2), and rod 5 at 5.9–7.0 against 4.5–5.1 (before: 7.8–8.8). The unfiltered runs read below their contact level. Rod 5 is still the most optimistic, so its own rule stays. Held out by move, the filtered runs that touched read −0.47 mm at the rods' p5 (before +0.08), and the rule (0.15 s × (v − 20 mm/s), capped at 8 mm, + 0.3 mm) is unchanged. With the new prediction, v2 cuts the sway's lateral amplitude from 0.88 to 0.83 of the original and holds 23 ticks. The native port keeps the per-motor model until #44. Details: [filter_v2.md](filter_v2.md), "Fourth update".
+The 3.3 mm was the per-motor lag model, not the rods. The six servos drive one rigid head, and a lateral sway is the slowest and least damped mode of that head. The robot keeps its lateral momentum through v2's short z/x correction, which a model with one lag per motor cannot reproduce. The rod channel now uses the coupled model of `experiments/03_lag_tracking/results/tracking_model.json` (`experiments/03_lag_tracking/tracking_model.py`), the same as the head channel. On the latest v2 sway runs it predicts rod 2 at 5.3–6.0 mm against 4.6–5.0 measured (before: 7.6–8.2), and rod 5 at 5.9–7.0 against 4.5–5.1 (before: 7.8–8.8). The unfiltered runs read below their contact level. Rod 5 is still the most optimistic, so its own rule stays. Held out by move, the filtered runs that touched read −0.47 mm at the rods' p5 (before +0.08), and the rule (0.15 s × (v − 20 mm/s), capped at 8 mm, + 0.3 mm) is unchanged. With the new prediction, v2 cuts the sway's lateral amplitude from 0.88 to 0.83 of the original and holds 23 ticks. The native port keeps the per-motor model until #44. Details: [filter_v2.md](filter_v2.md), "Fourth update".
 
 ## Manual rod check (2 minutes)
 
 The goal is to check where the rods really touch with the head still. The model says: rod 2 on the left lip at head y ≈ +43 mm, rod 5 on the right lip at y ≈ −43 mm, and rod 3 on the back-left lip at head x ≈ −20, y ≈ +13 mm.
 
-1. **Safe mode.** Stop every app and leave the live UI idle. Hold the head with one hand, then run `python record_limits.py record --host <robot-ip> --out data/rod_check.jsonl --allow-disabled`. This turns the torque off (gravity compensation needs Placo), records the pose and joints at 20 Hz, and sends no motion. Keep supporting the head: it sinks without torque.
+1. **Safe mode.** Stop every app and leave the live UI idle. Hold the head with one hand, then run `python robot/record_limits.py record --host <robot-ip> --out data/rod_check.jsonl --allow-disabled`. This turns the torque off (gravity compensation needs Placo), records the pose and joints at 20 Hz, and sends no motion. Keep supporting the head: it sinks without torque.
 2. **Left and right.** Keep the head level at its normal height and slide it slowly to its left, along +y, until a rod touches the lip, or until the head stops. At the first touch, press `c`; press `n` about 2 mm before it. Do the same to the right.
 3. **Back.** Move the head straight back, then back-left and back-right, and tag the same way.
 4. **What to look at for each direction:**
@@ -132,8 +132,8 @@ The goal is to check where the rods really touch with the head still. The model 
 ## Reproduce
 
 ```sh
-PYTHONPATH=. HF_HUB_OFFLINE=1 python tools/rods_eval.py      # about 8 min on 10 cores; writes results/stewart_rods.{json,txt}
-PYTHONPATH=. HF_HUB_OFFLINE=1 python tools/rod_retest.py     # the v2 retest on measured poses: results/rod_retest.json
-PYTHONPATH=. HF_HUB_OFFLINE=1 python tools/rod_recalibrate.py --refit   # refit + speed criterion: results/rod_recalibration.txt
+PYTHONPATH=. HF_HUB_OFFLINE=1 python experiments/06_rods/rods_eval.py      # about 8 min on 10 cores; writes experiments/06_rods/results/stewart_rods.{json,txt}
+PYTHONPATH=. HF_HUB_OFFLINE=1 python experiments/06_rods/rod_retest.py     # the v2 retest on measured poses: experiments/06_rods/results/rod_retest.json
+PYTHONPATH=. HF_HUB_OFFLINE=1 python experiments/06_rods/rod_recalibrate.py --refit   # refit + speed criterion: experiments/06_rods/results/rod_recalibration.txt
 PYTHONPATH=. python -m pytest tests/test_rods.py
 ```

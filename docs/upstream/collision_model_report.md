@@ -18,9 +18,9 @@ Our study evaluates the coarse meshes with the GJK implementation in `coal`, pla
 
 ## 2. Findings
 
-All distances are in mm, in the body frame, for reachy_mini 1.15.1. "Rim band" means 0 to 25 mm below the local crest of the shell, which is not flat: about 150 mm at the front, 132 at the back, 100 at the sides. The gap is measured with rays between a model surface and the visual mesh surface (method: [`geometry/README.md`](../../geometry/README.md)).
+All distances are in mm, in the body frame, for reachy_mini 1.15.1. "Rim band" means 0 to 25 mm below the local crest of the shell, which is not flat: about 150 mm at the front, 132 at the back, 100 at the sides. The gap is measured with rays between a model surface and the visual mesh surface (method: [`experiments/02_convex_geometry/README.md`](../../experiments/02_convex_geometry/README.md)).
 
-Setup for every command: Python 3.12, `pip install -r requirements.txt trimesh coacd shapely networkx manifold3d rtree`, then from the repository root with `PYTHONPATH=.`. The full run takes a few minutes. The output of each command is in `geometry/fit_coarse.txt` and `geometry/eval_refined.txt`.
+Setup for every command: Python 3.12, `pip install -r requirements.txt trimesh coacd shapely networkx manifold3d rtree`, then from the repository root with `PYTHONPATH=.`. The full run takes a few minutes. The output of each command is in `experiments/02_convex_geometry/results/fit_coarse.txt` and `experiments/02_convex_geometry/results/eval_refined.txt`.
 
 ### (a) The head hull vs the 1.15.1 visual head
 
@@ -31,24 +31,24 @@ Over the lower 40 mm of the head, at the neutral pose, `head_one_3dprint_collide
 - For comparison, the exact convex hull of the same visual parts has 2,233 vertices, a mean gap of 0.29 mm, a p95 of 1.0 mm, and is never smaller than the head. It is bigger by up to 15.7 mm only in the lens hollows.
 
 ```sh
-PYTHONPATH=. python geometry/compare_to_pollen.py head
+PYTHONPATH=. python experiments/02_convex_geometry/compare_to_pollen.py head
 ```
 
 A possible explanation is that the hull was made for an earlier head revision (see question 2).
 
 ### (b) The 7 shell blocks vs the visual shell in the rim band
 
-Compared with `body_top_3dprint.stl` (made watertight by removing one duplicated and one sliver face; `geometry/geom.py`):
+Compared with `body_top_3dprint.stl` (made watertight by removing one duplicated and one sliver face; `experiments/02_convex_geometry/geom.py`):
 
 - The blocks sit **4.5 mm** from the real inner wall on average (p95 11 mm).
 - They intrude into the opening by up to **13.7 mm**, at the back and back-right. They are 3.8 mm too small at most.
 - At the front-right and the left, the block tops are below the real crest by up to 25 mm. Over the whole rim the median is 2.2 mm and the p95 is 6.3 mm. For example, the real contact point of one recorded run (lonely1) is at the front-right crest, z ≈ 145 mm, 4 mm above the block tops.
 - 11 % of rays through the rim band pass through no block.
 - Below the rim band, the blocks bulge up to 20 mm into the opening.
-- Gaps between adjacent blocks are 0.9 to 3.3 mm (`geometry/seams.txt`). We did not find these to matter for a head-sized convex shape.
+- Gaps between adjacent blocks are 0.9 to 3.3 mm (`experiments/02_convex_geometry/results/seams.txt`). We did not find these to matter for a head-sized convex shape.
 
 ```sh
-PYTHONPATH=. python geometry/compare_to_pollen.py shell
+PYTHONPATH=. python experiments/02_convex_geometry/compare_to_pollen.py shell
 ```
 
 ### (c) Placement comes from a commented-out block
@@ -56,7 +56,7 @@ PYTHONPATH=. python geometry/compare_to_pollen.py shell
 Both the head and the shell placements for the coarse meshes are in a commented-out block of `robot_simple_collision.urdf` (shell: `xyz="0 0 0.195" rpy="5.72119e-18 0 -3.14159"`, head on `xl_330`: `xyz="-0.0535717 -0.0190178 0.0256147" rpy="1.79194 -1.01151 -1.23139"`). We used those values, and they agree with the poses in `mjcf/reachy_mini.xml` to within numerical precision. They also use the same origins as the matching visual meshes. So we think the placement itself is correct, and the differences in (a) and (b) are in the shapes. We mention (c) because the only URDF place that documents the placement is commented out.
 
 ```sh
-PYTHONPATH=. python geometry/compare_to_pollen.py placement
+PYTHONPATH=. python experiments/02_convex_geometry/compare_to_pollen.py placement
 ```
 
 ### (d) Effect on poses that Pollen's own motions use
@@ -70,10 +70,10 @@ Clearance is the shortest distance between the head shape and the nearest shell 
 | `mini-deep-sleep` (emotions library target) | −4.6 | −1.8 |
 | `toc-toc-toc` (emotions library target) | −4.5 | −1.7 |
 
-So the retract poses, which include sleep and mini-deep-sleep, read between −4.5 and −5.9 mm, i.e. "in collision". At the deepest frame of `mini-deep-sleep` (z −46 mm, pitch 29°), block `back_0` reaches 2.4 mm into the head hull, with material up to 8.9 mm away from the real wall (`geometry/deep_sleep.txt`). The real visual meshes clear the shell there by only 0.4 mm, so this looks like model error, not contact.
+So the retract poses, which include sleep and mini-deep-sleep, read between −4.5 and −5.9 mm, i.e. "in collision". At the deepest frame of `mini-deep-sleep` (z −46 mm, pitch 29°), block `back_0` reaches 2.4 mm into the head hull, with material up to 8.9 mm away from the real wall (`experiments/02_convex_geometry/results/deep_sleep.txt`). The real visual meshes clear the shell there by only 0.4 mm, so this looks like model error, not contact.
 
 ```sh
-PYTHONPATH=. python geometry/compare_to_pollen.py rest
+PYTHONPATH=. python experiments/02_convex_geometry/compare_to_pollen.py rest
 ```
 
 The refined values are not zero. The remaining −0.8 to −1.8 mm comes from the exact head hull spanning the lens hollows and from pieces that are up to 1.6 mm too big. Values are from measured or commanded poses, not from physical contact.
@@ -84,9 +84,9 @@ For context, a threshold on this clearance would need to treat these poses as sa
 
 All of it is derived from your meshes. We did not draw any geometry of our own.
 
-- **Rim decomposition, 60 pieces** (`geometry/shell_rim_60/`, `piece_00.stl` to `piece_59.stl`, plus `all_pieces.obj`; 556 KB). Frame: `body_down_3dprint`, metres, same placement as `body_top_3dprint`. Built by running CoACD (threshold 0.02, no remeshing) on the watertight `body_top_3dprint.stl`, keeping the part from the crest down to z = 65 mm, then re-hulling each piece so it is exactly convex and watertight (`geometry/decompose.py`, about 7 s). A finer variant of 174 pieces (threshold 0.01) is in `geometry/shell_rim_174/`.
-- **Exact head hull.** The convex hull of all outer head parts of 1.15.1, in the `xl_330` frame (`real_head_hull()` in `geometry/geom.py`). It is not stored as a file yet; we would export it as an STL for a PR.
-- **Fit numbers** (rim band, against the visual shell; `geometry/fit_refined60_hull.txt`):
+- **Rim decomposition, 60 pieces** (`assets/meshes/shell_rim_60/`, `piece_00.stl` to `piece_59.stl`, plus `all_pieces.obj`; 556 KB). Frame: `body_down_3dprint`, metres, same placement as `body_top_3dprint`. Built by running CoACD (threshold 0.02, no remeshing) on the watertight `body_top_3dprint.stl`, keeping the part from the crest down to z = 65 mm, then re-hulling each piece so it is exactly convex and watertight (`experiments/02_convex_geometry/decompose.py`, about 7 s). A finer variant of 174 pieces (threshold 0.01) is in `assets/meshes/shell_rim_174/`.
+- **Exact head hull.** The convex hull of all outer head parts of 1.15.1, in the `xl_330` frame (`real_head_hull()` in `experiments/02_convex_geometry/geom.py`). It is not stored as a file yet; we would export it as an STL for a PR.
+- **Fit numbers** (rim band, against the visual shell; `experiments/02_convex_geometry/results/fit_refined60_hull.txt`):
 
 | | Pollen coarse | refined 60 | refined 174 |
 |---|---:|---:|---:|
@@ -98,7 +98,7 @@ All of it is derived from your meshes. We did not draw any geometry of our own.
 | head hull, lower 40 mm, mean abs gap | 1.73 | 0.29 | |
 
 - **Cost.** With `coal` on a Mac, a margin check takes a median of 20 µs for the coarse meshes and 53 µs for the refined model (full distance: 25 vs 105 µs). On the CM4 we estimate about 0.6 ms (Mac × 11; an estimate, we did not measure it). The refined model has 61 convex shapes against 8, so it would be heavier for a physics engine; we have only measured it for a distance check.
-- **Reproduce the pieces:** `PYTHONPATH=. python geometry/decompose.py shell --threshold 0.02 --out geometry/shell_rim_60`, then `PYTHONPATH=. python geometry/fit.py --shell geometry/shell_rim_60 --head hull`.
+- **Reproduce the pieces:** `PYTHONPATH=. python experiments/02_convex_geometry/decompose.py shell --threshold 0.02 --out assets/meshes/shell_rim_60`, then `PYTHONPATH=. python experiments/02_convex_geometry/fit.py --shell assets/meshes/shell_rim_60 --head hull`.
 
 **Licensing.**
 
@@ -109,10 +109,10 @@ All of it is derived from your meshes. We did not draw any geometry of our own.
 
 **Files we would offer** (all in this repository):
 
-- `geometry/shell_rim_60/piece_00.stl` … `piece_59.stl`, `all_pieces.obj`
+- `assets/meshes/shell_rim_60/piece_00.stl` … `piece_59.stl`, `all_pieces.obj`
 - the exact head hull as an STL (to be exported)
-- optionally `geometry/shell_rim_174/`
-- `geometry/decompose.py`, `geometry/fit.py`, `geometry/compare_to_pollen.py` (scripts and numbers)
+- optionally `assets/meshes/shell_rim_174/`
+- `experiments/02_convex_geometry/decompose.py`, `experiments/02_convex_geometry/fit.py`, `experiments/02_convex_geometry/compare_to_pollen.py` (scripts and numbers)
 
 ## 4. Questions
 

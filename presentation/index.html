@@ -209,7 +209,7 @@
       <p class="small">The shell is attached to the turning body. Only the head pose relative to the body matters for a collision, so body_yaw only matters through relative yaw.</p>
     </div>
   </div>
-  <div class="src">Visual meshes from Pollen's robot.urdf in reachy_mini 1.15.1 (antennas at 0). Conventions: common.py and the README.</div>
+  <div class="src">Visual meshes from Pollen's robot.urdf in reachy_mini 1.15.1 (antennas at 0). Conventions: experiments/shared/common.py and the README.</div>
 </section>
 
 <section class="slide" data-title="Collision model">
@@ -225,7 +225,7 @@
       <p class="small">4. The study later refines the rim (part 3). The Stewart rods are the second contact pair: next slide.</p>
     </div>
   </div>
-  <div class="src">Pollen, reachy_mini 1.15.1: urdf/assets/collision/coarse (head_one_3dprint_collider_0, body_top_3dprint_collider_front_0..2, back_0..3), placed as in the commented-out block of robot_simple_collision.urdf (common.py). Visual meshes: robot.urdf. Clearance: coal, recomputed live in JS.</div>
+  <div class="src">Pollen, reachy_mini 1.15.1: urdf/assets/collision/coarse (head_one_3dprint_collider_0, body_top_3dprint_collider_front_0..2, back_0..3), placed as in the commented-out block of robot_simple_collision.urdf (experiments/shared/common.py). Visual meshes: robot.urdf. Clearance: coal, recomputed live in JS.</div>
 </section>
 
 <section class="slide lead" data-title="Rods">
@@ -254,7 +254,7 @@
       </ul>
     </div>
   </div>
-  <div class="src">docs/stewart_rods.md (what Pollen's package models, model, findings, filter v2 retest on measured poses). Geometry: reachy_mini 1.15.1 robot.urdf, kinematics_data.json. Figure: presentation/tools/rods_section.py (run 20261217-224127_side_to_side_sway_off, results/rod_retest.json; rule from reachy_collision/filter_v2_config.json).</div>
+  <div class="src">docs/stewart_rods.md (what Pollen's package models, model, findings, filter v2 retest on measured poses). Geometry: reachy_mini 1.15.1 robot.urdf, kinematics_data.json. Figure: presentation/tools/rods_section.py (run 20261217-224127_side_to_side_sway_off, experiments/06_rods/results/rod_retest.json; rule from reachy_collision/filter_v2_config.json).</div>
 </section>
 
 <section class="slide" data-title="Study animations">
@@ -352,7 +352,7 @@
   </div>
   <h3 style="margin-top:14px">Why it costs more than one distance check</h3>
   <p class="small">The robot lags its targets by 20–57 ms, so each tick predicts where the head and rods will really be over the next 140 ms (and checks the head up to 320 ms), and checks every predicted pose. Placing the rods takes an IK call each time.</p>
-  <div class="src">docs/filter_v2.md (native port: Mac and CM4 costs, tail checks), results/v2_native_cm4_cascade.txt, docs/daemon_integration.md (50 Hz loop), docs/plan.md (lag model).</div>
+  <div class="src">docs/filter_v2.md (native port: Mac and CM4 costs, tail checks), experiments/08_native_cost/results/v2_native_cm4_cascade.txt, docs/daemon_integration.md (50 Hz loop), docs/plan.md (lag model).</div>
 </section>
 
 <!-- ================================================================ 3 the study -->
@@ -418,7 +418,7 @@
       <p class="small">Offline with v2, the head stays 5.7 mm or more from the shell; the rods ride about 0.3 mm from the lip on the sideways and backward sweeps. Waiting for the operator's visual check.</p>
     </div>
   </div>
-  <div class="src">docs/plan.md (live UI limit sweeps, C4), docs/live_ui.md (limit sweeps), docs/dev_notes.md (2026-12-17, night).</div>
+  <div class="src">docs/plan.md (live UI limit sweeps, C4), docs/live_ui.md (limit sweeps), docs/log.md (2026-12-17, night).</div>
 </section>
 
 <section class="slide" data-title="Detection strategies">
@@ -435,7 +435,7 @@
     </tbody>
   </table>
   <p class="small" style="margin-top:10px">Labels: the 13 runs labelled hit or no hit on the robot, 5 mm margin, measured poses. The appendix has one slide per option, with the 3D views.</p>
-  <div class="src">Appendix strategy slides (build_assets.py, results/tilt_cone_v2.txt, README.md, results/bench_*.json), docs/plan.md (A1b refined rim geometry, E5), docs/filter_v2.md (front-right blocks).</div>
+  <div class="src">Appendix strategy slides (build_assets.py, experiments/01_envelopes/results/tilt_cone_v2.txt, README.md, experiments/01_envelopes/results/bench_*.json), docs/plan.md (A1b refined rim geometry, E5), docs/filter_v2.md (front-right blocks).</div>
 </section>
 
 <section class="slide" data-title="Filtering strategies">
@@ -450,7 +450,7 @@
     </tbody>
   </table>
   <div class="verdict kept" style="margin-top:12px">Choice: filter v2, with the 60-piece rim. Full mode, which reads the whole move ahead, is for known animations in an app. Causal mode, one call per tick with no future, is meant for the daemon; it has not run there on the robot yet.</div>
-  <div class="src">docs/operator_session_2026-12-17.md, docs/filter_v2.md (what it does, evaluation, native port), docs/dev_notes.md (2026-12-17, end of day), docs/trajectory_optimisation.md via docs/plan.md (status).</div>
+  <div class="src">docs/operator_session_2026-12-17.md, docs/filter_v2.md (what it does, evaluation, native port), docs/log.md (2026-12-17, end of day), docs/trajectory_optimisation.md via docs/plan.md (status).</div>
 </section>
 
 <section class="slide lead" data-title="Rods at low cost">
@@ -474,7 +474,7 @@
     </div>
   </div>
   <div class="note" style="margin-top:14px">The speed rule is the same idea as the gentle touch for the head: near the shell, limit how fast you arrive.</div>
-  <div class="src">docs/filter_v2.md (rods: the operator's simple model, second update), docs/stewart_rods.md (filter v2 retest, second retest), docs/dev_notes.md (2026-12-17, late night).</div>
+  <div class="src">docs/filter_v2.md (rods: the operator's simple model, second update), docs/stewart_rods.md (filter v2 retest, second retest), docs/log.md (2026-12-17, late night).</div>
 </section>
 
 <section class="slide lead" data-title="CM4 cost">
@@ -505,7 +505,7 @@
       <p class="small">The rod cascade is done: 61 % of rod checks settle without the exact search, and the decisions are identical. It barely moves p99, because the slowest ticks are head GJK during gate retries. Next: run the filter one tick ahead on another core (built, opt-in). That adds 20 ms of latency, leaves every decision unchanged, and still has to be measured inside the daemon on the CM4.</p>
     </div>
   </div>
-  <div class="src">results/v2_native_cm4_cascade.txt, results/v2_native_cm4_rodcascade.txt, docs/filter_v2.md (native port: cascade, CM4 measured with the cascade, where the remaining time goes, deployment options), docs/dev_notes.md (2026-12-18).</div>
+  <div class="src">experiments/08_native_cost/results/v2_native_cm4_cascade.txt, experiments/08_native_cost/results/v2_native_cm4_rodcascade.txt, docs/filter_v2.md (native port: cascade, CM4 measured with the cascade, where the remaining time goes, deployment options), docs/log.md (2026-12-18).</div>
 </section>
 
 <section class="slide lead" data-title="Distribution">
@@ -539,7 +539,7 @@
       <p class="small"><b>State:</b> patches for 1.15.1 and 1.16.0, run in Pollen's mockup simulation, not yet on the robot.</p>
     </div>
   </div>
-  <div class="src">cpoisson/reachy-mini-safeshell (README), docs/plan.md (D1a–D1d, D2, E1, E3), docs/daemon_integration.md, docs/dev_notes.md (2026-12-18: PR #36 merged).</div>
+  <div class="src">cpoisson/reachy-mini-safeshell (README), docs/plan.md (D1a–D1d, D2, E1, E3), docs/daemon_integration.md, docs/log.md (2026-12-18: PR #36 merged).</div>
 </section>
 
 <!-- ================================================================ 4 results -->
@@ -591,7 +591,7 @@
       </ul>
     </div>
   </div>
-  <div class="src">docs/operator_session_2026-12-17.md, docs/stewart_rods.md (second retest), docs/dev_notes.md, docs/filter_v2.md (limits, CM4), docs/daemon_integration.md (what stays uncovered).</div>
+  <div class="src">docs/operator_session_2026-12-17.md, docs/stewart_rods.md (second retest), docs/log.md, docs/filter_v2.md (limits, CM4), docs/daemon_integration.md (what stays uncovered).</div>
 </section>
 
 <section class="slide" data-title="Available now">
@@ -609,7 +609,7 @@
       <tr><td>Report on the coarse collision meshes</td><td>The differences we measured between the coarse collision meshes (commented out in Pollen's URDF) and the visual meshes, with the refined pieces offered.</td><td>Draft, being shared with Pollen; the licence to confirm with Pollen.</td></tr>
     </tbody>
   </table>
-  <div class="src">docs/operator_session_2026-12-17.md (retest with PR #45), docs/filter_v2.md (native port, #44), results/v2_native_cm4_rodcascade.txt, docs/dev_notes.md (2026-12-18), docs/plan.md (status: A5, E5, live UI, limit sweeps), docs/daemon_integration.md.</div>
+  <div class="src">docs/operator_session_2026-12-17.md (retest with PR #45), docs/filter_v2.md (native port, #44), experiments/08_native_cost/results/v2_native_cm4_rodcascade.txt, docs/log.md (2026-12-18), docs/plan.md (status: A5, E5, live UI, limit sweeps), docs/daemon_integration.md.</div>
 </section>
 
 <!-- ================================================================ 5 conclusion -->
@@ -658,7 +658,7 @@
     </tbody>
   </table>
   <p class="small" style="margin-top:8px">The next three slides show plan v3, the plan as it stood before filter v2.</p>
-  <div class="src">docs/plan.md (status, tickets), docs/dev_notes.md, docs/stewart_rods.md (manual rod check), GitHub issues of the repository.</div>
+  <div class="src">docs/plan.md (status, tickets), docs/log.md, docs/stewart_rods.md (manual rod check), GitHub issues of the repository.</div>
 </section>
 
 <section class="slide" data-title="Plan: goals">
@@ -727,7 +727,7 @@
       <p class="small">Clearances come from the collision model slides of the engineering section, which also explain what a negative value means.</p>
     </div>
   </div>
-  <div class="src">README.md (labels table), results/real_eval_m3.txt, results/real_eval_m5.txt. Bars recomputed by build_assets.py; they match to 0.1 mm.</div>
+  <div class="src">README.md (labels table), experiments/01_envelopes/results/real_eval_m3.txt, experiments/01_envelopes/results/real_eval_m5.txt. Bars recomputed by build_assets.py; they match to 0.1 mm.</div>
 </section>
 
 <section class="slide" data-title="What drives contact">
@@ -752,7 +752,7 @@
       <p class="small" style="margin-top:6px">Hits and no-hits overlap in roll and pitch: the angles alone don't separate them.</p>
     </div>
   </div>
-  <div class="src">Worst measured frames: data/played_2026-12-16/ (one robot, one shell); clearances computed live with the mesh model. At the worst frames of the hits the contact normal is 17 to 70° from vertical and the head point 5 to 33 mm above its lowest point (results/plane_eval_m5.txt).</div>
+  <div class="src">Worst measured frames: data/played_2026-12-16/ (one robot, one shell); clearances computed live with the mesh model. At the worst frames of the hits the contact normal is 17 to 70° from vertical and the head point 5 to 33 mm above its lowest point (experiments/01_envelopes/results/plane_eval_m5.txt).</div>
 </section>
 
 
@@ -788,7 +788,7 @@
       <p class="small" style="margin-top:10px">The next slides take them in this order.</p>
     </div>
   </div>
-  <div class="src">Criteria as used in README.md and docs/plan.md v3 (G1, G2). Library: results/trajectories.npz.</div>
+  <div class="src">Criteria as used in README.md and docs/plan.md v3 (G1, G2). Library: experiments/01_envelopes/results/trajectories.npz.</div>
 </section>
 
 <section class="slide" data-title="Strategy: per-axis limits">
@@ -809,7 +809,7 @@
       <div class="impact" id="i-axis"></div>
     </div>
   </div>
-  <div class="src">Slice and limits computed by build_assets.py (coal, coarse meshes). Library: results/trajectories.npz, 36,815 frames of every emotion and dance at 50 Hz, targets as authored.</div>
+  <div class="src">Slice and limits computed by build_assets.py (coal, coarse meshes). Library: experiments/01_envelopes/results/trajectories.npz, 36,815 frames of every emotion and dance at 50 Hz, targets as authored.</div>
 </section>
 
 <section class="slide" data-title="Strategy: tilt cone">
@@ -835,7 +835,7 @@
       <div class="impact" id="i-cone"></div>
     </div>
   </div>
-  <div class="src">θmax(φ, z) recomputed at 5 mm with the tilt_cone.py procedure (build_assets.py, tilt_cone_v2.py; the study's 3 mm version also got 8/13). Ellipse fit and Mac cost: results/tilt_cone_v2.txt. Shell pieces: Pollen's coarse collision meshes (reachy_mini 1.15.1).</div>
+  <div class="src">θmax(φ, z) recomputed at 5 mm with the experiments/01_envelopes/tilt_cone.py procedure (build_assets.py, experiments/01_envelopes/tilt_cone_v2.py; the study's 3 mm version also got 8/13). Ellipse fit and Mac cost: experiments/01_envelopes/results/tilt_cone_v2.txt. Shell pieces: Pollen's coarse collision meshes (reachy_mini 1.15.1).</div>
 </section>
 
 <section class="slide" data-title="Strategy: improved cone">
@@ -851,14 +851,14 @@
       <div class="verdict" id="v-cone2" style="font-size:12px;margin-top:4px"></div>
     </div>
   </div>
-  <div class="src">tilt_cone_v2.py, results/tilt_cone_v2.txt (all variants, including the 30-coefficient one). Held-out: 20,000 uniform reachable poses; 13,747 poses with mesh clearance −5 to 15 mm (depths capped at 10 mm); library split by family.</div>
+  <div class="src">experiments/01_envelopes/tilt_cone_v2.py, experiments/01_envelopes/results/tilt_cone_v2.txt (all variants, including the 30-coefficient one). Held-out: 20,000 uniform reachable poses; 13,747 poses with mesh clearance −5 to 15 mm (depths capped at 10 mm); library split by family.</div>
 </section>
 
 <section class="slide" data-title="Ruled out">
   <h2><span class="kicker">appendix · ruled out</span>Options ruled out, and why</h2>
   <table id="ro-table" style="font-size:13.5px"></table>
   <p class="small" style="margin-top:10px">Safe frames blocked: share of the library frames that the mesh puts at 5 mm or more but the option flags (false-unsafe, 36,815 emotion and dance frames). Labels: the 13 runs at 5 mm on measured poses, one robot, one shell. None of these options misses a recorded hit.</p>
-  <div class="src">docs/review_integration_options.md, results/plane_eval_m5.txt, README.md, results/bench_*.json. Library shares and labels: build_assets.py (build_strategies). Plane clearance at neutral: envelope.HullFilter.</div>
+  <div class="src">docs/review_integration_options.md, experiments/01_envelopes/results/plane_eval_m5.txt, README.md, experiments/01_envelopes/results/bench_*.json. Library shares and labels: build_assets.py (build_strategies). Plane clearance at neutral: envelope.HullFilter.</div>
 </section>
 
 <section class="slide" data-title="Strategy: 6D table">
@@ -884,7 +884,7 @@
       <div class="impact" id="i-table"></div>
     </div>
   </div>
-  <div class="src">Slice at the grid points x −16, y 0, z −15 mm, yaw 10°, from results/table_mesh_x-y-z-roll-pitch-yaw_8-10-5-5-5-5.npz (bilinear on this 2D slice, multilinear over the 64 surrounding grid points in 6D). README.md, results/bench_*.json. The nearest-cell and 4D variants are on the "ruled out" slide.</div>
+  <div class="src">Slice at the grid points x −16, y 0, z −15 mm, yaw 10°, from experiments/01_envelopes/results/table_mesh_x-y-z-roll-pitch-yaw_8-10-5-5-5-5.npz (bilinear on this 2D slice, multilinear over the 64 surrounding grid points in 6D). README.md, experiments/01_envelopes/results/bench_*.json. The nearest-cell and 4D variants are on the "ruled out" slide.</div>
 </section>
 
 <section class="slide" data-title="Strategy: GJK">
@@ -908,14 +908,14 @@
       <div class="impact" id="i-gjk"></div>
     </div>
   </div>
-  <div class="src">docs/review_integration_options.md, results/plane_eval_m5.txt. Library share and false-unsafe computed by build_assets.py with envelope.HullFilter (δ = 0.04 mm).</div>
+  <div class="src">docs/review_integration_options.md, experiments/01_envelopes/results/plane_eval_m5.txt. Library share and false-unsafe computed by build_assets.py with envelope.HullFilter (δ = 0.04 mm).</div>
 </section>
 
 <section class="slide" data-title="Comparison">
   <h2><span class="kicker">appendix · synthesis</span>The strategies side by side</h2>
   <table id="summary-table"></table>
   <p class="small" style="margin-top:8px">Library frames flagged: share of the 36,815 emotion and dance frames (targets as authored) that the check would block or modify at 5 mm. The mesh model itself flags <span id="sum-mesh"></span>, so that is the floor. False-unsafe: frames the mesh calls safe but the check flags. Labels: the 13 runs at 5 mm on measured poses, one robot, one shell. ↓ lower is better, ↑ higher is better. <b>Bold</b> = best in its column, <u>underlined</u> = second best (ties share the rank; flagged and false-unsafe are ranked only among checks that miss no hit and pass no library frame the mesh puts under 5 mm, since flagging less than the mesh floor means missing contacts; the reference row is not ranked). <span class="est">Purple = estimate</span> (Mac × the robot/Mac ratio of 8 to 14 seen on other candidates).</p>
-  <div class="src">Costs: README.md, docs/review_integration_options.md, results/bench_*.json. Library shares and labels: build_assets.py (build_strategies).</div>
+  <div class="src">Costs: README.md, docs/review_integration_options.md, experiments/01_envelopes/results/bench_*.json. Library shares and labels: build_assets.py (build_strategies).</div>
 </section>
 
 <section class="slide" data-title="Decision">
@@ -958,10 +958,10 @@
         <tr><td>downcast1 (no hit)</td><td class="num">7.5 mm</td><td class="num">7.9 mm</td></tr>
         <tr><td>relief1 (no hit)</td><td class="num">7.4 mm</td><td class="num">8.8 mm</td></tr>
       </table>
-      <div class="note">The target-side numbers are not verified. The recordings did not capture <span class="mono">target_body_yaw</span>, and <span class="mono">real_eval.py</span> uses the measured yaw instead. Since then, A1 rebuilt the target yaw from <span class="mono">target_head_joints[0]</span>: fear1 (hit) and downcast1 (no hit) both read 7.91 mm on targets, so targets alone cannot separate them.</div>
+      <div class="note">The target-side numbers are not verified. The recordings did not capture <span class="mono">target_body_yaw</span>, and <span class="mono">experiments/01_envelopes/real_eval.py</span> uses the measured yaw instead. Since then, A1 rebuilt the target yaw from <span class="mono">target_head_joints[0]</span>: fear1 (hit) and downcast1 (no hit) both read 7.91 mm on targets, so targets alone cannot separate them.</div>
     </div>
   </div>
-  <div class="src">results/real_eval_m5.txt, docs/plan.md (v3, and A1 in the status). Curves and scene: build_assets.py, same conventions as real_eval.py. Solid head: measured pose; purple ghost: target.</div>
+  <div class="src">experiments/01_envelopes/results/real_eval_m5.txt, docs/plan.md (v3, and A1 in the status). Curves and scene: build_assets.py, same conventions as experiments/01_envelopes/real_eval.py. Solid head: measured pose; purple ghost: target.</div>
 </section>
 
 <section class="slide" data-title="Margin per region">
@@ -1005,7 +1005,7 @@
       <p class="tiny">Offline, 5 mm margin, GJK on the meshes (coal), 1 mm counted like 1°. Projection: numerical gradient steps as in <span class="mono">envelope.gradient_project_q</span> (6 iterations), falling back to bisection toward the last output. Release ramp: the deviation shrinks by at most <span id="fl-ramp"></span> unit per tick. A tick is one recorded sample. IK and joint limits are not checked. Targets use the substituted body yaw.</p>
     </div>
   </div>
-  <div class="src">build_assets.py (build_filter), targets from data/played_2026-12-16/. Earlier study results on Placo shapes and tables at 3 mm: results/project_simple.txt.</div>
+  <div class="src">build_assets.py (build_filter), targets from data/played_2026-12-16/. Earlier study results on Placo shapes and tables at 3 mm: experiments/01_envelopes/results/project_simple.txt.</div>
 </section>
 
 <section class="slide" data-title="Slack, gate, segment">
@@ -1032,7 +1032,7 @@
       <p class="small">A cheap check samples a few points on the segment, a few times the cost of one GJK call, or bounds the displacement per tick against the margin. It has to follow the path the daemon actually interpolates, which is in joint space, not a straight line in pose.</p>
     </div>
   </div>
-  <div class="src">docs/plan.md v3 (G1, B2a), docs/review_integration_options.md (points 3 and 4), results/project_simple.txt, docs/future_work.md. Segment example: random search near frames of results/trajectories.npz by build_assets.py.</div>
+  <div class="src">docs/plan.md v3 (G1, B2a), docs/review_integration_options.md (points 3 and 4), experiments/01_envelopes/results/project_simple.txt, docs/future_work.md. Segment example: random search near frames of experiments/01_envelopes/results/trajectories.npz by build_assets.py.</div>
 </section>
 
 <section class="slide" data-title="Library study">
@@ -1051,7 +1051,7 @@
       <p class="tiny">Projection + ramp, GJK on the meshes, 5 mm, 50 Hz targets as authored (the dataset body yaw, not checked against IK or the daemon's automatic body yaw). Gestures: first 3 s of the 22 speech gestures, on the neutral anchor and on the two face-tracking anchors. Click a row or a square to open the move; solid head = filtered, purple ghost = requested.</p>
     </div>
   </div>
-  <div class="src">build_assets.py (build_library_study): every emotion (Pollen's dataset, revision pinned in motions.py) and dance (Pollen's reachy_mini_dances_library) from results/trajectories.npz, gestures composed as in gestures_eval.py. Ticket L1.</div>
+  <div class="src">build_assets.py (build_library_study): every emotion (Pollen's dataset, revision pinned in experiments/shared/motions.py) and dance (Pollen's reachy_mini_dances_library) from experiments/01_envelopes/results/trajectories.npz, gestures composed as in experiments/01_envelopes/gestures_eval.py. Ticket L1.</div>
 </section>
 
 <section class="slide" data-title="Animation checker">
@@ -1075,7 +1075,7 @@
       <p class="tiny">Correction: the projection + ramp prototype, then a Gaussian smoothing of the deviation (σ = 4 ticks at 50 Hz), re-projecting any tick the smoothing made unsafe. "Peak acceleration" is the largest second difference between ticks (mm or °). Not checked for IK and not validated on a robot.</p>
     </div>
   </div>
-  <div class="src">build_assets.py (build_checker). Inputs: Pollen's emotions dataset (revision pinned in motions.py) and reachy_mini_dances_library 0.2.1 (4 cycles, default parameters). Exports in assets/export/.</div>
+  <div class="src">build_assets.py (build_checker). Inputs: Pollen's emotions dataset (revision pinned in experiments/shared/motions.py) and reachy_mini_dances_library 0.2.1 (4 cycles, default parameters). Exports in assets/export/.</div>
 </section>
 
 <section class="slide" data-title="Where to plug it">
@@ -1103,7 +1103,7 @@
       <p class="tiny" style="margin-top:6px">This is the decided policy. Today's adapters still seed from the request at the first call and after a gap, which also clears a latch (DR-0006, "Open").</p>
     </div>
   </div>
-  <div class="src">docs/review_integration_options.md (points 1, 5 and 7), results/gestures.txt, docs/plan.md v3 (enforcement semantics, D1, E1).</div>
+  <div class="src">docs/review_integration_options.md (points 1, 5 and 7), experiments/01_envelopes/results/gestures.txt, docs/plan.md v3 (enforcement semantics, D1, E1).</div>
 </section>
 
 <section class="slide" data-title="Cost and native path">
@@ -1124,7 +1124,7 @@
       </ul>
     </div>
   </div>
-  <div class="src">results/bench_mac.json, results/bench_robot.json, README.md, requirements.txt, docs/plan.md (v2 for the parry detail, v3 for G2, A3 and A3b).</div>
+  <div class="src">experiments/01_envelopes/results/bench_mac.json, experiments/01_envelopes/results/bench_robot.json, README.md, requirements.txt, docs/plan.md (v2 for the parry detail, v3 for G2, A3 and A3b).</div>
 </section>
 
 <section class="slide" data-title="Later: two rates">

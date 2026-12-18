@@ -7,7 +7,7 @@ decision_status: proposed
 tags: [decision, filter, expressiveness, optimisation]
 generated: { by: pi/claude-opus-5.5, at: 2026-12-18T15:48:52Z }
 sources:
-  - { id: notes, resource: "/dev_notes.md", title: "Lab notebook, 2026-12-17 end of day" }
+  - { id: notes, resource: "/log.md", title: "Lab notebook, 2026-12-17 end of day" }
   - { id: optim, resource: "/trajectory_optimisation.md", title: "Offline whole-move optimisation" }
   - { id: v2, resource: "/filter_v2.md", title: "Filter v2" }
 ---
@@ -48,9 +48,9 @@ poses[^notes]. A library move, though, is known before it plays.
 
 ## Confirmation
 
-`python tools/v2_eval.py --labelled --library` compares v1 and v2 full mode; `python native/v2_eval.py`
-compares causal against full mode; `native/v2_parity.py` checks full mode against Python within 0.1 mm / 0.1°.
+`python experiments/05_filter_v2/v2_eval.py --labelled --library` compares v1 and v2 full mode; `python experiments/08_native_cost/v2_eval.py`
+compares causal against full mode; `experiments/08_native_cost/v2_parity.py` checks full mode against Python within 0.1 mm / 0.1°.
 
-[^notes]: [Lab notebook](../dev_notes.md), 2026-12-17, "What we learned today".
+[^notes]: [Lab notebook](../log.md), 2026-12-17, "What we learned today".
 [^optim]: [Offline whole-move optimisation](../trajectory_optimisation.md).
 [^v2]: [Filter v2](../filter_v2.md), "What it does" and "Native port".

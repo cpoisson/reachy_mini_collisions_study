@@ -9,7 +9,7 @@ generated: { by: pi/claude-opus-5.5, at: 2026-12-18T15:48:52Z }
 sources:
   - { id: v2, resource: "/filter_v2.md", title: "Filter v2, native port and CM4 cost" }
   - { id: daemon, resource: "/daemon_integration.md", title: "Pipelined hook" }
-  - { id: notes, resource: "/dev_notes.md", title: "Lab notebook, 2026-12-18" }
+  - { id: notes, resource: "/log.md", title: "Lab notebook, 2026-12-18" }
 ---
 
 # DR-0007: Fit the CM4 with conservative cascades, then pipeline the filter one tick behind
@@ -50,9 +50,9 @@ times the predicted poses of each gate check; then the rod search, FK and about 
 
 ## Confirmation
 
-`native/cascade_check.py` (0 violations on 127,377 head poses and 698,874 rod values) and the
+`experiments/08_native_cost/cascade_check.py` (0 violations on 127,377 head poses and 698,874 rod values) and the
 `*_changes_cost_only` tests. Open: the pipelined hook inside a patched daemon on the CM4.
 
 [^v2]: [Filter v2](../filter_v2.md), "Native port".
 [^daemon]: [Plugging safeshell into the daemon](../daemon_integration.md), "Pipelined, opt-in".
-[^notes]: [Lab notebook](../dev_notes.md), 2026-12-18.
+[^notes]: [Lab notebook](../log.md), 2026-12-18.

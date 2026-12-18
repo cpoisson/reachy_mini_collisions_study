@@ -7,8 +7,8 @@ app. **It has never run in the daemon on the robot**: everything below is tested
 
 ## The hook (not in Pollen's daemon)
 
-The [1.16.0 patch](../upstream/daemon_pose_filter_hook.patch) and the
-[1.15.1 patch](../upstream/daemon_pose_filter_hook_v1.15.1.patch) hold the same change, adapted to each tag. Each applies with `git apply` to Pollen's `reachy_mini` tag (checked with `git apply --check`). It adds
+The [1.16.0 patch](../experiments/09_daemon_hook/upstream/daemon_pose_filter_hook.patch) and the
+[1.15.1 patch](../experiments/09_daemon_hook/upstream/daemon_pose_filter_hook_v1.15.1.patch) hold the same change, adapted to each tag. Each applies with `git apply` to Pollen's `reachy_mini` tag (checked with `git apply --check`). It adds
 about 85 lines in three files, removes nothing, and is off by default:
 
 * `abstract.py`: a `PoseFilter` type, `(head_pose, body_yaw, monotonic_time) -> (head_pose, body_yaw)`, a
@@ -61,7 +61,7 @@ the INFO summary line, 5 s by default). For v1 only: `SAFESHELL_PROFILE` (`polle
 ## Cost and pipelining
 
 On an Apple-silicon Mac, the causal step costs p50 0.18 ms, p99 0.81 ms, max 1.9 ms (`safeshell-bench`, labelled
-and typical moves). On the CM4 ([raw run](../experiments/08_native_cost/cm4_bench_0.1.0a1.txt), SafeShell 0.1.0a1):
+and typical moves). On the CM4 ([raw run](../experiments/08_native_cost/results/cm4_bench_0.1.0a1.txt), SafeShell 0.1.0a1):
 standalone `safeshell-bench`,
 single process, with the daemon running at about 63 % CPU and a load average of 7 (not an idle machine), causal
 p50 2.0 ms, p99 8.1 ms, max 20.7 ms on the labelled and typical moves (8,807 ticks; library 1.9 / 8.2 / 19.9 ms).

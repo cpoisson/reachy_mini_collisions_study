@@ -7,7 +7,7 @@ decision_status: proposed
 tags: [decision, filter, prediction, lag, tracking-model]
 generated: { by: pi/claude-opus-5.5, at: 2026-12-18T15:48:52Z }
 sources:
-  - { id: notes, resource: "/dev_notes.md", title: "Lab notebook, 2026-12-17 end of day and night" }
+  - { id: notes, resource: "/log.md", title: "Lab notebook, 2026-12-17 end of day and night" }
   - { id: optim, resource: "/trajectory_optimisation.md", title: "Tracking model" }
   - { id: v2, resource: "/filter_v2.md", title: "Filter v2, prediction and gate" }
 ---
@@ -50,10 +50,10 @@ After a fast stroke the target has already turned back while the head is still a
 
 ## Confirmation
 
-`python -m tools.overshoot_model` refits the model and reports held-out RMS. It needs the live UI's
-robot logs, which are not in the repository; the fitted models are in `results/overshoot_model*.json`. the operator's retests
+`python experiments/03_lag_tracking/overshoot_model.py` refits the model and reports held-out RMS. It needs the live UI's
+robot logs, which are not in the repository; the fitted models are in `experiments/03_lag_tracking/results/overshoot_model*.json`. the operator's retests
 are the end-to-end check.
 
-[^notes]: [Lab notebook](../dev_notes.md), 2026-12-17.
+[^notes]: [Lab notebook](../log.md), 2026-12-17.
 [^optim]: [Offline whole-move optimisation](../trajectory_optimisation.md), "Tracking model".
 [^v2]: [Filter v2](../filter_v2.md), "What it does", step 2.

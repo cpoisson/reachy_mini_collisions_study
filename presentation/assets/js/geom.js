@@ -1,5 +1,5 @@
 // Head / shell geometry and signed distance between convex polytopes (no dependencies).
-// Units: mm and degrees. Frames follow common.py of the study:
+// Units: mm and degrees. Frames follow experiments/shared/common.py of the study:
 //   relative pose q = [x, y, z, roll, pitch, yaw] of the head in the rotating body frame
 //   (SDK convention, extrinsic xyz Euler, head_z_offset removed);
 //   head-in-body (body_down_3dprint frame) X = T_bd0_inv · (T(q) + z offset) · T_head_xl.

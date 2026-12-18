@@ -13,7 +13,7 @@ HF_HUB_OFFLINE=1 python -m demo.live_ui --url http://<robot-ip>:8000
 The page is served on `http://127.0.0.1:7860` only. Options: `--port`, `--python-filter`, `--say`,
 `--advanced` (the full page below).
 Keep the robot in view, no app running, and the independent stop ready in a terminal:
-`python stop_now.py --execute --url http://<robot-ip>:8000`.
+`python robot/stop_now.py --execute --url http://<robot-ip>:8000`.
 
 ## Default page: before / after
 
