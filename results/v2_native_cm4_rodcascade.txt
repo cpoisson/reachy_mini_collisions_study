@@ -1,0 +1,35 @@
+CM4 measured 2026-12-18 with the daemon RUNNING (motors on, robot idle), PR #37 6f621ec, safeshell-bench single process.
+"state":"running"
+ 12:51:21 up 16:13,  1 user,  load average: 3.24, 1.75, 1.24
+== labelled (daemon running)
+host: aarch64 Linux 6.12.62+rpt-rpi-v8, Python 3.12.12, 4 CPUs
+cost per tick in the filter, us p50 / p99 / max, by tick class:
+  ordinary     4131 ticks     1344 /    2626 /    3353
+  shaped       1994 ticks     2044 /    4622 /    6090
+  allowed      1296 ticks      211 /    1043 /    1198
+  projected    1127 ticks     4161 /    5726 /    7073
+  bisected      172 ticks     6662 /   10333 /   10574
+  held           87 ticks     5511 /    7417 /    7698
+  all          8807 ticks     1568 /    6813 /   10574
+with the Python call: 1615 / 6933 / 10622 us
+GJK/EPA queries per tick: p50 9, p99 150, max 263
+cascade: 129569 stage-1 bounds, 30 % settled without narrow phase, 70 % sent to GJK/EPA; exact head requests in all: 103193
+rod stage 1: 974712 rod values bounded, 61 % settled without the exact rod search
+fail-safe flags: none
+== library (daemon running)
+cost per tick in the filter, us p50 / p99 / max, by tick class:
+  ordinary    23768 ticks     1260 /    2495 /    5452
+  shaped       5729 ticks     2017 /    3864 /    6462
+  projected    3959 ticks     3601 /    5744 /    7165
+  allowed      1964 ticks      201 /     995 /    1124
+  held          732 ticks     4861 /    9176 /    9765
+  bisected      429 ticks     6537 /   10620 /   13621
+  fallback      197 ticks       39 /     119 /     254
+  all         36778 ticks     1429 /    6138 /   13621
+with the Python call: 1473 / 6211 / 13680 us
+GJK/EPA queries per tick: p50 6, p99 140, max 431
+cascade: 497667 stage-1 bounds, 33 % settled without narrow phase, 67 % sent to GJK/EPA; exact head requests in all: 364194
+rod stage 1: 4536276 rod values bounded, 61 % settled without the exact rod search
+fail-safe flags: none
+44790
+throttled=0x0
