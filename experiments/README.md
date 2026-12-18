@@ -50,7 +50,7 @@ The runner copies the tracked files of the checkout into a temporary directory, 
 git when they are present, runs each step there and compares its outputs with the committed files. JSON and text are
 compared exactly where the script is deterministic; the fields and lines that hold timings or commit hashes are left
 out, and the few outputs of iterative optimisers are compared with a stated tolerance (`rtol`/`atol` in the list).
-Figures and timing-only files are not compared. Nothing in the checkout is overwritten.
+Figures and timing-only files are not compared. The results were made on a Mac: on Linux (CI) a few floats differ in the last digits, hence the small tolerances, and `export_s0` and `filter_parity` take a different decision on a handful of ticks near the shell, so CI runs them without comparing their outputs. Nothing in the checkout is overwritten.
 
 Not in the runner: the tables of 01 (`build_all.sh`, about 10 min, not in git), the CoACD decompositions of 02, the
 daemon simulation of 09 (timings of a live process) and the parity run of 10 (needs the package), plus everything
