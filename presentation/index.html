@@ -541,15 +541,15 @@
       <tr><td class="mono">mini-deep-sleep</td><td>touches slowly: fine</td><td>held up: not OK</td><td><span class="tag ok">perfect</span></td></tr>
       <tr><td class="mono">waiting</td><td>touches slowly: fine</td><td>held up: not OK</td><td><span class="tag ok">almost</span> a slight tremor going down</td></tr>
       <tr><td class="mono">dance2</td><td>shell and rod</td><td>mostly a rod</td><td><span class="tag proto">grazes</span> very slightly, rod side, at the back</td></tr>
-      <tr><td class="mono">dance3</td><td>touches a lot</td><td>touches less</td><td><span class="tag proto">grazes</span> slightly, the left cheek</td></tr>
-      <tr><td class="mono">side_to_side_sway</td><td>rods hit both sides</td><td>–</td><td><span class="tag proto">grazes</span> slightly, the robot's right side, rods</td></tr>
+      <tr><td class="mono">dance3</td><td>touches a lot</td><td>touches less</td><td><span class="tag proto">grazes</span> slightly, the left cheek (front-left margin raised since; not retested)</td></tr>
+      <tr><td class="mono">side_to_side_sway</td><td>rods hit both sides</td><td>–</td><td><span class="tag proto">grazes</span> a little less after the rod 5 rule, the robot's right side, rods</td></tr>
       <tr><td class="mono">helpful1</td><td>right cheek</td><td>a clack: not OK</td><td><span class="tag proto">grazes</span> a little, right cheek corner, as the base turns</td></tr>
-      <tr><td class="mono">side_peekaboo</td><td>a slight hit</td><td>no contact, less sideways swing</td><td><span class="tag ok">no contact</span> lost a bit of expressiveness and fluidity</td></tr>
+      <tr><td class="mono">side_peekaboo</td><td>a slight hit</td><td>no contact, less sideways swing</td><td><span class="tag ok">no contact</span> lost a bit of expressiveness and fluidity; smoothing halved the chatter, not yet retested</td></tr>
       <tr><td class="mono">dying1</td><td>hits strongly</td><td>far better, less sideways swing</td><td><span class="tag proto">not there</span> more expressive than v1; optimised: very small touches</td></tr>
       <tr><td class="small">12 moves with no contact (yes1, no1, curious1…)</td><td>no contact</td><td>no visible change</td><td>offline: 8 untouched, the rest ≤ 1 mm except around frames the IK can't reach</td></tr>
     </tbody>
   </table>
-  <p class="small" style="margin-top:8px">The operator's eyes and ears, 1× speed, one robot and one shell. The v2 column is the last retest of each move: after the rod approach-speed rule for dance2, dance3 and side_to_side_sway, 2026-12-18 for side_peekaboo.</p>
+  <p class="small" style="margin-top:8px">The operator's eyes and ears, 1× speed, one robot and one shell. The v2 column is the last retest of each move: after the rod approach-speed rule for dance2 and dance3; 2026-12-18, after the per-side tuning, for side_to_side_sway; 2026-12-18 for side_peekaboo.</p>
   <div class="src">docs/operator_session_2026-12-17.md (before/after at 1×, retests with v2), docs/filter_v2.md (unchanged moves, offline).</div>
 </section>
 
@@ -559,9 +559,9 @@
     <div>
       <h3 style="margin-top:0">On the robot</h3>
       <ul class="small">
-        <li><b>side_to_side_sway</b> still grazes on the robot's right side, at the rods (rod 5's side). Predicting the rods is the weak point: before the speed rule, the robot reached the lip 1.6–3× faster than predicted.</li>
+        <li><b>side_to_side_sway</b> still grazes a little on the robot's right side, at the rods. On filtered runs the tracking model is about 4 mm optimistic: the robot follows only part of v2's short corrections and still swings ±43 mm. Per-rod margins only gained about 0.15 mm; the fix belongs in the tracking model.</li>
         <li><b>helpful1</b> still touches at the corner of the right cheek while the base turns.</li>
-        <li><b>side_peekaboo</b> lost some expressiveness and fluidity.</li>
+        <li><b>side_peekaboo</b> lost some expressiveness and fluidity. The head margins, calibrated on fast hits, also stop slow approaches: they should depend on approach speed, as the rods' rule does.</li>
         <li><b>dying1</b> doesn't end resting down "as if dead": the filter holds it off the shell. Its final rest should be treated as a retract pose, with the gentle approach.</li>
         <li>The gentle-approach limits are prototype values. waiting shows a slight tremor on the way down.</li>
       </ul>
@@ -589,7 +589,7 @@
       <tr><td>Animation checker</td><td><span class="mono">python -m reachy_collision.check</span>: risky frames, and a proposed fix.</td><td>Merged.</td></tr>
       <tr><td>Daemon hook patch</td><td>A pose-filter hook before the IK, off / log / enforce, for 1.15.1 and 1.16.0.</td><td>Run in Pollen's mockup simulation, not on the robot.</td></tr>
       <tr><td><span class="mono">safeshell-bench</span></td><td>Measures the filter's cost per tick class on any machine, the CM4 included.</td><td>Merged.</td></tr>
-      <tr><td>Live operator UI</td><td>Plays a move original, v1, v2 or optimised, with STOP, logs and contact labels. Six limit sweeps.</td><td>In use on the robot. Sweeps not yet checked by the operator.</td></tr>
+      <tr><td>Live operator UI</td><td>Plays a move original, v1, v2 or optimised, with STOP, logs and contact labels. Six limit sweeps.</td><td>In use on the robot. Sweeps not yet fully checked by the operator.</td></tr>
       <tr><td>Report on Pollen's collision meshes</td><td>Stale head hull, shell blocks low at the front-right and intruding at the back, with the refined pieces offered.</td><td>Draft. Not filed: licences to confirm first.</td></tr>
     </tbody>
   </table>
