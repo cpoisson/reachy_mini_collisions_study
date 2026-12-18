@@ -16,3 +16,7 @@ implementation package stays `reachy_collision`). Community project, not affilia
 - Checker CLI: `reachy-collision-check` / `safeshell-check`.
 - Filter v2 (#30): own approach-speed rule for rod 5 (robot's right side), front-left head bias 4.9 → 6.5 mm,
   and a smoothed head shaping envelope (`shape_smooth_ticks`, Python only for now).
+- Filter v2 (#42, Python only until #44): a coupled tracking model, one rigid head on six servos
+  (`data/tracking_model.json`, both channels), and a head margin that grows with the approach speed, per region
+  (`head_static_mm`, `head_tau_s`, `head_cap_mm`, `head_vfloor_mm_s`, `head_margin_mm`). It replaces the static
+  regional bias, which the native port keeps for now.
