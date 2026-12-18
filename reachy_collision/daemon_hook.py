@@ -1,6 +1,6 @@
 """safeshell as a reachy_mini daemon pose filter (E1, position (b): after tracking and wobble, before IK).
 
-Needs the ``--pose-filter`` hook of ``upstream/daemon_pose_filter_hook.patch``::
+Needs the ``--pose-filter`` hook of ``experiments/09_daemon_hook/upstream/daemon_pose_filter_hook.patch``::
 
     reachy-mini-daemon --pose-filter reachy_collision.daemon_hook:make_filter --pose-filter-mode log
     reachy-mini-daemon --pose-filter reachy_collision.daemon_hook:make_filter_v2_causal --pose-filter-mode log
@@ -47,7 +47,7 @@ GAP_S = 0.1  # no call for this long (joint-space path, IK not run): reseed from
 
 
 def _glue():
-    """The bridge that builds the native objects: the packaged one (reachy-mini-safeshell), else native/glue.py."""
+    """The bridge that builds the native objects: the packaged one (reachy-mini-safeshell), else experiments/08_native_cost/glue.py."""
     try:
         from . import _native  # type: ignore[attr-defined]
 

@@ -44,17 +44,20 @@ def test_api_exports():
     assert hasattr(reachy_collision.check, "main")  # the checker module is not shadowed by the function
 
 
-@pytest.mark.parametrize("name", ["overshoot_model.json", "overshoot_model_rods.json", "tracking_model.json"])
-def test_overshoot_model_copy_is_identical(name):
-    src = os.path.join(ROOT, "results", name)
+@pytest.mark.parametrize("src", ["experiments/03_lag_tracking/results/overshoot_model.json",
+                                 "experiments/06_rods/results/overshoot_model_rods.json",
+                                 "experiments/03_lag_tracking/results/tracking_model.json"])
+def test_overshoot_model_copy_is_identical(src):
+    name = os.path.basename(src)
+    src = os.path.join(ROOT, src)
     if not os.path.exists(src):
         pytest.skip("not a study checkout")
     pkg = os.path.join(ROOT, "reachy_collision", "data", name)
-    assert json.load(open(src)) == json.load(open(pkg)), f"copy results/{name} to reachy_collision/data/"
+    assert json.load(open(src)) == json.load(open(pkg)), f"copy {src} to reachy_collision/data/"
 
 
 def test_filter_v2_config_resolves_outside_a_checkout(monkeypatch, tmp_path):
-    """The installed package has no results/: the lag models of filter_v2_config.json fall back to data/."""
+    """The installed package has no experiments/: the lag models of filter_v2_config.json fall back to data/."""
     from reachy_collision import filter_v2
 
     monkeypatch.setattr(filter_v2, "ROOT", tmp_path)

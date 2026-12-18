@@ -6,18 +6,20 @@ __pycache__/
 *.pyc
 .DS_Store
 .cache/
-# large generated binaries (rebuild with ./build_all.sh and trajectories.py)
-results/table_*.npz
-results/trajectories.npz
-# robot session logs written by record_limits.py / verify_slow.py
+# large generated binaries (rebuild with experiments/01_envelopes/build_all.sh and trajectories.py)
+experiments/01_envelopes/results/table_*.npz
+experiments/01_envelopes/results/trajectories.npz
+# robot session logs written by robot/record_limits.py / robot/verify_slow.py
 *.jsonl
-# live contact labels are the ground-truth set: keep them
-!data/labels_live.jsonl
 *.egg-info/
-# local study videos and shareable exports
+# inputs recorded on the robot and not published (see experiments/README.md, "Inputs not published")
+/logs
 /data/videos/
-# raw per-tick dumps of tools/e1_daemon_sim.py (regenerate with the tool)
-results/e1_daemon_sim_*/*.npz
+/data/shocks
+/data/shocks_noimu
+/data/labels_live.jsonl
+# raw per-tick dumps of experiments/09_daemon_hook/e1_daemon_sim.py (regenerate with the tool)
+experiments/09_daemon_hook/results/e1_daemon_sim_*/*.npz
 # python packaging
 dist/
 build/

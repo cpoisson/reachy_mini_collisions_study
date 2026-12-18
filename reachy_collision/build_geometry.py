@@ -3,7 +3,7 @@
     python -m reachy_collision.build_geometry
     python -m reachy_collision.build_geometry --force  # rebuild
 
-No mesh is shipped with this package. The refined shell model (ticket A1b, ``geometry/README.md`` in the
+No mesh is shipped with this package. The refined shell model (ticket A1b, ``experiments/02_convex_geometry/README.md`` in the
 study repository) is rebuilt on the user's machine from Pollen's visual shell ``body_top_3dprint.stl``:
 the shell is made watertight, cut 65 mm above the shell origin, decomposed with CoACD (threshold 0.02,
 seed 0) and every piece is replaced by its convex hull. The pieces go to the user cache directory. The exact

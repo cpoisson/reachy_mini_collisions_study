@@ -3,7 +3,7 @@
 Offline only: reads a recorded log and Pollen's meshes, never talks to the robot or the daemon.
 
 * Pose: the closest approach of rod 2 to the left lip in run 20261217-224127_side_to_side_sway_off, measured
-  head pose, rods placed through the daemon's IK of it (``results/rod_retest.json``, ``measured_ik``:
+  head pose, rods placed through the daemon's IK of it (``experiments/06_rods/results/rod_retest.json``, ``measured_ik``:
   c = 3.09 mm at t = 6.72 s; docs/stewart_rods.md, "Filter v2 retest").
 * Rods: ``reachy_collision.rods`` (85 mm between ball centres, 2.5 mm shaft radius, 6 mm sockets, 40 mm horns).
 * c: ``reachy_collision.rod_lip`` (centre-line distance from the rod to the lip / rim band).
@@ -31,6 +31,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "experiments/06_rods"))
 
 RUN = "20261217-224127_side_to_side_sway_off"
 OUT = ROOT / "presentation/assets/rods_section.svg"
@@ -135,9 +136,9 @@ def main():
     from reachy_collision.geometry import exact_head_hull
     from reachy_collision.rod_lip import RodLip
     from reachy_collision.rods import HORN_LENGTH, HORN_Z, R_SHAFT, R_SOCKET
-    from tools.rod_retest import frames
+    from rod_retest import frames
 
-    ref = next(r for r in json.loads((ROOT / "results/rod_retest.json").read_text()) if r["run"] == RUN)
+    ref = next(r for r in json.loads((ROOT / "experiments/06_rods/results/rod_retest.json").read_text()) if r["run"] == RUN)
     c_ref, rod_ref, t_ref = ref["measured_ik"]["lip"]
     assert rod_ref == 2
     cfg = json.loads((ROOT / "reachy_collision/filter_v2_config.json").read_text())
