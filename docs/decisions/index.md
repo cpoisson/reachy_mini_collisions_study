@@ -10,3 +10,4 @@ The reasoning behind each one is in the [lab notebook](../dev_notes.md).
 * [DR-0005](0005-integration-positions.md) - Integrate at three positions: in the app, in the daemon before IK, before the motors.
 * [DR-0006](0006-enforce-fail-safe-log-fail-open.md) - Enforce mode fails safe; log mode fails open.
 * [DR-0007](0007-cascade-and-pipelining-for-the-cm4.md) - Fit the CM4 with conservative cascades, then pipeline the filter one tick behind.
+* [DR-0008](0008-defer-daemon-integration.md) - Defer daemon deployment; keep the hook as a prototype and integrate in apps for now.
