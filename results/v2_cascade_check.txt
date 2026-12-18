@@ -3,3 +3,4 @@ distance bound > exact + 1e-09 mm: 0 poses (max bound - exact +1.15e-13 mm)
 regional-slack bound > exact + 1e-09 mm: 0 poses (max bound - exact +8.70e-14 mm)
 distance bound with an acceptance threshold of 5, 13 or 30 mm > exact: 0 cases
 tightness on the 83652 poses within 20 mm (exact - bound, mm): distance p50 0.000 p90 3.207 max 31.30; regional slack p50 1.038 p90 5.426 max 35.00
+rod stage-1 bound > rod-test value or exact window distance + 1e-09 mm: 0 of 698874 rods (max bound - value -1.00e-04 mm); tightness on the 212362 rods within 20 mm (exact - bound, mm): p50 1.680 p90 3.957 max 5.00
