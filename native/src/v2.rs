@@ -31,6 +31,8 @@ const WINDOW: i64 = 8;
 const BALL_IN_HORN: V3 = [0.04, 0.0, 0.007];
 const SCALE: Q6 = [1e3, 1e3, 1e3, 180.0 / PI, 180.0 / PI, 180.0 / PI];
 const ROD_SPEED_BAND_MM: f64 = 12.0;
+/// rod stage 1: subtracted from every bound [mm] (floating-point round-off of the segment distances)
+const ROD_LB_SLACK_MM: f64 = 1e-4;
 const BLEND_DEG: f64 = 7.5;
 const LEAD: i64 = 2; // ticks: dead time and lag between a command and the pose it produces
 
@@ -216,6 +218,10 @@ pub struct V2Config {
     /// settled by stage 1 is always >= cascade_band_mm >= 0 and never sets a negative floor)
     pub cascade: bool,
     pub cascade_band_mm: f64,
+    /// rod stage 1 (causal mode): a lower bound of each rod's value (one segment-segment distance to a capsule
+    /// around the rod's band window); the exact rod search runs only on rods whose value can still change a
+    /// decision or a reported value (bit-identical outputs)
+    pub rod_cascade: bool,
 }
 
 impl Default for V2Config {
@@ -268,6 +274,7 @@ impl Default for V2Config {
             skip_bound: true,
             cascade: true,
             cascade_band_mm: 10.0,
+            rod_cascade: true,
             tail_s: 0.32,
             tail_step_s: 0.06,
         }
@@ -487,6 +494,83 @@ pub struct RodLip {
     /// per rod, the row group (azimuth * 8 + group) that held the closest point last time: scanned first, so
     /// the bound that prunes the other groups is tight from the start (same minimum, fewer groups scanned)
     warm: [std::sync::atomic::AtomicU32; 6],
+    /// rod stage 1, per window centre azimuth: a capsule (axis ends, radius [m]) holding the bounding sphere of
+    /// every azimuth of the window (`spheres`). Its axis is the chord between the window's end spheres.
+    pub capsules: Vec<(V3, V3, f64)>,
+    /// per azimuth, a capsule around the line of its rows (exact search: azimuths pruned as a whole)
+    pub az_caps: Vec<(V3, V3, f64)>,
+    /// per azimuth c, a capsule holding the rows of azimuths c-1, c, c+1 (rod stage 1: the exact distance)
+    pub tri_caps: Vec<(V3, V3, f64)>,
+}
+
+/// rod stage 1: centres of the three-azimuth capsules covering a window (base - 8 ..= base + 9)
+const TRI_CENTRES: [i64; 6] = [-7, -4, -1, 2, 5, 8];
+
+/// A capsule (axis ends, radius [m]) holding the finite points of some azimuths' rows: axis from the mean of
+/// their first three rows to the mean of their last three; radius -inf when no point is finite (never closer).
+fn capsule_of(rows: &[&[[f64; 3]; ROWS]]) -> (V3, V3, f64) {
+    let mean = |sel: &mut dyn Iterator<Item = &[f64; 3]>| {
+        let pts: Vec<&[f64; 3]> = sel.filter(|p| p.iter().all(|x| x.is_finite())).collect();
+        (!pts.is_empty()).then(|| scale(&pts.iter().fold([0.0; 3], |a, p| add(&a, p)), 1.0 / pts.len() as f64))
+    };
+    let a = mean(&mut rows.iter().flat_map(|r| r[..3].iter()));
+    let e = mean(&mut rows.iter().flat_map(|r| r[ROWS - 3..].iter()));
+    let (Some(a), Some(e)) = (a, e) else { return ([0.0; 3], [0.0; 3], f64::NEG_INFINITY) };
+    let rad = rows.iter().flat_map(|r| r.iter()).filter(|p| p.iter().all(|x| x.is_finite())).map(|p| point_seg(p, &a, &e)).fold(0.0, f64::max);
+    (a, e, rad * (1.0 + 1e-12) + 1e-12)
+}
+
+/// A pose prepared for the rod test (`RodLip::prepare`): rod ends, window centres, stage-1 bounds [mm], and the
+/// rod values resolved so far (`RodLip::resolve`).
+#[derive(Clone, Copy, Debug)]
+pub struct RodQ {
+    low: [V3; 6],
+    top: [V3; 6],
+    base: [i64; 6],
+    pub lb: Q6,
+    pub cen: Q6,
+    pub az: Q6,
+    pub done: [bool; 6],
+}
+
+fn point_seg(p: &V3, a: &V3, b: &V3) -> f64 {
+    let d = sub(b, a);
+    let dd = dot(&d, &d);
+    let t = if dd > 0.0 { (dot(&sub(p, a), &d) / dd).clamp(0.0, 1.0) } else { 0.0 };
+    norm(&sub(p, &add(a, &scale(&d, t))))
+}
+
+/// Distance between the segments p1-q1 and p2-q2 (Ericson, Real-Time Collision Detection 5.1.9; the
+/// denominator as a squared cross product, without cancellation).
+fn seg_seg(p1: &V3, q1: &V3, p2: &V3, q2: &V3) -> f64 {
+    let (d1, d2, r) = (sub(q1, p1), sub(q2, p2), sub(p1, p2));
+    let (a, e, f) = (dot(&d1, &d1), dot(&d2, &d2), dot(&d2, &r));
+    const EPS: f64 = 1e-18;
+    let (s, t) = if a <= EPS && e <= EPS {
+        (0.0, 0.0)
+    } else if a <= EPS {
+        (0.0, (f / e).clamp(0.0, 1.0))
+    } else {
+        let c = dot(&d1, &r);
+        if e <= EPS {
+            ((-c / a).clamp(0.0, 1.0), 0.0)
+        } else {
+            let b = dot(&d1, &d2);
+            let x = cross(&d1, &d2);
+            let den = dot(&x, &x);
+            let mut s = if den > 0.0 { ((b * f - c * e) / den).clamp(0.0, 1.0) } else { 0.0 };
+            let mut t = (b * s + f) / e;
+            if t < 0.0 {
+                t = 0.0;
+                s = (-c / a).clamp(0.0, 1.0);
+            } else if t > 1.0 {
+                t = 1.0;
+                s = ((b - c) / a).clamp(0.0, 1.0);
+            }
+            (s, t)
+        }
+    };
+    norm(&sub(&add(p1, &scale(&d1, s)), &add(p2, &scale(&d2, t))))
 }
 
 fn sphere_of(pts: &[[f64; 3]]) -> (V3, f64) {
@@ -501,7 +585,22 @@ fn sphere_of(pts: &[[f64; 3]]) -> (V3, f64) {
 impl RodLip {
     pub fn new(band: Vec<[[f64; 3]; ROWS]>, t_motor: [M4; 6], head_ball: [V3; 6], t_bd0_inv: M4, z_offset: f64) -> Self {
         let groups = band.iter().map(|rows| std::array::from_fn(|g| sphere_of(&rows[g * GROUP..((g + 1) * GROUP).min(ROWS)]))).collect();
-        RodLip { band, groups, t_motor, head_ball, t_bd0_inv, z_offset, warm: std::array::from_fn(|_| std::sync::atomic::AtomicU32::new(u32::MAX)) }
+        let mut l = RodLip { band, groups, t_motor, head_ball, t_bd0_inv, z_offset, warm: std::array::from_fn(|_| std::sync::atomic::AtomicU32::new(u32::MAX)), capsules: vec![], az_caps: vec![], tri_caps: vec![] };
+        let nb = l.band.len() as i64;
+        l.az_caps = (0..nb).map(|k| capsule_of(&[&l.band[k as usize]])).collect();
+        l.tri_caps = (0..nb).map(|k| capsule_of(&[-1, 0, 1].map(|i| &l.band[(k + i).rem_euclid(nb) as usize]))).collect();
+        let sph = l.spheres();
+        let n = sph.len() as i64;
+        l.capsules = (0..n)
+            .map(|b| {
+                let at = |i: i64| sph[(b + i).rem_euclid(n) as usize];
+                let (a, e) = (at(-WINDOW).0, at(WINDOW).0);
+                // every sphere of the window inside the capsule: distance of its centre to the axis plus its radius
+                let rad = (-WINDOW..=WINDOW).map(|i| point_seg(&at(i).0, &a, &e) + at(i).1).fold(0.0, f64::max);
+                (a, e, rad * (1.0 + 1e-12) + 1e-12)
+            })
+            .collect();
+        l
     }
 
     /// Bounding sphere (centre, radius) of each azimuth's band points, for the far-rod bound.
@@ -544,126 +643,172 @@ impl RodLip {
         let mut cen = [0.0; 6];
         let mut azo = [0.0; 6];
         for r in 0..6 {
-            let (lo, tp) = (low[r], top[r]);
-            let d = sub(&tp, &lo);
-            let mid = scale(&add(&lo, &tp), 0.5);
-            let mut az = pymod360(mid[1].atan2(mid[0]).to_degrees());
-            for _ in 0..2 {
-                let zl = self.band[(az.round_ties_even() as i64).rem_euclid(360) as usize][0][2];
-                let den = if d[2].abs() > 1e-9 { d[2] } else { 1e-9 };
-                let t = ((zl - lo[2]) / den).clamp(0.0, 1.0);
-                let x = add(&lo, &scale(&d, t));
-                az = pymod360(x[1].atan2(x[0]).to_degrees());
-            }
-            let base = az.round_ties_even() as i64;
-            let dd = dot(&d, &d);
-            let mut order: [(f64, i64); 2 * WINDOW as usize + 1] = std::array::from_fn(|i| (f64::NEG_INFINITY, (base + i as i64 - WINDOW).rem_euclid(360)));
-            if let Some((sph, mm)) = far {
-                // sphere lower bound per azimuth: skip the far rod, and visit the window nearest first
-                let mut lb = f64::INFINITY;
-                for o in order.iter_mut() {
-                    let (c, rad) = sph[o.1 as usize];
-                    let el = sub(&c, &lo);
-                    let tt = (dot(&el, &d) / dd).clamp(0.0, 1.0);
-                    o.0 = norm(&sub(&c, &add(&lo, &scale(&d, tt)))) - rad;
-                    lb = lb.min(o.0);
-                }
-                if lb * 1e3 > mm {
-                    cen[r] = lb * 1e3;
-                    azo[r] = base.rem_euclid(360) as f64;
-                    continue;
-                }
-                // exact search: the rows at the base azimuth give an upper bound, then every row group whose
-                // sphere bound is below the best distance so far is scanned (no sort, no allocation)
-                // squared distances for the point scan (sqrt is monotonic: the same minimum), the best distance
-                // itself for the sphere bounds
-                let dist2 = |e: &[f64; 3]| {
-                    let el = sub(e, &lo);
-                    let tt = (dot(&el, &d) / dd).clamp(0.0, 1.0);
-                    let v = sub(e, &add(&lo, &scale(&d, tt)));
-                    v[0] * v[0] + v[1] * v[1] + v[2] * v[2]
-                };
-                let kb = base.rem_euclid(360);
-                let mut best2 = f64::INFINITY;
-                let mut best_k = kb;
-                let mut best_g = (kb, 0usize);
-                let w = self.warm[r].load(std::sync::atomic::Ordering::Relaxed);
-                if w != u32::MAX {
-                    let (wk, wg) = ((w / 8) as i64, (w % 8) as usize);
-                    if order.iter().any(|o| o.1 == wk) && wk != kb {
-                        for e in &self.band[wk as usize][wg * GROUP..((wg + 1) * GROUP).min(ROWS)] {
-                            let x = dist2(e);
-                            if x < best2 {
-                                best2 = x;
-                                best_k = wk;
-                                best_g = (wk, wg);
-                            }
-                        }
-                    }
-                }
-                for (i, e) in self.band[kb as usize].iter().enumerate() {
-                    let x = dist2(e);
-                    if x < best2 || (x == best2 && best_k != kb) {
-                        best2 = x;
-                        best_k = kb;
-                        best_g = (kb, i / GROUP);
-                    }
-                }
-                let mut best = best2.sqrt();
-                for &(lbk, k) in &order {
-                    if !(lbk < best) {
-                        continue; // the whole azimuth's band is farther than the best distance
-                    }
-                    for (g, (c, rad)) in self.groups[k as usize].iter().enumerate() {
-                        if *rad == f64::NEG_INFINITY || k == kb {
-                            continue;
-                        }
-                        let el = sub(c, &lo);
-                        let tt = (dot(&el, &d) / dd).clamp(0.0, 1.0);
-                        if !(norm(&sub(c, &add(&lo, &scale(&d, tt)))) - rad < best) {
-                            continue;
-                        }
-                        for e in &self.band[k as usize][g * GROUP..((g + 1) * GROUP).min(ROWS)] {
-                            let x = dist2(e);
-                            if x < best2 {
-                                best2 = x;
-                                best = x.sqrt();
-                                best_k = k;
-                                best_g = (k, g);
-                            }
-                        }
-                    }
-                }
-                self.warm[r].store((best_g.0 * 8 + best_g.1 as i64) as u32, std::sync::atomic::Ordering::Relaxed);
-                cen[r] = best * 1e3;
-                azo[r] = best_k as f64;
-                continue;
-            }
-            let mut best = f64::INFINITY;
-            let mut best_k = 0i64;
-            for (lbk, k) in order {
-                if lbk >= best {
-                    break;
-                }
-                for e in &self.band[k as usize] {
-                    let el = sub(e, &lo);
-                    let tt = (dot(&el, &d) / dd).clamp(0.0, 1.0);
-                    let c = add(&lo, &scale(&d, tt));
-                    let v = sub(e, &c);
-                    let mut dist = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
-                    if dist.is_nan() {
-                        dist = f64::INFINITY;
-                    }
-                    if dist < best {
-                        best = dist;
-                        best_k = k;
-                    }
-                }
-            }
-            cen[r] = best * 1e3;
-            azo[r] = best_k as f64;
+            let base = self.base_of(&low[r], &top[r]);
+            (cen[r], azo[r]) = self.one(r, &low[r], &top[r], base, far);
         }
         (cen, azo)
+    }
+
+    /// Centre azimuth [deg, integer] of the band window searched for a rod (lower and upper ball centres).
+    fn base_of(&self, lo: &V3, tp: &V3) -> i64 {
+        let d = sub(tp, lo);
+        let mid = scale(&add(lo, tp), 0.5);
+        let mut az = pymod360(mid[1].atan2(mid[0]).to_degrees());
+        for _ in 0..2 {
+            let zl = self.band[(az.round_ties_even() as i64).rem_euclid(360) as usize][0][2];
+            let den = if d[2].abs() > 1e-9 { d[2] } else { 1e-9 };
+            let t = ((zl - lo[2]) / den).clamp(0.0, 1.0);
+            let x = add(lo, &scale(&d, t));
+            az = pymod360(x[1].atan2(x[0]).to_degrees());
+        }
+        az.round_ties_even() as i64
+    }
+
+    /// Rod stage 1 (causal mode): the rod ends, the window of each rod and a lower bound [mm] of the value the
+    /// rod test returns for it (`resolve`), one segment-segment distance per rod (see `capsules`).
+    ///
+    /// The value is the window's sphere bound when that is above `far_mm`, else the exact window distance; so it
+    /// is at least both the sphere bound (>= the window capsule's bound) and min(far_mm, exact distance) (>= the
+    /// bound of the capsules around each three azimuths).
+    pub fn prepare(&self, tb: &M4, q6: &Q6, far_mm: f64) -> RodQ {
+        let (low, top) = self.ends(tb, q6);
+        let mut q = RodQ { low, top, base: [0; 6], lb: [0.0; 6], cen: [f64::NAN; 6], az: [f64::NAN; 6], done: [false; 6] };
+        for r in 0..6 {
+            let (lo, tp) = (&low[r], &top[r]);
+            let b = self.base_of(lo, tp);
+            q.base[r] = b;
+            let (a, e, rad) = self.capsules[b.rem_euclid(360) as usize];
+            let sphere = seg_seg(lo, tp, &a, &e) - rad;
+            let mut exact = f64::INFINITY;
+            for c in TRI_CENTRES {
+                let (a, e, rad) = self.tri_caps[(b + c).rem_euclid(360) as usize];
+                exact = exact.min(seg_seg(lo, tp, &a, &e) - rad);
+            }
+            q.lb[r] = (sphere * 1e3).max((exact * 1e3).min(far_mm)) - ROD_LB_SLACK_MM;
+        }
+        q
+    }
+
+    /// The rod test's value for rod `r` of a prepared pose (same value as `per_rod_bounded`).
+    pub fn resolve(&self, q: &mut RodQ, r: usize, far: Option<(&[(V3, f64)], f64)>) -> f64 {
+        if !q.done[r] {
+            (q.cen[r], q.az[r]) = self.one(r, &q.low[r], &q.top[r], q.base[r], far);
+            q.done[r] = true;
+        }
+        q.cen[r]
+    }
+
+    /// (centre-line distance [mm], azimuth [deg] of the closest band point) of one rod, window centred on `base`.
+    fn one(&self, r: usize, lo: &V3, tp: &V3, base: i64, far: Option<(&[(V3, f64)], f64)>) -> (f64, f64) {
+        let (lo, tp) = (*lo, *tp);
+        let d = sub(&tp, &lo);
+        let dd = dot(&d, &d);
+        let mut order: [(f64, i64); 2 * WINDOW as usize + 1] = std::array::from_fn(|i| (f64::NEG_INFINITY, (base + i as i64 - WINDOW).rem_euclid(360)));
+        if let Some((sph, mm)) = far {
+            // sphere lower bound per azimuth: skip the far rod, and visit the window nearest first
+            let mut lb = f64::INFINITY;
+            for o in order.iter_mut() {
+                let (c, rad) = sph[o.1 as usize];
+                let el = sub(&c, &lo);
+                let tt = (dot(&el, &d) / dd).clamp(0.0, 1.0);
+                o.0 = norm(&sub(&c, &add(&lo, &scale(&d, tt)))) - rad;
+                lb = lb.min(o.0);
+            }
+            if lb * 1e3 > mm {
+                return (lb * 1e3, base.rem_euclid(360) as f64);
+            }
+            // exact search: the rows at the base azimuth give an upper bound, then every row group whose
+            // sphere bound is below the best distance so far is scanned (no sort, no allocation)
+            // squared distances for the point scan (sqrt is monotonic: the same minimum), the best distance
+            // itself for the sphere bounds
+            let dist2 = |e: &[f64; 3]| {
+                let el = sub(e, &lo);
+                let tt = (dot(&el, &d) / dd).clamp(0.0, 1.0);
+                let v = sub(e, &add(&lo, &scale(&d, tt)));
+                v[0] * v[0] + v[1] * v[1] + v[2] * v[2]
+            };
+            let kb = base.rem_euclid(360);
+            let mut best2 = f64::INFINITY;
+            let mut best_k = kb;
+            let mut best_g = (kb, 0usize);
+            let w = self.warm[r].load(std::sync::atomic::Ordering::Relaxed);
+            if w != u32::MAX {
+                let (wk, wg) = ((w / 8) as i64, (w % 8) as usize);
+                if order.iter().any(|o| o.1 == wk) && wk != kb {
+                    for e in &self.band[wk as usize][wg * GROUP..((wg + 1) * GROUP).min(ROWS)] {
+                        let x = dist2(e);
+                        if x < best2 {
+                            best2 = x;
+                            best_k = wk;
+                            best_g = (wk, wg);
+                        }
+                    }
+                }
+            }
+            for (i, e) in self.band[kb as usize].iter().enumerate() {
+                let x = dist2(e);
+                if x < best2 || (x == best2 && best_k != kb) {
+                    best2 = x;
+                    best_k = kb;
+                    best_g = (kb, i / GROUP);
+                }
+            }
+            let mut best = best2.sqrt();
+            for &(lbk, k) in &order {
+                if !(lbk < best) || k == kb {
+                    continue; // the whole azimuth's band is farther than the best distance
+                }
+                // the azimuth's rows lie in a thin capsule around their line: farther than the best distance
+                // as a whole (strictly closer points only replace the best)
+                let (a, e, rad) = self.az_caps[k as usize];
+                if !(seg_seg(&lo, &tp, &a, &e) - rad - ROD_LB_SLACK_MM * 1e-3 < best) {
+                    continue;
+                }
+                for (g, (c, rad)) in self.groups[k as usize].iter().enumerate() {
+                    if *rad == f64::NEG_INFINITY || k == kb {
+                        continue;
+                    }
+                    let el = sub(c, &lo);
+                    let tt = (dot(&el, &d) / dd).clamp(0.0, 1.0);
+                    if !(norm(&sub(c, &add(&lo, &scale(&d, tt)))) - rad < best) {
+                        continue;
+                    }
+                    for e in &self.band[k as usize][g * GROUP..((g + 1) * GROUP).min(ROWS)] {
+                        let x = dist2(e);
+                        if x < best2 {
+                            best2 = x;
+                            best = x.sqrt();
+                            best_k = k;
+                            best_g = (k, g);
+                        }
+                    }
+                }
+            }
+            self.warm[r].store((best_g.0 * 8 + best_g.1 as i64) as u32, std::sync::atomic::Ordering::Relaxed);
+            return (best * 1e3, best_k as f64);
+        }
+        let mut best = f64::INFINITY;
+        let mut best_k = 0i64;
+        for (lbk, k) in order {
+            if lbk >= best {
+                break;
+            }
+            for e in &self.band[k as usize] {
+                let el = sub(e, &lo);
+                let tt = (dot(&el, &d) / dd).clamp(0.0, 1.0);
+                let c = add(&lo, &scale(&d, tt));
+                let v = sub(e, &c);
+                let mut dist = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
+                if dist.is_nan() {
+                    dist = f64::INFINITY;
+                }
+                if dist < best {
+                    best = dist;
+                    best_k = k;
+                }
+            }
+        }
+        (best * 1e3, best_k as f64)
     }
 }
 
@@ -798,6 +943,9 @@ pub struct FilterV2 {
     /// stage-1 bounds computed / settled (no narrow phase) since creation
     pub stage1_calls: u64,
     pub stage1_accepts: u64,
+    /// rod stage 1: rod values bounded / settled by the bound alone (exact search skipped) since creation
+    pub rod_s1_calls: u64,
+    pub rod_s1_settled: u64,
     /// the regional bias and its per-piece bounds (cascade)
     bm: BiasMap,
     fik: FastIk,
@@ -998,6 +1146,8 @@ impl FilterV2 {
             seed_unchecked: false,
             stage1_calls: 0,
             stage1_accepts: 0,
+            rod_s1_calls: 0,
+            rod_s1_settled: 0,
             bm: BiasMap { blend_az: vec![], blend: vec![], max_bias: 0.0, piece_az: vec![], table: vec![] },
             armed: false,
             t0: Instant::now(),
@@ -1021,6 +1171,11 @@ impl FilterV2 {
     }
 
     /// Narrow-phase (GJK/EPA) calls: the unit of the per-tick budget.
+    /// Rod stage-1 counters: (rod values bounded, rod values settled by the bound alone).
+    pub fn rod_stats(&self) -> (u64, u64) {
+        (self.rod_s1_calls, self.rod_s1_settled)
+    }
+
     pub fn queries(&self) -> u64 {
         self.core.calls
     }
@@ -1232,11 +1387,18 @@ impl FilterV2 {
     /// tick; None when it does not converge (the caller falls back to the daemon's FK iteration).
     fn fk_fast(&mut self, q: &Q6, seed: &M4) -> Option<M4> {
         let mut x = xyzrpy(seed);
+        // the IK at the current x when already computed (the Jacobian's base point is the first iterate, and the
+        // second attempt starts where the first one's last check stopped): the same value, not recomputed
+        let mut at_x: Option<Q6> = None;
         for attempt in 0..2 {
             let reuse = matches!(&self.jac, Some((xr, _)) if attempt == 0
                 && (0..3).all(|i| (x[i] - xr[i]).abs() < 3e-3) && (3..6).all(|i| (x[i] - xr[i]).abs() < 0.05));
             if !reuse {
-                let q0 = self.fik.ik(&pose6(&x))?;
+                let q0 = match at_x {
+                    Some(q0) => q0,
+                    None => self.fik.ik(&pose6(&x))?,
+                };
+                at_x = Some(q0);
                 let h = 1e-7;
                 let mut j = nalgebra::Matrix6::<f64>::zeros();
                 for c in 0..6 {
@@ -1252,7 +1414,10 @@ impl FilterV2 {
             }
             let ji = self.jac.as_ref().unwrap().1;
             for _ in 0..8 {
-                let qx = self.fik.ik(&pose6(&x))?;
+                let qx = match at_x.take() {
+                    Some(qx) => qx,
+                    None => self.fik.ik(&pose6(&x))?,
+                };
                 let r: Q6 = std::array::from_fn(|i| qx[i] - q[i]);
                 let e = r.iter().fold(0.0f64, |a, v| a.max(v.abs()));
                 if e < 1e-10 {
@@ -1266,6 +1431,7 @@ impl FilterV2 {
             if (0..6).all(|i| (qx[i] - q[i]).abs() < 1e-8) {
                 return Some(pose6(&x));
             }
+            at_x = Some(qx);
         }
         None
     }
@@ -1279,6 +1445,66 @@ impl FilterV2 {
             return Some(self.lip.per_rod_bounded(t, &q, Some((&self.spheres, self.far_mm))).0);
         }
         Some(self.lip.per_rod(t, &q).0)
+    }
+
+    /// (stage-1 bound, causal rod-test value, exact window distance) per rod [mm], for the conservativeness check.
+    pub fn rod_stage1_check(&mut self, t: &M4, q6: Option<Q6>) -> Option<(Q6, Q6, Q6)> {
+        let q = match q6 {
+            Some(q) => q,
+            None => self.fik.ik(t)?,
+        };
+        let lb = self.lip.prepare(t, &q, self.far_mm).lb;
+        let causal = self.lip.per_rod_bounded(t, &q, Some((&self.spheres, self.far_mm))).0;
+        Some((lb, causal, self.lip.per_rod(t, &q).0))
+    }
+
+    /// Rod stage 1 in use: causal mode with `rod_cascade`.
+    fn rod_s1(&self) -> bool {
+        self.fast && self.cfg.rod_cascade
+    }
+
+    fn rod_prepare(&mut self, t: &M4, q: &Q6) -> RodQ {
+        self.rod_s1_calls += 6;
+        self.lip.prepare(t, q, self.far_mm)
+    }
+
+    /// The rod test's value of rod `r` (as `rod_centres`).
+    fn rod_resolve(&self, rq: &mut RodQ, r: usize) -> f64 {
+        self.lip.resolve(rq, r, Some((&self.spheres, self.far_mm)))
+    }
+
+    /// Per-rod values of a prepared pose: the rod test's value where resolved, else the stage-1 lower bound.
+    fn rod_values(&mut self, rq: &RodQ) -> Q6 {
+        self.rod_s1_settled += rq.done.iter().filter(|d| !**d).count() as u64;
+        std::array::from_fn(|r| if rq.done[r] { rq.cen[r] } else { rq.lb[r] })
+    }
+
+    /// Branch and bound on rod values: `comps` lists (pose, rod, offset) components whose value is the rod value
+    /// minus the offset. Resolves, lowest bound first, every component whose bound is not above the lowest
+    /// resolved value, so that every component that reaches the minimum is resolved and every other one is
+    /// strictly above it (with its bound). Returns that minimum.
+    fn rod_min(&self, rqs: &mut [RodQ], comps: &[(usize, usize, f64)]) -> f64 {
+        let mut best = f64::INFINITY;
+        for &(j, r, off) in comps {
+            if rqs[j].done[r] {
+                best = pymin(best, rqs[j].cen[r] - off);
+            }
+        }
+        loop {
+            let mut pick: Option<(f64, usize, usize, f64)> = None;
+            for &(j, r, off) in comps {
+                if rqs[j].done[r] {
+                    continue;
+                }
+                let b = rqs[j].lb[r] - off;
+                if !(b > best) && pick.is_none_or(|p| !(b >= p.0)) {
+                    pick = Some((b, j, r, off));
+                }
+            }
+            let Some((_, j, r, off)) = pick else { return best };
+            let c = self.rod_resolve(&mut rqs[j], r);
+            best = pymin(best, c - off);
+        }
     }
 
     pub fn rod_requirement(&self, v: &Q6) -> Q6 {
@@ -1317,7 +1543,32 @@ impl FilterV2 {
         if !self.cfg.rods {
             return f64::INFINITY;
         }
-        let (cen, az) = if self.fast { self.lip.per_rod_bounded(t, q6, Some((&self.spheres, self.far_mm))) } else { self.lip.per_rod(t, q6) };
+        let (cen, az) = if self.rod_s1() {
+            // stage 1, lowest bound first: a rod whose bound minus the largest lip radius is above the lowest
+            // value found cannot set the minimum
+            let mut rq = self.rod_prepare(t, q6);
+            let (back, side, sec) = (self.cfg.lip_back_mm, self.cfg.lip_side_mm, self.cfg.lip_back_sector_deg);
+            let rmax = pymax(back, side);
+            let mut best = f64::INFINITY;
+            loop {
+                let mut pick: Option<usize> = None;
+                for i in 0..6 {
+                    if !rq.done[i] && !(rq.lb[i] - rmax > best) && pick.is_none_or(|p| !(rq.lb[i] >= rq.lb[p])) {
+                        pick = Some(i);
+                    }
+                }
+                let Some(i) = pick else { break };
+                let cen = self.rod_resolve(&mut rq, i);
+                let r = if rq.az[i] >= sec.0 && rq.az[i] <= sec.1 { back } else { side };
+                best = pymin(best, cen - r);
+            }
+            self.rod_values(&rq);
+            return best;
+        } else if self.fast {
+            self.lip.per_rod_bounded(t, q6, Some((&self.spheres, self.far_mm)))
+        } else {
+            self.lip.per_rod(t, q6)
+        };
         let c = &self.cfg;
         npmin((0..6).map(|i| {
             let r = if az[i] >= c.lip_back_sector_deg.0 && az[i] <= c.lip_back_sector_deg.1 { c.lip_back_mm } else { c.lip_side_mm };
@@ -1344,6 +1595,14 @@ impl FilterV2 {
             }
             SK::Rod(v) => {
                 let req = self.rod_requirement(&v);
+                if self.rod_s1() {
+                    let Some(q) = self.ik6(&t) else { return Ok(f64::NAN) };
+                    let mut rq = [self.rod_prepare(&t, &q)];
+                    let comps: Vec<(usize, usize, f64)> = (0..6).map(|i| (0, i, req[i] + self.cfg.rod_margin_mm[i])).collect();
+                    let m = self.rod_min(&mut rq, &comps);
+                    self.rod_values(&rq[0]);
+                    return Ok(m);
+                }
                 let Some(c) = self.rod_centres(&t, None) else { return Ok(f64::NAN) };
                 Ok(npmin((0..6).map(|i| c[i] - (req[i] + self.cfg.rod_margin_mm[i]))))
             }
@@ -1641,9 +1900,16 @@ impl FilterV2 {
         let mut ps: Vec<Option<M4>> = vec![];
         let mut p: Option<M4> = None;
         let mut missing = false;
+        let s1 = self.rod_s1();
+        let mut rqs: Vec<Option<RodQ>> = vec![];
         for qp in &seq[..=h] {
             p = self.fk6(qp, &[p, Some(*t)])?;
             ps.push(p);
+            if s1 {
+                rqs.push(p.map(|pp| self.rod_prepare(&pp, qp)));
+                missing |= p.is_none();
+                continue;
+            }
             let c = match p {
                 Some(pp) => self.rod_centres(&pp, Some(*qp)),
                 None => None,
@@ -1652,8 +1918,60 @@ impl FilterV2 {
             cs.push(c.unwrap_or([f64::INFINITY; 6]));
         }
         let past: Vec<Q6> = self.rod_hist[self.rod_hist.len().saturating_sub(self.rod_w)..].to_vec();
-        let v = self.speeds_after(&past, &cs);
         let m = self.cfg.rod_margin_mm;
+        let mut steady: Option<(M4, RodQ)> = None;
+        let mut pss_s1 = None;
+        let v = if s1 {
+            // rod stage 1. Resolved: every rod of the current tick's pose (kept in the rod history), every rod
+            // that may be within the speed band (approach speeds), then, lowest bound first, every rod that may
+            // reach the minimum slack. The others are strictly above it and outside the speed band: their bound
+            // stands in for their value, the slack, the worst pose and the speeds are unchanged.
+            let pss = self.fk6(&seq[h + 1], &[p, Some(*t)])?;
+            pss_s1 = Some(pss);
+            for (j, rq) in rqs.iter_mut().enumerate() {
+                if let Some(rq) = rq.as_mut() {
+                    for r in 0..6 {
+                        if j == 0 || !(rq.lb[r] >= ROD_SPEED_BAND_MM) {
+                            self.lip.resolve(rq, r, Some((&self.spheres, self.far_mm)));
+                        }
+                    }
+                }
+            }
+            let fill: Vec<Q6> = rqs.iter().map(|rq| rq.map_or([f64::INFINITY; 6], |rq| std::array::from_fn(|r| if rq.done[r] { rq.cen[r] } else { rq.lb[r] }))).collect();
+            let v = self.speeds_after(&past, &fill);
+            let mut all: Vec<RodQ> = vec![];
+            let mut comps: Vec<(usize, usize, f64)> = vec![];
+            for (j, rq) in rqs.iter().enumerate() {
+                if let Some(rq) = rq {
+                    let req = self.rod_requirement(&v[j]);
+                    let k = all.len();
+                    all.push(*rq);
+                    comps.extend((0..6).map(|i| (k, i, req[i] + m[i])));
+                }
+            }
+            if let Some(pp) = pss {
+                let k = all.len();
+                all.push(self.rod_prepare(&pp, &seq[h + 1]));
+                comps.extend((0..6).map(|i| (k, i, self.cfg.rod_static_mm[i] + m[i])));
+            }
+            self.rod_min(&mut all, &comps);
+            let mut it = all.into_iter();
+            for rq in rqs.iter_mut().flatten() {
+                *rq = it.next().unwrap();
+            }
+            if let Some(pp) = pss {
+                steady = Some((pp, it.next().unwrap()));
+            }
+            for rq in &rqs {
+                cs.push(match rq {
+                    Some(rq) => self.rod_values(rq),
+                    None => [f64::INFINITY; 6],
+                });
+            }
+            v
+        } else {
+            self.speeds_after(&past, &cs)
+        };
         let mut slack = npmin(cs.iter().zip(&v).flat_map(|(c, vv)| {
             let req = self.rod_requirement(vv);
             (0..6).map(move |i| c[i] - req[i] - m[i]).collect::<Vec<_>>()
@@ -1670,10 +1988,17 @@ impl FilterV2 {
                 }
             }
         }
-        let pss = self.fk6(&seq[h + 1], &[p, Some(*t)])?;
+        let pss = match pss_s1 {
+            Some(pss) => pss,
+            None => self.fk6(&seq[h + 1], &[p, Some(*t)])?,
+        };
         let mut steady_ok = false;
         if let Some(pp) = pss {
-            if let Some(css) = self.rod_centres(&pp, Some(seq[h + 1])) {
+            let css = match steady {
+                Some((_, rq)) => Some(self.rod_values(&rq)),
+                None => self.rod_centres(&pp, Some(seq[h + 1])),
+            };
+            if let Some(css) = css {
                 steady_ok = true;
                 let g = npmin((0..6).map(|i| css[i] - self.cfg.rod_static_mm[i] - m[i]));
                 if self.fast && worst.as_ref().is_none_or(|w: &(f64, M4, Q6)| g < w.0) {
@@ -2465,6 +2790,8 @@ impl FilterV2 {
         let mut cs: Vec<Q6> = vec![];
         let mut heads: Vec<(f64, Option<M4>)> = vec![];
         let mut rposes: Vec<Option<M4>> = vec![];
+        let s1 = self.rod_s1();
+        let mut rqs: Vec<Option<RodQ>> = vec![];
         for j in 1..=hn {
             let y = self.track.statik(&self.track.at(&qall, m + j));
             p = self.fk6(&y, &[p, Some(dposes[j])])?;
@@ -2476,12 +2803,50 @@ impl FilterV2 {
             if self.cfg.rods {
                 let yr = self.track_rods.statik(&self.track_rods.at(&qall, m + j));
                 pr = self.fk6(&yr, &[pr, Some(dposes[j])])?;
-                cs.push(pr.and_then(|pp| self.rod_centres(&pp, Some(yr))).unwrap_or([f64::INFINITY; 6]));
+                if s1 {
+                    rqs.push(pr.map(|pp| self.rod_prepare(&pp, &yr)));
+                } else {
+                    cs.push(pr.and_then(|pp| self.rod_centres(&pp, Some(yr))).unwrap_or([f64::INFINITY; 6]));
+                }
                 rposes.push(pr);
             }
         }
         let past: Vec<Q6> = self.rod_hist[self.rod_hist.len().saturating_sub(self.rod_w)..].to_vec();
-        let v = if self.cfg.rods { self.speeds_after(&past, &cs) } else { vec![] };
+        let v = if !self.cfg.rods {
+            vec![]
+        } else if s1 {
+            // rod stage 1: only the sign of each pose's rod slack is used, and the speeds. Resolved: every rod
+            // that may be within the speed band, then every rod whose bound does not clear its requirement.
+            for rq in rqs.iter_mut().flatten() {
+                for r in 0..6 {
+                    if !(rq.lb[r] >= ROD_SPEED_BAND_MM) {
+                        self.lip.resolve(rq, r, Some((&self.spheres, self.far_mm)));
+                    }
+                }
+            }
+            let fill: Vec<Q6> = rqs.iter().map(|rq| rq.map_or([f64::INFINITY; 6], |rq| std::array::from_fn(|r| if rq.done[r] { rq.cen[r] } else { rq.lb[r] }))).collect();
+            let v = self.speeds_after(&past, &fill);
+            let m = self.cfg.rod_margin_mm;
+            for (j, rq) in rqs.iter_mut().enumerate() {
+                if let Some(rq) = rq.as_mut() {
+                    let req = self.rod_requirement(&v[j]);
+                    for r in 0..6 {
+                        if !(rq.lb[r] - req[r] - m[r] >= 0.0) {
+                            self.lip.resolve(rq, r, Some((&self.spheres, self.far_mm)));
+                        }
+                    }
+                }
+            }
+            for rq in &rqs {
+                cs.push(match rq {
+                    Some(rq) => self.rod_values(rq),
+                    None => [f64::INFINITY; 6],
+                });
+            }
+            v
+        } else {
+            self.speeds_after(&past, &cs)
+        };
         for j in 1..=hn {
             let centre = k + j as i64 - LEAD;
             let (hs, hp) = heads[j - 1];

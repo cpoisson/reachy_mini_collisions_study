@@ -31,7 +31,17 @@ pip install -e native/                                    # reachy_collision_nat
 reachy-mini-daemon --pose-filter reachy_collision.daemon_hook:make_filter --pose-filter-mode log
 ```
 
-A second factory, `reachy_collision.daemon_hook:make_filter_v2_causal` ("v2-causal", `FACTORIES`), runs the native filter v2 in its causal mode: the lag-model prediction from the outputs already sent, the request extrapolated instead of read ahead, rim60 + exact head hull with the regional margins, the rods with the approach-speed rule, the cascade (a conservative bound before each GJK query), a 600-query cap and an optional deadline (docs/filter_v2.md "Native port"). Settings: `SAFESHELL_V2_CONFIG` (the shared parameter file), `SAFESHELL_MAX_QUERIES`, `SAFESHELL_DEADLINE_MS`, `SAFESHELL_EXTRAPOLATE`. It reseeds after a gap of more than 100 ms, as v1 does. In enforce mode, a failure that leaves no accepted output to hold (a failed or unreachable seed, or a deadline overrun right after a reseed) makes the adapter raise. The hook then keeps the previous joints, and the request is never passed through. Log mode passes the request through, as before.
+A second factory, `reachy_collision.daemon_hook:make_filter_v2_causal` ("v2-causal", `FACTORIES`), runs the native filter v2 in its causal mode: the lag-model prediction from the outputs already sent, the request extrapolated instead of read ahead, rim60 + exact head hull with the regional margins, the rods with the approach-speed rule, the cascade (a conservative bound before each GJK query), a 600-query cap and an optional deadline (docs/filter_v2.md "Native port"). Settings: `SAFESHELL_V2_CONFIG` (the shared parameter file), `SAFESHELL_MAX_QUERIES`, `SAFESHELL_DEADLINE_MS`, `SAFESHELL_EXTRAPOLATE`, `SAFESHELL_PIPELINE` (below). It reseeds after a gap of more than 100 ms, as v1 does. In enforce mode, a failure that leaves no accepted output to hold (a failed or unreachable seed, or a deadline overrun right after a reseed) makes the adapter raise. The hook then keeps the previous joints, and the request is never passed through. Log mode passes the request through, as before.
+
+**Pipelined, opt-in (`SAFESHELL_PIPELINE=1`).** On the CM4 the causal filter costs an estimated 6–7 ms at p99 per tick, with a maximum of 9–14 ms (docs/filter_v2.md "Native port"). That is above the 5 ms the control loop can give it. Pipelined, the filter runs on a worker thread one tick behind the control loop:
+
+- each call returns the output the worker computed for the previous call's request and hands the new request to the worker. The control loop only pays for the hand-over, and the filter has the whole 20 ms period;
+- every command reaches IK one tick (20 ms) later. The lag model is time-invariant, so the delay shifts the predicted poses without changing them;
+- enforce semantics are unchanged. Only outputs the filter accepted are returned, in the order it accepted them. A result that is not ready is not waited for: the last output is held, which is the case every gate check already covers, since the lag model predicts each candidate held. That tick's request is not filtered (`late` in the hook's records, counted in the summary line);
+- the first call after a (re)seed runs the seed on the calling thread, as unpipelined, and the next call holds it. A step with nothing accepted to hold raises, as unpipelined; log mode passes the request through;
+- the native step releases the GIL, so the worker does not hold up the daemon's threads.
+
+Tests: `tests/test_daemon_hook.py` (the same outputs one tick later, a late result held, no unchecked output in enforce mode).
 
 ### v2-causal in the simulation (1.16.0, `results/e1_daemon_sim_v2causal/report.txt`)
 
@@ -46,6 +56,14 @@ Rerun with the cascade and the tail checks (docs/filter_v2.md "Native port"); th
   - IK received exactly the hook output (0.000 mm, 1,923 ticks). In log mode it received the hook input unchanged (0.000 mm).
 - **Loop rate and jitter.** Off mode ran at 38.3–39.9 Hz, log and enforce at 39.1–41.0 Hz. The interval sd was 3.2–3.9 ms and p99 29.5–30.0 ms in every mode. The maximum, 49–59 ms, is set when dying1 starts, in off mode too. The hook does not change the loop.
 - **Hook cost.** It costs 0.9–1.7 ms per tick at the median and 2.0–4.5 ms at p99, with a maximum of 5.3 ms (before: 3.3–4.4 ms, 5.2–7.7 ms and 8.4 ms). The idle phase costs 21–53 µs, because steady-state ticks return the previous result. Offline the same filter costs 0.2 ms p50 and 0.9 ms p99. The daemon's figures are higher because of the control-loop thread, the Python wrapper and the Mac's load. On the CM4, `python -m reachy_mini_safeshell.bench` (no motion, no daemon) gives the filter's own cost; the knob measurements of 07151e0 are in `results/v2_native_cm4_knobs.txt`.
+
+### v2-causal pipelined in the simulation (1.16.0, `results/e1_daemon_sim_v2pipelined/report.txt`)
+
+`tools/e1_daemon_sim.py run --filter v2-causal --pipeline` plays the same scenario. The same build unpipelined is in `reference_unpipelined_report.txt` next to it. The mockup loop ran at about 44 Hz in both.
+
+- **Loop rate and jitter.** Pipelined enforce ran at 43.6–44.1 Hz with an interval sd of 1.7–2.8 ms and p99 25.0 ms; unpipelined, 44.0–44.2 Hz, sd 1.8–1.9 ms, p99 24.9 ms. Off mode gives 43.6–43.9 Hz and sd 1.7–2.5 ms. The maximum interval is set when dying1 starts: 52 ms in off mode, 58–60 ms pipelined and 37 ms unpipelined. It is the daemon's own stall, as in the earlier runs (49–59 ms).
+- **Hook cost on the control loop.** Pipelined, the call costs 22–33 µs at the median, 32–148 µs at p99 and 0.8 ms at most (the synchronous seed). Unpipelined, it costs 0.5–0.7 ms at the median and 0.7–1.6 ms at p99. The worker's step took 0.4 ms p50, 1.6 ms p99 and 1.9 ms max, with **no late tick** in 2,134 calls.
+- **Clearance, enforce.** What IK received has the same target clearance pipelined and unpipelined: stream 6.4, stream with offsets 7.0, dying1 with wobble 6.0 and idle 7.5 mm. The predicted head slack / rod criterion of the IK input is +0.1 / +15.8, +0.1 / +14.0, −0.0 / +0.3 and +0.0 / +0.3 mm, against −0.1 mm on dying1 with wobble unpipelined. IK received exactly the hook output (0.000 mm). In the pipelined report, the hook's "in" clearance is that of the request one tick earlier. The idle row's −40 mm is the last dying1 request, returned on the first idle tick.
 
 ## Simulation run (Mac, `--mockup-sim --no-media`)
 
