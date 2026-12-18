@@ -125,7 +125,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, macos-15-intel, windows-2022]
+        # macOS x86_64 is left out: reachy_mini itself does not install there (no macOS x86_64 wheel of
+        # onnxruntime >= 1.27); the native wheel is still built for it above.
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, windows-2022]
         native: [false, true]
     env:
       PYTHONUTF8: "1"
@@ -148,13 +150,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          extras="geometry"
-          if [ "${{ matrix.native }}" = "true" ]; then extras="geometry,native"; fi
+          extras="[geometry]"
+          if [ "${{ matrix.native }}" = "true" ]; then extras="[geometry,native]"; fi
+          # the coarse-fallback case: no geometry extra, so rim60 can be neither built nor auto-built
+          if [ "${{ matrix.os }}" = "ubuntu-24.04" ] && [ "${{ matrix.native }}" != "true" ]; then extras=""; fi
           python -m pip install --upgrade pip
-          python -m pip install --find-links wheelhouse "reachy-mini-safeshell[$extras]==0.1.0"
+          python -m pip install --find-links wheelhouse "reachy-mini-safeshell${extras}==0.1.0"
           python -m pip list
-      - name: Build the rim60 geometry (not possible on macOS x86_64, where the fallback is tested)
-        if: matrix.os != 'macos-15-intel'
+      - name: Build the rim60 geometry (skipped on ubuntu-24.04 pure-python, where the coarse fallback is tested)
+        if: matrix.os != 'ubuntu-24.04' || matrix.native
         run: python -m reachy_mini_safeshell.build_geometry
       - name: Smoke test
         shell: bash
@@ -162,7 +166,7 @@ jobs:
         run: |
           args=""
           if [ "${{ matrix.native }}" = "true" ]; then args="--expect-native"; fi
-          if [ "${{ matrix.os }}" = "macos-15-intel" ]; then args="$args --expect-geometry pollen-coarse"; else args="$args --expect-geometry rim60"; fi
+          if [ "${{ matrix.os }}" = "ubuntu-24.04" ] && [ "${{ matrix.native }}" != "true" ]; then args="$args --expect-geometry pollen-coarse"; else args="$args --expect-geometry rim60"; fi
           python "${{ github.workspace }}/.github/scripts/smoke.py" $args
 
   publish-testpypi:
