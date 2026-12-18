@@ -523,9 +523,9 @@
       <h3 style="margin-top:0">A guide and a prompt <span class="tag">app developers</span></h3>
       <ul class="small">
         <li>A short guide plus a prompt for coding agents, so a developer, or their agent, can wire the package into an existing app.</li>
-        <li>Validated in a demo app first, then on a pilot app with its maintainer's agreement.</li>
+        <li>Tested end to end in the santa_factory app, with the prompt and a coding agent.</li>
       </ul>
-      <p class="small"><b>State:</b> the prompt is written (package repository); next, a demo app shows the integration end to end (D3 #48).</p>
+      <p class="small"><b>State:</b> the prompt is written (package repository); next, an end-to-end test in the santa_factory app (D3 #48).</p>
       <p class="small">An app only protects its own targets. That's why the next card matters.</p>
     </div>
     <div class="card" style="border-color:var(--sage)">
@@ -642,7 +642,7 @@
   <table style="font-size:14px">
     <thead><tr><th style="width:110px">ticket</th><th>what</th><th style="width:330px">why</th></tr></thead>
     <tbody>
-      <tr><td class="mono">D3 #48</td><td>Integrate safeshell into a demo app: install the package, wire it with the prompt, play risky moves before and after, on the robot.</td><td>Proves the app integration path end to end, and tests the README, the prompt and the wheels.</td></tr>
+      <tr><td class="mono">D3 #48</td><td>End-to-end test: integrate the package into the santa_factory app with the integration prompt and a coding agent, then play the risky moves before and after, on the robot.</td><td>Proves the app integration path end to end, and tests the README, the prompt and the wheels.</td></tr>
       <tr><td class="mono">D1d</td><td>Publish reachy-mini-safeshell on TestPyPI, then PyPI, from its own repository.</td><td>So any app can install it.</td></tr>
       <tr><td class="mono">S4</td><td>The daemon patch on the robot: log mode, then enforce, pipelined; loop rate and cost while moves and an app run.</td><td>The real CM4 budget, and the main proposal to Pollen.</td></tr>
       <tr><td class="mono">#44</td><td>Port the coupled tracking model and the head approach-speed rule to Rust.</td><td>Native and Python differ until then.</td></tr>
