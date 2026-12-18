@@ -33,7 +33,7 @@ PYTHONPATH=. HF_HUB_OFFLINE=1 python -m pytest tests/test_filter_v2.py tests/tes
 Per tick at 50 Hz, with the request known 140 ms ahead (`reachy_collision/filter_v2.py` has the details):
 
 1. **Geometry.** The head and shell use rim60 + the exact head hull, through native parry queries when available. The rods use the rim-lip test below.
-2. **Prediction.** The tracking model of `results/overshoot_model.json` gives the pose the robot will actually reach: per-motor dead time, a second-order lag and the static Stewart offset, followed by FK. The **gate** accepts a candidate target only if three conditions hold:
+2. **Prediction.** The tracking model of `results/tracking_model.json` gives the pose the robot will actually reach: the six servos and the rigid head they drive, coupled through the Stewart Jacobian, with one dead time and the static Stewart offset, followed by FK (#42; before, a per-motor lag, `results/overshoot_model*.json`, which the native port still uses). The **gate** accepts a candidate target only if three conditions hold:
    - its own clearance is at least 3 mm, segment included;
    - the predicted measured poses at every tick of the next 140 ms keep the margins, with the outputs already sent, then the candidate, then the candidate held; the head poses are also checked every 60 ms up to 320 ms (`tail_s`, `tail_step_s`), where the fitted step responses peak, and at steady state;
    - the steady state of the candidate held keeps them too.
@@ -48,7 +48,7 @@ Per tick at 50 Hz, with the request known 140 ms ahead (`reachy_collision/filter
    - a bisection from the last output;
    - holding the last output.
 4. **Margins.**
-   - **Head-shell:** 3 mm on targets. On predicted poses, 3 mm plus a regional bias, the predicted minimum of the labelled v1 runs that touched in that region (below).
+   - **Head-shell:** 3 mm on targets. On predicted poses, per region, a static term plus a term that grows with the head's approach speed, plus 0.3 mm (#42, "Fourth update" below; the native port keeps the #30 regional bias: 3 mm plus the predicted minimum of the labelled v1 runs that touched in that region).
    - **Rods:** the effective radius is calibrated on predicted poses (4.4 mm), and a 0.15 mm margin is added for the lip model.
 
    When the head is pinched between two walls, every piece within the bias spread is checked, because the witness returned by a single query is arbitrary.
@@ -105,7 +105,77 @@ Changes, in `filter_v2_config.json`:
 
 Library (107 moves): no predicted head contact outside the retract poses and no predicted rod contact, before or after. Modified ticks go from 19.7 to 22.2 %, and the mean velocity correlation of the modified moves from 0.87 to 0.88. The 12 unchanged moves stay at 0 modified ticks, except downcast1: its front-left clearance sits just under the new margin, so 6 → 19 % of its ticks change, by up to 1.5 mm and 2.5°. The 3 extra predicted contacts on the originals (32 → 35) come from the higher front-left level, which the contact check uses.
 
-The lasting fix is in the tracking model, not in the margins. Two options: a head channel on a lag model refitted on all runs, with the regional biases recalibrated; and a speed-aware head margin, like the rods have. side_peekaboo descends slowly and stays 5.7 mm away in front-left, while dance3 sweeps fast and touches. A static margin per region cannot separate them, so peekaboo pays for dance3.
+The lasting fix is in the tracking model, not in the margins. Two options: a head channel on a lag model refitted on all runs, with the regional biases recalibrated; and a speed-aware head margin, like the rods have. side_peekaboo descends slowly and stays 5.7 mm away in front-left, while dance3 sweeps fast and touches. A static margin per region cannot separate them, so peekaboo pays for dance3. Both are done in the fourth update.
+
+**Fourth update: a coupled tracking model and a head margin from the approach speed (#42).** Offline, from the logs of 2026-12-17/18; the robot was not moved. Python only: the native port keeps the #30 models and biases until #44, so **native and Python v2 now differ**.
+
+*Why the lag model missed the filtered moves.* The per-motor model gives each motor its own dead time and second-order lag. On the v2 sway it predicts the rods 3 mm too far from the lip, and no training set or per-motor nonlinearity fixes that:
+
+- **Training set.** Refitting on all 198 runs at 1× (originals, v1, v2, optimised) changes nothing, held out by move: sway v2 is still +2.2 mm on the rods. Within the sway alone, a per-motor fit on the originals predicts v2 1.5 mm optimistic; a fit on v2 alone reads the originals 1.5 mm pessimistic. No single per-motor model fits both commands of the same move.
+- **Nonlinearity per motor.** Saturation of the acceleration, the velocity or the position error, a dead band and an error-dependent stiffness all leave the held-out joint error unchanged; the fitted limits never bind. Coulomb friction moves the sway rods by 0.5 mm only.
+- **Coupling.** The six servos push one rigid head. Subtracting the original run from the v2 run of the same sway isolates the response to v2's correction. The robot follows only 38 % of its x and 52 % of its z, and none of its y reduction: the head keeps its lateral momentum. That is a property of the platform's modes, not of any single motor. Fitted per move, the motors' natural frequency ranges from 13 rad/s (sway, pure lateral) to 37, which one set of per-motor constants cannot hold.
+
+One real nonlinearity matters for the logs: some originals ask for joints beyond their limits (curious1 asks stewart_4 for −95°, and the motor stops at −80°). Targets are now saturated at the joint limits before any prediction. This removes a 15 mm error at curious1's back.
+
+*The model* (`tools/tracking_model.py`, `results/tracking_model.json`, both channels). One rigid head on six position servos, linearised at the neutral pose through the Stewart Jacobian J:
+
+    (J^-T M J^-1 + Ir) q'' = (q_target(t - d) - q) - kd q' - b (J^-T M J^-1 + Ir) q'
+
+Here M is the head's mass and inertias (centre of mass h above the head centre), Ir is the motors' reflected inertia, and d is one dead time for all six motors (28 ms): 9 parameters, against 21 for the per-motor model. The static offset q += K q + b0 is fitted as before. The modes are 10.3, 12.2, 14.3, 17.2, 19.6 and 25.2 rad/s, and the lateral ones are the slowest. The model is linear, so the filter uses its 6×6 step-response matrix (`coupled_step_response`); body yaw keeps its per-motor lag. The file also carries a per-motor refit on the same runs (`joints`, `static`) for the trajectory optimiser.
+
+*Validation* (`results/tracking_model_cv.{txt,json}`): 198 runs, 26 moves. Every run of a held-out move is left out of its fit (5 folds of whole moves). The table reads predicted − measured in mm (> 0: the model is optimistic): the mean over runs (mean |·| in brackets) of the difference of the p5 and of the median of the head clearance and of the closest rod's lip distance. The runs that touched are scored apart ("touched"): their measured value is the contact level, so the prediction must not read higher. Only 18 originals touched nothing, and these come nowhere near the shell.
+
+| model | original, no contact: head p5 / p50, rod p5 / p50 | filtered, no contact | filtered that touched |
+|---|---|---|---|
+| #30 head channel (fitted on dying1, headbanger_combo) | +0.25 (1.47) / +0.42, +2.64 (2.70) / +1.99 | +1.16 (1.63) / +0.78, +1.74 (2.05) / +0.74 | **+2.34** (2.38) / +0.88, +1.72 (2.01) / +0.87 |
+| #30 rod channel (fitted on most of these runs) | −1.80 (2.54) / +0.23, +0.64 (1.45) / +0.37 | −0.33 (1.84) / +0.40, +0.17 (1.42) / −0.31 | +1.01 (1.66) / +0.67, +0.08 (1.19) / −0.22 |
+| per motor, held out by move | −2.12 (2.84) / +0.11, +0.59 (1.55) / +0.44 | −0.75 (1.91) / +0.20, +0.08 (1.60) / −0.34 | +0.29 (1.50) / +0.50, +0.10 (1.24) / −0.26 |
+| coupled, held out by move | −1.56 (2.60) / +0.33, −0.03 (1.77) / +0.26 | −0.67 (2.01) / +0.37, −0.64 (2.18) / −0.01 | −0.39 (2.35) / +0.36, −0.41 (1.52) / −0.20 |
+| coupled, all runs (used) | −1.64 (2.42) / +0.36, +0.13 (1.88) / +0.39 | −0.87 (1.95) / +0.43, −0.71 (2.11) / −0.06 | **+0.33** (1.70) / +0.56, −0.47 (1.37) / −0.13 |
+
+On the runs that matter, the filtered ones that still touched, the head moves from +2.34 mm optimistic (#30 head channel) to +0.33, and the rods from +0.08 to −0.47. Original and filtered are now off in the same direction (both slightly pessimistic at p5); before, the filtered ones were the optimistic ones. In aggregate the coupled model is no tighter than a per-motor refit: its scatter on the rods far from the lip is larger (headbanger_combo −5.6 mm, simple_nod −7, both 15 mm from the lip). Its gain is where the per-motor model failed (`results/prediction_gap.txt`, closest approach, measured / #30 / coupled):
+
+| run (v2) | rod 2 (left) | rod 5 (right, touched) | head |
+|---|---|---|---|
+| side_to_side_sway 151737, 152019, 152239 | 4.61–4.69 / 7.64–7.74 / 5.29–5.56 | 5.01–5.05 / 8.77–8.84 / 6.89–7.04 | — |
+| side_to_side_sway 130253, 130540 | 4.74–4.99 / 7.85–8.22 / 5.63–5.97 | 4.51–4.66 / 7.81–7.82 / 5.94–6.00 | — |
+| dance3 000139, 000201, 131033 (left cheek touch) | | | front-left −0.3 to +0.3 / 8.0–8.1 (head channel) / 1.3–1.6 |
+| dance2 000045, 000407 | rods 3/4 2.96–3.13 / 4.11–4.25 / 4.27–4.63 | | front-left 0.0–0.8 / 8.4–8.5 / −0.6 to +0.7 |
+
+The sway is no longer 3.0–3.8 mm optimistic but 0.6–2.0 mm. Rod 5 (right) is still the worst, by 1.4–2.0 mm, so its own rule stays (`rod_vcap_mm_s` 0, `rod_tau_s` 0.25). The unfiltered sway reads 1.5–2.6 mm below its contact level, as it should.
+
+*Head margin from the approach speed* (`tools/head_rule_calibrate.py`, `results/head_rule.{txt,json}`). The regional bias is replaced by a rule like the rods'. Per region, the predicted clearance must stay ≥ `head_static_mm` + min(`head_cap_mm`, `head_tau_s` × (v − `head_vfloor_mm_s`)) + `head_margin_mm` (0.3). Here v is the closing speed of the predicted minimum head clearance over the last 100 ms, within 15 mm of the shell. Calibration uses 32 labelled head contacts (dance3, helpful1, lonely1, fear1, dying1, headbanger_combo, irritated2, the touching originals and dying1 optimised) and 39 no-hits: side_peekaboo v1 and v2, curious1, scared1 v1, the v2 runs of lonely1, fear1 and headbanger_combo, and the 12 "no visible change" moves. Each run is predicted with the coupled model from its logged targets, every 10 ms. The search (vfloor shared, tau and cap per region, the static term the largest no no-hit violates, at least 0) finds:
+
+| region | static | tau | cap | binding no-hit / caught hits |
+|---|---|---|---|---|
+| front | 0.00 mm | 0.06 s | 6 mm | scared1 v1 (1.1 mm, slow), headbanger_combo v2 (6.2 mm at 139 mm/s); dying1, helpful1 |
+| front-left, left | 1.10 | 0.08 | 2 | scared1 v1 (1.1 mm at 14 mm/s); dance3 v2 (1.5 mm at 30 mm/s), dance3 v1 |
+| back-left | 4.21 | 0.08 | 8 | fear1 v2 (4.3 at 14); fear1 |
+| back | 0.02 | 0.045 | 8 | curious1 (2.4 mm at 45 mm/s); headbanger_combo v1 (6.0 mm at 148 mm/s), fear1 |
+| back-right | 3.98 | 0 | 2 | curious1 (at the back border) |
+| front-right, right | 2.35 | 0.045 | 2 | lonely1 v2 (2.4 at 13); helpful1, lonely1, irritated2 |
+
+The floor is `head_vfloor_mm_s` 25 mm/s. Left and right have no labelled run near them and take the front-left and front-right values. With the filter's blending at the region borders, all 32 hits break the rule in their labelled region (worst: dance3 v2's cheek, 0.32 mm inside) and no no-hit does (closest: curious1 v1, 0.01 mm). One no-hit, dance3 v2 at 23:27 ("only the rods now"), is predicted as close as the 00:02 cheek touch (1.4 against 1.5 mm, same speed), so it is left out as borderline. The retract poses keep G6. The slow approaches now get much further: side_peekaboo's front-left need goes from 9.5 mm (3 + 6.5) to 1.4 mm at rest. `head_target_mm` (3 mm) stays the margin on commanded poses. `head_bias_mm` stays in the file for the native port only.
+
+*Fidelity, before (#30) → after (Python, `results/filter_v2_eval.txt`):*
+
+| move | modified ticks | velocity correlation | amplitude |
+|---|---|---|---|
+| side_peekaboo | 67 → 39 % | 0.86 → 0.98 | y 1.00, z 0.65 → 0.96, pitch 0.62 → 0.87; velocity sign changes 431 → 367 (original 63; #30 reported 426 for the same plan), projected ticks 109 → 91 |
+| side_to_side_sway | 76 → 82 % | 0.98 → 0.96 | y 0.88 → 0.83; held ticks 1 → 23, bisected 0 → 15 |
+| dance3 | 28 → 22 % | 0.89 → 0.85 | y 1.00, z 1.00 → 1.29, pitch 1.05 → 1.06 |
+| dance2 | 37 → 34 % | 0.94 → 0.91 | pitch 0.93 → 0.99 |
+| dying1 | 88 → 86 % | 0.73 → 0.69 | y 0.85 → 0.78 |
+| library (107 moves) | 22.2 → 16.4 % (no predicted contact: 5.4 → 3.7 %, 44 → 50 untouched) | 0.88 → 0.88 (mean of the modified moves; 15 better by > 0.03, 6 worse) | |
+
+The 12 unchanged moves stay unchanged (downcast1 back to 0 ticks; curious1 1 tick, 1.9 mm). Changes to watch:
+
+- chin_lead: velocity correlation 0.97 → 0.82.
+- groovy_sway_and_roll is now modified (0 → 52 %, correlation 0.98): it is lateral, as the sway.
+- The rod step exaggerates more on reprimand2 (y 1.72, pitch 2.19), go_away1 (y 2.22) and incomprehensible2 (x 1.58).
+- dying1's y drops to 0.78.
+
+Predicted contacts under the new criteria (head rule, rod criterion): none on any v2 output outside the retract poses, in the labelled moves, the 107 library moves and the 6 limit sweeps, as before. The originals read 37 head contacts instead of 35, a new criterion. Cost per tick (Python, Mac): 8.5 ms mean against 8.7, p99 350 → 412 ms. That run used the first search's rule values; the final run read 14.3 ms with a calibration running alongside.
 
 **Rods: the operator's simple model, tested (first calibration).** The rods only reach the shell where they cross the rim of the opening, so a cheap test is enough. The rim is not flat (its crest is at z 150 mm at the front, 133 at the back and 104 on the sides), so a single horizontal plane does not fit it. The test therefore uses one entry per degree of azimuth, built from Pollen's visual shell mesh:
 
@@ -399,7 +469,7 @@ After the fix, in the daemon simulation (enforce, `results/e1_daemon_sim_v2causa
 ## Limits
 
 - **One unit, one session.** The biases and the 4.4 mm rod radius are fitted on the labels they reproduce, so nothing here is held out. The next filtered session is the test.
-- **The tracking model.** It was fitted at 1× on dying1 and headbanger_combo. Predicted contacts are only as good as this model: it does not predict the measured rod position of curious1, and it reads +2.7 mm on fear1's measured contact.
+- **The tracking model.** The coupled model (#42) is fitted at 1× on every logged run and linearised at the neutral pose: its scatter grows at extreme poses (rods far from the lip on headbanger_combo and simple_nod read 5–7 mm pessimistic), and on the sway it is still 0.6–2.0 mm optimistic at the rods. Predicted contacts are only as good as this model. A pose-dependent Jacobian (tried, scheduled on the commanded pose) did not help.
 - **Look-ahead and the original reference.** Shaping uses the whole move. A live version needs the request 140 ms ahead, plus the prediction state. The "original" in the deviation numbers is the effective request: joint-saturated, with unreachable frames held in the body frame.
 - **Rod-rod and horns** are not checked. The rods come no closer than 1.5 mm to each other, and the horns stay at least 4.9 mm from the shell (docs/stewart_rods.md).
 - **G6 has no hardware tuning.** Its limits (5 mm, 4/s, 3 mm/s creep, 10 mm/s tangential) are prototype values that have not been measured on the robot.

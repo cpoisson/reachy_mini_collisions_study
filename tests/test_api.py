@@ -43,7 +43,7 @@ def test_alias_exports():
     assert hasattr(reachy_collision.check, "main")  # the checker module is not shadowed by the function
 
 
-@pytest.mark.parametrize("name", ["overshoot_model.json", "overshoot_model_rods.json"])
+@pytest.mark.parametrize("name", ["overshoot_model.json", "overshoot_model_rods.json", "tracking_model.json"])
 def test_overshoot_model_copy_is_identical(name):
     src = os.path.join(ROOT, "results", name)
     if not os.path.exists(src):
