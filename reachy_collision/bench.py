@@ -5,12 +5,12 @@ cost per tick by tick class (p50 / p99 / max), the GJK/EPA queries per tick, and
 (share of head requests settled without narrow phase), and the rod stage 1 (share of rod values settled without
 the exact rod search). Nothing is sent anywhere: no robot motion, no daemon
 call, no network (the moves come from the local Hugging Face cache; set HF_HUB_OFFLINE=1). Needs the native
-wheel (reachy-mini-safeshell-native) and the rim60 geometry (``python -m reachy_mini_safeshell.build_geometry``).
+wheel (reachy-mini-safeshell-native) and the rim60 geometry (``python -m reachy_collision.build_geometry``).
 
-    python -m reachy_mini_safeshell.bench                         # labelled + typical moves
-    python -m reachy_mini_safeshell.bench --library               # every emotion and dance
-    python -m reachy_mini_safeshell.bench --set cascade=False     # a causal config override (repeatable)
-    python -m reachy_mini_safeshell.bench --json bench.json       # per-move figures for later comparison
+    python -m reachy_collision.bench                         # labelled + typical moves
+    python -m reachy_collision.bench --library               # every emotion and dance
+    python -m reachy_collision.bench --set cascade=False     # a causal config override (repeatable)
+    python -m reachy_collision.bench --json bench.json       # per-move figures for later comparison
 
 Run it on an idle machine (on the robot: daemon backend stopped), single process: the figures are per-tick
 latencies, contention distorts them.

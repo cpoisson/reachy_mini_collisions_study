@@ -41,7 +41,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # the native extension is built from this checkout: pip install ./native
-# build the rim60 shell pieces locally (python -m reachy_mini_safeshell.build_geometry); coacd has no macOS x86_64 wheel
+# build the rim60 shell pieces locally (python -m reachy_collision.build_geometry); coacd has no macOS x86_64 wheel
 geometry = [
     "coacd>=1.0.14,<1.1; sys_platform != 'darwin' or platform_machine != 'x86_64'",
     "trimesh>=4",
@@ -71,7 +71,7 @@ safeshell-bench = "reachy_collision.bench:main"
 
 [tool.setuptools]
 # the library only: the study scripts at the repository root, tools/, demo/ and native/ run from the checkout
-packages = ["reachy_collision", "reachy_mini_safeshell"]
+packages = ["reachy_collision"]
 include-package-data = false
 
 [tool.setuptools.package-data]

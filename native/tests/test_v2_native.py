@@ -196,7 +196,7 @@ def test_cascade_changes_cost_only(name):
 
 
 def test_bench_cli(capsys, tmp_path):
-    """The offline timing bench (python -m reachy_mini_safeshell.bench) runs and writes its JSON."""
+    """The offline timing bench (python -m reachy_collision.bench) runs and writes its JSON."""
     from reachy_collision.bench import main
 
     out = tmp_path / "bench.json"

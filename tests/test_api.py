@@ -1,4 +1,4 @@
-"""Public API of the package (D1a): protect, check, SafePoseFilter, the alias package, the distance backends,
+"""Public API of the library (D1a): protect, check, SafePoseFilter, the distance backends,
 the geometry build verification and the fallback when rim60 is not built."""
 
 import json
@@ -13,7 +13,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
-import reachy_mini_safeshell as safeshell  # noqa: E402
+# the API the reachy-mini-safeshell package re-exports (cpoisson/reachy-mini-safeshell)
+from reachy_collision import api as safeshell  # noqa: E402
 from reachy_collision import geometry  # noqa: E402
 from reachy_collision._coal import numpy_coal as nc  # noqa: E402
 
@@ -33,13 +34,13 @@ def cache(tmp_path, monkeypatch):
     return tmp_path
 
 
-def test_alias_exports():
+def test_api_exports():
     for n in ("protect", "check", "SafePoseFilter", "play", "to_dataset", "load", "Verdict", "Trajectory"):
         assert hasattr(safeshell, n), n
     import reachy_collision
     import reachy_collision.check  # noqa: F401
 
-    assert safeshell.__version__ == reachy_collision.__version__ == "0.1.0"
+    assert reachy_collision.__version__ == "0.1.0"
     assert hasattr(reachy_collision.check, "main")  # the checker module is not shadowed by the function
 
 

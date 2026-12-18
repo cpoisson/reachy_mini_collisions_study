@@ -1,7 +1,7 @@
 """Build the ``rim60`` shell pieces from the meshes of the installed ``reachy_mini`` package.
 
-    python -m reachy_mini_safeshell.build_geometry          # or: python -m reachy_collision.build_geometry
-    python -m reachy_mini_safeshell.build_geometry --force  # rebuild
+    python -m reachy_collision.build_geometry
+    python -m reachy_collision.build_geometry --force  # rebuild
 
 No mesh is shipped with this package. The refined shell model (ticket A1b, ``geometry/README.md`` in the
 study repository) is rebuilt on the user's machine from Pollen's visual shell ``body_top_3dprint.stl``:
@@ -200,7 +200,7 @@ def rim60_pieces_dir(auto_build: bool = True) -> Path:
     out = build_dir()
     if not (out / "build.json").exists():
         if not auto_build:
-            raise GeometryNotBuilt("rim60 geometry not built; run: python -m reachy_mini_safeshell.build_geometry")
+            raise GeometryNotBuilt("rim60 geometry not built; run: python -m reachy_collision.build_geometry")
         try:
             build()
         except GeometryNotBuilt:
@@ -215,7 +215,7 @@ def rim60_pieces_dir(auto_build: bool = True) -> Path:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m reachy_mini_safeshell.build_geometry", description=__doc__.split("\n\n")[0])
+    ap = argparse.ArgumentParser(prog="python -m reachy_collision.build_geometry", description=__doc__.split("\n\n")[0])
     ap.add_argument("--force", action="store_true", help="rebuild even if the cache holds a build")
     ap.add_argument("--verify-only", action="store_true", help="only re-run the verification of the cached build")
     a = ap.parse_args(argv)

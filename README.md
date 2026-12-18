@@ -7,7 +7,7 @@ Some Reachy Mini animations bang the head against the body shell, knock the Stew
 Community project, not affiliated with or endorsed by Pollen Robotics. Reachy Mini, its design files, daemon and libraries are Pollen Robotics' work; what this study adds is listed [below](#prior-work-at-pollen-and-what-this-study-adds).
 
 - **The deck:** <https://charlespoisson.com/reachy_mini_collisions_study/> (interactive slides, 3D views of the head and shell; online once Pages is enabled, or run it locally, see [The deck](#the-deck)).
-- **The package for apps:** `reachy-mini-safeshell` lives in its own repository, [cpoisson/reachy-mini-safeshell](https://github.com/cpoisson/reachy-mini-safeshell), which builds and releases it. This repository builds and publishes no package: `reachy_mini_safeshell/` here is the study's copy of its first version, kept for the study's tests.
+- **The package for apps:** `reachy-mini-safeshell` lives in its own repository, [cpoisson/reachy-mini-safeshell](https://github.com/cpoisson/reachy-mini-safeshell), which builds and releases it. This repository builds and publishes no package.
 - **The decisions and why:** [docs/decisions/](docs/decisions/index.md). All the docs: [docs/index.md](docs/index.md).
 - **Key docs:** [filter v2](docs/filter_v2.md), [Stewart rods](docs/stewart_rods.md), [daemon integration](docs/daemon_integration.md), [report on the coarse collision meshes](docs/upstream/collision_model_report.md) (draft, being shared with Pollen), [plan and safety rules](docs/plan.md), [lab notebook](docs/dev_notes.md).
 
@@ -270,7 +270,6 @@ Two-rate architecture: a validated-pose safety tier at ≤50 Hz and an interpola
 | file | role |
 |---|---|
 | `reachy_collision/`, `pyproject.toml` | core library (clearance, geometry profiles, frames, kinematics, moves), the reference filter and filter v2; installed in development mode, never published |
-| `reachy_mini_safeshell/` | the study's copy of the first version of the `reachy-mini-safeshell` API, for its tests; the package is developed and released in [cpoisson/reachy-mini-safeshell](https://github.com/cpoisson/reachy-mini-safeshell) |
 | `native/` | Rust port of the check and the filters (PyO3 extension, built locally with `pip install ./native`), parity and cascade checks |
 | `upstream/`, `docs/upstream/` | daemon hook patches and the draft report to Pollen |
 | `geometry/` | refined rim pieces, exact head hull, comparison with Pollen's meshes (CC BY-NC-SA, see its LICENSE.md) |
