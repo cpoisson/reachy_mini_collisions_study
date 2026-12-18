@@ -195,7 +195,7 @@ native/README.md). One core with two modes.
   - shaping corrections are kept per tick, and a correction found for a future tick accumulates over the following ticks, in place of the full mode's 3 rounds;
   - everything else is the full mode's: the regional head margins, the rod step with the approach-speed rule, G6, the speed rule (request peak over the last 0.5 s, with the release floor), the gate and hold;
   - the slide projects onto the binding constraint only, because the full mode's finite-difference projection costs about 50 gate evaluations;
-  - head queries go through a two-stage cascade (below);
+  - head queries go through a two-stage cascade, and the rod test has its own stage 1 (below);
   - work per tick is bounded by a query cap (600 GJK calls, split between shaping and the gate; out of budget, the best checked candidate is kept or the output held) and a deadline (off by default; an overrun holds the last accepted output, three in a row latch).
 
 The factory is `reachy_collision.daemon_hook:make_filter_v2_causal` ("v2-causal").
@@ -214,7 +214,22 @@ The native full mode is 4.3× faster per move.
 1. **Stage 1, a cheap lower bound, no narrow phase.** Per rim60 piece, the best of three bounds of the signed distance, each exact: the bounding spheres; the separating axis along the last GJK normal of that piece (two hill-climbing support calls, warm-started, so nearly exact while the pose moves little); and the separating axis between the sphere centres. For the regional slack, each piece's bound also subtracts the largest bias its head witness can have: the witness lies within |d| of the piece, so its azimuth lies within asin(|d| / r) of the piece's azimuth interval. That bound is precomputed per piece for 12 steps of |d|, rounded up.
 2. **Stage 2, the exact rim60 + hull GJK/EPA**, only when stage 1 cannot settle the pose. Stage 1 settles a pose when its bound is at least `cascade_band_mm` above the decision (10 mm, in slack units). A settled value is therefore at least 10 mm, so it never becomes a negative floor, and the reported clearances above 10 mm are lower bounds. When stage 2 runs, it is best-first: pieces are queried in the order of their stage-1 bounds, and only while a bound is below the best value found.
 
-The rod step is unchanged. Its search was only reorganised, with identical results: the base azimuth's rows first, then only the row groups whose bound is below the best distance, with no sort and no allocation.
+**Rod stage 1 (causal mode, `rod_cascade`, on by default).** The rod test returns, per rod, the centre-line distance to the rim band within a window of 17 azimuths, or the window's sphere bound when that bound is above 15 mm (the far-rod shortcut). Stage 1 is a lower bound of that value, one segment-segment distance per capsule (`RodLip::prepare` in `native/src/v2.rs`):
+
+- one capsule around the 17 azimuth spheres of the window, whose axis is the chord between the end spheres (this bounds the sphere bound);
+- six capsules around the rows of three azimuths each, covering the window; their minimum, capped at 15 mm, bounds the exact distance.
+
+The value is at least the larger of the two. The exact search then runs only where a rod value can still matter, lowest bound first:
+
+- every rod of the current tick's predicted pose, because that row is kept in the rod history;
+- every rod whose bound is below the 12 mm speed band, so the approach speeds are unchanged;
+- every rod whose bound minus its requirement (at the approach speeds) and margin does not clear the lowest slack resolved so far. This applies to the predicted rod slack and its worst pose; for the shaping step, only the sign of each pose's slack is needed; for the reported rod clearance, the bound minus the larger lip radius is used.
+
+Every other rod is strictly above the minimum and outside the speed band. Its bound stands in for its value, so the slack, the worst pose, the speeds and every reported value come out bit-identical. Inside the exact search, a capsule around each azimuth's rows (about 1 mm) prunes whole azimuths before their row groups are scanned. Only points strictly closer can replace the best one, so the result is the same.
+
+- **Conservative.** `native/cascade_check.py` also checks the rods (`results/v2_cascade_check.txt`): on 698,874 rod values (the library, the limit sweeps and their moved copies), the bound never exceeds the rod test's value or the exact window distance (0 violations, a margin of 1e-4 mm set against round-off). Tightness within 20 mm: p50 1.7 mm, p90 4.0 mm. The test is `test_cascade_stage1_is_conservative`.
+- **Bit-identical.** Every causal output and every field of `last` (except the timings) is identical with and without the rod stage over the 107 library moves and the labelled and typical moves, compared tick by tick against main (`test_rod_cascade_changes_cost_only` covers dying1, dance3 and chicken_peck).
+- **Share settled.** 61 % of the rod values never reach the exact search (`safeshell-bench`, labelled and library alike). Per ordinary tick, the rod values computed fall from 108 to 41, and the exact window searches among them from 71 to 37.
 
 - **Stage 1 is conservative.** `native/cascade_check.py` (`results/v2_cascade_check.txt`) checks 127,377 poses: every pose of the 107 library moves and the 6 limit sweeps, plus two copies of each moved by up to 12 mm and 12°, which reach deep inside the shell. The bound never exceeds the exact value: 0 violations for the distance and 0 for the regional slack. The largest excess is 1e-13 mm, which is round-off. The bound as the filter calls it, with an acceptance threshold (5, 13 or 30 mm), never exceeds the exact value either. Pieces skipped by their sphere bound count at the threshold, and an early stop returns −inf. The test is `native/tests/test_v2_native.py::test_cascade_stage1_is_conservative`.
 - **Same decisions.** With no budget, the causal outputs with and without the cascade are bit-identical (`test_cascade_changes_cost_only`). The cascade changes the cost only.
@@ -304,6 +319,21 @@ Ordinary ticks make about 9 GJK calls, so their 1.6 ms on the CM4 is almost enti
 
 **Exact speedups, outputs bit-identical** (labelled and typical moves plus 5 library moves, compared pose by pose against 8c8f9ee): the rod search starts from the row group that held the closest point last time, scans points with squared distances, and allocates nothing per call. The Mac goes from p50/p99 211/942 to 204/918 µs, −3 %; ordinary ticks 179 → 175 µs and bisected 905 → 875 µs. On the CM4 (×7.5) that is about 1.5 ms p50 and 6.9 ms p99, so the target is still missed.
 
+**Rod stage 1 and the IK count** (this change; Mac, min of four runs per tick to remove the machine's noise, µs p50 / p99 / max; `safeshell-bench` single runs agree within its noise):
+
+| class | labelled + typical, before → after | library, before → after |
+|---|---|---|
+| ordinary | 175 / 359 / 440 → 149 / 341 / 394 | 165 / 344 / 497 → 138 / 327 / 441 |
+| shaped | 278 / 670 / 847 → 247 / 634 / 796 | 277 / 582 / 1,029 → 247 / 539 / 1,080 |
+| projected | 537 / 770 / 944 → 504 / 755 / 893 | 465 / 842 / 1,091 → 444 / 829 / 1,039 |
+| bisected | 890 / 1,255 / 1,303 → 869 / 1,268 / 1,294 | 898 / 1,512 / 1,878 → 813 / 1,494 / 1,763 |
+| held | 780 / 1,039 / 1,044 → 699 / 1,058 / 1,131 | 793 / 1,338 / 1,393 → 532 / 1,288 / 1,360 |
+| all | 206 / 921 / 1,303 → **176 / 915 / 1,294** | 187 / 932 / 1,878 → **161 / 856 / 1,763** |
+
+The median drops by 14 %, but p99 by only 1–8 %. The slowest ticks (top 2 %) make 134 GJK calls, 73 FK and 715 IK each, against 20, 36 and 310 on average. Their cost is the head narrow phase and the FK of 4–7 gate evaluations, not the rods. **CM4 estimate** (7–8× the Mac): p50 1.2–1.4 ms, p99 6.4–7.3 ms (library 6.0–6.8 ms), max 9–14 ms. **The 5 ms target is still missed** without pipelining.
+
+Where the ~270 IK of an ordinary tick come from: 34 FK (12 predicted head poses and 9 rod poses for the candidate, plus 7 + 7 in the shaping step), each a chord Newton on the analytic IK. That is 6.2 iterations on average (one IK each, 210 in all), 0.23 Jacobian rebuilds (6 IK each after the change, 7 before), and about 12 direct IK. The only redundant ones were the IK at the Jacobian's base point, which equals the first Newton iterate, and at the start of a second attempt, which equals the first attempt's last check. They are now reused: 278 → 270 per ordinary tick, −3 %. The rest is the convergence path itself. Fewer iterations (better seeds, a fresh Jacobian, Broyden updates) change the FK result at about 1e-10 and so the outputs, as the cached-Jacobian trial below showed.
+
 Other ideas from the review do not keep the outputs bit-identical, and none of them gave a measured gain:
 
 - **Caching predicted poses across ticks or across candidates.** The only candidate-independent prediction is the rod channel's row 0, and its FK depends on the candidate's seed (Newton path), so results differ at 1e-10.
@@ -321,6 +351,8 @@ Other ideas from the review do not keep the outputs bit-identical, and none of t
 | **coarser tail** (140–320 ms) | the head channel only: one predicted pose fewer per evaluation, about 3 % | dying1+wobble replay: `tail_step_s` 0.09 −0.06 mm, a single sample at 0.26 s −1.46 mm, against −0.05 mm now | – | 0 |
 
 The coarser tail does not keep the gap fix (the bar was ≥ −0.05 mm), so it is not implemented. The options that reach the 5 ms target on the control loop are pipelining (+20 ms latency, no change in safety or decisions) or pipelining combined with the 25 Hz gate. My recommendation is pipelining: the 20 ms is small next to the robot's own 20–57 ms dead time, and the filter's decisions stay exactly what they are.
+
+**Pipelining is implemented, opt-in** (`SAFESHELL_PIPELINE=1`, `DaemonPoseFilterV2(pipeline=True)`; docs/daemon_integration.md). The filter runs on a worker thread one tick behind the control loop, and the native step releases the GIL. A result that is not ready is not waited for: the last output is held. In the daemon simulation (`results/e1_daemon_sim_v2pipelined/report.txt`) the control loop's call costs 22–33 µs at the median, 32–148 µs at p99 and at most 0.8 ms (the synchronous seed). Unpipelined on the same build, it costs 0.5–0.7 ms at the median and 0.7–1.6 ms at p99, with one 37 ms outlier from the Mac. The worker took 0.4 ms p50, 1.6 ms p99 and 1.9 ms at most, with no late tick. Clearances and predicted slacks are those of the unpipelined run. On the CM4 the worker has 20 ms per tick against an estimated max of 9–14 ms.
 
 
 **The lag-horizon gap: cause and fix** (`results/e1_daemon_sim_v2causal/report.txt`). In the daemon simulation, dying1+wobble went to a predicted −1.5 mm with 07151e0. Replaying the recorded hook input offline separates the causes:
