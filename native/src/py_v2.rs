@@ -116,6 +116,10 @@ fn parse_config(d: Option<&Bound<'_, PyDict>>) -> PyResult<V2Config> {
             }
             "latch_after" => c.latch_after = v.extract()?,
             "skip_bound" => c.skip_bound = v.extract()?,
+            "cascade" => c.cascade = v.extract()?,
+            "tail_s" => c.tail_s = v.extract()?,
+            "tail_step_s" => c.tail_step_s = v.extract()?,
+            "cascade_band_mm" => c.cascade_band_mm = v.extract()?,
             _ => return Err(PyKeyError::new_err(format!("unknown config key {k}"))),
         }
     }
@@ -351,7 +355,7 @@ impl PyFilterV2 {
         Ok(self.f.rod_centres(&m, q))
     }
 
-    /// Tracking.predict of the head channel: (H+1, 6).
+    /// Tracking.predict of the head channel: (H + tail + 1, 6).
     fn track_predict(&self, hist: Vec<[f64; 6]>, q: [f64; 6]) -> PyResult<Vec<[f64; 6]>> {
         if hist.len() != self.f.track.m {
             return Err(PyValueError::new_err(format!("hist: {} rows expected", self.f.track.m)));
@@ -369,5 +373,25 @@ impl PyFilterV2 {
         let m = m4_in(&t_body)?;
         let c = self.f.core.contact_body(&m);
         Ok((c.signed_mm, c.witness_head, c.normal))
+    }
+
+    /// Stage-1 lower bound [mm] of the head-shell signed distance of a body pose (every piece, no narrow
+    /// phase; uses the separating directions cached by the earlier exact queries).
+    fn lower_bound_body(&self, t_body: PyReadonlyArrayDyn<f64>) -> PyResult<f64> {
+        let m = m4_in(&t_body)?;
+        Ok(self.f.core.lower_bound_body(&m, f64::INFINITY))
+    }
+
+    /// Stage-1 lower bound [mm] of the regional slack of a body pose (every piece, no narrow phase).
+    fn regional_lower_bound(&self, t_body: PyReadonlyArrayDyn<f64>) -> PyResult<f64> {
+        let m = m4_in(&t_body)?;
+        Ok(self.f.regional_lower_bound(&m))
+    }
+
+    /// Cascade counters since creation: stage-1 bounds computed, stage-1 bounds that settled the request (no
+    /// narrow phase), head requests answered by the narrow phase (contact or regional query).
+    #[getter]
+    fn cascade_stats(&self) -> (u64, u64, u64) {
+        (self.f.stage1_calls, self.f.stage1_accepts, self.f.exact_requests)
     }
 }

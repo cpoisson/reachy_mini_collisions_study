@@ -21,8 +21,10 @@ Per tick k (50 Hz), with the request known ``preview_s`` ahead:
    own peak steps, body frame and world frame, with a release floor), is accepted if: IK and joint limits;
    head target clearance >= ``head_target_mm`` with a displacement-bound segment check from the last
    output; and the **predicted measured poses** (tracking model of results/overshoot_model.json, fed with the
-   outputs already sent, the candidate, then the candidate held) at every tick of the next ``horizon_s``
-   and at steady state keep head >= ``head_target_mm`` + bias(region). The rods use their own refitted
+   outputs already sent, the candidate, then the candidate held) at every tick of the next ``horizon_s``,
+   then every ``tail_step_s`` up to ``tail_s`` (the fitted responses peak 0.22-0.33 s after a step, past the
+   horizon: a held output keeps moving the measured pose until then) and at steady state keep head >=
+   ``head_target_mm`` + bias(region). The rods use their own refitted
    tracking model (results/overshoot_model_rods.json): each rod's centre-line distance to the rim band must
    stay above ``rod_tau_s`` x its approach speed (capped at ``rod_cap_mm``) + ``rod_margin_mm``.
    Checking the candidate held makes holding the last output (nearly) always acceptable. Otherwise: the
@@ -132,6 +134,8 @@ class V2Config:
     rods: bool = True
     predict: bool = True
     horizon_s: float = _P["horizon_s"]
+    tail_s: float = _P.get("tail_s", 0.0)  # head channel: predicted poses past the horizon, up to tail_s ...
+    tail_step_s: float = _P.get("tail_step_s", 0.06)  # ... every tail_step_s (0: none)
     preview_s: float = _P["preview_s"]
     release_s: float = _P["release_s"]
     weights: tuple = (1.0, 4.0, 1.0, 1.0, 1.0, 10.0)  # x y z [1/mm^2], roll pitch yaw [1/deg^2]
@@ -188,14 +192,15 @@ def step_response(d, w, z, tau):
 class Tracking:
     """Measured Stewart joints predicted from the joint targets sent (results/overshoot_model.json)."""
 
-    def __init__(self, path=MODEL_PATH, dt=0.02, memory_s=0.6, horizon_ticks=7):
+    def __init__(self, path=MODEL_PATH, dt=0.02, memory_s=0.6, horizon_ticks=7, tail_ticks=()):
         doc = load_track_model(path)
         self.joints = {j: dict(doc["joints"][j]) for j in JOINTS}
         self.K = np.asarray(doc["static"]["K"], float)
         self.b = np.asarray(doc["static"]["b"], float)
         self.M = int(round(memory_s / dt))
         self.H = horizon_ticks
-        n = np.arange(self.M + self.H + 1) * dt
+        self.tail = tuple(int(j) for j in tail_ticks if j > horizon_ticks)  # sparse ticks past the horizon
+        n = np.arange(self.M + max((self.H,) + self.tail) + 1) * dt
         self.G = np.array([step_response(**doc["joints"][j], tau=n) for j in JOINTS[1:]])  # (6, M+H+1)
 
     def static(self, y):
@@ -214,17 +219,26 @@ class Tracking:
         return self.static(out)
 
     def predict(self, hist, q_new):
-        """Predicted measured joints (H+1, 6): ticks k+1..k+H after sending q_new at tick k and holding it,
-        then steady state. ``hist`` (M, 6): joint targets of ticks k-M..k-1 (oldest first)."""
+        """Predicted measured joints (H + len(tail) + 1, 6): ticks k+1..k+H after sending q_new at tick k and
+        holding it, then the tail ticks, then steady state. ``hist`` (M, 6): joint targets of ticks k-M..k-1
+        (oldest first)."""
         Q = np.vstack([hist, q_new])  # ticks k-M..k
         dq = np.diff(Q, axis=0)  # steps at ticks k-M+1..k, (M, 6)
         lag = np.arange(self.M - 1, -1, -1)  # ticks since each step, at tick k
-        out = np.empty((self.H + 1, 6))
-        for j in range(1, self.H + 1):
+        js = list(range(1, self.H + 1)) + list(self.tail)
+        out = np.empty((len(js) + 1, 6))
+        for r, j in enumerate(js):
             g = self.G[:, lag + j].T  # (M, 6)
-            out[j - 1] = Q[0] + np.sum(dq * g, axis=0)
-        out[self.H] = q_new
+            out[r] = Q[0] + np.sum(dq * g, axis=0)
+        out[len(js)] = q_new
         return self.static(out)
+
+
+def tail_ticks(cfg, H):
+    """Ticks past the horizon H where the head channel is also predicted: every tail_step_s up to tail_s."""
+    step = max(1, int(round(cfg.tail_step_s * cfg.rate_hz)))
+    end = int(round(cfg.tail_s * cfg.rate_hz))
+    return tuple(range(H + step, end + 1, step)) if cfg.tail_step_s > 0 else ()
 
 
 # ------------------------------------------------------------------------------------------ head geometry
@@ -328,7 +342,7 @@ class FilterV2:
         self.lip = RodLip(LipRadii(), self.kin0)
         dt = 1.0 / self.cfg.rate_hz
         H = max(1, int(round(self.cfg.horizon_s * self.cfg.rate_hz)))
-        self.track = Tracking(model_path, dt, horizon_ticks=H)
+        self.track = Tracking(model_path, dt, horizon_ticks=H, tail_ticks=tail_ticks(self.cfg, H))
         self.track_rods = Tracking(rod_model_path, dt, horizon_ticks=H)
         self._rod_w = max(1, int(round(self.cfg.rod_window_s * self.cfg.rate_hz)))
         self._rod_hist = []  # predicted per-rod centre-line distances at the last ticks

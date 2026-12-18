@@ -207,6 +207,15 @@ pub struct V2Config {
     /// predicted head poses within a displacement bound of a clearance known to be large are not queried
     /// (exact lower bound; causal mode only, the full mode keeps the Python arithmetic)
     pub skip_bound: bool,
+    /// head channel: predicted poses past the horizon every tail_step_s up to tail_s (0: none)
+    pub tail_s: f64,
+    pub tail_step_s: f64,
+    /// two-stage head queries (causal mode): stage 1 is a cheap exact lower bound of the slack (bounding
+    /// spheres and separating axes per shell piece, the regional bias bounded per piece, no narrow phase);
+    /// stage 2, the GJK/EPA query, runs only when that bound is below cascade_band_mm (slack units, so a value
+    /// settled by stage 1 is always >= cascade_band_mm >= 0 and never sets a negative floor)
+    pub cascade: bool,
+    pub cascade_band_mm: f64,
 }
 
 impl Default for V2Config {
@@ -257,6 +266,10 @@ impl Default for V2Config {
             enforce: true,
             latch_after: 3,
             skip_bound: true,
+            cascade: true,
+            cascade_band_mm: 10.0,
+            tail_s: 0.32,
+            tail_step_s: 0.06,
         }
     }
 }
@@ -299,14 +312,18 @@ pub struct Tracking {
     pub model: TrackModel,
     pub m: usize,
     pub h: usize,
+    /// sparse ticks past the horizon where `predict` also predicts (head channel)
+    pub tail: Vec<usize>,
     g: Vec<Q6>,
 }
 
 impl Tracking {
-    pub fn new(model: TrackModel, dt: f64, memory_s: f64, h: usize) -> Self {
+    pub fn new(model: TrackModel, dt: f64, memory_s: f64, h: usize, tail: Vec<usize>) -> Self {
         let m = (memory_s / dt).round_ties_even() as usize;
-        let g = (0..m + h + 1).map(|n| std::array::from_fn(|j| step_response(&model.lags[j], n as f64 * dt))).collect();
-        Tracking { model, m, h, g }
+        let tail: Vec<usize> = tail.into_iter().filter(|j| *j > h).collect();
+        let last = tail.iter().copied().fold(h, usize::max);
+        let g = (0..m + last + 1).map(|n| std::array::from_fn(|j| step_response(&model.lags[j], n as f64 * dt))).collect();
+        Tracking { model, m, h, tail, g }
     }
 
     pub fn statik(&self, y: &Q6) -> Q6 {
@@ -334,13 +351,14 @@ impl Tracking {
         out
     }
 
-    /// Python Tracking.predict: ticks k+1..k+H after sending q_new at tick k and holding it, then steady state.
+    /// Python Tracking.predict: ticks k+1..k+H after sending q_new at tick k and holding it, then the tail
+    /// ticks, then steady state.
     pub fn predict(&self, hist: &[Q6], q_new: &Q6) -> Vec<Q6> {
         let mut qs: Vec<Q6> = hist.to_vec();
         qs.push(*q_new);
         let m = self.m;
-        let mut out = Vec::with_capacity(self.h + 1);
-        for j in 1..=self.h {
+        let mut out = Vec::with_capacity(self.h + self.tail.len() + 1);
+        for j in (1..=self.h).chain(self.tail.iter().copied()) {
             let mut o = qs[0];
             for c in 0..6 {
                 let mut s = 0.0;
@@ -552,33 +570,42 @@ impl RodLip {
                     azo[r] = base.rem_euclid(360) as f64;
                     continue;
                 }
-                // exact search over row groups, nearest bound first
-                let mut gs: Vec<(f64, i64, usize)> = Vec::with_capacity(order.len() * ROWS.div_ceil(GROUP));
-                for &(_, k) in &order {
+                // exact search: the rows at the base azimuth give an upper bound, then every row group whose
+                // sphere bound is below the best distance so far is scanned (no sort, no allocation)
+                let dist = |e: &[f64; 3]| {
+                    let el = sub(e, &lo);
+                    let tt = (dot(&el, &d) / dd).clamp(0.0, 1.0);
+                    let v = sub(e, &add(&lo, &scale(&d, tt)));
+                    (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt()
+                };
+                let kb = base.rem_euclid(360);
+                let mut best = f64::INFINITY;
+                let mut best_k = kb;
+                for e in &self.band[kb as usize] {
+                    let x = dist(e);
+                    if x < best {
+                        best = x;
+                    }
+                }
+                for &(lbk, k) in &order {
+                    if !(lbk < best) {
+                        continue; // the whole azimuth's band is farther than the best distance
+                    }
                     for (g, (c, rad)) in self.groups[k as usize].iter().enumerate() {
-                        if *rad == f64::NEG_INFINITY {
+                        if *rad == f64::NEG_INFINITY || k == kb {
                             continue;
                         }
                         let el = sub(c, &lo);
                         let tt = (dot(&el, &d) / dd).clamp(0.0, 1.0);
-                        gs.push((norm(&sub(c, &add(&lo, &scale(&d, tt)))) - rad, k, g));
-                    }
-                }
-                gs.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
-                let mut best = f64::INFINITY;
-                let mut best_k = 0i64;
-                for (lbg, k, g) in gs {
-                    if lbg >= best {
-                        break;
-                    }
-                    for e in &self.band[k as usize][g * GROUP..((g + 1) * GROUP).min(ROWS)] {
-                        let el = sub(e, &lo);
-                        let tt = (dot(&el, &d) / dd).clamp(0.0, 1.0);
-                        let v = sub(e, &add(&lo, &scale(&d, tt)));
-                        let dist = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
-                        if dist < best {
-                            best = dist;
-                            best_k = k;
+                        if !(norm(&sub(c, &add(&lo, &scale(&d, tt)))) - rad < best) {
+                            continue;
+                        }
+                        for e in &self.band[k as usize][g * GROUP..((g + 1) * GROUP).min(ROWS)] {
+                            let x = dist(e);
+                            if x < best {
+                                best = x;
+                                best_k = k;
+                            }
                         }
                     }
                 }
@@ -731,6 +758,15 @@ pub struct FilterV2 {
     rod_hist: Vec<Q6>,
     pub fk_failures: u64,
     pub fk_calls: u64,
+    /// head distance requests answered by the narrow phase (contact, regional), memo hits excluded
+    pub exact_requests: u64,
+    /// early-exit order of the gate (causal mode): the rods before the predicted head poses
+    rods_first: bool,
+    /// stage-1 bounds computed / settled (no narrow phase) since creation
+    pub stage1_calls: u64,
+    pub stage1_accepts: u64,
+    /// the regional bias and its per-piece bounds (cascade)
+    bm: BiasMap,
     fik: FastIk,
     early_floor: Option<f64>,
     spheres: Vec<(V3, f64)>,
@@ -751,6 +787,128 @@ pub struct FilterV2 {
     /// full mode: the shaped request (scaled axes: mm, deg) and the flagged ticks (head, rods) of each round
     pub shaped: Vec<Q6>,
     pub shape_log: Vec<(Vec<usize>, Vec<usize>)>,
+}
+
+/// The regional bias of a head witness (piecewise linear in its azimuth), with per-piece upper bounds for the
+/// cascade's stage 1.
+pub struct BiasMap {
+    blend_az: Vec<f64>,
+    blend: Vec<f64>,
+    max_bias: f64,
+    /// per shell piece: (azimuth interval [deg] of its points in the body frame, distance [mm] from the body
+    /// z axis), None when it surrounds the axis
+    piece_az: Vec<Option<(f64, f64, f64)>>,
+    /// per piece, the bound for |d| up to each of DABS_STEPS (precomputed; larger |d|: max_bias)
+    table: Vec<[f64; DABS_STEPS.len()]>,
+}
+
+/// |d| steps [mm] of the per-piece bias bound table (a bound is taken at the next step up: conservative)
+const DABS_STEPS: [f64; 12] = [0.25, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 16.0, 24.0];
+
+impl BiasMap {
+    fn new(blend_az: Vec<f64>, blend: Vec<f64>, max_bias: f64, piece_az: Vec<Option<(f64, f64, f64)>>) -> Self {
+        let mut b = BiasMap { blend_az, blend, max_bias, piece_az, table: vec![] };
+        b.table = (0..b.piece_az.len()).map(|i| DABS_STEPS.map(|d| b.piece_bias_exact(i, d))).collect();
+        b
+    }
+
+    pub fn bias(&self, w: &V3) -> f64 {
+        interp(pymod360(w[1].atan2(w[0]).to_degrees()), &self.blend_az, &self.blend)
+    }
+
+    /// Largest bias over the azimuth interval [lo, hi] [deg] (piecewise linear: the maximum is at an end or
+    /// at a breakpoint).
+    fn bias_max_over(&self, lo: f64, hi: f64) -> f64 {
+        if hi - lo >= 360.0 {
+            return self.max_bias;
+        }
+        let at = |a: f64| interp(pymod360(a), &self.blend_az, &self.blend);
+        let mut m = at(lo).max(at(hi));
+        let base = pymod360(lo);
+        for &x in &self.blend_az {
+            for k in [-360.0, 0.0, 360.0] {
+                let d = x + k - base;
+                if d > 0.0 && d < hi - lo {
+                    m = m.max(at(x + k));
+                }
+            }
+        }
+        m
+    }
+
+    /// Upper bound of the bias of the head witness against piece `i` when the signed distance is at most
+    /// `dabs_mm` in size (None: unknown): the witness is within |d| of the piece, so its azimuth is within
+    /// asin(|d| / r) of the piece's interval (r its distance from the z axis).
+    pub fn piece_bias_max(&self, i: usize, dabs_mm: Option<f64>) -> f64 {
+        match (self.table.get(i), dabs_mm) {
+            (Some(t), Some(dabs)) => match DABS_STEPS.iter().position(|s| dabs <= *s) {
+                Some(k) => t[k],
+                None => self.max_bias,
+            },
+            _ => self.max_bias,
+        }
+    }
+
+    fn piece_bias_exact(&self, i: usize, dabs: f64) -> f64 {
+        match self.piece_az.get(i).copied().flatten() {
+            Some((lo, hi, r)) if dabs < r => {
+                let d = (dabs / r).asin().to_degrees() + 1e-6;
+                self.bias_max_over(lo - d, hi + d)
+            }
+            _ => self.max_bias,
+        }
+    }
+}
+
+/// Ticks past the horizon `h` where the head channel is also predicted (Python tail_ticks).
+pub fn tail_ticks(cfg: &V2Config, h: usize) -> Vec<usize> {
+    if !(cfg.tail_step_s > 0.0) {
+        return vec![];
+    }
+    let step = ((cfg.tail_step_s * cfg.rate_hz).round_ties_even() as usize).max(1);
+    let end = (cfg.tail_s * cfg.rate_hz).round_ties_even() as usize;
+    (h + step..=end).step_by(step).collect()
+}
+
+/// (azimuth interval [deg], distance [mm] from the z axis) of a convex piece given by its vertices in the
+/// body frame [m], None when its xy projection contains (or nearly touches) the z axis.
+fn piece_azimuths(v: &[[f64; 3]]) -> Option<(f64, f64, f64)> {
+    if v.is_empty() {
+        return None;
+    }
+    let mut ang: Vec<f64> = v.iter().map(|p| p[1].atan2(p[0]).to_degrees()).collect();
+    ang.sort_by(f64::total_cmp);
+    // the largest angular gap between consecutive points; the axis is outside the hull iff it exceeds 180
+    let (mut gap, mut end) = (ang[0] + 360.0 - ang[ang.len() - 1], 0usize);
+    for k in 1..ang.len() {
+        if ang[k] - ang[k - 1] > gap {
+            (gap, end) = (ang[k] - ang[k - 1], k);
+        }
+    }
+    if gap <= 180.0 + 1e-9 {
+        return None;
+    }
+    // the interval starts after the gap
+    let lo = ang[end];
+    let hi = if end == 0 { ang[ang.len() - 1] } else { ang[end - 1] + 360.0 };
+    // distance from the axis to the convex hull of the xy projections: the closest of the segments between
+    // vertex pairs (hull edges among them; any other segment lies inside the hull)
+    let seg = |a: &[f64; 3], b: &[f64; 3]| {
+        let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
+        let l2 = dx * dx + dy * dy;
+        let t = if l2 > 0.0 { (-(a[0] * dx + a[1] * dy) / l2).clamp(0.0, 1.0) } else { 0.0 };
+        (a[0] + t * dx).hypot(a[1] + t * dy)
+    };
+    let mut r = f64::INFINITY;
+    for i in 0..v.len() {
+        for j in i..v.len() {
+            r = r.min(seg(&v[i], &v[j]));
+        }
+    }
+    if r * 1e3 < 1.0 {
+        return None;
+    }
+    Some((lo, hi, r * 1e3))
 }
 
 impl FilterV2 {
@@ -779,7 +937,8 @@ impl FilterV2 {
         let spheres = lip.spheres();
         let need_max = (0..6).map(|i| cfg.rod_static_mm[i] + cfg.rod_cap_mm[i] + cfg.rod_margin_mm[i]).fold(0.0, f64::max);
         let far_mm = need_max.max(ROD_SPEED_BAND_MM) + 3.0;
-        FilterV2 {
+        let piece_az = core.pieces_body().iter().map(|v| piece_azimuths(v)).collect();
+        let mut f = FilterV2 {
             core,
             fik,
             early_floor: None,
@@ -789,8 +948,8 @@ impl FilterV2 {
             memo: vec![],
             kin: Kin::new(kin),
             lip,
-            track: Tracking::new(head, dt, 0.6, h),
-            track_rods: Tracking::new(rods, dt, 0.6, h),
+            track: Tracking::new(head, dt, 0.6, h, tail_ticks(&cfg, h)),
+            track_rods: Tracking::new(rods, dt, 0.6, h, vec![]),
             cfg,
             head_r_mm,
             rod_w,
@@ -801,6 +960,11 @@ impl FilterV2 {
             rod_hist: vec![],
             fk_failures: 0,
             fk_calls: 0,
+            exact_requests: 0,
+            rods_first: true,
+            stage1_calls: 0,
+            stage1_accepts: 0,
+            bm: BiasMap { blend_az: vec![], blend: vec![], max_bias: 0.0, piece_az: vec![], table: vec![] },
             armed: false,
             t0: Instant::now(),
             limit: None,
@@ -813,7 +977,9 @@ impl FilterV2 {
             last: None,
             shaped: vec![],
             shape_log: vec![],
-        }
+        };
+        f.bm = BiasMap::new(f.blend_az.clone(), f.blend.clone(), f.max_bias, piece_az);
+        f
     }
 
     fn dt(&self) -> f64 {
@@ -850,7 +1016,16 @@ impl FilterV2 {
             }
         }
         self.check()?;
-        let c = self.core.contact_body(t);
+        self.exact_requests += 1;
+        let c = if self.fast && self.cfg.cascade {
+            // best-first narrow phase on the stage-1 bounds
+            match self.core.best_contact(t, |_, lb, _| lb, |c| c.signed_mm) {
+                Some((_, c)) => c,
+                None => crate::Contact { signed_mm: f64::NAN, witness_head: [f64::NAN; 3], normal: [f64::NAN; 3] },
+            }
+        } else {
+            self.core.contact_body(t)
+        };
         if self.fast {
             if self.memo.len() >= 4 {
                 self.memo.remove(0);
@@ -860,6 +1035,93 @@ impl FilterV2 {
         Ok(c)
     }
 
+    /// Stage 1 of the cascade (causal mode only): `Some(lower bound [mm] of the distance)` when it reaches
+    /// `need_mm`.
+    fn head_bound(&mut self, t: &M4, need_mm: f64) -> R<Option<f64>> {
+        if !(self.fast && self.cfg.cascade) {
+            return Ok(None);
+        }
+        self.check()?;
+        self.stage1_calls += 1;
+        let lb = self.core.lower_bound_body(t, need_mm);
+        if lb >= need_mm {
+            self.stage1_accepts += 1;
+            return Ok(Some(lb));
+        }
+        Ok(None)
+    }
+
+    fn piece_bias_max(&self, i: usize, dabs_mm: f64) -> f64 {
+        self.bm.piece_bias_max(i, Some(dabs_mm))
+    }
+
+    /// Regional slack and its active contact, exact, best-first on the per-piece stage-1 bounds (causal mode
+    /// with the cascade): the narrow phase runs only on pieces whose bound (distance bound minus head_target_mm
+    /// minus the largest bias their witness can have) is below the best slack found. Same value as `regional`.
+    fn regional_fast(&mut self, t: &M4) -> R<(f64, Option<crate::Contact>)> {
+        self.check()?;
+        self.exact_requests += 1;
+        let tgt = self.cfg.head_target_mm;
+        let bm = &self.bm;
+        let r = self.core.best_contact(t, |i, lb, dabs| lb - tgt - bm.piece_bias_max(i, dabs), |c| c.signed_mm - tgt - bm.bias(&c.witness_head));
+        Ok(match r {
+            Some((s, c)) => (s, Some(c)),
+            None => (f64::INFINITY, None),
+        })
+    }
+
+    /// The tightest stage-1 bound of the regional slack of a body pose (every piece; conservativeness checks).
+    pub fn regional_lower_bound(&self, t: &M4) -> f64 {
+        let tgt = self.cfg.head_target_mm;
+        let mut lb = f64::INFINITY;
+        self.core.for_each_piece_bound(t, f64::INFINITY, |i, l, dabs| {
+            lb = lb.min(l - tgt - self.piece_bias_max(i, dabs));
+            true
+        });
+        lb
+    }
+
+    /// Stage 1 for the regional slack (causal mode only): `Some(lower bound)` of the regional slack when it
+    /// reaches `need` [mm, slack units]. Per piece: its distance bound minus head_target_mm minus the largest
+    /// bias its witness can have.
+    fn regional_bound(&mut self, t: &M4, need: f64) -> R<Option<f64>> {
+        if !(self.fast && self.cfg.cascade) {
+            return Ok(None);
+        }
+        self.check()?;
+        self.stage1_calls += 1;
+        let tgt = self.cfg.head_target_mm;
+        let far = need + tgt + self.max_bias; // a piece at least this far has a slack >= need
+        let mut lb = far - tgt - self.max_bias;
+        let mut ok = true;
+        let this = &*self;
+        this.core.for_each_piece_bound(t, far, |i, l, dabs| {
+            let s = l - tgt - this.piece_bias_max(i, dabs);
+            lb = lb.min(s);
+            ok = s >= need;
+            ok
+        });
+        if ok {
+            self.stage1_accepts += 1;
+            return Ok(Some(lb));
+        }
+        Ok(None)
+    }
+
+    /// The contact, or (causal mode) a lower bound of its distance with no witness when the bound reaches
+    /// `need_mm`: the callers compare the distance with thresholds at or below `need_mm` only.
+    fn contact_or_bound(&mut self, t: &M4, need_mm: f64) -> R<crate::Contact> {
+        if let Some(lb) = self.head_bound(t, need_mm)? {
+            return Ok(crate::Contact { signed_mm: lb, witness_head: [f64::NAN; 3], normal: [f64::NAN; 3] });
+        }
+        self.contact(t)
+    }
+
+    /// Head distance [mm] from which stage 1 settles a target query (slack cascade_band_mm).
+    fn report_mm(&self) -> f64 {
+        self.cfg.head_target_mm + self.cfg.cascade_band_mm.max(0.0)
+    }
+
     pub fn bias(&self, w: &V3) -> f64 {
         let a = pymod360(w[1].atan2(w[0]).to_degrees());
         interp(a, &self.blend_az, &self.blend)
@@ -867,7 +1129,13 @@ impl FilterV2 {
 
     /// (min head clearance, regional slack, azimuth) of a body pose (Python FilterV2.regional).
     pub fn regional(&mut self, t: &M4) -> R<(f64, f64, f64)> {
+        if self.fast && self.cfg.cascade {
+            let (s, c) = self.regional_fast(t)?;
+            let az = c.map_or(f64::NAN, |c| pymod360(c.witness_head[1].atan2(c.witness_head[0]).to_degrees()));
+            return Ok((f64::NAN, s, az));
+        }
         self.check()?;
+        self.exact_requests += 1;
         let cs = self.core.contacts_body(t, self.spread);
         let mut best = (f64::INFINITY, f64::INFINITY, f64::NAN);
         for c in cs {
@@ -1031,7 +1299,8 @@ impl FilterV2 {
                 if self.ik6(&t).is_none() {
                     return Ok(f64::NAN);
                 }
-                Ok(self.contact(&t)?.signed_mm - self.cfg.head_target_mm)
+                let need = self.report_mm();
+                Ok(self.contact_or_bound(&t, need)?.signed_mm - self.cfg.head_target_mm)
             }
             SK::Predicted => {
                 if self.ik6(&t).is_none() {
@@ -1146,7 +1415,7 @@ impl FilterV2 {
         if !self.within6(&q, self.cfg.limit_tol_rad) {
             return Ok(None);
         }
-        let c = self.contact(t)?;
+        let c = if allowed { self.contact(t)? } else { self.contact_or_bound(t, self.report_mm())? };
         let rod = self.rod_mm(t, &q);
         let (mut ph, mut pr, mut c0) = (f64::INFINITY, f64::INFINITY, None);
         let (mut worst_pred, mut worst_rod) = (None, None);
@@ -1161,12 +1430,16 @@ impl FilterV2 {
         if early.is_some_and(|f| st < f) {
             return Ok(partial(ph, pr, None, None, None));
         }
-        if early.is_some() && self.cfg.predict && !allowed && self.cfg.rods {
+        // early mode: the rods first when they were the last component to reject a candidate, else after the
+        // head poses; computed once either way
+        let mut rods_done = None;
+        if early.is_some() && self.rods_first && self.cfg.predict && !allowed && self.cfg.rods {
             if let Some(hist) = hist {
-                let (s, cc, w) = self.rod_predicted(hist, &q, t)?;
-                if early.is_some_and(|f| s < f) {
-                    return Ok(partial(ph, s, None, w, Some(cc)));
+                let r = self.rod_predicted(hist, &q, t)?;
+                if early.is_some_and(|f| r.0 < f) {
+                    return Ok(partial(ph, r.0, None, r.2, Some(r.1)));
                 }
+                rods_done = Some(r);
             }
         }
         if self.cfg.predict && !allowed {
@@ -1182,12 +1455,19 @@ impl FilterV2 {
                         }
                         ph = pymin(ph, s);
                         if early.is_some_and(|f| ph < f) {
+                            self.rods_first = false;
                             return Ok(partial(ph, pr, worst_pred, None, None));
                         }
                     }
                 }
                 if self.cfg.rods {
-                    let (s, cc, w) = self.rod_predicted(hist, &q, t)?;
+                    let (s, cc, w) = match rods_done {
+                        Some(r) => r,
+                        None => self.rod_predicted(hist, &q, t)?,
+                    };
+                    if early.is_some_and(|f| s < f) {
+                        self.rods_first = true;
+                    }
                     pr = s;
                     c0 = Some(cc);
                     worst_rod = w;
@@ -1200,7 +1480,11 @@ impl FilterV2 {
 
     /// Regional slack and the contact of the piece that sets it (Python regional, plus the active contact).
     fn regional_active(&mut self, t: &M4) -> R<(f64, Option<crate::Contact>)> {
+        if self.fast && self.cfg.cascade {
+            return self.regional_fast(t);
+        }
         self.check()?;
+        self.exact_requests += 1;
         let cs = self.core.contacts_body(t, self.spread);
         let mut best = (f64::INFINITY, None);
         for c in cs {
@@ -1283,6 +1567,20 @@ impl FilterV2 {
         let lb = rf.0 - (dl * 1e3 + self.head_r_mm * da) - self.cfg.head_target_mm - self.max_bias;
         if lb.is_finite() && lb >= 0.0 {
             return Ok(lb);
+        }
+        if self.fast && self.cfg.cascade {
+            // stage 1, a lower bound of the regional slack without narrow phase; else stage 2, the exact
+            // regional slack (best-first narrow phase). Either way every piece's distance is at least
+            // slack + head_target_mm + the smallest bias: the reference of the displacement bound moves to p.
+            let bmin = self.max_bias - self.spread + 0.1;
+            let s = match self.regional_bound(p, self.cfg.cascade_band_mm.max(0.0))? {
+                Some(s) => s,
+                None => self.regional_fast(p)?.0,
+            };
+            if s.is_finite() {
+                *rf = (s + self.cfg.head_target_mm + bmin, *p);
+            }
+            return Ok(s);
         }
         // the minimum alone (one or two GJK calls) before the regional query (every piece within the spread)
         let c = self.contact(p)?.signed_mm;
@@ -1405,7 +1703,7 @@ impl FilterV2 {
         let target = cfg.head_target_mm;
         for i in 1..m {
             let ti = interpolate(&prev.t, &cand.t, i as f64 / m as f64);
-            let s = self.contact(&ti)?.signed_mm - target;
+            let s = self.contact_or_bound(&ti, target + floor - tol)?.signed_mm - target;
             if s < floor - tol {
                 return Ok(false);
             }
@@ -1439,6 +1737,29 @@ impl FilterV2 {
             };
         }
         let floor = if prev.slack >= 0.0 { 0.0 } else { prev.slack };
+        if self.fast {
+            // one full evaluation: the gate's decision, and the binding constraint for the slide when it fails
+            let ev = match self.evaluate(&tc, Some(hist), false) {
+                Ok(e) => e,
+                Err(Abort::Budget) => {
+                    self.budget_hit = true;
+                    return Ok((*prev, "held"));
+                }
+                Err(e) => return Err(e),
+            };
+            if let Some(e) = ev {
+                match self.segment_ok(prev, &e, floor) {
+                    Ok(true) if e.slack >= floor => return Ok((e, if !limited { "ordinary" } else { "shaped" })),
+                    Ok(_) => {}
+                    Err(Abort::Budget) => {
+                        self.budget_hit = true;
+                        return Ok((*prev, "held"));
+                    }
+                    Err(e) => return Err(e),
+                }
+            }
+            return self.tick_fast_slide(prev, &tc, ev, hist, caps, floor);
+        }
         match self.gate_ok(&tc, hist, prev, floor) {
             Ok(Some(e)) => return Ok((e, if !limited { "ordinary" } else { "shaped" })),
             Ok(None) => {}
@@ -1447,9 +1768,6 @@ impl FilterV2 {
                 return Ok((*prev, "held"));
             }
             Err(e) => return Err(e),
-        }
-        if self.fast {
-            return self.tick_fast_slide(prev, &tc, hist, caps, floor);
         }
         // slide: project onto the gate's own constraint
         let outer = self.limit;
@@ -1520,7 +1838,7 @@ impl FilterV2 {
     /// Causal mode: slide on the binding constraint only (the target, the worst predicted head pose or the worst
     /// predicted rod pose, whichever has the lowest slack), then bisection, then hold. The full mode's slide
     /// projects onto the whole gate by finite differences, about 50 gate evaluations: too slow for a tick.
-    fn tick_fast_slide(&mut self, prev: &Ev, tc: &M4, hist: &[Q6], caps: &Caps, floor: f64) -> R<(Ev, &'static str)> {
+    fn tick_fast_slide(&mut self, prev: &Ev, tc: &M4, ev: Option<Ev>, hist: &[Q6], caps: &Caps, floor: f64) -> R<(Ev, &'static str)> {
         macro_rules! budget {
             ($e:expr, $on:expr) => {
                 match $e {
@@ -1534,7 +1852,6 @@ impl FilterV2 {
             };
         }
         let mut target = *tc;
-        let ev = budget!(self.evaluate(tc, Some(hist), false), return Ok((*prev, "held")));
         if let Some(e) = ev {
             let st = e.head - self.cfg.head_target_mm;
             let ph = e.worst_pred.map_or(f64::INFINITY, |w| w.0);
@@ -1577,6 +1894,13 @@ impl FilterV2 {
 
     /// Retract poses: the gentle-approach rule (Python _g6).
     fn g6(&mut self, prev: &Ev, tc: &M4, tr: &M4) -> R<Ev> {
+        let mut prev = *prev;
+        if !prev.head_w.iter().all(|v| v.is_finite()) {
+            // the previous output only has its cascade bound: the rule needs its exact distance and witness
+            let c = self.contact(&prev.t)?;
+            (prev.head, prev.head_w, prev.head_n) = (c.signed_mm, c.witness_head, c.normal);
+        }
+        let prev = &prev;
         let cfg = self.cfg.clone();
         let dt = self.dt();
         let c_goal = self.contact(tr)?.signed_mm;
@@ -1590,10 +1914,9 @@ impl FilterV2 {
                 }
             }
             if pymin(c0, c1) < cfg.g6_band_mm {
-                let p = prev.head_w;
+                let (p, n) = (prev.head_w, prev.head_n);
                 let r = mm3(&rot(t), &tr3(&rot(&prev.t)));
                 let dp = sub(&add(&mv3(&r, &sub(&p, &pos(&prev.t))), &pos(t)), &p);
-                let n = prev.head_n;
                 let tang = scale(&sub(&dp, &scale(&n, dot(&dp, &n))), 1e3);
                 if norm(&tang) > cfg.g6_tangential_mm_s * dt + 1e-9 {
                     return Ok(None);
@@ -1685,7 +2008,7 @@ impl FilterV2 {
         let (dl, da) = pose_delta(&acc.t, tr);
         let modified = dl > 1e-7 || da > 1e-7;
         let cls = if cls == "ordinary" && modified { "shaped" } else { cls };
-        let rh = self.contact(tr)?.signed_mm;
+        let rh = self.contact_or_bound(tr, self.report_mm())?.signed_mm;
         let rr = match self.ik6(tr) {
             Some(q) => self.rod_mm(tr, &q),
             None => f64::NAN,
@@ -2047,7 +2370,7 @@ impl FilterV2 {
     fn shape_inner(&mut self, a: &Q6, tr: &M4, k: i64, pf: usize, hn: usize, preview: &mut Option<(i64, Q6)>) -> R<()> {
         // 1. targets: the request now (kept for the release), then the first unsafe extrapolated one (this tick only)
         let s_a = match self.ik6(tr) {
-            Some(_) => self.contact(tr)?.signed_mm - self.cfg.head_target_mm,
+            Some(_) => self.contact_or_bound(tr, self.report_mm())?.signed_mm - self.cfg.head_target_mm,
             None => f64::NAN,
         };
         if s_a < 0.0 {

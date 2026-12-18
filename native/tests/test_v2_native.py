@@ -157,3 +157,37 @@ def test_parameter_file_is_shared(tmp_path):
     T = np.eye(4)
     T[:3, 3] = [0.01, 0.0, -0.01]
     assert nf.regional(T)[1] == pytest.approx(f.regional(T)[1], abs=1e-9)
+
+
+def test_cascade_stage1_is_conservative():
+    """Stage 1 never reports more distance or regional slack than the exact queries (sampled poses, deep ones
+    included; native/cascade_check.py runs the whole library and the sweeps)."""
+    from cascade_check import check
+
+    r = check(["dying1", "side_peekaboo", "dance2", "sweep_tilt_circle"], every=4, perturb=2)
+    assert r["poses"] > 1000
+    assert r["dist_viol"] == 0 and r["reg_viol"] == 0, r
+
+
+@pytest.mark.parametrize("name", ["side_peekaboo", "dance2"])
+def test_cascade_changes_cost_only(name):
+    """With and without the cascade (no budget), the causal outputs are identical: stage 1 only settles
+    decisions the exact queries would take the same way."""
+    _, _, f0, a = _causal(name, cascade=False, max_queries=None)
+    _, _, f1, b = _causal(name, max_queries=None)
+    for x, y in zip(a, b):
+        np.testing.assert_array_equal(np.asarray(x["body_pose"]), np.asarray(y["body_pose"]))
+    calls, accepts, exact = f1.cascade_stats
+    assert accepts > 0 and f1.calls < f0.calls / 2
+
+
+def test_bench_cli(capsys, tmp_path):
+    """The offline timing bench (python -m reachy_mini_safeshell.bench) runs and writes its JSON."""
+    from reachy_collision.bench import main
+
+    out = tmp_path / "bench.json"
+    assert main(["--moves", "yes1", "--json", str(out)]) == 0
+    text = capsys.readouterr().out
+    assert "GJK/EPA queries per tick" in text and "cascade:" in text
+    d = json.loads(out.read_text())
+    assert d["summary"]["all"]["n"] > 100 and d["moves"][0]["move"] == "yes1"
