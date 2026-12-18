@@ -1,4 +1,4 @@
-/Users/charles/Projects/reachy_mini_collisions_study/geometry/fit.py:173: RuntimeWarning: invalid value encountered in matmul
+geometry/fit.py:173: RuntimeWarning: invalid value encountered in matmul
   zb = P @ X[2, :3] + X[2, 3]
 shell model: coarse 7 blocks (7 pieces)
      0-5 mm below crest: mean|gap|   1.7  p95   4.5  too small max   3.1  too big max   8.3  holes 46.6%
