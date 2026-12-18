@@ -740,6 +740,8 @@ pub struct CausalState {
     req: Vec<Q6>,
     tgt: Vec<(i64, Q6)>,
     pred: Vec<(i64, Q6)>,
+    /// allowlist status (retract tag) of the last tick
+    last_allowed: bool,
 }
 
 pub struct FilterV2 {
@@ -762,6 +764,8 @@ pub struct FilterV2 {
     pub exact_requests: u64,
     /// early-exit order of the gate (causal mode): the rods before the predicted head poses
     rods_first: bool,
+    /// the last seed (first tick) found no candidate within reach and limits and fell back to the request
+    seed_unchecked: bool,
     /// stage-1 bounds computed / settled (no narrow phase) since creation
     pub stage1_calls: u64,
     pub stage1_accepts: u64,
@@ -962,6 +966,7 @@ impl FilterV2 {
             fk_calls: 0,
             exact_requests: 0,
             rods_first: true,
+            seed_unchecked: false,
             stage1_calls: 0,
             stage1_accepts: 0,
             bm: BiasMap { blend_az: vec![], blend: vec![], max_bias: 0.0, piece_az: vec![], table: vec![] },
@@ -1448,16 +1453,20 @@ impl FilterV2 {
                 let mut rf = (c.signed_mm, *t);
                 for qp in self.track.predict(hist, &q) {
                     p = self.fk6(&qp, &[p, Some(*t)])?;
-                    if let Some(pp) = p {
-                        let s = if self.fast { self.bound_or_regional(&mut rf, &pp)? } else { self.regional(&pp)?.1 };
-                        if s < ph {
-                            worst_pred = Some((s, pp));
+                    match p {
+                        Some(pp) => {
+                            let s = if self.fast { self.bound_or_regional(&mut rf, &pp)? } else { self.regional(&pp)?.1 };
+                            if s < ph {
+                                worst_pred = Some((s, pp));
+                            }
+                            ph = pymin(ph, s);
                         }
-                        ph = pymin(ph, s);
-                        if early.is_some_and(|f| ph < f) {
-                            self.rods_first = false;
-                            return Ok(partial(ph, pr, worst_pred, None, None));
-                        }
+                        // a prediction that cannot be solved is unknown, not clear: the candidate is rejected
+                        None => ph = f64::NEG_INFINITY,
+                    }
+                    if early.is_some_and(|f| ph < f) {
+                        self.rods_first = false;
+                        return Ok(partial(ph, pr, worst_pred, None, None));
                     }
                 }
                 if self.cfg.rods {
@@ -1602,6 +1611,7 @@ impl FilterV2 {
         let mut cs: Vec<Q6> = vec![];
         let mut ps: Vec<Option<M4>> = vec![];
         let mut p: Option<M4> = None;
+        let mut missing = false;
         for qp in &seq[..=h] {
             p = self.fk6(qp, &[p, Some(*t)])?;
             ps.push(p);
@@ -1609,6 +1619,7 @@ impl FilterV2 {
                 Some(pp) => self.rod_centres(&pp, Some(*qp)),
                 None => None,
             };
+            missing |= c.is_none();
             cs.push(c.unwrap_or([f64::INFINITY; 6]));
         }
         let past: Vec<Q6> = self.rod_hist[self.rod_hist.len().saturating_sub(self.rod_w)..].to_vec();
@@ -1631,14 +1642,19 @@ impl FilterV2 {
             }
         }
         let pss = self.fk6(&seq[h + 1], &[p, Some(*t)])?;
+        let mut steady_ok = false;
         if let Some(pp) = pss {
             if let Some(css) = self.rod_centres(&pp, Some(seq[h + 1])) {
+                steady_ok = true;
                 let g = npmin((0..6).map(|i| css[i] - self.cfg.rod_static_mm[i] - m[i]));
                 if self.fast && worst.as_ref().is_none_or(|w: &(f64, M4, Q6)| g < w.0) {
                     worst = Some((g, pp, [0.0; 6]));
                 }
                 slack = pymin(slack, g);
             }
+        }
+        if missing || !steady_ok {
+            slack = f64::NEG_INFINITY; // an unsolved prediction is unknown, not clear: reject
         }
         Ok((slack, cs[0], worst))
     }
@@ -1716,7 +1732,8 @@ impl FilterV2 {
         let e = self.evaluate(t, Some(hist), false);
         self.early_floor = None;
         let Some(e) = e? else { return Ok(None) };
-        if e.slack < floor || !self.segment_ok(prev, &e, floor)? {
+        // slack -inf: an unsolved prediction (unknown), rejected whatever the floor
+        if e.slack < floor || e.slack == f64::NEG_INFINITY || !self.segment_ok(prev, &e, floor)? {
             return Ok(None);
         }
         Ok(Some(e))
@@ -1749,7 +1766,7 @@ impl FilterV2 {
             };
             if let Some(e) = ev {
                 match self.segment_ok(prev, &e, floor) {
-                    Ok(true) if e.slack >= floor => return Ok((e, if !limited { "ordinary" } else { "shaped" })),
+                    Ok(true) if e.slack >= floor && e.slack > f64::NEG_INFINITY => return Ok((e, if !limited { "ordinary" } else { "shaped" })),
                     Ok(_) => {}
                     Err(Abort::Budget) => {
                         self.budget_hit = true;
@@ -2070,6 +2087,7 @@ impl FilterV2 {
             Some(e) => self.evaluate(&e.t, Some(&hist), allowed)?,
             None => None,
         };
+        self.seed_unchecked = ev.is_none();
         let acc = match ev {
             Some(e) => e,
             None => self.fallback_ev(tr)?,
@@ -2463,12 +2481,13 @@ impl FilterV2 {
 
     /// Steady state: the same request as the last ticks, the output on it, the history and the rod history
     /// settled, no correction pending. The tick would recompute exactly the last one.
-    fn steady(&self, h: &M4, body_yaw: f64) -> bool {
+    fn steady(&self, h: &M4, body_yaw: f64, allowed: bool) -> bool {
         let cs = &self.cs;
         let (Some(p), Some(lh), Some(lt)) = (cs.prev, cs.last_h, cs.last_tr) else { return false };
         let Some(last) = &self.last else { return false };
         lh == *h
             && cs.last_by == body_yaw
+            && cs.last_allowed == allowed
             && p.t == lt
             && cs.req.len() == 3
             && cs.req.iter().all(|r| *r == cs.req[0])
@@ -2481,13 +2500,15 @@ impl FilterV2 {
     }
 
     fn step_inner(&mut self, h: &M4, body_yaw: f64, tag: Option<&str>) -> R<TickV2> {
-        if self.steady(h, body_yaw) {
+        let allowed = tag.is_some_and(|t| self.cfg.allow_tags.iter().any(|x| x == t));
+        if self.steady(h, body_yaw, allowed) {
             let mut t = self.last.clone().unwrap();
             t.flags &= !(flag::RATE_LIMITED);
             self.cs.tick += 1;
             return Ok(t);
         }
         self.cs.last_by = body_yaw;
+        self.cs.last_allowed = allowed;
         let mut last = self.cs.last;
         let (tr, by, by_send, un, cl) = self.effective(h, body_yaw, &mut last);
         self.cs.last = last;
@@ -2515,7 +2536,6 @@ impl FilterV2 {
         let wsteps = if self.cs.wsteps.is_empty() { vec![(0.0, 0.0)] } else { self.cs.wsteps.clone() };
         let (cap_mm, cap_deg) = self.body_caps(&steps);
         let wcaps = self.world_caps(&wsteps);
-        let allowed = tag.is_some_and(|t| self.cfg.allow_tags.iter().any(|x| x == t));
         let ts = Instant::now();
         let qs0 = self.queries();
         // shaping, within its share of the budget
@@ -2547,6 +2567,10 @@ impl FilterV2 {
             }
             _ => {
                 let (mut acc, mut h) = self.first(&td, &tr, allowed)?;
+                if self.cfg.enforce && self.seed_unchecked {
+                    // no seed candidate passed IK and the joint limits: nothing checked to send
+                    return Err(Abort::Error("seed: no candidate within reach and joint limits".into()));
+                }
                 // causal seed: also bring the predicted poses (the robot assumed at rest on the seed) outside the
                 // margins, on the binding constraint, as the full mode's shaping does for frame 0
                 for _ in 0..self.cfg.proj_iters {
@@ -2578,6 +2602,12 @@ impl FilterV2 {
                 (acc, "ordinary")
             }
         };
+        // a hold forced by the budget keeps the last output as a whole: its pose and its yaw (the new request's
+        // yaw has not been through a completed gate check)
+        let (by, by_send) = match (cls == "held" && self.budget_hit, self.cs.prev.is_some(), self.cs.last_out) {
+            (true, true, Some((_, sent))) => (self.cs.prev_by, sent),
+            _ => (by, by_send),
+        };
         self.cs.hist.remove(0);
         self.cs.hist.push(acc.q);
         if let Some(c0) = acc.rod_c0 {
@@ -2606,15 +2636,18 @@ impl FilterV2 {
     }
 
     fn hold_tick(&self, flags: u32, err: String, h: &M4, body_yaw: f64) -> TickV2 {
-        let (pose, by, ev) = match (self.cs.last_out, self.cs.prev) {
-            (Some((p, b)), Some(e)) if self.cfg.enforce => (p, b, Some(e)),
-            _ => (*h, body_yaw, None),
+        // enforce: hold the last accepted output; with none (failed seed, or a failure right after a reset) the
+        // request is never passed: the pose is NaN and flagged, and the caller keeps its previous command
+        let (pose, by, ev, none) = match (self.cs.last_out, self.cs.prev) {
+            (Some((p, b)), Some(e)) if self.cfg.enforce => (p, b, Some(e), false),
+            _ if self.cfg.enforce => ([[f64::NAN; 4]; 4], f64::NAN, None, true),
+            _ => (*h, body_yaw, None, false),
         };
         let nan = f64::NAN;
         TickV2 {
             pose,
             body_yaw: by,
-            body_pose: ev.map_or(*h, |e| e.t),
+            body_pose: if none { [[nan; 4]; 4] } else { ev.map_or(*h, |e| e.t) },
             request_body_pose: *h,
             cls: "fallback",
             modified: true,
@@ -2631,7 +2664,7 @@ impl FilterV2 {
             shape_s: 0.0,
             shape_queries: 0,
             queries: 0,
-            flags: flags | flag::MODIFIED | if self.cfg.enforce { 0 } else { flag::LOG },
+            flags: flags | flag::MODIFIED | if self.cfg.enforce { 0 } else { flag::LOG } | if none { flag::NO_SAFE_OUTPUT } else { 0 },
             error: Some(err),
         }
     }

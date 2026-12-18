@@ -191,3 +191,69 @@ def test_bench_cli(capsys, tmp_path):
     assert "GJK/EPA queries per tick" in text and "cascade:" in text
     d = json.loads(out.read_text())
     assert d["summary"]["all"]["n"] > 100 and d["moves"][0]["move"] == "yes1"
+
+
+def test_budget_hold_keeps_pose_and_yaw_together():
+    """A hold forced by the budget returns the last output's pose and yaw, not the new request's yaw."""
+    m = load_move("yes1")
+    f = build_v2(V2Config(rate_hz=_rate(m)), causal=True)
+    for k in range(10):
+        pose, by, *_ = f.step(np.asarray(m.head[k], float), 0.0, float(m.t[k]), m.name)
+    f.set_budget(None, 0)
+    p2, by2, cls, _, flags = f.step(np.asarray(m.head[10], float), 0.4, float(m.t[10]), m.name)
+    assert cls == "held" and "budget" in flags
+    np.testing.assert_allclose(p2, pose, atol=1e-12)
+    assert by2 == by
+
+
+def test_enforce_seed_failure_returns_no_pose():
+    """Enforce: an unreachable seed is never passed on (NaN pose, no_safe_output); log mode passes it."""
+    far = np.eye(4)
+    far[2, 3] = 0.25  # far out of reach
+    f = build_v2(causal=True, mode="enforce")
+    pose, by, cls, _, flags = f.step(far, 0.0, 0.0, None)
+    assert "no_safe_output" in flags and np.isnan(pose).all() and math.isnan(by)
+    g = build_v2(causal=True, mode="log")
+    pose, by, *_ = g.step(far, 0.0, 0.0, None)
+    np.testing.assert_allclose(pose, far)
+
+
+def _unsolvable_track():
+    from reachy_collision.filter_v2 import load_track_model
+
+    doc = json.loads(json.dumps(load_track_model(V2Config().track_model)))
+    doc["static"]["b"] = [2.0] * 6  # +2 rad on every predicted joint: no FK solution
+    return doc
+
+
+def test_unsolved_prediction_rejects_python_and_native():
+    """A predicted pose FK cannot solve is unknown: the candidate is rejected (slack -inf), never cleared."""
+    cfg = V2Config(track_model=_unsolvable_track(), track_model_rods=_unsolvable_track())
+    py = FilterV2(cfg, use_native=False)
+    T = np.eye(4)
+    q = py.ik6(T)
+    e = py._evaluate(T, np.tile(q, (py.track.M, 1)), False)
+    assert e.pred_head == -math.inf and e.pred_rod == -math.inf and e.slack == -math.inf
+    m = load_move("yes1")
+    nf = build_v2(V2Config(rate_hz=_rate(m), track_model=_unsolvable_track(), track_model_rods=_unsolvable_track()),
+                  causal=True)
+    out = []
+    for k in range(40):
+        nf.step(np.asarray(m.head[k], float), 0.0, float(m.t[k]), m.name)
+        out.append(nf.last)
+    # the seed is held: every later candidate is unknown, so the output never moves
+    assert all(o["cls"] in ("held", "ordinary") for o in out)
+    for o in out[1:]:
+        np.testing.assert_allclose(np.asarray(o["body_pose"]), np.asarray(out[0]["body_pose"]), atol=1e-12)
+
+
+def test_steady_reuse_respects_the_allowlist():
+    """The steady-state shortcut is not reused when the allowlist status of the same request changes."""
+    m = load_move("waiting")
+    f = build_v2(V2Config(rate_hz=_rate(m)), causal=True)
+    h = np.asarray(m.head[0], float)
+    for k in range(40):
+        f.step(h, 0.0, 0.02 * k, "waiting")
+    assert "allowed" in f.last["flags"]
+    f.step(h, 0.0, 0.8, None)
+    assert "allowed" not in f.last["flags"]

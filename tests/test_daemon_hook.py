@@ -89,3 +89,46 @@ def test_v2_causal_log_and_reseed():
     assert np.allclose(out[-1][0], p)  # log: the request goes to IK unchanged
     f(p, 0.0, 500.0)
     assert f.reseeds == 2
+
+
+def test_v2_causal_enforce_never_passes_an_unchecked_request():
+    """Enforce: a failed seed (deadline overrun on the first tick, or right after a gap reset) has no accepted
+    output to hold; the adapter raises so that the daemon keeps its previous joints. Log mode passes through."""
+    from reachy_collision.daemon_hook import DaemonPoseFilterV2
+
+    p = next(iter(_sweep()))
+    f = DaemonPoseFilterV2(mode="enforce", deadline_ms=1e-6, summary_s=0)
+    with pytest.raises(RuntimeError, match="no safe output"):
+        f(p, 0.0, 100.0)
+    assert "no_safe_output" in f.native.last["flags"]
+    assert np.isnan(np.asarray(f.native.last["pose"])).all()
+    g = DaemonPoseFilterV2(mode="log", deadline_ms=1e-6, summary_s=0)
+    q, by = g(p, 0.0, 100.0)
+    np.testing.assert_allclose(q, p)
+    # after an accepted seed, a gap reset followed by a failure has nothing to hold either
+    h = DaemonPoseFilterV2(mode="enforce", summary_s=0)
+    h(p, 0.0, 100.0)
+    h.native.set_budget(1e-9, None)
+    with pytest.raises(RuntimeError, match="no safe output"):
+        h(p, 0.0, 101.0)  # > 100 ms later: reseed
+
+
+def test_v2_config_env_sets_the_defaults(tmp_path):
+    """SAFESHELL_V2_CONFIG sets the defaults of V2Config(), so FilterV2() and the native build_v2() too."""
+    import json
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    import reachy_collision.filter_v2 as fv2
+
+    d = json.loads(Path(fv2.CONFIG_PATH).read_text())
+    d["head_target_mm"] = 4.25
+    cfg = tmp_path / "v2.json"
+    cfg.write_text(json.dumps(d))
+    code = ("from reachy_collision.filter_v2 import V2Config; from reachy_collision._native import v2_config_dict; "
+            "print(V2Config().head_target_mm, v2_config_dict()['head_target_mm'], V2Config(head_target_mm=3.0).head_target_mm)")
+    root = str(Path(fv2.__file__).resolve().parents[1])
+    env = dict(__import__("os").environ, SAFESHELL_V2_CONFIG=str(cfg), PYTHONPATH=root)
+    out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True).stdout
+    assert out.split() == ["4.25", "4.25", "3.0"]

@@ -96,7 +96,9 @@ def load_track_model(ref) -> dict:
     return json.loads(p.read_text())
 
 
-_P = load_params(CONFIG_PATH)
+# the defaults of V2Config (so FilterV2(), filter_move() and the native build_v2()): SAFESHELL_V2_CONFIG when set
+# (read once, at import), else the bundled file; an explicit V2Config(...) or V2Config.from_file(path) wins
+_P = load_params()
 # Calibrated rod contact criterion on predicted poses (tools/rod_recalibrate.py): contact when c < tau * v.
 # Second calibration (after the retest of the first one, tools/rod_recalibrate.py): contact when
 # c < min(ROD_CONTACT_CAP_MM, ROD_CONTACT_TAU_S * (v - ROD_CONTACT_VCAP_MM_S)), v the approach speed.
@@ -625,8 +627,8 @@ class FilterV2:
             P = None
             for qp in self.track.predict(hist, q):
                 P = self.fk6(qp, P, T)
-                if P is not None:
-                    ph = min(ph, self.regional(P)[1])
+                # a prediction that cannot be solved is unknown, not clear: the candidate is rejected
+                ph = min(ph, self.regional(P)[1]) if P is not None else -math.inf
             if cfg.rods:
                 pr, c0 = self._rod_predicted(hist, q, T)
         slack = min(c - cfg.head_target_mm, ph, pr)
@@ -636,10 +638,11 @@ class FilterV2:
         """(min over the horizon and the rods of c - requirement(v) - margin, per-rod c now) for a candidate held,
         with the rod model; the approach speed uses the predicted distances of the last ticks."""
         seq = self.track_rods.predict_seq(hist, q)
-        C, P = [], None
+        C, P, missing = [], None, False
         for qp in seq[:-1]:
             P = self.fk6(qp, P, T)
             c = self.rod_centres(P, qp) if P is not None else None
+            missing |= c is None
             C.append(c if c is not None else np.full(6, np.inf))
         C = np.array(C)
         past = np.array(self._rod_hist[-self._rod_w:]) if self._rod_hist else np.empty((0, 6))
@@ -650,10 +653,11 @@ class FilterV2:
         margin = self._rod["rod_margin_mm"]
         slack = float(np.min(C - self.rod_requirement(V) - margin))
         Pss = self.fk6(seq[-1], P, T)
-        if Pss is not None:
-            css = self.rod_centres(Pss, seq[-1])
-            if css is not None:
-                slack = min(slack, float(np.min(css - self._rod["rod_static_mm"] - margin)))
+        css = self.rod_centres(Pss, seq[-1]) if Pss is not None else None
+        if css is not None:
+            slack = min(slack, float(np.min(css - self._rod["rod_static_mm"] - margin)))
+        if missing or css is None:  # an unsolved prediction is unknown, not clear: reject
+            slack = -math.inf
         return slack, C[0]
 
     def _rate_limit(self, Ta, Tb, cap_mm, cap_deg):
@@ -705,7 +709,8 @@ class FilterV2:
 
         def ok(T):
             e = self._evaluate(T, hist, False)
-            if e is None or e.slack < floor or not self._segment_ok(prev, e, floor):
+            # slack -inf: an unsolved prediction (unknown), rejected whatever the floor
+            if e is None or e.slack < floor or e.slack == -math.inf or not self._segment_ok(prev, e, floor):
                 return None
             return e
 

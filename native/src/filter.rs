@@ -51,7 +51,10 @@ pub mod flag {
     pub const ERROR: u32 = 128;
     pub const LATCHED: u32 = 256;
     pub const LOG: u32 = 512;
-    pub const NAMES: [(u32, &str); 10] = [
+    /// enforce mode, no accepted output to hold (failed seed, or a failure right after a reset): the returned
+    /// pose is NaN and must not be sent; the caller keeps its previous command
+    pub const NO_SAFE_OUTPUT: u32 = 1024;
+    pub const NAMES: [(u32, &str); 11] = [
         (MODIFIED, "modified"),
         (RATE_LIMITED, "rate_limited"),
         (LIMIT_CLAMPED, "limit_clamped"),
@@ -62,6 +65,7 @@ pub mod flag {
         (ERROR, "error"),
         (LATCHED, "latched"),
         (LOG, "log"),
+        (NO_SAFE_OUTPUT, "no_safe_output"),
     ];
     pub fn names(f: u32) -> Vec<&'static str> {
         NAMES.iter().filter(|(b, _)| f & b != 0).map(|(_, n)| *n).collect()
