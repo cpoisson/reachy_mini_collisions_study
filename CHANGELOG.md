@@ -14,3 +14,5 @@ implementation package stays `reachy_collision`). Community project, not affilia
 - Optional native wheel `reachy-mini-safeshell-native` (Rust, abi3, Linux x86_64/aarch64, macOS arm64/x86_64,
   Windows x86_64), built by `.github/workflows/wheels.yml`.
 - Checker CLI: `reachy-collision-check` / `safeshell-check`.
+- Filter v2 (#30): own approach-speed rule for rod 5 (robot's right side), front-left head bias 4.9 → 6.5 mm,
+  and a smoothed head shaping envelope (`shape_smooth_ticks`, Python only for now).

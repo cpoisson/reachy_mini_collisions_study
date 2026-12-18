@@ -43,7 +43,7 @@ Per tick at 50 Hz, with the request known 140 ms ahead (`reachy_collision/filter
    - on its target;
    - on the predicted measured pose of the shaped sequence, applied 2 ticks earlier, in 3 rounds.
 
-   Each correction is spread over the 140 ms before and after the frame, so the output starts to deviate before the request becomes unsafe and rejoins it smoothly. If the gate refuses a candidate, the filter tries in order:
+   Each correction is spread over the 140 ms before and after the frame, so the output starts to deviate before the request becomes unsafe and rejoins it smoothly. The head part of that envelope is then widened by `shape_smooth_ticks` (2) on each side and averaged over the same window, so corrections of different sizes on successive frames no longer make the plan chatter (Python only, see "Third update" below). If the gate refuses a candidate, the filter tries in order:
    - a projection onto the gate's own constraint, so the output slides along the boundary;
    - a bisection from the last output;
    - holding the last output.
@@ -65,7 +65,7 @@ Per tick at 50 Hz, with the request known 140 ms ahead (`reachy_collision/filter
 | region | bias | from |
 |---|---|---|
 | front | 2.6 mm | dying1 |
-| front-left | 4.9 | dance3 |
+| front-left | 6.5 (4.9 until #30) | dance3 (v1 runs; raised after the dance3 v2 retest, see below) |
 | left, right | 3.0 | (no labelled contact; front-right value) |
 | back-left | 6.7 | fear1 |
 | back, back-right | 5.6 | headbanger_combo |
@@ -81,6 +81,31 @@ The predicted minimum of a labelled contact sits up to 6.7 mm above zero. Even t
 The rod channel now uses a tracking model refitted on all 150 runs at 1× (`results/overshoot_model_rods.json`). Its criterion depends on the approach speed: a rod hits when its centre-line distance c < τ·v (τ = 37.5 ms calibrated, R = 0). The filter applies 55 ms, caps the requirement at 4.5 mm and adds a 0.25 mm margin. The head channel is unchanged. The details are in [stewart_rods.md](stewart_rods.md#filter-v2-retest-the-rods-on-the-measured-poses-2026-12-17-2240), and the evaluation table below uses this model. The rest of this section is the first calibration, kept for the record.
 
 **Second update (23:25 retest).** The rods still touched slightly (dance2, dance3) or on both sides (side_to_side_sway). The robot approached the lip 1.6–3× faster than predicted at the closest point. The rod rule is now an approach-speed cap: need c ≥ min(8 mm, 0.15 s × (v − 20 mm/s)) + 0.3 mm (calibrated contact: 0.1 s, all 20 hit runs and 30 clear runs separated; [stewart_rods.md](stewart_rods.md#second-retest-an-approach-speed-cap-near-the-lip-2026-12-17-2325)). The cost is side_to_side_sway y amplitude 0.89 (velocity correlation 0.99, 72 % of ticks modified, ≤ 16.5 mm), dance2 1.00 / 0.94, dance3 1.00 / 0.85, dying1 0.89 / 0.66, side_peekaboo 1.00 / 0.85. The typical moves are unchanged; enthusiastic1 and neck_recoil now change on 4–5 ticks (≤ 1.7 mm).
+
+**Third update (2026-12-18 retest, #30).** The operator still saw a slight touch at the rods on the robot's right side (side_to_side_sway), a lost bit of fluidity and expressiveness on side_peekaboo, and, from the 2026-12-17 session, a very light touch of the back rods on dance2 and of the left cheek on dance3. `tools/prediction_gap.py` (`results/prediction_gap.txt`) compares every logged run of these moves, measured against predicted:
+
+- **The prediction is optimistic on the filtered outputs, not on the originals.** On side_to_side_sway, the unfiltered runs are predicted at or below the measured rods (by up to 1.5 mm). Their measured minimum is the contact level, so they cannot read lower. The three latest v2 runs read 4.51–4.99 mm measured against 7.8–8.4 predicted, about 3.3 mm optimistic on rods 2, 3, 4 and 5 alike. The robot reaches the unfiltered lateral stroke (y −41.6 to −42.4 mm and +43.1 to +44.6 mm) although v2 commands ±35.7 mm. The predicted stroke is ±38.5 mm. The v2 correction there is a 0.25 s bump (z +10 to +12 mm, x +4 to +8 mm, roll up to 3.5°) that the robot follows at about 40 % in z. A lag model fitted on these three runs alone reproduces them (rod 5: 4.84 against 4.51 mm measured), but it predicts dance2 and dance3 badly: the tracking error depends on the move, which one linear lag model cannot capture. The same gap shows on the head channel: dance3 v2 reads −0.3 to +0.6 mm in front-left measured against 8.0–8.1 predicted by the head lag model (3.2 with the rod lag model), and dance2 v2 reads −0.1 to +0.9 against 8.4.
+- **Right against left.** The right side is the limiting one by about 0.4 mm. Unfiltered, rod 5 bottoms out at 3.43–3.67 mm against 3.10–3.20 for rod 2. Under v2, rod 5 touched at 4.51–4.66 mm, while rod 2 did not touch at 4.69–4.99 mm. These logs cannot tell whether that 0.4 mm comes from the shell, from rod 5's geometry or from a static offset of the model, so it is handled as a per-rod term.
+- **side_peekaboo.** The head goes down 40 mm, then peeks sideways with ±20° of pitch. v2 keeps the full y (1.00) but stops the descent about 15 mm short (z range 0.67, pitch 0.68). The binding regions are front-left (azimuth 45–58°) and back (185–208°), with the 4.9 and 5.6 mm biases calibrated on fast hits (dance3, headbanger_combo). Measured, v2 stays 5.7 mm (front-left) and 8.0 mm (back) away, against 5.9 and 6.5 mm for v1, which did not touch. The plan also chattered: the per-axis maximum of corrections of different sizes on successive frames made 771 velocity sign changes against 63 in the request (z: 143 against 23), so the gate projected 167 ticks. There were no holds or bisections. On the robot, the chatter is smoothed by the motors. What shows is a sudden stop at the bottom of each descent and a plateau of about 0.45 s.
+
+Changes, in `filter_v2_config.json`:
+
+- **Rod 5:** `rod_vcap_mm_s` 0 and `rod_tau_s` 0.25 s (the others: 20 mm/s, 0.15 s). Near the right lip, rod 5 must approach at most 4 mm/s per mm of centre-line distance, and the requirement still caps at 8 mm. The rule binds only on side_to_side_sway and jackson_square (library: 3 moves change).
+- **Front-left head bias:** 4.9 → 6.5 mm. The calibration rule (the predicted minimum of the run that touched) would give 8.1, and the robot follows those corrections poorly. Predicted with the rod lag model as a proxy of the robot, 6.5 mm moves dance3's front-left minimum by +1.9 mm.
+- **`shape_smooth_ticks` 2** (above). It is Python only: `reachy_collision._native.v2_config_dict` drops the key. The native full mode therefore differs from Python on moves with head corrections until it is ported. The parity figures below predate this change.
+- **Rods 3/4 (dance2): no change.** Every rule that moves dance2's rods away costs too much elsewhere. A static term (`rod_static_mm` ≥ 0.5 on rod 4) holds go_away1 (220 held ticks) and calming1 (velocity correlation 0.24 → 0.07), whose back rods start inside the band. A faster speed rule on rods 3/4 exaggerates dance2's pitch range (1.35–1.8×) and lowers its velocity correlation from 0.94 to 0.83–0.89. The last dance2 runs measured rod 3 at 3.05 mm (contact level 2.0–2.1) and rod 4 at 2.96–3.13 (contact level 2.4–2.55), so the margin left is 0.4–1.0 mm.
+
+| move | before → after (#30) | margin left (estimated, measured) |
+|---|---|---|
+| side_to_side_sway | y amplitude 0.89 → 0.88, velocity correlation 0.99 → 0.98, modified 72 → 76 % | rod 5 +0.8 mm on the proxy (5.0 → 5.8; the proxy read 0.3 mm above the measured 4.51). Estimated 5.3–5.5 mm measured, about 0.7–0.9 mm above the right-side touch; rod 2 unchanged (4.69–4.99, no touch) |
+| dance3 | velocity correlation 0.85 → 0.89, modified 24 → 28 %, y 1.00 | front-left +1.9 mm on the proxy; measured estimated +1.5 to +2.2 mm against −0.3 (touch) and +0.6 (no touch) |
+| side_peekaboo | velocity correlation 0.85 → 0.86, modified 62 → 67 %, y 1.00, z 0.67 → 0.65, pitch 0.68 → 0.62, velocity sign changes 771 → 426, projected ticks 167 → 109 | head proxy front-left 6.0, back 6.9 (measured v2: 5.7, 8.0) |
+| dance2 | velocity correlation 0.94, modified 33 → 37 % | rods unchanged: 0.4–1.0 mm (above) |
+| dying1 | velocity correlation 0.66 → 0.73, y 0.89 → 0.85 | rod criterion +0.7 → +0.5 mm predicted |
+
+Library (107 moves): no predicted head contact outside the retract poses and no predicted rod contact, before or after. Modified ticks go from 19.7 to 22.2 %, and the mean velocity correlation of the modified moves from 0.87 to 0.88. The 12 unchanged moves stay at 0 modified ticks, except downcast1: its front-left clearance sits just under the new margin, so 6 → 19 % of its ticks change, by up to 1.5 mm and 2.5°. The 3 extra predicted contacts on the originals (32 → 35) come from the higher front-left level, which the contact check uses.
+
+The lasting fix is in the tracking model, not in the margins. Two options: a head channel on a lag model refitted on all runs, with the regional biases recalibrated; and a speed-aware head margin, like the rods have. side_peekaboo descends slowly and stays 5.7 mm away in front-left, while dance3 sweeps fast and touches. A static margin per region cannot separate them, so peekaboo pays for dance3.
 
 **Rods: the operator's simple model, tested (first calibration).** The rods only reach the shell where they cross the rim of the opening, so a cheap test is enough. The rim is not flat (its crest is at z 150 mm at the front, 133 at the back and 104 on the sides), so a single horizontal plane does not fit it. The test therefore uses one entry per degree of azimuth, built from Pollen's visual shell mesh:
 
@@ -200,7 +225,7 @@ native/README.md). One core with two modes.
 
 The factory is `reachy_collision.daemon_hook:make_filter_v2_causal` ("v2-causal").
 
-All tunable values are read from `reachy_collision/filter_v2_config.json`, by Python and native alike: the head bias per region, the rod rule per rod (rods 1..6, which covers the planned per-side tuning of rod 5 and the back rods 3/4), the lag models and the release floor.
+All tunable values are read from `reachy_collision/filter_v2_config.json`, by Python and native alike: the head bias per region, the rod rule per rod (rods 1..6, which covers the per-side tuning of rod 5, #30), the lag models and the release floor. The exception is `shape_smooth_ticks` (#30), which is Python only until the native port has it.
 
 **Parity, full mode against Python** (`native/v2_parity.py`, `native/v2_parity_mac.txt`; the 25 live-UI moves plus 15 library moves, 39 distinct). 34/39 moves are identical: same class on every tick, output within 0.1 mm / 0.1°. The predicted-contact verdicts are identical on all 39. The other five:
 
