@@ -15,8 +15,8 @@ Per tick k (50 Hz), with the request known ``preview_s`` ahead:
    keep y and head yaw (expressive) and prefer z, roll, pitch; an axis that would move further from neutral
    costs ``exaggerate_weight`` times more (reduce, never exaggerate). Corrections are spread by a taper over
    ``preview_s`` ahead and ``release_s`` behind (per axis, the largest weighted correction), so the output
-   starts to deviate before the request becomes unsafe and rejoins it smoothly. Online this needs the
-   request ``preview_s`` ahead.
+   starts to deviate before the request becomes unsafe and rejoins it smoothly; the head part is then smoothed
+   over ``shape_smooth_ticks`` (no tick-to-tick chatter, #30). Online this needs the request ``preview_s`` ahead.
 3. **Gate.** The shaped candidate, rate-limited from the last output (at most ``speed_factor`` x the move's
    own peak steps, body frame and world frame, with a release floor), is accepted if: IK and joint limits;
    head target clearance >= ``head_target_mm`` with a displacement-bound segment check from the last
@@ -160,6 +160,11 @@ class V2Config:
     floor_tol_mm: float = 0.05
     library_caps: tuple = (1.578940 * 1.1, 34.906585 * 1.1)  # m/s, rad/s (demo/play_filtered.py)
     shape_rounds: int = 3
+    # Head corrections of the shaping: the tapered envelope is widened by this many ticks on each side and
+    # averaged over the same window (a smooth upper bound of its magnitude, per axis and sign), so successive
+    # corrections of different sizes no longer make the plan chatter tick to tick (side_peekaboo, #30). Rod
+    # corrections are not smoothed. 0: off (the native port does not have it yet: Python only).
+    shape_smooth_ticks: int = _P.get("shape_smooth_ticks", 0)
     limit_tol_rad: float = 1e-3
     track_model: str | dict = _P["track_model"]  # head channel lag model (path or inline)
     track_model_rods: str | dict = _P["track_model_rods"]  # rod channel lag model
@@ -498,6 +503,22 @@ class FilterV2:
                 env[j][m] = v[m]
         return env
 
+    def _smooth(self, env):
+        """Smooth upper bound of a correction envelope (n, 6), per axis and sign: the largest magnitude within
+        ``shape_smooth_ticks`` on each side, then its mean over the same window (>= the input magnitude where
+        the sign does not change within the window). The identity when ``shape_smooth_ticks`` is 0."""
+        w = int(self.cfg.shape_smooth_ticks)
+        if w <= 0 or not np.any(env):
+            return env
+        n = len(env)
+
+        def upper(e):
+            dil = np.array([e[max(0, j - w):j + w + 1].max(axis=0) for j in range(n)])
+            return np.array([dil[max(0, j - w):j + w + 1].mean(axis=0) for j in range(n)])
+
+        P, N = upper(np.maximum(env, 0.0)), upper(np.maximum(-env, 0.0))
+        return np.where(P >= N, P, -N)
+
     # ---------------------------------------------------------------- whole move
     def run(self, heads, body_yaws, tag=None):
         """Filter a move (world head poses (n,4,4), body yaws (n,)) at rate_hz. Returns a list of V2Tick."""
@@ -557,7 +578,7 @@ class FilterV2:
         # 2. shaping (look-ahead): targets first, then the predicted measured poses of the shaped sequence
         D = A.copy()
         if not allowed:
-            D = A + self._taper(np.array([self.correction(a) for a in A]))
+            D = A + self._smooth(self._taper(np.array([self.correction(a) for a in A])))
             if cfg.predict:
                 lead = 2  # ticks: dead time and lag between a command and the pose it produces
                 for _ in range(cfg.shape_rounds):
@@ -567,14 +588,18 @@ class FilterV2:
                              and not pred["rod_gate"][k] >= 0.0]
                     if not bad_h and not bad_r:
                         break
-                    corr = np.zeros_like(A)
+                    corr, corr_r = np.zeros_like(A), np.zeros_like(A)
                     for k in bad_h:
                         Pk = xyzrpy_from_pose(pred["poses"][k]) * SCALE
                         corr[k] += self.correction(Pk, self.predicted_slack)
                     for k in bad_r:  # rods: second step, only where violated, with the approach speed held
                         Pk = xyzrpy_from_pose(pred["rod_poses"][k]) * SCALE
-                        corr[k] += self.correction(Pk, self.rod_slack_at(pred["rod_v"][k]))
-                    D = D + self._taper(corr, lead)
+                        corr_r[k] += self.correction(Pk, self.rod_slack_at(pred["rod_v"][k]))
+                    if cfg.shape_smooth_ticks > 0:  # head envelope smoothed, rods as they are, per axis the larger
+                        eh, er = self._smooth(self._taper(corr, lead)), self._taper(corr_r, lead)
+                        D = D + np.where(np.abs(eh) >= np.abs(er), eh, er)
+                    else:
+                        D = D + self._taper(corr + corr_r, lead)
             for k in range(n):  # the blend itself may need a touch-up on the target
                 if np.any(D[k] != A[k]):
                     D[k] = D[k] + self.correction(D[k])

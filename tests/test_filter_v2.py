@@ -151,6 +151,29 @@ class Filter(unittest.TestCase):
         self.assertEqual(b(135), 6.7)  # back-left (fear1)
         self.assertEqual(b(180), 5.6)  # back (headbanger_combo)
         self.assertEqual(b(315), 3.0)  # front-right (helpful1, lonely1, dance3)
+        self.assertEqual(b(45), 6.5)  # front-left (dance3 v2 retest, #30)
+
+    def test_shape_smoothing_is_a_smooth_upper_bound(self):
+        from reachy_collision.filter_v2 import FilterV2, V2Config
+
+        env = np.zeros((40, 6))
+        env[10:20, 2] = [3, 8, 4, 9, 5, 9, 4, 8, 3, 1]  # a chattering correction on z
+        env[25:30, 4] = -2.0
+        off = FilterV2.__new__(FilterV2)
+        off.cfg = V2Config(shape_smooth_ticks=0)
+        self.assertIs(off._smooth(env), env)
+        on = FilterV2.__new__(FilterV2)
+        on.cfg = V2Config(shape_smooth_ticks=2)
+        s = on._smooth(env)
+        self.assertTrue(np.all(np.abs(s) >= np.abs(env) - 1e-12))  # never smaller where the sign holds
+        self.assertTrue(np.all(np.sign(s[env != 0]) == np.sign(env[env != 0])))
+        flips = lambda x: int(np.sum(np.diff(np.sign(np.diff(x))) != 0))  # noqa: E731
+        self.assertLess(flips(s[:, 2]), flips(env[:, 2]))
+
+    def test_native_config_skips_python_only_keys(self):
+        from reachy_collision._native import v2_config_dict
+
+        self.assertNotIn("shape_smooth_ticks", v2_config_dict())
 
 
 if __name__ == "__main__":
