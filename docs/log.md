@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+* Brought over SafeShell's daemon adapter guide, app test protocol and raw CM4 benchmark; linked the existing Python/Rust parity report (#51).
+
 * Pre-publication review fixes (#49): `plan.md` (filter v2 played on the robot, ticket V3 "validation before claims", E5 and D1b/D1d wording), `daemon_integration.md` and DR-0007 (CM4 figures from a standalone bench beside an idle daemon), `filter_v2.md` and `operator_session_2026-12-17.md` (neutral wording on the coarse meshes, no agent voice), `dev_notes.md` (CM4 wording).
 * docs/ becomes an OKF v0.2 bundle (#35): `index.md`, this log, and decision records DR-0001 to DR-0007 in `decisions/`, drawn from the lab notebook and the plan. The README is rewritten for public readers; `AGENTS.md`, `CHANGELOG.md` (study 1.0.0) and `CITATION.cff` are added.
 * `vision.md`: the study's vision.
