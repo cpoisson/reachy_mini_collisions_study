@@ -7,13 +7,13 @@ boundary  Slow min-jerk gotos that sweep ONE parameter at a time (z, roll, pitch
           predicted by a table, stopping --stop-mm before the model contact, in
           progressive steps (e.g. 50/75/90/100 % of the way), each segment >= 2 s,
           returning to the base pose in between.
-            python verify_slow.py boundary --table results/table_mesh_x-y-z-roll-pitch-yaw_8-10-5-5-5-5.npz
-            python verify_slow.py boundary --bases "neutral;z=-20;pitch=15;yaw=30" --params z,roll,pitch,yaw
+            python -m robot.verify_slow boundary --table experiments/01_envelopes/results/table_mesh_x-y-z-roll-pitch-yaw_8-10-5-5-5-5.npz
+            python -m robot.verify_slow boundary --bases "neutral;z=-20;pitch=15;yaw=30" --params z,roll,pitch,yaw
 
 replay_suspects  Replays the user-reported contact moves (and related ones) time-
           stretched (default speeds 0.25, 0.5, 1.0), each preceded by a 3 s goto to
           the first frame; every frame is annotated with the model clearance.
-            python verify_slow.py replay_suspects --moves dance:headbanger_combo,emo:helpful1 --speeds 0.25,0.5
+            python -m robot.verify_slow replay_suspects --moves dance:headbanger_combo,emo:helpful1 --speeds 0.25,0.5
 
 Nothing moves without --execute. With --execute the script:
   * refuses if an app is running, a move is running, or motors are not "enabled",
@@ -30,6 +30,12 @@ import sys
 import threading
 import time
 import urllib.request
+from pathlib import Path  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+for _p in (ROOT, ROOT / "experiments/shared", ROOT / "experiments/01_envelopes"):  # common, motions, envelope
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 import numpy as np
 
@@ -236,7 +242,7 @@ if __name__ == "__main__":
         p.add_argument("--yes", action="store_true", help="skip interactive confirmations")
         p.add_argument("--log", default=f"verify_{name}.jsonl")
     b = sub.choices["boundary"]
-    b.add_argument("--table", default="results/table_mesh_x-y-z-roll-pitch-yaw_8-10-5-5-5-5.npz")
+    b.add_argument("--table", default="experiments/01_envelopes/results/table_mesh_x-y-z-roll-pitch-yaw_8-10-5-5-5-5.npz")
     b.add_argument("--bases", default="neutral;z=-20;pitch=15;yaw=30;yaw=-30")
     b.add_argument("--params", default="z,roll,pitch,yaw")
     b.add_argument("--stop-mm", type=float, default=5.0, help="stop this far (model clearance) before contact")

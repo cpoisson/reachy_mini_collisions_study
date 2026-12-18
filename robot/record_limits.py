@@ -1,6 +1,6 @@
 """Hand-guided contact recording + calibration of the collision model (Phase 1, static).
 
-record:  python record_limits.py record --host reachy-mini.local --out contacts.jsonl
+record:  python -m robot.record_limits record --host reachy-mini.local --out contacts.jsonl
     1. checks that no app and no move is running,
     2. asks the daemon for gravity_compensation (POST /api/motors/set_mode/gravity_compensation).
        NOTE: in reachy_mini 1.15.1 this mode needs the daemon to run with
@@ -17,7 +17,7 @@ record:  python record_limits.py record --host reachy-mini.local --out contacts.
     target equals the present pose; otherwise restore from the dashboard.
     No motion command is ever sent by this script.
 
-compare: python record_limits.py compare contacts.jsonl [--table results/table_mesh_...npz]
+compare: python -m robot.record_limits compare contacts.jsonl [--table experiments/01_envelopes/results/table_mesh_...npz]
     For every tagged sample: pose relative to the rotating body, analytic FK check
     from head_joints, simple + mesh model clearance, table prediction. The mesh
     clearance at real contacts is the model error: if > 0 the model is optimistic
@@ -30,6 +30,12 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+for _p in (ROOT, ROOT / "experiments/shared", ROOT / "experiments/01_envelopes"):  # common, motions, envelope
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 
 def http(host, method, path, body=None, timeout=2.0):

@@ -21,9 +21,9 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from demo.trajectory import load
-from safety import Daemon, Guard, Monitor, SafetyError, mesh_clearance
-from safety.daemon import TARGET_HZ, ProtocolError
-from safety.geometry import S0_MARGIN_MM, Segment, clearance_mm, number
+from robot.safety import Daemon, Guard, Monitor, SafetyError, mesh_clearance
+from robot.safety.daemon import TARGET_HZ, ProtocolError
+from robot.safety.geometry import S0_MARGIN_MM, Segment, clearance_mm, number
 
 DEFAULT_URL = "http://reachy-mini.local:8000"
 DEFAULT_ABORT_MM = 5.0
@@ -32,7 +32,7 @@ DEFAULT_ABORT_MM = 5.0
 LIBRARY_SPEED_CAPS = (1.578940 * 1.1, 34.906585 * 1.1, 15.876700 * 1.1)  # m/s, rad/s, rad/s
 # A filtered file may not move faster than its own requested move by more than this factor.
 FILTER_SPEED_FACTOR = 1.25
-HOLD_STOP = "python stop_now.py --mode hold --execute"
+HOLD_STOP = "python -m robot.stop_now --mode hold --execute"
 
 
 @contextmanager

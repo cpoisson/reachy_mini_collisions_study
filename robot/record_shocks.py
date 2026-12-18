@@ -1,7 +1,7 @@
 """Play moves before/after the filter while recording the robot's IMU and microphone, to detect shell contacts.
 
 Usage (operator present, no app running on the robot):
-    python -m tools.record_shocks --url http://<robot-ip>:8000 dying1 lonely1 curious1
+    python -m robot.record_shocks --url http://<robot-ip>:8000 dying1 lonely1 curious1
 
 For each move it runs the live UI's "both" sequence (original, idle, filtered, idle) and records:
 - IMU (accelerometer, gyroscope) from the daemon's state WebSocket, about 100 Hz, Mac wall clock;

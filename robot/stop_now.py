@@ -3,9 +3,12 @@
 import argparse
 import asyncio
 import sys
+from pathlib import Path
 
-from safety import Daemon
-from safety.monitor import cancel_and_hold
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from robot.safety import Daemon  # noqa: E402
+from robot.safety.monitor import cancel_and_hold  # noqa: E402
 
 DROP_WARNING = "the head drops onto the shell: put a hand under it first"
 
