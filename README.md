@@ -33,7 +33,7 @@ Community project, not affiliated with or endorsed by Pollen Robotics. Reachy Mi
 
 | | what | evidence |
 |---|---|---|
-| **Validated on the robot** | Python filter v2, full mode, with the coupled tracking model and the head approach-speed rule (PR #45) | Operator retests at 1×, 2026-12-18: side_to_side_sway perfect; side_peekaboo, dance2 and dance3 with light touches, accepted by the operator for now ([session](docs/operator_session_2026-12-17.md)). Earlier Python v2 versions were retested on fear1, headbanger_combo, lonely1 (OK), mini-deep-sleep (perfect), waiting (a slight tremor) and helpful1 (still touches a little). |
+| **Validated on the robot** | Python filter v2, full mode, with the coupled tracking model and the head approach-speed rule (PR #45) | Operator retests at 1×, 2026-12-18: side_to_side_sway perfect; side_peekaboo, dance2 and dance3 with light touches, accepted by the operator for now ([session](docs/operator_session_2026-12-17.md)). Earlier Python v2 versions were retested on fear1, headbanger_combo and lonely1 (OK), mini-deep-sleep (perfect), waiting (a slight tremor) and helpful1 (still touches a little). |
 | **Offline only** | the native (Rust) causal filter v2, which still uses the earlier lag models (#44); the app filter (`SafePoseFilter`, filter v1 on rim60 at 3 mm); the six limit sweeps, not yet played | [filter v2](docs/filter_v2.md), [live UI](docs/live_ui.md) |
 | **Never run on the robot** | the daemon hook | run in Pollen's mockup simulation only ([daemon integration](docs/daemon_integration.md)) |
 
