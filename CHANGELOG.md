@@ -1,6 +1,48 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+All notable changes to the study. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and the study follows [semantic versioning](https://semver.org/spec/v2.0.0.html) as described in the
+README's "Versions" section. Every finding comes from one robot with one shell.
+
+## [Unreleased]
+
+## [1.0.0] - unreleased
+
+First public release of the study. Community project, not affiliated with or endorsed by Pollen Robotics.
+
+### The study
+
+- **The problem, measured.** 13 moves labelled hit or no hit on a real robot (`data/played_2026-12-16/`), then
+  operator before/after sessions (`data/labels_operator_2026-12-17.jsonl`). Contact is lateral, on the rim, and
+  depends on tilt, x/y shift and yaw together; the Stewart rods also hit the lip of the opening.
+- **The methods compared:** lookup tables, tilt cones, a plane filter, sphere proxies, Placo's self-collision
+  check and GJK on convex pieces, for cost on the CM4 and range lost on the whole emotions and dances library.
+  GJK between the head hull and convex shell pieces won ([DR-0001](docs/decisions/0001-gjk-on-convex-pieces.md)).
+- **Geometry:** the refined rim decomposition of Pollen's visual shell (`rim60`) and the exact head hull, with the
+  comparison against Pollen's coarse collision meshes (`geometry/`).
+- **Filters:** the reference per-tick filter (B2a), filter v2 with lag prediction, look-ahead, regional margins,
+  the rods' approach-speed rule and a gentle approach for retract poses, and offline whole-move optimisation
+  ([decisions](docs/decisions/index.md)).
+- **Real-time:** the native (Rust) filter v2 in full and causal modes, its cascades, and CM4 timings with the
+  daemon running (p99 6.1–6.8 ms per tick inline; an opt-in pipelined mode).
+- **Tools:** the animation checker, the live operator console with limit sweeps, safe robot tooling, and the
+  safety protocol for physical tests.
+- **The deck** in `presentation/`.
+
+### The package
+
+- `reachy-mini-safeshell` 0.1.0, built from this repository (details below). It moves to its own repository,
+  `cpoisson/reachy-mini-safeshell`.
+
+### The integration proposal to Pollen
+
+- A daemon hook between the daemon's offsets and IK, with off, log and enforce modes
+  (`upstream/daemon_pose_filter_hook*.patch`, [docs/daemon_integration.md](docs/daemon_integration.md)),
+  tested in the daemon's mockup simulation.
+- A draft report on Pollen's collision meshes ([docs/upstream/collision_model_report.md](docs/upstream/collision_model_report.md)),
+  not filed yet.
+
+## reachy-mini-safeshell 0.1.0 (unreleased)
 
 First packaged release of the study's library as `reachy-mini-safeshell` (import `reachy_mini_safeshell`; the
 implementation package stays `reachy_collision`). Community project, not affiliated with or endorsed by Pollen Robotics.
@@ -16,3 +58,6 @@ implementation package stays `reachy_collision`). Community project, not affilia
 - Checker CLI: `reachy-collision-check` / `safeshell-check`.
 - Filter v2 (#30): own approach-speed rule for rod 5 (robot's right side), front-left head bias 4.9 → 6.5 mm,
   and a smoothed head shaping envelope (`shape_smooth_ticks`, Python only for now).
+
+[Unreleased]: https://github.com/cpoisson/reachy_mini_collisions_study/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/cpoisson/reachy_mini_collisions_study/releases/tag/v1.0.0
