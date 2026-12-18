@@ -1,7 +1,7 @@
 ---
 type: Decision Record
 title: "DR-0004: Check the Stewart rods as a cheap second step, with an approach-speed rule near the lip"
-description: "In the context of rods hitting the lip of the shell opening on the robot (side_to_side_sway, dance2), facing a capsule model that quadruples the cost and a distance margin that cannot separate the labels, we decided to test the rods with a cheap rim-lip test applied only after the head check, and to forbid a fast rod near the lip (c ≥ min(8 mm, 0.15 s × (v − 20 mm/s)) + 0.3 mm), to stop rod impacts without holding slow moves away, accepting a rule calibrated on one unit's labels."
+description: "In the context of rods hitting the lip of the shell opening on the robot (side_to_side_sway, dance2), facing a capsule model that quadruples the cost and a distance margin that cannot separate the labels, we decided to test the rods with a cheap rim-lip test applied only after the head check, and to forbid a fast rod near the lip (a clearance that grows with the approach speed, up to 8 mm), to stop rod impacts without holding slow moves away, accepting a rule calibrated on one unit's labels."
 area: architecture
 decision_status: proposed
 tags: [decision, filter, stewart-rods, speed]
@@ -29,8 +29,9 @@ at ≥ 90 mm/s predicted, every no-hit at ≤ 29 mm/s[^notes].
 2. The rods are a second step: a correction is driven by the rod gradient only when the rods are
    the violated constraint, under the same gate and speed rules as the head[^v2].
 3. Near the lip, a rod may not approach fast: it needs a centre-line clearance
-   c ≥ min(8 mm, 0.15 s × (v − 20 mm/s)) + 0.3 mm, v being the predicted approach speed. The
-   calibrated form (0.1 s) separates 20 rod-hit runs from 30 clear runs.
+   c ≥ min(8 mm, τ × max(v − v₀, 0)) + 0.3 mm, v being the predicted approach speed; τ = 0.15 s and
+   v₀ = 20 mm/s, except rod 5 (τ = 0.25 s, v₀ = 0) after the per-side tuning of #30. The calibrated
+   form (0.1 s, 20 mm/s) separates 20 rod-hit runs from 30 clear runs.
 4. Rod parameters are per rod in the shared config (rods 3/4 at the back, rod 5 on the right).
 
 ## Options

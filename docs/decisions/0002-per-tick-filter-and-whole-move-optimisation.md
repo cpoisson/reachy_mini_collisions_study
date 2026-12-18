@@ -29,8 +29,9 @@ poses[^notes]. A library move, though, is known before it plays.
    (filter v2 full mode, `protect()`)[^v2].
 2. A causal per-tick filter stays, for what is only known at run time: face tracking, speech
    wobble, live targets, the daemon hook (filter v2 causal mode).
-3. Both modes share one gate and one set of margins, so the guarantees are the same; only the
-   fidelity differs.
+3. Both modes share one gate and one set of margins. They do not give the same guarantee: when the
+   causal mode exhausts its query budget it holds the previous output without rechecking it, and a
+   replay reached a slightly negative predicted head slack that way[^v2].
 
 ## Options
 
@@ -47,8 +48,8 @@ poses[^notes]. A library move, though, is known before it plays.
 
 ## Confirmation
 
-`tools/v2_eval.py --labelled --library` reports fidelity per mode; the native parity tests check
-full mode against Python within 0.1 mm / 0.1°.
+`python tools/v2_eval.py --labelled --library` compares v1 and v2 full mode; `python native/v2_eval.py`
+compares causal against full mode; `native/v2_parity.py` checks full mode against Python within 0.1 mm / 0.1°.
 
 [^notes]: [Lab notebook](../dev_notes.md), 2026-12-17, "What we learned today".
 [^optim]: [Offline whole-move optimisation](../trajectory_optimisation.md).

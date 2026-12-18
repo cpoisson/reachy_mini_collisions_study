@@ -6,7 +6,7 @@ Some Reachy Mini animations bang the head against the body shell, knock the Stew
 
 Community project, not affiliated with or endorsed by Pollen Robotics. Reachy Mini, its design files, daemon and libraries are Pollen Robotics' work; what this study adds is listed [below](#prior-work-at-pollen-and-what-this-study-adds).
 
-- **The deck:** <https://charlespoisson.com/reachy_mini_collisions_study/> (interactive slides, 3D views of the head and shell).
+- **The deck:** <https://charlespoisson.com/reachy_mini_collisions_study/> (interactive slides, 3D views of the head and shell; online once Pages is enabled, or run it locally, see [The deck](#the-deck)).
 - **The package for apps:** `reachy-mini-safeshell`, in its own repository, coming soon. Its code is developed here meanwhile (`reachy_mini_safeshell/`, [CHANGELOG](CHANGELOG.md)).
 - **The decisions and why:** [docs/decisions/](docs/decisions/index.md). All the docs: [docs/index.md](docs/index.md).
 - **Key docs:** [filter v2](docs/filter_v2.md), [Stewart rods](docs/stewart_rods.md), [daemon integration](docs/daemon_integration.md), [report on Pollen's collision meshes](docs/upstream/collision_model_report.md) (draft), [plan and safety rules](docs/plan.md), [lab notebook](docs/dev_notes.md).
@@ -22,10 +22,10 @@ Community project, not affiliated with or endorsed by Pollen Robotics. Reachy Mi
 ## In short
 
 - **Contact is lateral, on the rim,** and depends on tilt, x/y shift and yaw together; the Stewart rods also hit the lip. No low-dimensional envelope (table, cone, plane) holds.
-- **The check:** the exact distance (GJK/EPA) between the convex head hull and convex shell pieces, about 1 % of a tick on the robot's CM4 ([DR-0001](docs/decisions/0001-gjk-on-convex-pieces.md)).
+- **The check:** the exact distance (GJK/EPA) between the convex head hull and convex shell pieces, about 1 % of a tick on the robot's CM4, estimated from the Mac ([DR-0001](docs/decisions/0001-gjk-on-convex-pieces.md)).
 - **The robot lags its targets** by 20–57 ms, so the filter checks the pose the robot will reach, not only the command ([DR-0003](docs/decisions/0003-predict-the-lag.md)). The rods get a cheap second test and may not approach the lip fast ([DR-0004](docs/decisions/0004-rods-as-a-second-step.md)).
 - **Filter v2** removed or reduced the contacts seen on the robot, with light grazes left on a few moves, while keeping amplitude and rhythm; the native version runs at 6.1–6.8 ms p99 per tick on the CM4 with the daemon running ([filter v2](docs/filter_v2.md)).
-- **Proposal to Pollen:** a hook in the daemon just before the IK, so every app is protected without changing it ([daemon integration](docs/daemon_integration.md)).
+- **Proposal to Pollen:** a hook in the daemon just before the IK, so every app's pose commands are protected without changing the app; joint-space commands skip the IK and need a last check before the motors, not built yet ([daemon integration](docs/daemon_integration.md)).
 - Every finding comes from **one robot with one shell**.
 
 ## Prior work at Pollen and what this study adds
@@ -286,7 +286,7 @@ The study follows [semantic versioning](https://semver.org): a minor version (1.
 
 ## The deck
 
-`presentation/` is published to GitHub Pages on every push to `main` that changes it, at <https://charlespoisson.com/reachy_mini_collisions_study/>. To run it locally: `python3 -m http.server -d presentation 8000`, then open <http://localhost:8000/> ([presentation/README.md](presentation/README.md)).
+`presentation/` is published to GitHub Pages on every push to `main` that changes it, at <https://charlespoisson.com/reachy_mini_collisions_study/>, once Pages is enabled for the repository with GitHub Actions as its source (until then the deploy is skipped). To run it locally: `python3 -m http.server -d presentation 8000`, then open <http://localhost:8000/> ([presentation/README.md](presentation/README.md)).
 
 ## Licence
 

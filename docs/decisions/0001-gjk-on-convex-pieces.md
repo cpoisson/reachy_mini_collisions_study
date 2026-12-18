@@ -43,7 +43,7 @@ were measured for cost on the CM4 and for range lost against the mesh reference[
 
 ## Consequences
 
-- **Good:** about 1 % of a tick on the CM4 (estimated, 16 µs on the Mac), 0.05 % of range lost,
+- **Good:** about 1 % of a tick on the CM4 (estimated from 16 µs on the Mac, not measured), 0.05 % of range lost,
   12/13 real labels at 5 mm; no table, no offset to calibrate, and a new geometry is a new profile.
 - **Bad / cost:** a geometry library at run time (coal, a NumPy fallback, or the native port); the
   full filter calls it many times per tick, which is what DR-0007 deals with.
@@ -51,7 +51,8 @@ were measured for cost on the CM4 and for range lost against the mesh reference[
 ## Confirmation
 
 `reachy_collision.Envelope` matches the study's reference within 0.001 mm (golden tests in `tests/`);
-`python evaluate.py --model mesh --margin 5` and `python real_eval.py --margin 5` reproduce the tables.
+`python fit_plane.py --n 70 && python plane_eval.py --margin 5` reproduces the GJK rows (and the plane filter's);
+`python evaluate.py` and `python real_eval.py` reproduce the table and proxy rows.
 
 [^readme]: [README](../../README.md), "Results" and "Verdict".
 [^review]: [Review of integration options](../review_integration_options.md), "Plane filter evaluation".

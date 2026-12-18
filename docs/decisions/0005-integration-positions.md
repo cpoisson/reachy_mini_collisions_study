@@ -1,7 +1,7 @@
 ---
 type: Decision Record
 title: "DR-0005: Integrate at three positions: (a) in the app now, (b) in the daemon before IK, (c) before the motors"
-description: "In the context of many ways to command a Reachy Mini (SDK apps, REST, WebRTC, recorded moves, joint-space and raw motor commands), facing face tracking and speech wobble that the daemon adds after the app's target, we decided on three integration positions: (a) a package in the app now, (b) a hook in the daemon between its offsets and IK as the main proposal to Pollen, and (c) a cheap last gate between IK and the motors, to protect every app without changing it, accepting that (b) and (c) depend on Pollen."
+description: "In the context of many ways to command a Reachy Mini (SDK apps, REST, WebRTC, recorded moves, joint-space and raw motor commands), facing face tracking and speech wobble that the daemon adds after the app's target, we decided on three integration positions: (a) a package in the app now, (b) a hook in the daemon between its offsets and IK as the main proposal to Pollen, and (c) a cheap last gate between IK and the motors, to protect every app's pose commands without changing the app, accepting that (b) and (c) depend on Pollen."
 area: architecture
 decision_status: proposed
 tags: [decision, integration, daemon, package, pollen]
@@ -44,9 +44,10 @@ joint-space commands bypass an app hook, and raw motor packets bypass the IK too
 
 ## Consequences
 
-- **Good:** a path for users now, and one change in the daemon that protects every app.
-- **Bad / cost:** three integrations to keep consistent; (b) and (c) wait for Pollen; raw motor
-  packets skip all three.
+- **Good:** a path for users now, and one change in the daemon that protects every app's pose
+  commands.
+- **Bad / cost:** three integrations to keep consistent; (b) and (c) wait for Pollen. Joint-space
+  commands skip (b) and need (c), which is not built yet; raw motor packets skip all three.
 
 ## Confirmation
 

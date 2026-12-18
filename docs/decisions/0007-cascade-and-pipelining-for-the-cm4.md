@@ -1,7 +1,7 @@
 ---
 type: Decision Record
 title: "DR-0007: Fit the CM4 with conservative cascades, then pipeline the filter one tick behind"
-description: "In the context of filter v2 in causal mode in the daemon on a Raspberry Pi CM4, facing a p99 of 13.9 ms per tick against a 5 ms target, we decided to answer geometry queries through conservative bounds first (head and rod cascades, outputs bit-identical) and to run the filter one tick behind the control loop on a worker thread (opt-in, +20 ms latency), to keep the control loop's budget without changing a decision, accepting 20 ms more latency."
+description: "In the context of filter v2 in causal mode in the daemon on a Raspberry Pi CM4, facing a p99 of 13.9 ms per tick against a 5 ms target, we decided to answer geometry queries through conservative bounds first (head and rod cascades, outputs bit-identical) and to run the filter one tick behind the control loop on a worker thread (opt-in), to keep the control loop's budget, accepting at least 20 ms more latency and a held output on ticks where the worker is late."
 area: architecture
 decision_status: proposed
 tags: [decision, performance, cm4, native, daemon]
@@ -27,6 +27,9 @@ times the predicted poses of each gate check; then the rod search, FK and about 
    the bound cannot settle the decision. Outputs stay bit-identical[^v2].
 2. **Pipelining, opt-in** (`SAFESHELL_PIPELINE=1`). The filter runs on a worker thread one tick
    behind the control loop; a result not ready is not waited for, the last output is held[^daemon].
+   On time, the decisions are those of the inline filter, 20 ms later; when the worker is late, that
+   tick's request is not filtered (the last output is held) and the result can come more than one
+   tick later.
 3. Speedups that change a decision or lower the slack are refused.
 
 ## Options
@@ -42,8 +45,8 @@ times the predicted poses of each gate check; then the rod search, FK and about 
 
 - **Good:** CM4 p99 went from 13.9 to 6.9 ms (head cascade), then 6.1–6.8 ms with the rod cascade
   and the daemon running; pipelined, the control loop pays 22–33 µs per call in the Mac simulation.
-- **Bad / cost:** +20 ms latency, small next to the robot's 20–57 ms dead time; more code to keep
-  provably conservative.
+- **Bad / cost:** +20 ms latency (more when the worker is late), small next to the robot's 20–57 ms
+  dead time; more code to keep provably conservative.
 
 ## Confirmation
 

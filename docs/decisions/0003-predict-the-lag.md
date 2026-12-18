@@ -25,7 +25,8 @@ After a fast stroke the target has already turned back while the head is still a
 
 1. Every candidate is checked on the measured poses predicted by a per-motor tracking model (dead
    time, second-order lag, static Stewart offset, then FK) over the next 140 ms, with the candidate
-   held, plus a tail up to 320 ms where the step responses peak[^v2].
+   held, and at steady state. The head poses are also checked on a tail up to 320 ms, where the
+   step responses peak; the rods are not[^v2].
 2. The head keeps a margin on its targets too, so a wrong prediction does not remove all slack.
 3. The model's parameters live in the shared config, fitted on labelled robot logs, and are refitted
    when the robot shows a stroke it mispredicts.

@@ -1,7 +1,7 @@
 ---
 type: Decision Record
 title: "DR-0006: Enforce mode fails safe; log mode fails open"
-description: "In the context of a filter inside the robot's control loop, facing errors, late outputs and stale state, we decided that enforce mode is fail-safe (an invalid or late output is rejected and the last validated command is kept, repeated failures latch) while log mode passes the request through, to never let a filter failure move the head into the shell, accepting that a failing enforce filter freezes the head."
+description: "In the context of a filter inside the robot's control loop, facing errors, late outputs and stale state, we decided that enforce mode is fail-safe (an invalid or late output is rejected and the last validated command is kept, repeated failures latch) while log mode passes the request through, to never let a filter failure pass an unsafe request through, accepting that a failing enforce filter freezes the head."
 area: security
 decision_status: proposed
 tags: [decision, safety, daemon, failure-modes]
@@ -40,8 +40,10 @@ the move it was correcting play unfiltered[^plan].
 
 ## Consequences
 
-- **Good:** a filter failure cannot push the head into the shell; log mode lets an operator try a
-  build on the robot first.
+- **Good:** a filter error or overrun does not let the unsafe request through; log mode lets an
+  operator try a build on the robot first.
+- **Limit:** a held output is not rechecked against the current lag history, so a hold is not a
+  guarantee (see DR-0002).
 - **Bad / cost:** a failing enforce filter holds the head until recovery; each failure path needs
   its own test.
 
@@ -49,6 +51,17 @@ the move it was correcting play unfiltered[^plan].
 
 Exceptions, deadline overruns, stale state and the unreachable seed are tested in the native filter
 and the daemon adapter (`native/tests`, `tests/`); PR #36 fixed five enforce-mode paths[^notes].
+
+## Open
+
+The daemon adapters (`reachy_collision/daemon_hook.py`, `upstream/*.patch`) do not yet do all of this:
+
+- the patch defaults to `off`, not `log`;
+- the hook does not receive the measured pose, so it seeds from the request, also after a gap;
+- after a gap of more than 100 ms the adapter reseeds, which clears a latch without an explicit
+  recovery;
+- pipelined, a late result is not rejected: the previous output is held meanwhile, then the late
+  result is used when it arrives.
 
 [^plan]: [Plan](../plan.md), "Enforcement semantics".
 [^notes]: [Lab notebook](../dev_notes.md), 2026-12-18.
