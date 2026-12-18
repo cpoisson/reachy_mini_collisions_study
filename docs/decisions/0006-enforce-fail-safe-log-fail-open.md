@@ -40,7 +40,8 @@ the move it was correcting play unfiltered[^plan].
 
 ## Consequences
 
-- **Good:** a filter error or overrun does not let the unsafe request through; log mode lets an
+- **Good:** for the pose commands that reach the hook, a filter error or overrun does not let the
+  unsafe request through (joint-space commands need the gate (c) of DR-0005, not built yet); log mode lets an
   operator try a build on the robot first.
 - **Limit:** a held output is not rechecked against the current lag history, so a hold is not a
   guarantee (see DR-0002).

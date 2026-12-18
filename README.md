@@ -25,7 +25,7 @@ Community project, not affiliated with or endorsed by Pollen Robotics. Reachy Mi
 - **The check:** the exact distance (GJK/EPA) between the convex head hull and convex shell pieces, about 1 % of a tick on the robot's CM4, estimated from the Mac ([DR-0001](docs/decisions/0001-gjk-on-convex-pieces.md)).
 - **The robot lags its targets** by 20–57 ms, so the filter checks the pose the robot will reach, not only the command ([DR-0003](docs/decisions/0003-predict-the-lag.md)). The rods get a cheap second test and may not approach the lip fast ([DR-0004](docs/decisions/0004-rods-as-a-second-step.md)).
 - **Filter v2** removed or reduced the contacts seen on the robot, with light grazes left on a few moves, while keeping amplitude and rhythm; the native version runs at 6.1–6.8 ms p99 per tick on the CM4 with the daemon running ([filter v2](docs/filter_v2.md)).
-- **Proposal to Pollen:** a hook in the daemon just before the IK, so every app's pose commands are protected without changing the app; joint-space commands skip the IK and need a last check before the motors, not built yet ([daemon integration](docs/daemon_integration.md)).
+- **Proposal to Pollen:** a hook in the daemon just before the IK, so that, once enabled, every app's pose commands are protected without changing the app; joint-space commands skip the IK and need a last check before the motors, not built yet ([daemon integration](docs/daemon_integration.md)).
 - Every finding comes from **one robot with one shell**.
 
 ## Prior work at Pollen and what this study adds
@@ -286,7 +286,7 @@ The study follows [semantic versioning](https://semver.org): a minor version (1.
 
 ## The deck
 
-`presentation/` is published to GitHub Pages on every push to `main` that changes it, at <https://charlespoisson.com/reachy_mini_collisions_study/>, once Pages is enabled for the repository with GitHub Actions as its source (until then the deploy is skipped). To run it locally: `python3 -m http.server -d presentation 8000`, then open <http://localhost:8000/> ([presentation/README.md](presentation/README.md)).
+`presentation/` is published to GitHub Pages on every push to `main` that changes it, at <https://charlespoisson.com/reachy_mini_collisions_study/>, once Pages is enabled for the repository with GitHub Actions as its source (until then the deploy is skipped; after enabling it, run the `pages` workflow once from the Actions tab). To run it locally: `python3 -m http.server -d presentation 8000`, then open <http://localhost:8000/> ([presentation/README.md](presentation/README.md)).
 
 ## Licence
 

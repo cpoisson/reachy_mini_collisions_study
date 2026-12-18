@@ -27,8 +27,10 @@ After a fast stroke the target has already turned back while the head is still a
    time, second-order lag, static Stewart offset, then FK) over the next 140 ms, with the candidate
    held, and at steady state. The head poses are also checked on a tail up to 320 ms, where the
    step responses peak; the rods are not[^v2].
-2. The head keeps a margin on its targets too, so a wrong prediction does not remove all slack.
-3. The model's parameters live in the shared config, fitted on labelled robot logs, and are refitted
+2. Exception: the retract poses on the allowlist (waiting, mini-deep-sleep, sleep, toc-toc-toc) skip
+   the prediction and follow the gentle-approach limits instead.
+3. The head keeps a margin on its targets too, so a wrong prediction does not remove all slack.
+4. The model's parameters live in the shared config, fitted on labelled robot logs, and are refitted
    when the robot shows a stroke it mispredicts.
 
 ## Options
@@ -48,7 +50,8 @@ After a fast stroke the target has already turned back while the head is still a
 
 ## Confirmation
 
-`python -m tools.overshoot_model` refits the model and reports held-out RMS; the operator's retests
+`python -m tools.overshoot_model` refits the model and reports held-out RMS. It needs the live UI's
+robot logs, which are not in the repository; the fitted models are in `results/overshoot_model*.json`. the operator's retests
 are the end-to-end check.
 
 [^notes]: [Lab notebook](../dev_notes.md), 2026-12-17.

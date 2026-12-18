@@ -1,7 +1,7 @@
 ---
 type: Decision Record
 title: "DR-0007: Fit the CM4 with conservative cascades, then pipeline the filter one tick behind"
-description: "In the context of filter v2 in causal mode in the daemon on a Raspberry Pi CM4, facing a p99 of 13.9 ms per tick against a 5 ms target, we decided to answer geometry queries through conservative bounds first (head and rod cascades, outputs bit-identical) and to run the filter one tick behind the control loop on a worker thread (opt-in), to keep the control loop's budget, accepting at least 20 ms more latency and a held output on ticks where the worker is late."
+description: "In the context of filter v2 in causal mode in the daemon on a Raspberry Pi CM4, facing a p99 of 13.9 ms per tick against a 5 ms target, we decided to answer geometry queries through conservative bounds first (head and rod cascades, outputs bit-identical when no query cap binds) and to run the filter one tick behind the control loop on a worker thread (opt-in), to keep the control loop's budget, accepting at least 20 ms more latency and a held output on ticks where the worker is late."
 area: architecture
 decision_status: proposed
 tags: [decision, performance, cm4, native, daemon]
@@ -24,7 +24,7 @@ times the predicted poses of each gate check; then the rod search, FK and about 
 
 1. **Cascades.** Each head and rod query first takes a conservative lower bound (bounding spheres,
    separating axes, capsule bounds); the exact GJK/EPA or rod search runs, best first, only when
-   the bound cannot settle the decision. Outputs stay bit-identical[^v2].
+   the bound cannot settle the decision. Outputs stay bit-identical when no query cap binds[^v2].
 2. **Pipelining, opt-in** (`SAFESHELL_PIPELINE=1`). The filter runs on a worker thread one tick
    behind the control loop; a result not ready is not waited for, the last output is held[^daemon].
    On time, the decisions are those of the inline filter, 20 ms later; when the worker is late, that

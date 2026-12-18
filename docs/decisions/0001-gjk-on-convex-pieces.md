@@ -51,6 +51,7 @@ were measured for cost on the CM4 and for range lost against the mesh reference[
 ## Confirmation
 
 `reachy_collision.Envelope` matches the study's reference within 0.001 mm (golden tests in `tests/`);
+After `python trajectories.py` and `./build_all.sh` (README, "Reproduce"),
 `python fit_plane.py --n 70 && python plane_eval.py --margin 5` reproduces the GJK rows (and the plane filter's);
 `python evaluate.py` and `python real_eval.py` reproduce the table and proxy rows.
 

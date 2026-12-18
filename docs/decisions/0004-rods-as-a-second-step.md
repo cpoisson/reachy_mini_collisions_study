@@ -31,7 +31,8 @@ at ≥ 90 mm/s predicted, every no-hit at ≤ 29 mm/s[^notes].
 3. Near the lip, a rod may not approach fast: it needs a centre-line clearance
    c ≥ min(8 mm, τ × max(v − v₀, 0)) + 0.3 mm, v being the predicted approach speed; τ = 0.15 s and
    v₀ = 20 mm/s, except rod 5 (τ = 0.25 s, v₀ = 0) after the per-side tuning of #30. The calibrated
-   form (0.1 s, 20 mm/s) separates 20 rod-hit runs from 30 clear runs.
+   form (0.1 s, 20 mm/s) separates 20 rod-hit runs from 30 clear runs. From a start already inside
+   this bound, the gate only keeps the slack from getting worse.
 4. Rod parameters are per rod in the shared config (rods 3/4 at the back, rod 5 on the right).
 
 ## Options
@@ -52,7 +53,8 @@ at ≥ 90 mm/s predicted, every no-hit at ≤ 29 mm/s[^notes].
 
 ## Confirmation
 
-`tools/rod_recalibrate.py` reproduces the label separation; `tools/v2_eval.py` reports rod slack and
+`tools/rod_recalibrate.py` reproduces the label separation (it needs the robot logs; its results are
+committed in `results/`); `tools/v2_eval.py` reports rod slack and
 approach speeds per move; the operator's retests close it.
 
 [^rods]: [Stewart rods and motor horns](../stewart_rods.md).
