@@ -40,7 +40,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# the native extension is built from this checkout: pip install ./native
+# the native extension is built from this checkout: pip install ./experiments/08_native_cost
 # build the rim60 shell pieces locally (python -m reachy_collision.build_geometry); coacd has no macOS x86_64 wheel
 geometry = [
     "coacd>=1.0.14,<1.1; sys_platform != 'darwin' or platform_machine != 'x86_64'",
@@ -52,8 +52,19 @@ geometry = [
 ]
 # the study's live UI (demo/, run from a checkout of the repository)
 ui = ["gradio>=5", "aiohttp"]
+# the experiments: Placo for the ground truth of experiments/01_envelopes, matplotlib for the figures.
+# placo 0.9.14 wheels are linked against urdfdom 4 / tinyxml2 10 (newer cmeel packages break the import).
+# reachy_mini imports gi (GStreamer) on every platform; on Linux PyGObject comes with reachy_mini itself.
+study = [
+    "reachy_mini[placo_kinematics]",
+    "cmeel-urdfdom>=4,<5",
+    "cmeel-tinyxml2<11",
+    "huggingface_hub",
+    "matplotlib",
+    "PyGObject; sys_platform == 'darwin'",
+]
 dev = [
-    "reachy-mini-collisions-study[geometry]",
+    "reachy-mini-collisions-study[geometry,study,ui]",
     "pytest",
     "maturin>=1.7,<2",
 ]
@@ -70,12 +81,12 @@ safeshell-build-geometry = "reachy_collision.build_geometry:main"
 safeshell-bench = "reachy_collision.bench:main"
 
 [tool.setuptools]
-# the library only: the study scripts at the repository root, tools/, demo/ and native/ run from the checkout
+# the library only: experiments/, robot/ and demo/ run from the checkout
 packages = ["reachy_collision"]
 include-package-data = false
 
 [tool.setuptools.package-data]
-# lag models (copies of results/overshoot_model*.json, kept identical by tests/test_api.py), rim60 reference,
+# lag models (copies of experiments/03_lag_tracking/results/overshoot_model*.json, kept identical by tests/test_api.py), rim60 reference,
 # and filter v2's tunable parameters (shared with the native port)
 reachy_collision = ["data/*.json", "filter_v2_config.json"]
 
@@ -84,7 +95,11 @@ reachy_collision = ["data/*.json", "filter_v2_config.json"]
 ignore = ["E701", "E702", "E731", "E741"]
 
 [tool.ruff.lint.per-file-ignores]
-"native/simplify_head.py" = ["E402"]  # imports after the sys.path setup
+"experiments/**/*.py" = ["E402"]  # imports after the sys.path setup
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.uv]
+# the lock (requirements.lock) covers the study's machines: Python 3.12 on macOS and Linux
+environments = ["python_version == '3.12' and sys_platform == 'darwin'", "python_version == '3.12' and sys_platform == 'linux'"]
