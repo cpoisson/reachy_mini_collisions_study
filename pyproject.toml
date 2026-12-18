@@ -65,6 +65,7 @@ Changelog = "https://github.com/cpoisson/reachy_mini_collisions_study/blob/main/
 reachy-collision-check = "reachy_collision.check:main"
 safeshell-check = "reachy_collision.check:main"
 safeshell-build-geometry = "reachy_collision.build_geometry:main"
+safeshell-bench = "reachy_collision.bench:main"
 
 [tool.setuptools]
 # the library only: the study scripts at the repository root, tools/, demo/, native/ and every mesh stay out
