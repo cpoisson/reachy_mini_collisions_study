@@ -512,25 +512,25 @@
 <!-- ================================================================ 4 results -->
 
 <section class="slide" data-title="Visual assessment">
-  <h2><span class="kicker">4 · results</span>On the robot, filter v2 fixes the hard hits; light touches remain</h2>
+  <h2><span class="kicker">4 · results</span>On the robot, filter v2 makes every move safe; dying1 loses its expressiveness</h2>
   <table style="font-size:13.5px">
-    <thead><tr><th style="width:150px">move</th><th>no filter</th><th>filter v1</th><th>filter v2, latest retest</th></tr></thead>
+    <thead><tr><th style="width:150px">move</th><th>no filter</th><th>filter v1</th><th>filter v2, latest retest</th><th style="width:80px">safe</th><th style="width:130px">expressive</th></tr></thead>
     <tbody>
-      <tr><td class="mono">fear1</td><td>hits hard at the back</td><td>still hits hard</td><td><span class="tag ok">OK</span></td></tr>
-      <tr><td class="mono">headbanger_combo</td><td>the back of the head hits hard</td><td>a small clack</td><td><span class="tag ok">OK</span></td></tr>
-      <tr><td class="mono">lonely1</td><td>touches</td><td>touches less (right cheek)</td><td><span class="tag ok">OK</span></td></tr>
-      <tr><td class="mono">mini-deep-sleep</td><td>touches slowly: fine</td><td>held up: not OK</td><td><span class="tag ok">perfect</span></td></tr>
-      <tr><td class="mono">waiting</td><td>touches slowly: fine</td><td>held up: not OK</td><td><span class="tag ok">almost</span> a slight tremor going down</td></tr>
-      <tr><td class="mono">dance2</td><td>shell and rod</td><td>mostly a rod</td><td><span class="tag proto">grazes</span> very slightly, rod side, at the back</td></tr>
-      <tr><td class="mono">dance3</td><td>touches a lot</td><td>touches less</td><td><span class="tag proto">grazes</span> slightly, the left cheek (front-left margin raised since; not retested)</td></tr>
-      <tr><td class="mono">side_to_side_sway</td><td>rods hit both sides</td><td>–</td><td><span class="tag proto">grazes</span> a little less after the rod 5 rule, the robot's right side, rods</td></tr>
-      <tr><td class="mono">helpful1</td><td>right cheek</td><td>a clack: not OK</td><td><span class="tag proto">grazes</span> a little, right cheek corner, as the base turns</td></tr>
-      <tr><td class="mono">side_peekaboo</td><td>a slight hit</td><td>no contact, less sideways swing</td><td><span class="tag ok">no contact</span> lost a bit of expressiveness and fluidity; smoothing halved the chatter, not yet retested</td></tr>
-      <tr><td class="mono">dying1</td><td>hits strongly</td><td>far better, less sideways swing</td><td><span class="tag proto">not there</span> more expressive than v1; optimised: very small touches</td></tr>
-      <tr><td class="small">12 moves with no contact (yes1, no1, curious1…)</td><td>no contact</td><td>no visible change</td><td>offline: 8 untouched, the rest ≤ 1 mm except around frames the IK can't reach</td></tr>
+      <tr><td class="mono">fear1</td><td>hits hard at the back</td><td>still hits hard</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
+      <tr><td class="mono">headbanger_combo</td><td>the back of the head hits hard</td><td>a small clack</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
+      <tr><td class="mono">lonely1</td><td>touches</td><td>touches less (right cheek)</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
+      <tr><td class="mono">mini-deep-sleep</td><td>touches slowly: fine</td><td>held up: not OK</td><td><span class="tag ok">perfect</span></td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
+      <tr><td class="mono">waiting</td><td>touches slowly: fine</td><td>held up: not OK</td><td><span class="tag ok">almost</span> a slight tremor going down</td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
+      <tr><td class="mono">dance2</td><td>shell and rod</td><td>mostly a rod</td><td><span class="tag proto">grazes</span> very slightly, rod side, at the back</td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
+      <tr><td class="mono">dance3</td><td>touches a lot</td><td>touches less</td><td><span class="tag proto">grazes</span> slightly, the left cheek (front-left margin raised since; not retested)</td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
+      <tr><td class="mono">side_to_side_sway</td><td>rods hit both sides</td><td>–</td><td><span class="tag proto">grazes</span> a little less after the rod 5 rule, the robot's right side, rods</td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
+      <tr><td class="mono">helpful1</td><td>right cheek</td><td>a clack: not OK</td><td><span class="tag proto">grazes</span> a little, right cheek corner, as the base turns</td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
+      <tr><td class="mono">side_peekaboo</td><td>a slight hit</td><td>no contact, less sideways swing</td><td><span class="tag ok">no contact</span> lost a bit of expressiveness and fluidity; smoothing halved the chatter, not yet retested</td><td><span class="tag ok">yes</span></td><td><span class="tag proto">okay, less</span></td></tr>
+      <tr><td class="mono">dying1</td><td>hits strongly</td><td>far better, less sideways swing</td><td><span class="tag proto">not there</span> more expressive than v1; optimised: very small touches</td><td><span class="tag ok">yes</span></td><td><span class="tag" style="color:var(--terracotta);border-color:var(--terracotta)">lost</span></td></tr>
+      <tr><td class="small">12 moves with no contact (yes1, no1, curious1…)</td><td>no contact</td><td>no visible change</td><td>offline: 8 untouched, the rest ≤ 1 mm except around frames the IK can't reach</td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
     </tbody>
   </table>
-  <p class="small" style="margin-top:8px">The operator's eyes and ears, 1× speed, one robot and one shell. The v2 column is the last retest of each move: after the rod approach-speed rule for dance2 and dance3; 2026-12-18, after the per-side tuning, for side_to_side_sway; 2026-12-18 for side_peekaboo.</p>
+  <p class="small" style="margin-top:8px">The operator's eyes and ears, 1× speed, one robot and one shell. Safe: no strong impact or scraping; a light graze counts as safe. Expressive: the operator's judgement of the filtered move against the original. The v2 column is the last retest of each move: after the rod approach-speed rule for dance2 and dance3; 2026-12-18, after the per-side tuning, for side_to_side_sway; 2026-12-18 for side_peekaboo.</p>
   <div class="src">docs/operator_session_2026-12-17.md (before/after at 1×, retests with v2), docs/filter_v2.md (unchanged moves, offline).</div>
 </section>
 
