@@ -112,10 +112,10 @@ All findings in this repo come from **one robot with one shell**. They do not im
 | **M1** | Contact detection from the motor tracking error (#33). | labels |
 | **I1** | Merge the d1-package and e1-daemon-hook branches into main (#34). | A3c |
 | **V2 🤖👤** | Retest filter v2 on the robot (#28). | filter v2 |
-| **D1a** | Python package `reachy-mini-safeshell`: `protect()`, `check()`, per-tick check; code only (Apache 2.0), collision pieces regenerated from the `reachy_mini` meshes and cached (#24). | V2 |
-| **D1b** | Wheels via maturin + GitHub Actions (aarch64, x86_64, macOS), TestPyPI then PyPI (#25). | D1a |
+| **D1a** | Python package `reachy-mini-safeshell` (import `reachy_mini_safeshell`, implementation still `reachy_collision`): `protect()`, `check()`, `SafePoseFilter`, `play()`, `to_dataset()`; code only (Apache 2.0), rim60 pieces rebuilt from the `reachy_mini` meshes with CoACD into the user cache and verified on 400 probe poses (`python -m reachy_mini_safeshell.build_geometry`), coarse fallback otherwise; pure-NumPy GJK/EPA where coal has no wheel (Windows). Branch `d1-package`, README_PYPI.md, CHANGELOG.md (#24). | V2 |
+| **D1b** | Wheels via maturin + GitHub Actions: `reachy-mini-safeshell-native` abi3 for Linux aarch64/x86_64, macOS arm64/x86_64, Windows x86_64; smoke tests on each, pure Python and native; TestPyPI on manual trigger (trusted publishing), then PyPI (`.github/workflows/wheels.yml`, #25). | D1a |
 | **D1c 🤖👤** | Pilot in santa_factory on a branch (#26). | D1a |
-| **D1d** | Publish on PyPI as `reachy-mini-safeshell`, community project, not affiliated with Pollen (#27). | D1b, D1c, meshes licence |
+| **D1d** | Publish on PyPI as `reachy-mini-safeshell`, community project, not affiliated with or endorsed by Pollen Robotics (#27). | D1b, D1c, meshes licence |
 | **D1** | App package and API. The geometry-hash check is specified only once the daemon exposes the hash (else a version check). | B |
 | **D2** | Guide plus coding-agent prompt. | D1, A5 |
 | **E1** | Daemon patch (hook after tracking and wobble; joint-space paths via FK; off/log/enforce; geometry profiles, default log, enforce opt-in, unknown profile = no enforcement; per-tick timing; tests). | B, A3b |

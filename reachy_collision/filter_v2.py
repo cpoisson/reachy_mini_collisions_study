@@ -44,7 +44,6 @@ from __future__ import annotations
 import importlib
 import json
 import math
-import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -57,8 +56,13 @@ from .kinematics import Kinematics
 from .rod_lip import LipRadii, RodLip
 
 ROOT = Path(__file__).resolve().parents[1]
+# the study's tracking model; the package ships a copy (data/overshoot_model.json, kept identical by the tests)
 MODEL_PATH = ROOT / "results/overshoot_model.json"
+if not MODEL_PATH.exists():
+    MODEL_PATH = Path(__file__).resolve().parent / "data/overshoot_model.json"
 ROD_MODEL_PATH = ROOT / "results/overshoot_model_rods.json"  # refit on every 1x run (tools/rod_recalibrate.py)
+if not ROD_MODEL_PATH.exists():
+    ROD_MODEL_PATH = Path(__file__).resolve().parent / "data/overshoot_model_rods.json"
 # Tunable parameters (head biases per region, rod rule per rod, lag models, release floor), shared with the
 # native port (native/glue.py). SAFESHELL_V2_CONFIG points to another file of the same form.
 CONFIG_PATH = Path(__file__).with_name("filter_v2_config.json")
@@ -79,11 +83,15 @@ def load_params(path=None) -> dict:
 
 
 def load_track_model(ref) -> dict:
-    """A lag model: a path (relative to the repository root, or absolute) or an inline dict."""
+    """A lag model: a path (relative to the repository root, or absolute) or an inline dict. Outside a checkout
+    of the repository (installed package), a relative ``results/<name>`` falls back to the shipped copy
+    ``reachy_collision/data/<name>``."""
     if isinstance(ref, dict):
         return ref
     p = Path(ref)
-    return json.loads((p if p.is_absolute() else ROOT / p).read_text())
+    if not p.is_absolute():
+        p = ROOT / p if (ROOT / p).exists() else Path(__file__).resolve().parent / "data" / p.name
+    return json.loads(p.read_text())
 
 
 _P = load_params(CONFIG_PATH)
@@ -222,12 +230,9 @@ class Tracking:
 # ------------------------------------------------------------------------------------------ head geometry
 def _native_glue():
     try:
-        sys.path.insert(0, str(ROOT / "native"))
-        return importlib.import_module("glue")
+        return importlib.import_module("reachy_collision._native")
     except ImportError:
         return None
-    finally:
-        sys.path.remove(str(ROOT / "native"))
 
 
 class HeadShell:

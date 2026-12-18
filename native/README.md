@@ -171,7 +171,7 @@ I only looked at the installed wheel (v1.0.3), not its source repository, so thi
 | `tests/test_v2_native.py` | filter v2 tests |
 | `v2_parity.py`, `v2_parity_mac.txt` | filter v2 full mode against Python |
 | `v2_eval.py` | filter v2 causal against full, cost per tick class |
-| `glue.py` | builds the native objects from the Python geometry profiles and kinematics data; `run_native`, `NativeEnvelope` |
+| `glue.py` | builds the native objects from the Python geometry profiles and kinematics data; `run_native`, `NativeEnvelope`, `build_v2` (re-exported from `reachy_collision/_native.py`, which the package uses) |
 | `tests/test_native.py`, `tests/parity.py` | clearance: pytest and a verbose report |
 | `tests/test_filter_native.py` | filter tests |
 | `filter_parity.py`, `filter_parity_mac.txt` | filter parity over the library |
