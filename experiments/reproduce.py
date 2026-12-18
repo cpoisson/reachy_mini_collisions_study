@@ -180,7 +180,7 @@ STEPS = [
     # 08 native cost -------------------------------------------------------------------------------------
     step("08", "filter_parity", PY + [f"{E8}/filter_parity.py"], [t(f"{E8}/results/filter_parity_mac.txt")],
          fast=True),
-    step("08", "cascade_check", PY + [f"{E8}/cascade_check.py"], [t(f"{E8}/results/v2_cascade_check.txt")],
+    step("08", "cascade_check", PY + [f"{E8}/cascade_check.py"], [t(f"{E8}/results/v2_cascade_check.txt", atol=1e-12)],
          timeout=3600),
     step("08", "v2_eval native", PY + [f"{E8}/v2_eval.py"],
          [j(f"{E8}/results/v2_native_eval.json", ignore=TIMING + ["cost", "us"]),

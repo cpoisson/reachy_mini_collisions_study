@@ -20,6 +20,8 @@ on the predicted rod pose. Records: [Stewart rods](../../docs/stewart_rods.md),
 `rods_scene.py` is the exact rods-and-horns scene the other scripts share; `presentation/tools/rods_section.py` draws
 the deck's rod section from `rod_retest.py`'s frames.
 
+**Status.** `shocks.json` reproduces. `stewart_rods.*`, `rod_lip_eval.*`, `rod_recalibration.*`, `overshoot_model_rods.json` and `rod_retest.json` do not reproduce exactly: they read `logs/ui`, which has grown since they were made, and the run list was not recorded ([#55](https://github.com/cpoisson/reachy_mini_collisions_study/issues/55)).
+
 ## Reproduce
 
 ```sh

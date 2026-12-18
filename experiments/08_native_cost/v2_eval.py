@@ -38,7 +38,8 @@ def metrics(nf, cfg, req, out):
     from reachy_collision.filter_v2 import (ROD_CONTACT_CAP_MM, ROD_CONTACT_STATIC_MM, ROD_CONTACT_TAU_S,
                                             ROD_CONTACT_VCAP_MM_S)
     from reachy_collision.frames import xyzrpy_from_pose
-    from tools.optimize_trajectory import deviation, expressiveness
+    sys.path.insert(0, os.path.join(ROOT, "experiments", "07_trajectory_optimisation"))
+    from optimize_trajectory import deviation, expressiveness
 
     p = nf.predict_move(np.asarray(out, float))
     need = ROD_CONTACT_STATIC_MM + np.minimum(ROD_CONTACT_TAU_S * np.maximum(p["rod_v"] - ROD_CONTACT_VCAP_MM_S, 0),

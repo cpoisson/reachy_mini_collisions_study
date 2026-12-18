@@ -21,6 +21,8 @@ runs of 26 moves and cross-validated by move, replaced it in filter v2. Records:
 The rod channel's per-motor refit, `overshoot_model_rods.json`, is made by `rod_recalibrate.py` in
 [06 rods](../06_rods/README.md).
 
+**Status: does not reproduce exactly.** The scripts read every run in `logs/ui`, and that folder has grown since the committed fit (217 runs at 1× today against 198 then). The run list was not recorded, so a rerun fits on other runs. Freezing the inputs is follow-up work ([#55](https://github.com/cpoisson/reachy_mini_collisions_study/issues/55)).
+
 ## Reproduce
 
 From the repository root, with the logs in `logs/ui/`:

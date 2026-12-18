@@ -58,23 +58,26 @@ measured on the robot.
 
 ## Reproduction status
 
-Measured on a Mac M2 Pro on 2026-12-18 (the full run's log is summarised in the PR of #51).
+Measured on a Mac M2 Pro on 2026-12-18 with `--all` (about 1 h).
 
 - **Fast set** (`python -m experiments.reproduce`, about 2.5 min, also in CI): 01 check_model, sensitivity, fit_plane,
   tilt_cone; 02 seams, rim60 probes; 04 export_s0; 08 filter_parity: all reproduce.
 - **01 and 02**: every compared result reproduces, once timings are left out. `real_eval_m3.txt` was made with
   `--mesh-delta 0.34` (the default is 0.59), and `evaluate_mesh_m5` needs `--table` with the 8-20-2.5 table: the
   README's former command for it stopped with a KeyError.
-- **Do not reproduce:**
-  - 03 `tracking_model*` and `prediction_gap*`: the scripts fit every log in `logs/ui`, and runs recorded after the fit
-    (2026-12-18) are now there (217 runs instead of 198). The run list is not recorded, so the committed fit cannot be
-    rebuilt exactly.
-  - 04 `filter_b2a_m5.*` and `filter_b2a_m8.*` (pollen-coarse): committed before the `head_radius_m` fix of the
-    library (cebe4a8); the per-class counts differ (dance3 modified 19 vs 43 ticks at 5 mm). `filter_b2a_rim60_m3.*`
-    reproduces.
-  - 05 `filter_v2_eval*`: small numeric differences (a few hundredths of a millimetre on predicted clearances);
-    `v2_calibration.json` and `head_rule.*`: newer labels and runs are picked up from the data and the logs.
-- 06–08: see the PR; the full run was still in progress when this was written.
+- **Do not reproduce** (kept as committed, follow-up in [#55](https://github.com/cpoisson/reachy_mini_collisions_study/issues/55)):
+  - 03 (all), the 05 calibrations (`v2_calibration.json`, `head_rule.*`) and 06 except `shocks.json`: the scripts
+    read every run in `logs/ui`, which has grown since (217 runs at 1× against 198 for the coupled model), and the
+    run list was not recorded.
+  - 04 `filter_b2a_m5.*` and `filter_b2a_m8.*` (pollen-coarse): committed before the `head_radius_m` fix (cebe4a8),
+    now stale (dance3 at 5 mm: 43 modified ticks committed, 19 now). `filter_b2a_rim60_m3.*` reproduces.
+  - 05 `filter_v2_eval*`: differs by hundredths of a millimetre on the predicted clearances.
+- **07:** the optimised dying1 reproduces (same minimum clearances, same acceptance); the per-tick filter baseline
+  in the same JSON differs (z amplitude ratio 0.599 against 0.585, pollen-coarse, see 04), and the script then exits
+  with an error in the runner's copy before writing `demo/s0/dying1.optimized.json` (cause not yet found, #55).
+- **08:** `filter_parity_mac.txt` reproduces. `v2_cascade_check.txt` keeps 0 violations, but its tightness
+  statistics for the regional slack differ (p50 0.938 against 1.038 mm); `v2_native_eval.json` differs slightly
+  (dying1 causal velocity correlation 0.9216 against 0.9220).
 
 ## Inputs not published
 

@@ -20,6 +20,8 @@ operator accepted for now. The calibration is fitted on the labels it reproduces
 | Runtime (Mac M2 Pro) | v2_eval about 1.5 min on 10 cores, v2_calibrate 8 s, head_rule_calibrate about 4.5 min (measured) |
 | Outputs | `results/filter_v2_eval.txt`, `results/filter_v2_eval_all.json` (`v2_eval.py`); `results/v2_calibration.json` (regional head bias, #30); `results/head_rule.{txt,json}` (head approach-speed rule, #42) |
 
+**Status.** `filter_v2_eval*` differs from a rerun by hundredths of a millimetre on the predicted clearances (dying1 original: −8.78 mm committed, −8.73 mm now); the verdicts were not compared line by line. `v2_calibration.json` and `head_rule.*` do not reproduce exactly: they read `logs/ui`, which has grown since, and the run list was not recorded ([#55](https://github.com/cpoisson/reachy_mini_collisions_study/issues/55)).
+
 ## Reproduce
 
 ```sh

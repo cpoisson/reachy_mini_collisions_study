@@ -19,6 +19,8 @@ filter v2. Records: [filter B2a](../../docs/filter_b2a.md), [DR-0002](../../docs
 | Runtime (Mac M2 Pro) | 25 s per pollen-coarse run, 90 s for rim60, 3 s for export_s0 (measured) |
 | Outputs | `results/filter_b2a_{m5,m8,rim60_m3}.{txt,json}`; `demo/s0/*.{requested,filtered}.json` and `demo/s0/summary.txt` (the prefiltered moves of the S0 demo, 8 mm) |
 
+**Status.** `filter_b2a_rim60_m3.*` and the `demo/s0` files reproduce. `filter_b2a_m5.*` and `filter_b2a_m8.*` (pollen-coarse) are stale: they were committed before the library's `head_radius_m` fix (cebe4a8), and a rerun gives other per-class counts (dance3 at 5 mm: 43 modified ticks committed, 19 now). They are kept as committed until they are regenerated ([#55](https://github.com/cpoisson/reachy_mini_collisions_study/issues/55)).
+
 ## Reproduce
 
 ```sh
