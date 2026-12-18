@@ -13,6 +13,13 @@ A running journal of the study: what was done, what was decided, what is open. N
 - **Cost:** side_to_side_sway y amplitude 0.89; dance3 velocity correlation 0.85; the typical moves are unchanged.
 - **Next:** the operator's retest of the three moves, and the 2-minute manual rod check.
 
+## 2026-12-18: integration merged, native v2 measured on the CM4
+
+- **PR #36 merged** (closes #34): the safeshell package, the daemon hook patch, native v2 with the head cascade, five enforce-mode fail-safe fixes, the 320 ms horizon tail check and `safeshell-bench`.
+- **CM4, measured** (daemon backend stopped): causal p99 went from 13.9 to 6.9 ms with the head cascade (library p99 9.3, max 14 ms). The target is 5 ms. The geometry build takes 37 s on first run.
+- **What's left is rods and FK, not head GJK:** rod-lip search 33 %, regional GJK 26 %, FK 23 %, about 270 IK per ordinary tick. Next: a conservative rod cascade, then fewer IK, then pipelining one tick ahead (+20 ms) if needed (#29, branch perf/29-rod-cascade).
+- **Options ruled out:** query caps (they destroy side_peekaboo and dying1), hold extrapolation (−0.5 mm head slack), a coarser horizon tail (reopens the gap), FK caching (no gain, and it flips a decision).
+
 ## 2026-12-17, night: the rods, recalibrated on the measured retest
 
 - **Ground truth.** The v2 retest logs hold the measured poses and joints, so the rods were placed where the robot really put them (`tools/rod_retest.py`).
