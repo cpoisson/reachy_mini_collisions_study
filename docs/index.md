@@ -26,6 +26,9 @@ expressive: the problem, the methods tried, the measurements on one robot. Start
 
 # Integration
 
+* [SafeShell daemon adapter](safeshell-daemon-adapter.md) - Rust adapter, proposed Pollen patches, fail-safe modes and CM4 timings.
+* [SafeShell app test protocol](safeshell-app-e2e.md) - Operator checklist for validating the released package on a robot.
+* [Python/Rust parity report](../results/parity_safeshell.txt) - Offline comparison on 45 moves.
 * [daemon integration](daemon_integration.md) - Where the hook goes in Pollen's daemon, the v2-causal and pipelined modes, simulation results.
 * [review of integration options](review_integration_options.md) - App hook vs daemon, hold vs projection, path checks, and the plane-filter evaluation.
 * [geometry diff](geometry_diff.md) - reachy_mini 1.15.1 and 1.16.0 have identical geometry and kinematics.
