@@ -118,7 +118,7 @@
 </section>
 
 <section class="slide" data-title="Gentle contact">
-  <h2><span class="kicker">1 · product</span>A gentle touch is safe: limit the speed of arrival, not the distance <span class="tag proto">in filter v2, checked on the robot on two moves</span></h2>
+  <h2><span class="kicker">1 · product</span>A gentle touch is safe: limit the speed of arrival, not the distance <span class="tag ok">done: filter v2, checked on the robot</span></h2>
   <div class="row">
     <div class="col grow" style="gap:6px">
       <canvas id="gc-canvas" style="width:100%;height:330px;border:1px solid var(--rule);border-radius:14px;background:#070707"></canvas>
@@ -134,7 +134,7 @@
         <li>Motor stiffness may be lowered in that band.</li>
         <li>Contact is allowed only for the moves that need it: today an allowlist of Pollen's retract poses.</li>
       </ul>
-      <p class="small">Filter v2 applies it to the retract poses: below 5 mm, an approach speed of at most 4/s times the clearance left, never under 3 mm/s; within 2 mm, at most 10 mm/s sideways. The rods get the same idea as a speed cap at the lip.</p>
+      <p class="small">Filter v2 applies it in three places. Retract poses: below 5 mm, an approach speed of at most 4/s times the clearance left, never under 3 mm/s; within 2 mm, at most 10 mm/s sideways (mini-deep-sleep perfect on the robot, waiting a slight tremor). Head, per region, and rods at the lip: the closer it gets, the slower it must come. A slow approach may touch lightly; a fast one is held off.</p>
       <p class="tiny">The animation is an illustration with arbitrary units: a head pushed toward a wall at constant speed, then slid along it. The approach-speed limit is v ≤ k·d + v<sub>min</sub>, with d the remaining gap, so the head arrives at the small speed v<sub>min</sub>.</p>
     </div>
   </div>
