@@ -3,14 +3,17 @@ requires = ["maturin>=1.7,<2"]
 build-backend = "maturin"
 
 [project]
-name = "reachy-mini-safeshell-native"
+# built from the study checkout for its tests and benches (pip install ./native); not published. The native wheel
+# of the `reachy-mini-safeshell` package is built and released from https://github.com/cpoisson/reachy-mini-safeshell.
+name = "reachy-mini-collisions-study-native"
 version = "0.1.0"
-description = "Native (Rust, parry3d) head/shell clearance and per-tick safety filter for reachy-mini-safeshell. Community project, not affiliated with or endorsed by Pollen Robotics."
-readme = "README_PYPI.md"
+description = "Native (Rust, parry3d) head/shell clearance and per-tick safety filter of the Reachy Mini collision study. Community project, not affiliated with or endorsed by Pollen Robotics."
+readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.12"
 dependencies = ["numpy"]
 classifiers = [
+    "Private :: Do Not Upload",
     "Programming Language :: Rust",
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",

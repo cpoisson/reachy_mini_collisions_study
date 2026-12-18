@@ -45,7 +45,7 @@ These are the 13 labelled runs of the README, plus the operator's first reports:
 - **waiting and mini-deep-sleep.** These are legitimate retract poses with slow contact. A filter must not hold the head up; it should approach gently (G6).
 - **side_to_side_sway.** The rods, not the head, hit both sides of the shell on a pure y motion. This is the reference case for the rod model.
 - **fear1.** A filter that only looks at commanded targets does not protect it, because of lag/overshoot. It is the reference case for prediction.
-- **helpful1 and lonely1 (front-right cheek).** This is the region where Pollen's coarse shell blocks sit too low.
+- **helpful1 and lonely1 (front-right cheek).** In this region the tops of Pollen's coarse collision blocks sit below the crest of the visual shell.
 - **dying1 and side_peekaboo.** They show the expressiveness cost along y.
 
 ## Retest with filter v2 at 1× (live UI simple page, same day, evening)

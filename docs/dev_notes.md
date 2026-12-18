@@ -1,6 +1,13 @@
+---
+type: Lab Notebook
+title: "Dev notes: the study's lab notebook"
+description: "A running journal of the study, newest entry first: what was done, measured and decided on each day, and what was open."
+tags: [notebook, journal, history]
+---
+
 # Dev notes
 
-A running journal of the study: what was done, what was decided, what is open. Newest entry first. The roadmap and ticket states live in [plan.md](plan.md); this file records the reasoning and the state of play.
+A running journal of the study: what was done, what was decided, what is open. Newest entry first. The roadmap and ticket states live in [plan.md](plan.md); this file records the reasoning and the state of play. Decisions taken here are also recorded in [decisions/](decisions/index.md).
 
 ## 2026-12-17, late night: rods, approach-speed cap
 
@@ -15,7 +22,7 @@ A running journal of the study: what was done, what was decided, what is open. N
 
 ## 2026-12-18: integration merged, native v2 measured on the CM4
 
-- **Rod cascade merged (PR #37):** 61 % of rod values settle without the exact search (0 violations on 698,874), outputs bit-identical to before. Measured on the CM4 **with the daemon running**: labelled p50/p99/max 1.6/6.8/10.6 ms, library 1.4/6.1/13.6 ms (results/v2_native_cm4_rodcascade.txt). Inline, it fits the 20 ms tick but misses the 5 ms target. The opt-in pipelined hook (`SAFESHELL_PIPELINE=1`, worker thread one tick behind, +20 ms latency) costs the control loop 22–33 µs in the Mac sim. It is not yet measured inside the daemon on the CM4: that needs the patched daemon installed on the robot.
+- **Rod cascade merged (PR #37):** 61 % of rod values settle without the exact search (0 violations on 698,874), outputs bit-identical to before. Measured on the CM4 on a standalone bench **beside an idle daemon (motors on)**: labelled p50/p99/max 1.6/6.8/10.6 ms, library 1.4/6.1/13.6 ms (results/v2_native_cm4_rodcascade.txt). Inline, it fits the 20 ms tick but misses the 5 ms target. The opt-in pipelined hook (`SAFESHELL_PIPELINE=1`, worker thread one tick behind, +20 ms latency) costs the control loop 22–33 µs in the Mac sim. It is not yet measured inside the daemon on the CM4: that needs the patched daemon installed on the robot.
 
 - **PR #36 merged** (closes #34): the safeshell package, the daemon hook patch, native v2 with the head cascade, five enforce-mode fail-safe fixes, the 320 ms horizon tail check and `safeshell-bench`.
 - **CM4, measured** (daemon backend stopped): causal p99 went from 13.9 to 6.9 ms with the head cascade (library p99 9.3, max 14 ms). The target is 5 ms. The geometry build takes 37 s on first run.

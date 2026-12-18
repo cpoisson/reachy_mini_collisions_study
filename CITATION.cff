@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this study, its measurements or its methods, please cite it as below."
+title: "Reachy Mini head/shell collision study"
+abstract: >-
+  How to keep a Reachy Mini's head and Stewart rods off its shell while every animation stays expressive:
+  the problem measured on one robot, the methods compared (lookup tables, cones, planes, GJK on convex
+  pieces), the filters (lag prediction, look-ahead, rods' approach-speed rule), their cost on the robot's
+  CM4, and an integration proposal for Pollen Robotics' daemon. Community project, not affiliated with or
+  endorsed by Pollen Robotics. Code, documentation and data are under Apache-2.0; the meshes and
+  mesh-derived data in geometry/, presentation/assets/visual/, presentation/assets/data/geometry.json and
+  the files listed in results/LICENSE.md are copied or derived from Pollen Robotics' Reachy Mini design
+  files and are under CC BY-NC-SA (version not stated by Pollen; 4.0 assumed pending confirmation; see the
+  LICENSE.md in those folders).
+type: software
+authors:
+  - given-names: Charles
+    family-names: Poisson
+repository-code: "https://github.com/cpoisson/reachy_mini_collisions_study"
+url: "https://charlespoisson.com/reachy_mini_collisions_study/"
+# Code, docs and data. The meshes keep Pollen Robotics' CC BY-NC-SA licence (see the abstract).
+license: Apache-2.0
+version: 1.0.0
+# date-released: left out until v1.0.0 is tagged and released; add it then, as YYYY-MM-DD.
+keywords:
+  - Reachy Mini
+  - robotics
+  - collision avoidance
+  - GJK
+  - Stewart platform
+  - animation

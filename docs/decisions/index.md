@@ -1,0 +1,12 @@
+# Decisions
+
+Decision records (MADR 4 minimal, with a one-sentence Y-statement in `description`). Numbered, never rewritten once accepted: a change is a new record.
+The reasoning behind each one is in the [lab notebook](../dev_notes.md).
+
+* [DR-0001](0001-gjk-on-convex-pieces.md) - Check clearance with GJK on convex pieces, not a lookup table, a tilt cone or a plane.
+* [DR-0002](0002-per-tick-filter-and-whole-move-optimisation.md) - Correct known moves as a whole; keep the per-tick filter as the live safety net.
+* [DR-0003](0003-predict-the-lag.md) - Check the pose the robot will reach, predicted with a lag model.
+* [DR-0004](0004-rods-as-a-second-step.md) - Check the Stewart rods as a cheap second step, with an approach-speed rule near the lip.
+* [DR-0005](0005-integration-positions.md) - Integrate at three positions: in the app, in the daemon before IK, before the motors.
+* [DR-0006](0006-enforce-fail-safe-log-fail-open.md) - Enforce mode fails safe; log mode fails open.
+* [DR-0007](0007-cascade-and-pipelining-for-the-cm4.md) - Fit the CM4 with conservative cascades, then pipeline the filter one tick behind.
