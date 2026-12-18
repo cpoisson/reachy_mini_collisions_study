@@ -32,6 +32,7 @@ import collections
 import logging
 import os
 import time
+from concurrent.futures import Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 
 import numpy as np
@@ -77,6 +78,8 @@ class HookTick:
     body_yaw_out: float
     pose_in: np.ndarray
     pose_out: np.ndarray
+    filter_cost_s: float = float("nan")  # the native step alone (pipelined: on the worker thread)
+    late: bool = False  # pipelined: the worker's result was not ready, the last output was held
 
 
 class DaemonPoseFilter:
@@ -123,6 +126,8 @@ class DaemonPoseFilter:
         return out_pose, out_by
 
     def _log_summary(self, now: float) -> None:
+        if getattr(self, "pipeline", False):
+            logger.info("safeshell v2 pipelined: %d late ticks (last output held) since start", self.late)
         new = self.calls - self._summary_from
         recent = list(self.ticks)[-new:] if new else []
         self._summary_t, self._summary_from = now, self.calls
@@ -158,11 +163,21 @@ class DaemonPoseFilterV2(DaemonPoseFilter):
 
     Settings: ``SAFESHELL_V2_CONFIG`` (parameter file, default reachy_collision/filter_v2_config.json),
     ``SAFESHELL_MAX_QUERIES`` (GJK calls per tick, default 600), ``SAFESHELL_DEADLINE_MS`` (default off),
-    ``SAFESHELL_EXTRAPOLATE`` (velocity | accel | hold)."""
+    ``SAFESHELL_EXTRAPOLATE`` (velocity | accel | hold), ``SAFESHELL_PIPELINE`` (1: pipelined, below).
+
+    **Pipelined (opt-in).** The filter runs on a worker thread, one tick behind the control loop: each call
+    returns the output the worker computed for the previous call's request and hands the new request to the
+    worker. The filter then has the whole tick period, and the control loop only waits for the hand-over; every
+    command is 20 ms later (one 50 Hz tick). Enforce semantics are unchanged: only outputs the filter accepted
+    are returned, in the order it accepted them; a result that is not ready in time is not waited for, the last
+    output is held (``late``; the request of that tick is not filtered), which is the case every gate check
+    covers (the lag model predicts each candidate held). The first call after a (re)seed runs the seed step on
+    the calling thread, as unpipelined, and the next call holds it. A step without an output to hold
+    (``no_safe_output``) raises, as unpipelined. The native step releases the GIL."""
 
     def __init__(self, mode: str = "log", max_queries: int | None = 600, deadline_ms: float | None = None,
                  extrapolate: str = "velocity", config_path: str | None = None, history: int = 30_000,
-                 summary_s: float = 5.0):
+                 summary_s: float = 5.0, pipeline: bool = False):
         if mode not in MODES:
             raise ValueError(f"mode must be one of {MODES}, got {mode!r}")
         from .filter_v2 import V2Config
@@ -179,21 +194,25 @@ class DaemonPoseFilterV2(DaemonPoseFilter):
         self._summary_s = summary_s
         self._summary_t = time.monotonic()
         self._summary_from = 0
+        self.pipeline = bool(pipeline)
+        self.late = 0
+        self._pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="safeshell-v2") if self.pipeline else None
+        self._job: Future | None = None  # pipelined: the step in flight on the worker
+        self._held: tuple | None = None  # pipelined: the last result returned (held while the worker is late)
 
     def __repr__(self) -> str:
-        return f"safeshell v2 causal native (rim60 + rods, {self.mode})"
+        return f"safeshell v2 causal native (rim60 + rods, {self.mode}{', pipelined' if self.pipeline else ''})"
 
-    def __call__(self, pose, body_yaw, now):
+    def _step(self, pose, body_yaw, now):
+        """One native step: (pose, body yaw, class, flags, last, cost [s]). On the worker thread when pipelined:
+        nothing else touches the native object while it runs."""
         t0 = time.perf_counter()
-        pose = np.asarray(pose, dtype=float)
-        body_yaw = float(body_yaw)
-        if self._last_now is None or now - self._last_now > GAP_S:
-            self.native.reset()  # the next step seeds from its request (history = that request held)
-            self.reseeds += 1
-        self._last_now = now
         out_pose, out_by, cls, _slack, flags = self.native.step(pose, body_yaw, now, None)
-        last = self.native.last
-        if last.get("error"):
+        return np.asarray(out_pose), float(out_by), cls, flags, self.native.last, time.perf_counter() - t0
+
+    def _emit(self, r, pose, body_yaw, now, t0, late=False):
+        out_pose, out_by, cls, flags, last, cost = r
+        if not late and last.get("error"):
             logger.warning("pose filter v2: %s (%s)", last["error"], ", ".join(flags))
         if self.mode == "enforce" and "no_safe_output" in flags:
             # no accepted output to hold (failed or unreachable seed, or a failure right after a reset): never
@@ -201,11 +220,58 @@ class DaemonPoseFilterV2(DaemonPoseFilter):
             raise RuntimeError(f"safeshell v2: no safe output ({last.get('error') or ', '.join(flags)})")
         self.calls += 1
         self.ticks.append(HookTick(now, time.perf_counter() - t0, cls, float(last["request_head_mm"]),
-                                   float(last["target_head_mm"]), "modified" in flags, body_yaw, float(out_by),
-                                   pose, np.asarray(out_pose)))
+                                   float(last["target_head_mm"]), "modified" in flags, body_yaw, out_by,
+                                   pose, out_pose, cost, late))
         if self._summary_s and now - self._summary_t >= self._summary_s:
             self._log_summary(now)
+        if self.mode == "log" and self.pipeline:
+            return pose, body_yaw  # log: the request passes (the worker's output belongs to the previous one)
         return out_pose, out_by
+
+    def __call__(self, pose, body_yaw, now):
+        t0 = time.perf_counter()
+        pose = np.asarray(pose, dtype=float)
+        body_yaw = float(body_yaw)
+        gap = self._last_now is None or now - self._last_now > GAP_S
+        self._last_now = now
+        if gap:
+            self.drain()  # pipelined: the native object is the worker's until its step returns
+            self.native.reset()  # the next step seeds from its request (history = that request held)
+            self.reseeds += 1
+        if not self.pipeline or gap:
+            self._held = None
+            r = self._step(pose, body_yaw, now)
+            if self.pipeline and not (self.mode == "enforce" and "no_safe_output" in r[3]):
+                self._held = r
+            return self._emit(r, pose, body_yaw, now, t0)
+        job = self._job
+        late = job is not None and not job.done()
+        if late:
+            self.late += 1  # this tick's request is not filtered: the worker is still on the previous one
+        else:
+            self._job = self._pool.submit(self._step, pose, body_yaw, now)
+        if late or job is None:
+            # hold the last output: the worker is late, or this is the call right after the seed
+            if self._held is None:
+                if self.mode == "log":
+                    return pose, body_yaw
+                raise RuntimeError("safeshell v2: no safe output yet (pipelined, nothing accepted to hold)")
+            return self._emit(self._held, pose, body_yaw, now, t0, late=late)
+        r = job.result()
+        if not (self.mode == "enforce" and "no_safe_output" in r[3]):
+            self._held = r
+        return self._emit(r, pose, body_yaw, now, t0)
+
+    def drain(self) -> None:
+        """Pipelined: wait for the step in flight, if any (its result is dropped)."""
+        job, self._job = self._job, None
+        if job is not None:
+            wait([job])
+
+    def close(self) -> None:
+        self.drain()
+        if self._pool is not None:
+            self._pool.shutdown(wait=True)
 
 
 def make_filter_v2_causal(mode: str = "log") -> DaemonPoseFilterV2:
@@ -213,6 +279,7 @@ def make_filter_v2_causal(mode: str = "log") -> DaemonPoseFilterV2:
     q = os.environ.get("SAFESHELL_MAX_QUERIES", "600")
     d = os.environ.get("SAFESHELL_DEADLINE_MS")
     f = DaemonPoseFilterV2(mode=mode, max_queries=None if q.lower() == "none" else int(q),
+                           pipeline=os.environ.get("SAFESHELL_PIPELINE", "0").lower() in ("1", "true", "yes", "on"),
                            deadline_ms=float(d) if d else None,
                            extrapolate=os.environ.get("SAFESHELL_EXTRAPOLATE", "velocity"),
                            config_path=os.environ.get("SAFESHELL_V2_CONFIG"),

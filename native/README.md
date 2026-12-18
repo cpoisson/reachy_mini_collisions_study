@@ -29,7 +29,9 @@ c.last; c.reset(); c.set_budget(deadline_s, max_queries); c.predict_move(body_po
   * a gate evaluation that stops at the first component below the floor;
   * a steady-state tick that returns the previous result;
   * one candidate evaluation per gate decision, the rods or the head poses first depending on which last rejected a candidate, and the rods computed once;
-  * the rod test's row groups pruned against the best distance found at the base azimuth, with no sort and no allocation (same result);
+  * the rod test's row groups pruned against the best distance found at the base azimuth, with no sort and no allocation, and whole azimuths pruned by a capsule around their rows (same result);
+  * rod stage 1 (`rod_cascade`): capsule bounds per rod, and the exact rod search only where a value can still change a decision, the speeds or a report, lowest bound first (bit-identical outputs; 61 % of rod values settled; `cascade_check.py` checks the bound);
+  * the IK at the FK Jacobian's base point reused as the first Newton iterate;
   * the head hull's support search started from a cube-map table of maximising vertices.
 * **Bounded work, fail-safe.** `max_queries` (GJK calls per tick, default 600) is split between shaping (`shape_share` 0.4) and the gate. Out of budget, shaping stops and the gate keeps the best candidate it has already accepted, or holds. A pose that has not passed the gate is never returned, and seeding is not budgeted. `deadline_s` (off by default) is checked before every query. On an overrun the state is restored and the last accepted output is held (flag `deadline`). Three failures in a row latch until `reset`. Log mode passes the request through.
 

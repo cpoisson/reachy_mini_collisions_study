@@ -2,7 +2,8 @@
 
 Feeds recorded moves tick by tick to ``reachy_collision_native.FilterV2.step`` in one process and reports the
 cost per tick by tick class (p50 / p99 / max), the GJK/EPA queries per tick, and the cascade's stage-1 figures
-(share of head requests settled without narrow phase). Nothing is sent anywhere: no robot motion, no daemon
+(share of head requests settled without narrow phase), and the rod stage 1 (share of rod values settled without
+the exact rod search). Nothing is sent anywhere: no robot motion, no daemon
 call, no network (the moves come from the local Hugging Face cache; set HF_HUB_OFFLINE=1). Needs the native
 wheel (reachy-mini-safeshell-native) and the rim60 geometry (``python -m reachy_mini_safeshell.build_geometry``).
 
@@ -53,8 +54,9 @@ def run_move(name: str, overrides: dict) -> dict:
         last = f.last
         ticks.append((last["cls"], float(last["cost_s"]), wall, int(last["queries"]), list(last["flags"])))
     calls, accepts, exact = f.cascade_stats if hasattr(f, "cascade_stats") else (0, 0, 0)
+    rods, rods_settled = f.rod_stats if hasattr(f, "rod_stats") else (0, 0)
     return {"move": name, "n": len(ticks), "ticks": ticks, "stage1_calls": calls, "stage1_accepts": accepts,
-            "exact_requests": exact}
+            "exact_requests": exact, "rod_stage1": rods, "rod_settled": rods_settled}
 
 
 def _pct(v):
@@ -78,6 +80,8 @@ def summarize(rows: list[dict]) -> dict:
     acc = sum(r["stage1_accepts"] for r in rows)
     exact = sum(r["exact_requests"] for r in rows)
     calls = sum(r["stage1_calls"] for r in rows)
+    rods = sum(r.get("rod_stage1", 0) for r in rows)
+    rods_settled = sum(r.get("rod_settled", 0) for r in rows)
     return {
         "classes": {c: dict(n=len(v), p50=_pct(v)[0], p99=_pct(v)[1], max=_pct(v)[2]) for c, v in by.items()},
         "all": dict(n=len(allc), p50=_pct(allc)[0], p99=_pct(allc)[1], max=_pct(allc)[2]),
@@ -85,6 +89,7 @@ def summarize(rows: list[dict]) -> dict:
         "queries": dict(p50=_pct(q)[0], p99=_pct(q)[1], max=_pct(q)[2]),
         "stage1": dict(calls=calls, settled=acc, exact_requests=exact,
                        to_gjk=(calls - acc) / calls if calls else float("nan")),
+        "rod_stage1": dict(bounded=rods, settled=rods_settled, share=rods_settled / rods if rods else float("nan")),
         "flags": dict(flags),
     }
 
@@ -102,6 +107,8 @@ def report(s: dict, overrides: dict, n_moves: int) -> str:
     lines.append(f"GJK/EPA queries per tick: p50 {q['p50']:.0f}, p99 {q['p99']:.0f}, max {q['max']:.0f}")
     lines.append(f"cascade: {g['calls']} stage-1 bounds, {100 * (1 - g['to_gjk']):.0f} % settled without narrow phase, "
                  f"{100 * g['to_gjk']:.0f} % sent to GJK/EPA; exact head requests in all: {g['exact_requests']}")
+    r1 = s["rod_stage1"]
+    lines.append(f"rod stage 1: {r1['bounded']} rod values bounded, {100 * r1['share']:.0f} % settled without the exact rod search")
     fl = {k: v for k, v in s["flags"].items() if k in ("budget", "deadline", "latched", "error")}
     lines.append(f"fail-safe flags: {fl or 'none'}")
     return "\n".join(lines)

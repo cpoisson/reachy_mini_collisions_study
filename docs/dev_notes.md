@@ -15,6 +15,8 @@ A running journal of the study: what was done, what was decided, what is open. N
 
 ## 2026-12-18: integration merged, native v2 measured on the CM4
 
+- **Rod cascade merged (PR #37):** 61 % of rod values settle without the exact search (0 violations on 698,874), outputs bit-identical to before. Measured on the CM4 **with the daemon running**: labelled p50/p99/max 1.6/6.8/10.6 ms, library 1.4/6.1/13.6 ms (results/v2_native_cm4_rodcascade.txt). Inline, it fits the 20 ms tick but misses the 5 ms target. The opt-in pipelined hook (`SAFESHELL_PIPELINE=1`, worker thread one tick behind, +20 ms latency) costs the control loop 22–33 µs in the Mac sim. It is not yet measured inside the daemon on the CM4: that needs the patched daemon installed on the robot.
+
 - **PR #36 merged** (closes #34): the safeshell package, the daemon hook patch, native v2 with the head cascade, five enforce-mode fail-safe fixes, the 320 ms horizon tail check and `safeshell-bench`.
 - **CM4, measured** (daemon backend stopped): causal p99 went from 13.9 to 6.9 ms with the head cascade (library p99 9.3, max 14 ms). The target is 5 ms. The geometry build takes 37 s on first run.
 - **What's left is rods and FK, not head GJK:** rod-lip search 33 %, regional GJK 26 %, FK 23 %, about 270 IK per ordinary tick. Next: a conservative rod cascade, then fewer IK, then pipelining one tick ahead (+20 ms) if needed (#29, branch perf/29-rod-cascade).
