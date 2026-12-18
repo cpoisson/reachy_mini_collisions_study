@@ -57,15 +57,14 @@ The study runs on a real robot with a person, the operator, in front of it.
 
 ## Content rules
 
-- **Never mention NAO or Aldebaran** in files, commits, issues or PRs (this rule is the only
-  exception).
 - **Attribution.** Keep what Pollen Robotics provides apart from what this study adds, as the
   README's "Prior work at Pollen" section does. Credit Pollen for its meshes, URDF, kinematics,
   daemon and libraries. This is a community project, not affiliated with or endorsed by Pollen
   Robotics; never suggest otherwise.
 - **Licences.** Code, docs and data of the study: Apache 2.0 ([LICENSE](LICENSE)). Meshes copied
-  from or derived from Pollen's design files: CC BY-NC-SA, with a `LICENSE.md` in every folder
-  that holds them (copy [geometry/LICENSE.md](geometry/LICENSE.md) for a new one). The Archivo
+  from or derived from Pollen's design files, and data files derived from them: CC BY-NC-SA
+  (version not stated by Pollen; 4.0 assumed pending confirmation), with a `LICENSE.md` in every
+  folder that holds them (copy [geometry/LICENSE.md](geometry/LICENSE.md) for a new one). The Archivo
   font: OFL. Add no third-party file without its licence, and no mesh to the package.
 - Every finding comes from one robot and one shell; say so when it matters.
 
