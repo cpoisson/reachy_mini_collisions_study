@@ -1,0 +1,71 @@
+Tracking model validation (#42): 198 runs at 1x, 26 moves, held out by move (5 folds: dying1, dance3, irritated2, amazed1, sweep_tilt_circle, yeah_nod; dance2, lonely1, mini-deep-sleep, cheerful1, welcoming2; headbanger_combo, fear1, waiting, downcast1, laughing2; side_to_side_sway, helpful1, scared1, no1, thoughtful2; side_peekaboo, curious1, yes1, simple_nod, understanding2)
+predicted - measured [mm] (> 0: the model is optimistic): p5 and median of the head clearance and of the closest rod's lip distance per run (mean, mean |.|); per tick near the shell (head < 15 mm, rod < 10 mm). original / filtered / v2: runs with no labelled contact; touched f: filtered runs that still touched (their measured value is the contact level: the prediction should not read higher). The #30 models were fitted on most of these runs (not held out).
+  head channel (#30)       original  18 runs | head p5 +0.25 (|1.47|) p50 +0.42 (|1.71|), near ticks p5/p50/p95  -0.5  +1.9  +6.7 RMS 3.03 | rod p5 +2.64 (|2.70|) p50 +1.99 (|2.53|), near ticks  -0.6  +2.5  +5.6 RMS 3.16
+  head channel (#30)       filtered  39 runs | head p5 +1.16 (|1.63|) p50 +0.78 (|1.39|), near ticks p5/p50/p95  -1.5  +0.7  +5.9 RMS 2.69 | rod p5 +1.74 (|2.05|) p50 +0.74 (|1.51|), near ticks  -0.3  +2.2  +5.1 RMS 2.83
+  head channel (#30)       v2        20 runs | head p5 +1.91 (|1.92|) p50 +1.41 (|1.41|), near ticks p5/p50/p95  -1.6  +1.0  +6.2 RMS 3.05 | rod p5 +0.73 (|1.34|) p50 +0.17 (|0.97|), near ticks  -0.0  +2.1  +5.0 RMS 2.69
+  head channel (#30)       touched f  62 runs | head p5 +2.34 (|2.38|) p50 +0.88 (|1.29|), near ticks p5/p50/p95  -1.8  +2.2  +7.5 RMS 3.73 | rod p5 +1.72 (|2.01|) p50 +0.87 (|1.21|), near ticks  -0.4  +3.1  +6.5 RMS 3.60
+  rod channel (#30)        original  18 runs | head p5 -1.80 (|2.54|) p50 +0.23 (|0.90|), near ticks p5/p50/p95  -4.4  +1.0  +3.5 RMS 2.96 | rod p5 +0.64 (|1.45|) p50 +0.37 (|0.93|), near ticks  -4.2  +0.6  +3.4 RMS 2.07
+  rod channel (#30)        filtered  39 runs | head p5 -0.33 (|1.84|) p50 +0.40 (|1.10|), near ticks p5/p50/p95  -2.7  +0.6  +5.4 RMS 2.52 | rod p5 +0.17 (|1.42|) p50 -0.31 (|0.89|), near ticks  -2.4  +0.6  +2.9 RMS 1.72
+  rod channel (#30)        v2        20 runs | head p5 +0.39 (|1.45|) p50 +0.74 (|1.45|), near ticks p5/p50/p95  -3.6  +0.8  +5.7 RMS 2.73 | rod p5 -0.64 (|1.22|) p50 -0.81 (|1.00|), near ticks  -1.8  +0.4  +2.6 RMS 1.51
+  rod channel (#30)        touched f  62 runs | head p5 +1.01 (|1.66|) p50 +0.67 (|1.21|), near ticks p5/p50/p95  -4.5  +1.2  +6.1 RMS 3.23 | rod p5 +0.08 (|1.19|) p50 -0.22 (|0.88|), near ticks  -1.8  +0.9  +3.4 RMS 1.79
+  per motor, held out      original  18 runs | head p5 -2.12 (|2.84|) p50 +0.11 (|1.09|), near ticks p5/p50/p95  -6.6  +1.0  +3.5 RMS 3.23 | rod p5 +0.59 (|1.55|) p50 +0.44 (|0.94|), near ticks  -4.4  +0.8  +3.4 RMS 2.14
+  per motor, held out      filtered  39 runs | head p5 -0.75 (|1.91|) p50 +0.20 (|1.20|), near ticks p5/p50/p95  -3.4  +0.6  +5.2 RMS 2.58 | rod p5 +0.08 (|1.60|) p50 -0.34 (|0.98|), near ticks  -2.6  +0.6  +3.3 RMS 1.85
+  per motor, held out      v2        20 runs | head p5 -0.35 (|1.38|) p50 +0.39 (|1.53|), near ticks p5/p50/p95  -4.0  +0.7  +5.4 RMS 2.76 | rod p5 -0.88 (|1.43|) p50 -0.90 (|1.15|), near ticks  -1.9  +0.3  +3.0 RMS 1.64
+  per motor, held out      touched f  62 runs | head p5 +0.29 (|1.50|) p50 +0.50 (|1.26|), near ticks p5/p50/p95  -5.2  +0.8  +5.9 RMS 3.33 | rod p5 +0.10 (|1.24|) p50 -0.26 (|0.96|), near ticks  -1.8  +0.9  +3.5 RMS 1.88
+  coupled, held out        original  18 runs | head p5 -1.56 (|2.60|) p50 +0.33 (|1.01|), near ticks p5/p50/p95  -5.5  +1.1  +4.5 RMS 3.04 | rod p5 -0.03 (|1.77|) p50 +0.26 (|0.76|), near ticks  -4.2  +1.0  +3.4 RMS 2.24
+  coupled, held out        filtered  39 runs | head p5 -0.67 (|2.01|) p50 +0.37 (|1.21|), near ticks p5/p50/p95  -3.5  +0.5  +5.7 RMS 2.72 | rod p5 -0.64 (|2.18|) p50 -0.01 (|0.47|), near ticks  -2.4  +1.0  +3.6 RMS 2.04
+  coupled, held out        v2        20 runs | head p5 -0.64 (|1.77|) p50 +0.51 (|1.56|), near ticks p5/p50/p95  -4.5  +0.7  +6.0 RMS 3.01 | rod p5 -1.73 (|2.52|) p50 -0.26 (|0.45|), near ticks  -1.5  +0.9  +3.5 RMS 1.91
+  coupled, held out        touched f  62 runs | head p5 -0.39 (|2.35|) p50 +0.36 (|1.35|), near ticks p5/p50/p95  -6.6  +1.0  +6.1 RMS 4.54 | rod p5 -0.41 (|1.52|) p50 -0.20 (|0.81|), near ticks  -1.7  +1.2  +3.4 RMS 2.00
+  coupled, all runs        original  18 runs | head p5 -1.64 (|2.42|) p50 +0.36 (|0.84|), near ticks p5/p50/p95  -4.6  +1.0  +4.4 RMS 2.92 | rod p5 +0.13 (|1.88|) p50 +0.39 (|0.76|), near ticks  -4.1  +1.0  +3.5 RMS 2.24
+  coupled, all runs        filtered  39 runs | head p5 -0.87 (|1.95|) p50 +0.43 (|1.11|), near ticks p5/p50/p95  -3.2  +0.4  +5.6 RMS 2.64 | rod p5 -0.71 (|2.11|) p50 -0.06 (|0.54|), near ticks  -2.3  +0.7  +3.5 RMS 1.86
+  coupled, all runs        v2        20 runs | head p5 -0.92 (|1.74|) p50 +0.62 (|1.47|), near ticks p5/p50/p95  -4.3  +0.5  +5.8 RMS 2.91 | rod p5 -1.85 (|2.41|) p50 -0.41 (|0.61|), near ticks  -1.5  +0.6  +3.1 RMS 1.65
+  coupled, all runs        touched f  62 runs | head p5 +0.33 (|1.70|) p50 +0.56 (|1.06|), near ticks p5/p50/p95  -5.0  +1.0  +6.0 RMS 3.21 | rod p5 -0.47 (|1.37|) p50 -0.13 (|0.67|), near ticks  -1.9  +0.8  +2.9 RMS 1.68
+per move, mean over runs of the minimum, predicted - measured, head / rod [mm] (all runs; originals that touched read low)
+  amazed1 filtered                     +2.3/ +2.5    -1.0/ +2.6    -0.2/ +2.8    +1.0/ +1.4    -0.6/ +2.0
+  amazed1 original                     +2.4/ +2.6    -1.0/ +2.7    -0.2/ +2.9    +1.0/ +1.5    -0.5/ +2.1
+  cheerful1 filtered                   -2.7/ +4.6    -1.6/ +1.8    -1.6/ +2.1    -1.4/ +2.4    -1.6/ +1.9
+  cheerful1 original                   -1.1/ +4.9    +0.0/ +2.0    +0.1/ +2.3    -1.7/ +2.0    -0.6/ +2.1
+  curious1 filtered                    -0.6/ +2.4    -9.0/ -1.9   -10.1/ -2.0    -8.8/ -2.1    -8.8/ -2.0
+  curious1 original                    -0.7/ +2.5    -9.0/ -1.8   -10.2/ -1.9    -8.8/ -2.0    -8.8/ -1.9
+  dance2 filtered                      +3.4/ +2.7    +0.6/ -1.0    -3.5/ -0.7    -9.6/ -0.3    -1.5/ -0.9
+  dance2 original                      +0.8/ +1.8    -3.9/ -1.7    -4.9/ -1.5   -35.7/ -1.7    -4.2/ -1.6
+  dance3 filtered                      +5.2/ -0.3    +2.1/ -0.7    +2.2/ -0.9    +1.2/ +0.7    +0.7/ +0.4
+  dance3 original                      -1.9/ -0.5    -5.6/ -0.5    -6.6/ -0.5    -6.8/ -0.5    -6.4/ -0.5
+  downcast1 filtered                   -0.4/ +3.4    +1.0/ +1.6    +0.7/ +1.5    +0.7/ +1.6    +1.5/ +1.8
+  downcast1 original                   -0.8/ +3.2    +0.6/ +1.4    +0.2/ +1.3    +0.3/ +1.5    +1.0/ +1.6
+  dying1 filtered                      +2.5/ +0.8    +0.3/ -1.0    -0.5/ -1.2    -3.5/ -0.6    -2.6/ -0.8
+  dying1 original                     -34.1/ -0.1   -35.5/ -2.6   -34.5/ -3.3   -37.1/ -1.9   -37.7/ -2.3
+  fear1 filtered                       +4.2/ +0.5    -1.7/ -1.0    -2.0/ -0.9    -3.3/ -0.8    -3.1/ -0.2
+  fear1 original                       +3.0/ +0.8    -3.2/ -0.8    -3.7/ -0.7    -2.7/ -0.5    -2.4/ +0.0
+  headbanger_combo filtered            +2.7/ +0.2    +2.9/ +0.2    +0.0/ -0.1    +2.0/ -5.9    +1.5/ -5.7
+  headbanger_combo original            -2.4/ -0.1    -2.5/ +0.6    -6.9/ +0.0    -1.3/ -8.1    -0.6/ -7.6
+  helpful1 filtered                    +3.6/ +3.0    +1.4/ +1.3    +1.1/ +1.4    -0.3/ +1.4    -1.5/ +1.6
+  helpful1 original                    -3.9/ +3.4    -8.8/ +1.7    -9.3/ +1.8    -9.9/ +1.7   -10.0/ +2.0
+  irritated2 filtered                  -0.1/ +4.1    -1.1/ +2.0    -2.0/ +2.3    -1.2/ -1.3    -0.4/ -0.2
+  irritated2 original                 -18.8/ +4.2   -22.4/ +2.0   -22.4/ +2.3   -21.6/ -1.8   -21.7/ -0.7
+  laughing2 original                   +0.3/ +4.2    +0.6/ +1.5    +0.8/ +1.4    +0.6/ +1.3    +0.7/ +1.6
+  lonely1 filtered                     +1.8/ -0.1    -2.5/ -1.6    -2.6/ -1.5    -1.2/ -1.4    -1.9/ -1.5
+  lonely1 original                     -7.3/ +3.1    -8.9/ +1.8    -9.3/ +1.9    -8.3/ +1.8    -8.7/ +1.6
+  mini-deep-sleep filtered             -4.5/ +1.5    -4.6/ +0.5    -4.4/ +0.8    -0.1/ +1.3    -0.9/ +0.6
+  mini-deep-sleep original             -4.9/ +1.6    -5.9/ +0.6    -5.6/ +0.9    -0.4/ +1.3    -1.5/ +0.6
+  no1 filtered                         +0.6/ +3.0    +0.5/ +1.2    +0.4/ +1.3    +0.5/ +1.1    +0.5/ +1.2
+  no1 original                         +0.6/ +2.8    +0.4/ +1.0    +0.4/ +1.1    +0.5/ +0.9    +0.5/ +1.0
+  scared1 filtered                     +0.7/ +2.9    +0.4/ +1.2    +0.6/ +1.3    +0.3/ +0.7    +0.3/ +0.8
+  scared1 original                     -3.1/ +2.8    -5.1/ +1.1    -4.9/ +1.1    -3.3/ -0.3    -3.3/ -0.3
+  side_peekaboo filtered               +1.4/ +2.8    +1.9/ +1.8    +2.2/ +2.2    +2.1/ +1.8    +2.0/ +1.3
+  side_peekaboo original               -6.5/ +2.6    -6.0/ +1.8    -6.0/ +1.9    -6.0/ +1.8    -5.9/ +1.2
+  side_to_side_sway filtered           +0.2/ +3.3    +2.5/ +2.1    +2.5/ +2.2    +1.0/ +0.5    +1.0/ -0.5
+  side_to_side_sway original           -0.2/ +0.5    +1.6/ -0.9    +1.6/ -0.8    +0.9/ -1.8    +0.6/ -2.6
+  simple_nod filtered                  +1.9/ +0.1    +1.8/ -0.1    +1.3/ -0.1    +1.0/ -7.3    +1.0/ -7.3
+  simple_nod original                  +1.9/ -0.0    +1.7/ -0.1    +1.3/ -0.1    +1.1/ -7.4    +1.0/ -7.3
+  sweep_tilt_circle filtered           +4.9/ +0.4    +3.3/ -0.0    +3.9/ -0.0    +3.9/ -0.5    +3.1/ -0.1
+  thoughtful2 original                 +2.2/ +4.1    +1.7/ +1.9    +1.4/ +2.0    +1.2/ +2.4    +1.2/ +2.7
+  understanding2 original              +0.3/ +4.1    +1.0/ +0.6    +0.5/ +0.4    +0.8/ +1.1    +0.9/ +1.4
+  waiting filtered                     -5.4/ +1.3    -5.2/ +0.3    -5.0/ +0.2    -4.1/ +0.3    -1.7/ +0.4
+  waiting original                     -5.9/ +1.5    -7.0/ +0.5    -6.2/ +0.3    -5.4/ +0.4    -2.2/ +0.5
+  welcoming2 filtered                  +1.5/ +1.3    -0.2/ -0.1    -0.2/ +0.1    +0.6/ -0.8    +0.6/ -0.8
+  welcoming2 original                  +1.5/ +1.6    -0.1/ +0.2    -0.1/ +0.4    +0.6/ -0.5    +0.6/ -0.4
+  yeah_nod original                    +0.5/ -0.1    +1.1/ -0.4    +1.0/ -0.5    +1.5/ -2.7    +1.2/ -2.1
+  yes1 filtered                        -1.8/ +4.1    -0.6/ +1.7    -0.5/ +1.6    +0.1/ +0.8    -0.0/ +1.0
+  yes1 original                        -1.6/ +4.4    -0.3/ +1.9    -0.3/ +1.9    +0.3/ +1.1    +0.2/ +1.3
+  columns: head channel (#30), rod channel (#30), per motor, held out, coupled, held out, coupled, all runs

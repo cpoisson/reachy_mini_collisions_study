@@ -97,7 +97,8 @@ class SweepTests(unittest.TestCase):
         rows = sweeps.plan_report(s, v2.traj, FilterV2())
         self.assertEqual(len(rows), len(s.segments))
         for r in rows:
-            self.assertGreater(r["predicted"]["head_mm"], 3.0)  # rides the margin, not the shell
+            # rides the margin, not the shell: a slow sweep may come to the region's static term + 0.3 mm (#42)
+            self.assertGreater(r["predicted"]["head_mm"], 0.3)
 
 
 if __name__ == "__main__":
