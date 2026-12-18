@@ -3,15 +3,19 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "reachy-mini-safeshell"
-version = "0.1.0"
-description = "Community project, not affiliated with or endorsed by Pollen Robotics. Keeps Reachy Mini's head off its body shell: filters moves and live head targets against a convex model of the shell."
-readme = "README_PYPI.md"
+# The study's code, installed in development mode for its scripts and tests (pip install -e .). It is not a
+# published distribution: the `reachy-mini-safeshell` package is built and released from
+# https://github.com/cpoisson/reachy-mini-safeshell, and "Private :: Do Not Upload" makes PyPI refuse this one.
+name = "reachy-mini-collisions-study"
+version = "1.0.0"
+description = "Reachy Mini head/shell collision study. Community project, not affiliated with or endorsed by Pollen Robotics."
+readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
 keywords = ["reachy-mini", "robotics", "collision", "safety"]
 classifiers = [
+    "Private :: Do Not Upload",
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
@@ -36,7 +40,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-native = ["reachy-mini-safeshell-native==0.1.0"]
+# the native extension is built from this checkout: pip install ./native
 # build the rim60 shell pieces locally (python -m reachy_mini_safeshell.build_geometry); coacd has no macOS x86_64 wheel
 geometry = [
     "coacd>=1.0.14,<1.1; sys_platform != 'darwin' or platform_machine != 'x86_64'",
@@ -49,10 +53,8 @@ geometry = [
 # the study's live UI (demo/, run from a checkout of the repository)
 ui = ["gradio>=5", "aiohttp"]
 dev = [
-    "reachy-mini-safeshell[geometry]",
+    "reachy-mini-collisions-study[geometry]",
     "pytest",
-    "build",
-    "twine",
     "maturin>=1.7,<2",
 ]
 
@@ -68,7 +70,7 @@ safeshell-build-geometry = "reachy_collision.build_geometry:main"
 safeshell-bench = "reachy_collision.bench:main"
 
 [tool.setuptools]
-# the library only: the study scripts at the repository root, tools/, demo/, native/ and every mesh stay out
+# the library only: the study scripts at the repository root, tools/, demo/ and native/ run from the checkout
 packages = ["reachy_collision", "reachy_mini_safeshell"]
 include-package-data = false
 

@@ -19,32 +19,38 @@ First public release of the study. Community project, not affiliated with or end
   check and GJK on convex pieces, for cost on the CM4 and range lost on the whole emotions and dances library.
   GJK between the head hull and convex shell pieces won ([DR-0001](docs/decisions/0001-gjk-on-convex-pieces.md)).
 - **Geometry:** the refined rim decomposition of Pollen's visual shell (`rim60`) and the exact head hull, with the
-  comparison against Pollen's coarse collision meshes (`geometry/`).
+  differences we measured between the coarse collision meshes and the visual meshes (`geometry/`).
 - **Filters:** the reference per-tick filter (B2a), filter v2 with lag prediction, look-ahead, regional margins,
   the rods' approach-speed rule and a gentle approach for retract poses, and offline whole-move optimisation
   ([decisions](docs/decisions/index.md)).
-- **Real-time:** the native (Rust) filter v2 in full and causal modes, its cascades, and CM4 timings with the
-  daemon running (p99 6.1–6.8 ms per tick inline; an opt-in pipelined mode).
+- **Real-time:** the native (Rust) filter v2 in full and causal modes, its cascades, and CM4 timings on a
+  standalone bench beside an idle daemon, motors on (p99 6.1–6.8 ms per tick, maxima 10.6–13.6 ms; an opt-in
+  pipelined mode). Offline only: the native filter has not run in the daemon on the robot.
 - **Tools:** the animation checker, the live operator console with limit sweeps, safe robot tooling, and the
   safety protocol for physical tests.
 - **The deck** in `presentation/`.
 
 ### The package
 
-- `reachy-mini-safeshell` 0.1.0, built from this repository (details below). It moves to its own repository,
-  `cpoisson/reachy-mini-safeshell`.
+- The first version of `reachy-mini-safeshell` was developed here (details below). The package now lives in
+  [cpoisson/reachy-mini-safeshell](https://github.com/cpoisson/reachy-mini-safeshell), which builds and releases
+  it. This repository builds and publishes no package: its distribution is renamed
+  `reachy-mini-collisions-study` (marked "Private :: Do Not Upload"), the native extension
+  `reachy-mini-collisions-study-native`, and the wheel and publish workflow is replaced by the study's tests
+  (`.github/workflows/tests.yml`).
 
 ### The integration proposal to Pollen
 
 - A daemon hook between the daemon's offsets and IK, with off, log and enforce modes
   (`upstream/daemon_pose_filter_hook*.patch`, [docs/daemon_integration.md](docs/daemon_integration.md)),
   tested in the daemon's mockup simulation.
-- A draft report on Pollen's collision meshes ([docs/upstream/collision_model_report.md](docs/upstream/collision_model_report.md)),
-  not filed yet.
+- A draft report on the differences we measured between the coarse collision meshes (commented out in Pollen's
+  URDF) and the visual meshes ([docs/upstream/collision_model_report.md](docs/upstream/collision_model_report.md)),
+  being shared with Pollen.
 
-## reachy-mini-safeshell 0.1.0 (unreleased)
+## reachy-mini-safeshell 0.1.0, as developed here (released from cpoisson/reachy-mini-safeshell)
 
-First packaged release of the study's library as `reachy-mini-safeshell` (import `reachy_mini_safeshell`; the
+First packaged version of the study's library as `reachy-mini-safeshell` (import `reachy_mini_safeshell`; the
 implementation package stays `reachy_collision`). Community project, not affiliated with or endorsed by Pollen Robotics.
 
 - Public API: `protect` (filter v2 on whole moves, cached in the user cache directory), `check` (the move checker),
@@ -54,7 +60,7 @@ implementation package stays `reachy_collision`). Community project, not affilia
   package falls back to Pollen's coarse blocks with a warning.
 - Pure-NumPy GJK/EPA backend where coal has no wheel (Windows, Python 3.14).
 - Optional native wheel `reachy-mini-safeshell-native` (Rust, abi3, Linux x86_64/aarch64, macOS arm64/x86_64,
-  Windows x86_64), built by `.github/workflows/wheels.yml`.
+  Windows x86_64), built in the package's repository.
 - Checker CLI: `reachy-collision-check` / `safeshell-check`.
 - Filter v2 (#30): own approach-speed rule for rod 5 (robot's right side), front-left head bias 4.9 → 6.5 mm,
   and a smoothed head shaping envelope (`shape_smooth_ticks`, Python only for now).
