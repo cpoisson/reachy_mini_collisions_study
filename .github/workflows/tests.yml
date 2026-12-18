@@ -55,7 +55,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
-          python -m pip install -e ".[dev]"
+          python -m pip install -e ".[dev,ui]"
           python -m pip install ./native
+      - name: Cache the pinned emotions dataset (the tests read it offline)
+        run: python -c "from reachy_collision.moves import emotions_dir; print(emotions_dir())"
       - name: Tests
         run: python -m pytest -q
