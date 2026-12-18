@@ -80,3 +80,10 @@ Sides are given from the robot's point of view.
 | side_to_side_sway | touches slightly on the robot's right side |
 | dance3 | touches slightly with the robot's left cheek |
 | dance2 | touches very slightly, rod side, towards the back |
+
+## 2026-12-18, retest with filter v2 (1×)
+
+| Move | Observation |
+|---|---|
+| side_to_side_sway | still touches slightly on the robot's right side, at the rods |
+| side_peekaboo | lost a bit of its expressiveness and fluidity |
