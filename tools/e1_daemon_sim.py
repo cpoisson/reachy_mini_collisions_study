@@ -7,11 +7,13 @@ a throwaway HOME (so no startup app and no user config are used).
 
     python tools/e1_daemon_sim.py run --out results/e1_daemon_sim     # off, log, enforce in turn
     python tools/e1_daemon_sim.py run --filter v2-causal --out results/e1_daemon_sim_v2causal
+    python tools/e1_daemon_sim.py run --filter v2-causal --pipeline --out results/e1_daemon_sim_v2pipelined
     python tools/e1_daemon_sim.py report results/e1_daemon_sim        # rebuild the text report
 
 ``--filter`` picks the factory of reachy_collision.daemon_hook.FACTORIES: "v1" (make_filter, pollen-coarse
 5 mm, the default) or "v2-causal" (make_filter_v2_causal: rim60 + exact head hull, rods, lag-model
-prediction). The report measures clearances with the filter's own geometry, and for v2 also the predicted
+prediction); ``--pipeline`` sets SAFESHELL_PIPELINE=1 (v2-causal on a worker thread, one tick behind). The
+report measures clearances with the filter's own geometry, and for v2 also the predicted
 measured pose (lag model) of the hook input and of what IK received.
 
 Each run plays the same scenario (``SCENARIO``):
@@ -139,7 +141,9 @@ def _dump(path: Path, st: dict) -> None:
                    h_cls=np.array([k.cls for k in h]), h_req=np.array([k.request_clearance_mm for k in h]),
                    h_out=np.array([k.clearance_mm for k in h]), h_mod=np.array([k.modified for k in h]),
                    h_by_in=np.array([k.body_yaw_in for k in h]), h_by_out=np.array([k.body_yaw_out for k in h]),
-                   h_pose_in=np.array([k.pose_in for k in h]), h_pose_out=np.array([k.pose_out for k in h]))
+                   h_pose_in=np.array([k.pose_in for k in h]), h_pose_out=np.array([k.pose_out for k in h]),
+                   h_fcost=np.array([getattr(k, "filter_cost_s", np.nan) for k in h]),
+                   h_late=np.array([getattr(k, "late", False) for k in h]))
     tmp = path.with_suffix(".tmp.npz")
     np.savez_compressed(tmp, **out)
     tmp.rename(path)
@@ -227,7 +231,7 @@ def scenario(ctrl: Path, out: Path, mode: str) -> dict:
 FACTORY = {"v1": "reachy_collision.daemon_hook:make_filter", "v2-causal": "reachy_collision.daemon_hook:make_filter_v2_causal"}
 
 
-def run(out: Path, modes: list[str], kind: str = "v1", pythonpath: str = "") -> None:
+def run(out: Path, modes: list[str], kind: str = "v1", pythonpath: str = "", pipeline: bool = False) -> None:
     import requests
 
     out = out.resolve()
@@ -235,7 +239,8 @@ def run(out: Path, modes: list[str], kind: str = "v1", pythonpath: str = "") -> 
     home = tempfile.mkdtemp(prefix="e1-home-")
     env = dict(os.environ, HOME=home, DO_NOT_TRACK="1", HF_HUB_OFFLINE="1",
                HF_HOME=os.environ.get("HF_HOME", os.path.expanduser("~/.cache/huggingface")),
-               PYTHONPATH=os.pathsep.join([p for p in (str(ROOT), pythonpath, os.environ.get("PYTHONPATH", "")) if p]))
+               PYTHONPATH=os.pathsep.join([p for p in (str(ROOT), pythonpath, os.environ.get("PYTHONPATH", "")) if p]),
+               SAFESHELL_PIPELINE="1" if pipeline else "0")
     all_marks = {}
     for mode in modes:
         ctrl = out / f"{mode}.ctrl.json"
@@ -271,7 +276,7 @@ def run(out: Path, modes: list[str], kind: str = "v1", pythonpath: str = "") -> 
             log.close()
             ctrl.unlink(missing_ok=True)
     (out / "marks.json").write_text(json.dumps(all_marks, indent=1))
-    (out / "filter.json").write_text(json.dumps({"filter": kind}))
+    (out / "filter.json").write_text(json.dumps({"filter": kind, "pipeline": pipeline}))
     report(out)
 
 
@@ -287,7 +292,8 @@ def report(out: Path) -> str:
     from reachy_collision.frames import xyzrpy_from_pose
 
     marks = json.loads((out / "marks.json").read_text())
-    kind = json.loads((out / "filter.json").read_text())["filter"] if (out / "filter.json").exists() else "v1"
+    fj = json.loads((out / "filter.json").read_text()) if (out / "filter.json").exists() else {}
+    kind, pipelined = fj.get("filter", "v1"), fj.get("pipeline", False)
     pred = None
     if kind == "v1":
         clear = DaemonPoseFilter(mode="log", summary_s=0).native  # clearance queries only
@@ -313,6 +319,9 @@ def report(out: Path) -> str:
         title = ("safeshell v2 causal native (rim60 + exact head hull, rods, lag-model prediction, max_queries "
                  f"{os.environ.get('SAFESHELL_MAX_QUERIES', '600')}); predicted: min head slack (>= 0: 3 mm above the "
                  "region's contact level) / rod criterion (< 0: predicted rod hit) of the hook input and of the IK input")
+        if pipelined:
+            title += ("\nPIPELINED (SAFESHELL_PIPELINE=1): the filter runs on a worker thread one tick behind; hook cost = "
+                      "the control loop's call, worker = the filter step on the worker thread")
     from importlib.metadata import version
 
     lines = [f"E1 daemon pose-filter hook, mockup simulation on the Mac (reachy_mini {version('reachy_mini')} + patch)",
@@ -381,6 +390,10 @@ def report(out: Path) -> str:
                 + (f"{row['modified']:5d}" if hook else f"{'-':>5s}")
                 + (f" | pred in {row.get('pred_in_head', np.nan):+6.1f}/{row.get('pred_in_rod', np.nan):+5.1f} IK "
                    f"{row['pred_ik_head']:+6.1f}/{row['pred_ik_rod']:+5.1f}" if "pred_ik_head" in row else ""))
+        if "h_fcost" in d.files and np.isfinite(d["h_fcost"]).any():
+            fc = d["h_fcost"][np.isfinite(d["h_fcost"])] * 1e6
+            lines.append(f"worker (filter step) cost p50 {np.median(fc):.0f} / p99 {np.percentile(fc, 99):.0f} / max "
+                         f"{fc.max():.0f} us; late ticks (last output held): {int(d['h_late'].sum())}")
         if "h_t" in d.files:
             lines.append(f"hook calls {len(d['h_t'])}, IK calls {len(d['ik_t'])}; "
                          f"IK input vs {'hook output' if mode == 'enforce' else 'hook input'}: max "
@@ -408,13 +421,14 @@ def main() -> None:
     r.add_argument("--modes", nargs="+", default=["off", "log", "enforce"])
     r.add_argument("--filter", choices=sorted(FACTORY), default="v1")
     r.add_argument("--pythonpath", default="", help="prepended to the daemon's PYTHONPATH (e.g. a local native build)")
+    r.add_argument("--pipeline", action="store_true", help="v2-causal pipelined (SAFESHELL_PIPELINE=1)")
     p = sub.add_parser("report")
     p.add_argument("out", type=Path)
     args = ap.parse_args()
     if args.cmd == "launch":
         launch(args.ctrl, [x for x in args.daemon_argv if x != "--"])
     elif args.cmd == "run":
-        run(args.out, args.modes, args.filter, args.pythonpath)
+        run(args.out, args.modes, args.filter, args.pythonpath, args.pipeline)
     else:
         report(args.out)
 
