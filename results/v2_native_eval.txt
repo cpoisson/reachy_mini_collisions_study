@@ -1,0 +1,46 @@
+Native filter v2: causal vs full, predicted measured poses (tracking model). Causal overrides: none
+head: min predicted head slack [mm] (>= 0 keeps head_target_mm above the region's contact level); rod: min
+predicted rod criterion [mm] (< 0 predicted hit, calibrated rule); gate: min rod rule of the filter [mm];
+contact H/R; modified: ticks > 1 mm or 1 deg; y amp; vel corr. Columns original | full | causal.
+
+helpful1           contact H- -- -- | head -10.97  +0.05  +0.00 | rod  +6.36  +6.36  +6.36 | gate +6.06 +6.06 | modified  24%  23% | max dev  2.2  2.0 mm | y amp 1.00 0.96 | vel corr 0.97 0.92 | flags {}
+lonely1            contact H- -- -- | head -14.89  +0.12  +0.15 | rod +10.63  +7.64  +7.81 | gate +7.34 +7.51 | modified  37%  35% | max dev 10.1 10.0 mm | y amp 1.00 1.00 | vel corr 0.94 0.91 | flags {}
+fear1              contact H- -- -- | head  -4.07  +0.26  +0.01 | rod  +4.78  +4.78  +4.78 | gate +4.48 +4.48 | modified  30%  36% | max dev  3.4  9.7 mm | y amp 1.00 0.97 | vel corr 0.98 0.85 | flags {}
+headbanger_combo   contact H- -- -- | head -10.37  +1.98  +1.15 | rod +15.55 +15.61 +14.60 | gate +15.31 +14.30 | modified  82%  74% | max dev 14.3 11.6 mm | y amp nan nan | vel corr 0.94 0.94 | flags {}
+dance2             contact HR -- -- | head -11.29  +0.08  +0.00 | rod  -7.54  +1.74  +2.25 | gate -0.09 -0.02 | modified  33%  39% | max dev 23.7 30.9 mm | y amp 1.00 0.99 | vel corr 0.94 0.92 | flags {'budget': 1}
+dance3             contact HR -- -- | head -13.82  +0.28  +0.04 | rod  -7.80  +2.13  +2.57 | gate +0.14 +0.00 | modified  24%  28% | max dev 30.8 14.2 mm | y amp 1.00 0.99 | vel corr 0.89 0.95 | flags {}
+side_to_side_sway  contact -R -- -- | head +10.44 +10.78 +10.57 | rod  -5.05  +3.19  +2.36 | gate +0.28 -0.01 | modified  72%  58% | max dev 16.5  8.2 mm | y amp 0.89 0.93 | vel corr 0.99 0.99 | flags {}
+dying1             contact H- -- -- | head -48.45  +0.18  +0.00 | rod  +1.29  +0.74  +1.44 | gate +0.44 +0.48 | modified  87%  86% | max dev 48.9 39.5 mm | y amp 0.89 0.83 | vel corr 0.66 0.48 | flags {'budget': 70}
+side_peekaboo      contact H- -- -- | head -17.30  +0.04  -0.00 | rod  +7.64  +7.67  +9.41 | gate +7.37 +8.63 | modified  62%  78% | max dev 17.6 43.5 mm | y amp 1.00 0.85 | vel corr 0.85 0.29 | flags {'budget': 643}
+waiting            contact H- H- H- | head -14.22 -14.22 -14.22 | rod  +9.77  +9.83  +9.83 | gate +9.53 +9.53 | modified   2%   2% | max dev  1.2  1.2 mm | y amp nan nan | vel corr 0.49 0.48 | flags {}
+mini-deep-sleep    contact H- H- H- | head -13.96 -13.76 -13.76 | rod  +9.80  +9.83  +9.83 | gate +9.53 +9.53 | modified   2%   2% | max dev  1.1  1.1 mm | y amp 0.97 0.97 | vel corr 0.59 0.57 | flags {}
+yes1               contact -- -- -- | head +19.30 +19.31 +19.37 | rod +14.02 +14.02 +14.02 | gate +13.72 +13.72 | modified   0%   2% | max dev  0.2  2.3 mm | y amp 0.99 0.95 | vel corr 1.00 0.96 | flags {}
+no1                contact -- -- -- | head  +6.17  +6.17  +6.17 | rod +10.56 +10.56 +10.56 | gate +10.26 +10.26 | modified   0%   0% | max dev  0.0  0.0 mm | y amp 1.00 1.00 | vel corr 1.00 1.00 | flags {}
+curious1           contact -- -- -- | head  +3.19  +3.19  +3.19 | rod  +0.47  +0.47  +0.69 | gate +0.17 +0.39 | modified   0%   4% | max dev  0.0  7.7 mm | y amp 1.00 1.00 | vel corr 1.00 0.95 | flags {}
+cheerful1          contact -- -- -- | head +28.35 +28.35 +28.35 | rod  +5.18  +6.51  +6.51 | gate +5.35 +6.21 | modified   9%  31% | max dev  4.1  4.2 mm | y amp 1.00 1.00 | vel corr 0.82 0.78 | flags {}
+welcoming2         contact -- -- -- | head  +1.56  +1.56  +1.56 | rod +13.35 +13.35 +13.35 | gate +13.05 +13.05 | modified   1%   4% | max dev  3.4  4.0 mm | y amp 1.00 1.00 | vel corr 0.88 0.79 | flags {}
+laughing2          contact -- -- -- | head  +8.95  +8.95  +8.95 | rod  +6.51  +6.51  +6.51 | gate +6.21 +6.21 | modified   0%   0% | max dev  0.0  0.4 mm | y amp 1.00 1.00 | vel corr 1.00 1.00 | flags {}
+understanding2     contact -- -- -- | head +17.28 +17.28 +17.28 | rod  +3.71  +3.71  +4.70 | gate +3.23 +4.40 | modified   0%   5% | max dev  0.1  2.7 mm | y amp 1.00 1.00 | vel corr 1.00 0.98 | flags {}
+thoughtful2        contact -- -- -- | head  -0.77  +0.20  +0.21 | rod  +7.82  +7.82  +7.82 | gate +7.52 +7.52 | modified   0%   0% | max dev  1.0  1.0 mm | y amp 1.00 1.00 | vel corr 1.00 1.00 | flags {}
+simple_nod         contact -- -- -- | head  +3.13  +3.13  +3.23 | rod +16.93 +16.93 +16.72 | gate +16.63 +16.42 | modified   0%   0% | max dev  0.0  0.6 mm | y amp nan nan | vel corr 1.00 1.00 | flags {}
+yeah_nod           contact -- -- -- | head  +6.91  +6.91  +6.47 | rod +16.91 +16.91 +16.85 | gate +16.61 +16.55 | modified   0%   8% | max dev  0.0  0.5 mm | y amp nan nan | vel corr 1.00 0.71 | flags {}
+
+Cost per tick on the Mac, us p50 / p99 / max, by tick class:
+causal (one step per tick, Python call included):
+  ordinary     3968 ticks      400 /    1139 /    2131 us
+  shaped       2149 ticks      679 /    2222 /    2669 us
+  allowed      1296 ticks      222 /    1074 /    1144 us
+  held          697 ticks     2406 /    2800 /    2918 us
+  projected     627 ticks     1716 /    2583 /    2990 us
+  bisected       70 ticks     1802 /    3135 /    3204 us
+  all          8807 ticks      538 /    2577 /    3204 us
+full (gate per tick; the look-ahead shaping is extra, below):
+  ordinary     4607 ticks      717 /     993 /    1604 us
+  shaped       2280 ticks      737 /    1232 /    1931 us
+  allowed      1296 ticks      343 /    1369 /    1432 us
+  projected     559 ticks     7315 /   25229 /   52791 us
+  bisected       46 ticks     1307 /    7569 /    9961 us
+  held           19 ticks      647 /     687 /     690 us
+  all          8807 ticks      721 /   10868 /   52791 us
+  full shaping: 108 us per tick median over moves, max 2095 us (whole move: 4.0 s for 21 moves)
+causal GJK queries per tick: p50 62, p99 630, max 639

@@ -31,7 +31,19 @@ pip install -e native/                                    # reachy_collision_nat
 reachy-mini-daemon --pose-filter reachy_collision.daemon_hook:make_filter --pose-filter-mode log
 ```
 
-The v2 filter (predicted measured pose, rods, shaping) is not used here. It needs the request 140 ms ahead, which the daemon has for a recorded move but not for a `set_target` stream. It costs about 6 ms per tick on average in Python on the Mac, with p99 up to 0.11 s, which is too slow for a 20 ms tick. It would need a native port and a look-ahead input to the hook.
+A second factory, `reachy_collision.daemon_hook:make_filter_v2_causal` ("v2-causal", `FACTORIES`), runs the native filter v2 in its causal mode: the lag-model prediction from the outputs already sent, the request extrapolated instead of read ahead, rim60 + exact head hull with the regional margins, the rods with the approach-speed rule, a 600-query cap and an optional deadline (docs/filter_v2.md "Native port"). Settings: `SAFESHELL_V2_CONFIG` (the shared parameter file), `SAFESHELL_MAX_QUERIES`, `SAFESHELL_DEADLINE_MS`, `SAFESHELL_EXTRAPOLATE`. It reseeds after a gap of more than 100 ms, as v1 does.
+
+### v2-causal in the simulation (1.16.0, `results/e1_daemon_sim_v2causal/report.txt`)
+
+`tools/e1_daemon_sim.py run --filter v2-causal --pythonpath <native build>` plays the same scenario. The report gives clearances with v2's own geometry (rim60) and the predicted measured pose (lag model) of the hook input and of what IK received.
+
+- **Enforce, before → after.**
+  - Target clearance: stream 1.1 → 6.9 mm, stream with offsets −4.1 → 7.0 mm, dying1 with wobble −44.9 → 6.2 mm.
+  - Predicted head slack (≥ 0 keeps 3 mm above the region's contact level): stream −5.8 → +0.0, stream with offsets −8.6 → +0.1, dying1 with wobble −50.1 → −1.5 mm. The −1.5 mm is the horizon gap described in docs/filter_v2.md: a held pose re-evaluates below its acceptance slack, and the floor follows it.
+  - Predicted rod criterion: never a predicted rod hit (≥ +0.9 mm); dying1 +0.7 → +2.5 mm.
+  - IK received exactly the hook output (0.000 mm, 1,956 ticks). In log mode it received the hook input unchanged (0.000 mm).
+- **Loop rate and jitter.** Off mode ran at 38.6–39.9 Hz, log and enforce at 39.0–41.6 Hz. The interval sd was 2.7–3.6 ms and p99 28.7–30.0 ms in every mode. The maximum, 35–44 ms, is again set when dying1 starts. The hook does not change the loop. The Mac was more loaded than during the v1 run: off mode then ran at 43.5 Hz.
+- **Hook cost.** It costs 3.3–4.4 ms per tick at the median and 5.2–7.7 ms at p99, with a maximum of 8.4 ms. The idle phase costs 20 µs: steady-state ticks return the previous result. The stream keeps the head near the rim on 80 % of ticks, which is the expensive case. The daemon's figures are also about 2× the offline ones for that case, from the load and the control-loop thread. This fits in the Mac's 25 ms loop. On the CM4 (estimate, about 5–10×) it would not fit, so the cap and deadline have to be measured there first.
 
 ## Simulation run (Mac, `--mockup-sim --no-media`)
 

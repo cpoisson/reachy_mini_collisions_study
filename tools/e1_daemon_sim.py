@@ -6,7 +6,13 @@ runs with ``--mockup-sim --no-media`` on a private port, with mDNS registration 
 a throwaway HOME (so no startup app and no user config are used).
 
     python tools/e1_daemon_sim.py run --out results/e1_daemon_sim     # off, log, enforce in turn
+    python tools/e1_daemon_sim.py run --filter v2-causal --out results/e1_daemon_sim_v2causal
     python tools/e1_daemon_sim.py report results/e1_daemon_sim        # rebuild the text report
+
+``--filter`` picks the factory of reachy_collision.daemon_hook.FACTORIES: "v1" (make_filter, pollen-coarse
+5 mm, the default) or "v2-causal" (make_filter_v2_causal: rim60 + exact head hull, rods, lag-model
+prediction). The report measures clearances with the filter's own geometry, and for v2 also the predicted
+measured pose (lag model) of the hook input and of what IK received.
 
 Each run plays the same scenario (``SCENARIO``):
 
@@ -218,7 +224,10 @@ def scenario(ctrl: Path, out: Path, mode: str) -> dict:
     return marks
 
 
-def run(out: Path, modes: list[str]) -> None:
+FACTORY = {"v1": "reachy_collision.daemon_hook:make_filter", "v2-causal": "reachy_collision.daemon_hook:make_filter_v2_causal"}
+
+
+def run(out: Path, modes: list[str], kind: str = "v1", pythonpath: str = "") -> None:
     import requests
 
     out = out.resolve()
@@ -226,7 +235,7 @@ def run(out: Path, modes: list[str]) -> None:
     home = tempfile.mkdtemp(prefix="e1-home-")
     env = dict(os.environ, HOME=home, DO_NOT_TRACK="1", HF_HUB_OFFLINE="1",
                HF_HOME=os.environ.get("HF_HOME", os.path.expanduser("~/.cache/huggingface")),
-               PYTHONPATH=os.pathsep.join([str(ROOT), os.environ.get("PYTHONPATH", "")]))
+               PYTHONPATH=os.pathsep.join([p for p in (str(ROOT), pythonpath, os.environ.get("PYTHONPATH", "")) if p]))
     all_marks = {}
     for mode in modes:
         ctrl = out / f"{mode}.ctrl.json"
@@ -235,7 +244,7 @@ def run(out: Path, modes: list[str]) -> None:
                 "--dataset-update-interval", "0", "--fastapi-host", "127.0.0.1", "--fastapi-port", str(PORT),
                 "--robot-name", "e1-sim", "--log-level", "INFO"]
         if mode != "off":
-            argv += ["--pose-filter", "reachy_collision.daemon_hook:make_filter", "--pose-filter-mode", mode]
+            argv += ["--pose-filter", FACTORY[kind], "--pose-filter-mode", mode]
         log = open(out / f"{mode}.daemon.log", "w")
         p = subprocess.Popen([sys.executable, __file__, "launch", "--ctrl", str(ctrl), "--", *argv],
                              env=env, stdout=log, stderr=subprocess.STDOUT, cwd=home)
@@ -262,6 +271,7 @@ def run(out: Path, modes: list[str]) -> None:
             log.close()
             ctrl.unlink(missing_ok=True)
     (out / "marks.json").write_text(json.dumps(all_marks, indent=1))
+    (out / "filter.json").write_text(json.dumps({"filter": kind}))
     report(out)
 
 
@@ -277,15 +287,42 @@ def report(out: Path) -> str:
     from reachy_collision.frames import xyzrpy_from_pose
 
     marks = json.loads((out / "marks.json").read_text())
-    clear = DaemonPoseFilter(mode="log", summary_s=0).native  # clearance queries only
+    kind = json.loads((out / "filter.json").read_text())["filter"] if (out / "filter.json").exists() else "v1"
+    pred = None
+    if kind == "v1":
+        clear = DaemonPoseFilter(mode="log", summary_s=0).native  # clearance queries only
+        title = "safeshell v1 native, pollen-coarse, margin 5 mm, max_queries 256"
+    else:
+        from reachy_collision.daemon_hook import _glue
+        from reachy_collision.frames import world_to_body
+
+        v2 = _glue().build_v2()
+
+        class _Clear:  # rim60 + exact head hull, as filter v2
+            def clearance(self, pose, body_yaw):
+                return v2.contact_body(world_to_body(np.asarray(pose, float), float(body_yaw)))[0]
+
+        def pred(poses, yaws):  # min predicted head slack / rod criterion of a 50 Hz command sequence
+            from reachy_collision.filter_v2 import (ROD_CONTACT_CAP_MM, ROD_CONTACT_TAU_S, ROD_CONTACT_VCAP_MM_S)
+
+            p = v2.predict_move(np.array([world_to_body(np.asarray(q, float), float(y)) for q, y in zip(poses, yaws)]))
+            need = np.minimum(ROD_CONTACT_TAU_S * np.maximum(p["rod_v"] - ROD_CONTACT_VCAP_MM_S, 0), ROD_CONTACT_CAP_MM)
+            return float(np.nanmin(p["head_slack"])), float(np.nanmin(np.min(p["rod_c"] - need, axis=1)))
+
+        clear = _Clear()
+        title = ("safeshell v2 causal native (rim60 + exact head hull, rods, lag-model prediction, max_queries "
+                 f"{os.environ.get('SAFESHELL_MAX_QUERIES', '600')}); predicted: min head slack (>= 0: 3 mm above the "
+                 "region's contact level) / rod criterion (< 0: predicted rod hit) of the hook input and of the IK input")
     from importlib.metadata import version
 
     lines = [f"E1 daemon pose-filter hook, mockup simulation on the Mac (reachy_mini {version('reachy_mini')} + patch)",
-             "safeshell v1 native, pollen-coarse, margin 5 mm, max_queries 256", ""]
+             title, ""]
     summary = {}
     for mode, m in marks.items():
         d = np.load(out / f"{mode}.npz")
         ticks = d["ticks"]
+        # the hook runs just before IK in the same control-loop tick: pair each IK call with the last hook call
+        pair = np.searchsorted(d["h_t"], d["ik_t"], side="right") - 1 if "h_t" in d.files else None
         lines.append(f"== mode {mode}")
         lines.append(f"{'phase':16s} {'ticks':>5s} {'Hz':>6s} {'dt p50':>7s} {'dt sd':>6s} {'dt p99':>7s} "
                      f"{'dt max':>7s} | {'hook p50':>8s} {'p99':>6s} {'max':>6s} [us] | {'offset mm/deg':>9s} | "
@@ -304,26 +341,33 @@ def report(out: Path) -> str:
             tgt, pin, jj = d["ik_target"][sel], d["ik_pose"][sel], d["ik_joints"][sel]
             ik_clr = np.array([clear.clearance(p, float(j[0])) for p, j in zip(pin, jj)])
             row["ik_min_clr"] = float(ik_clr.min())
+            if pred is not None and len(pin) > 2:
+                row["pred_ik_head"], row["pred_ik_rod"] = pred(pin, [float(j[0]) for j in jj])
+                if pair is not None:  # hook input, at the body yaw IK resolved on the same tick
+                    hp = pair[sel]
+                    hin = d["h_pose_in"][hp[hp >= 0]]
+                    row["pred_in_head"], row["pred_in_rod"] = pred(hin, [float(j[0]) for j in jj[hp >= 0]])
             hook = "h_t" in d.files
             if hook:
-                hs = _between(d["h_t"], ta, tb)
+                hs = np.zeros(len(d["h_t"]), bool)  # the hook calls of this phase's IK ticks (paired by time)
+                hs[pair[sel][pair[sel] >= 0]] = True
                 cost = d["h_cost"][hs] * 1e6
                 row.update(hook_p50=np.median(cost), hook_p99=np.percentile(cost, 99), hook_max=cost.max(),
                            req_min_clr=float(d["h_req"][hs].min()), out_min_clr=float(d["h_out"][hs].min()),
                            modified=int(d["h_mod"][hs].sum()), hook_calls=int(hs.sum()))
-                # offsets seen by the hook: hook input vs the raw set_target pose (same tick, IK log)
-                pin_h = d["h_pose_in"][hs]
-                n = min(len(pin_h), len(tgt))
+                # offsets seen by the hook: hook input vs the raw set_target pose (same tick, paired by time)
+                hp = pair[sel]
+                okp = hp >= 0
+                pin_h, tgt_h = d["h_pose_in"][hp[okp]], tgt[okp]
                 off = [np.linalg.norm(xyzrpy_from_pose(p)[:3] - xyzrpy_from_pose(t)[:3]) * 1e3
-                       for p, t in zip(pin_h[-n:], tgt[-n:])]
+                       for p, t in zip(pin_h, tgt_h)]
                 row["offset_mm_max"] = float(np.max(off)) if off else 0.0
                 ang = [np.degrees(np.arccos(np.clip((np.trace(p[:3, :3] @ t[:3, :3].T) - 1) / 2, -1, 1)))
-                       for p, t in zip(pin_h[-n:], tgt[-n:])]
+                       for p, t in zip(pin_h, tgt_h)]
                 row["offset_deg_max"] = float(np.max(ang)) if ang else 0.0
                 # what IK received: the hook's output (enforce) or its input (log)
-                ref = d["h_pose_out"][hs] if mode == "enforce" else pin_h
-                n = min(len(ref), len(pin))
-                row["ik_vs_hook_mm"] = float(np.max(np.abs(ref[-n:, :3, 3] - pin[-n:, :3, 3])) * 1e3) if n else 0.0
+                ref = (d["h_pose_out"] if mode == "enforce" else d["h_pose_in"])[hp[okp]]
+                row["ik_vs_hook_mm"] = float(np.max(np.abs(ref[:, :3, 3] - pin[okp][:, :3, 3])) * 1e3) if okp.any() else 0.0
             else:
                 row["req_min_clr"] = float(np.min(
                     [clear.clearance(p, float(j[0])) for p, j in zip(pin, jj)])) if len(pin) else np.nan
@@ -334,7 +378,9 @@ def report(out: Path) -> str:
                 + (f"{row['hook_p50']:8.0f} {row['hook_p99']:6.0f} {row['hook_max']:6.0f}      | "
                    f"{row['offset_mm_max']:4.1f}/{row['offset_deg_max']:4.1f} | " if hook else f"{'-':>8s} {'-':>6s} {'-':>6s}      | {'-':>9s} | ")
                 + f"{row['req_min_clr']:10.1f} {row['ik_min_clr']:8.1f}      | "
-                + (f"{row['modified']:5d}" if hook else f"{'-':>5s}"))
+                + (f"{row['modified']:5d}" if hook else f"{'-':>5s}")
+                + (f" | pred in {row.get('pred_in_head', np.nan):+6.1f}/{row.get('pred_in_rod', np.nan):+5.1f} IK "
+                   f"{row['pred_ik_head']:+6.1f}/{row['pred_ik_rod']:+5.1f}" if "pred_ik_head" in row else ""))
         if "h_t" in d.files:
             lines.append(f"hook calls {len(d['h_t'])}, IK calls {len(d['ik_t'])}; "
                          f"IK input vs {'hook output' if mode == 'enforce' else 'hook input'}: max "
@@ -360,13 +406,15 @@ def main() -> None:
     r = sub.add_parser("run")
     r.add_argument("--out", type=Path, default=ROOT / "results" / "e1_daemon_sim")
     r.add_argument("--modes", nargs="+", default=["off", "log", "enforce"])
+    r.add_argument("--filter", choices=sorted(FACTORY), default="v1")
+    r.add_argument("--pythonpath", default="", help="prepended to the daemon's PYTHONPATH (e.g. a local native build)")
     p = sub.add_parser("report")
     p.add_argument("out", type=Path)
     args = ap.parse_args()
     if args.cmd == "launch":
         launch(args.ctrl, [x for x in args.daemon_argv if x != "--"])
     elif args.cmd == "run":
-        run(args.out, args.modes)
+        run(args.out, args.modes, args.filter, args.pythonpath)
     else:
         report(args.out)
 

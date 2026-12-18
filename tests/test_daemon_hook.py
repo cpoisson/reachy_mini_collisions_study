@@ -56,3 +56,36 @@ def test_rejects_unknown_profile_and_mode():
         DaemonPoseFilter(mode="enforce", profile="no-such-profile")
     with pytest.raises(ValueError):
         DaemonPoseFilter(mode="off")
+
+
+# ------------------------------------------------------------------------------ v2-causal
+def test_v2_causal_enforce_keeps_margin_and_settles():
+    from reachy_collision.daemon_hook import FACTORIES, DaemonPoseFilterV2
+
+    assert set(FACTORIES) == {"v1", "v2-causal"}
+    f = DaemonPoseFilterV2(mode="enforce", summary_s=0)
+    out = _run(f)
+    ticks = list(f.ticks)
+    assert min(k.request_clearance_mm for k in ticks) < 0  # the request penetrates (rim60)
+    first = ticks[0].clearance_mm
+    # rim60 target clearance >= head_target_mm (3 mm), or non-decreasing from a start inside it
+    assert min(k.clearance_mm for k in ticks) >= min(f.margin_mm, first) - 0.05
+    assert any(k.modified for k in ticks)
+    assert np.allclose(out[-1][0], ticks[-1].pose_out)
+    # a constant request settles: the same output, at a small cost
+    p = pose_from_xyzrpy(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    res = [f(p, 0.0, 200.0 + 0.02 * k) for k in range(80)]
+    assert np.allclose(res[-1][0], p) and np.allclose(res[-1][0], res[-2][0])
+    assert ticks[-1].cost_s < 1.0 and list(f.ticks)[-1].cost_s < 2e-4
+
+
+def test_v2_causal_log_and_reseed():
+    from reachy_collision.daemon_hook import make_filter_v2_causal
+
+    f = make_filter_v2_causal("log")
+    out = _run(f)
+    assert f.calls == 60 and f.reseeds == 1
+    p = list(_sweep())[-1]
+    assert np.allclose(out[-1][0], p)  # log: the request goes to IK unchanged
+    f(p, 0.0, 500.0)
+    assert f.reseeds == 2

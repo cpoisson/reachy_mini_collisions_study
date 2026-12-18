@@ -3,6 +3,10 @@
 Needs the ``--pose-filter`` hook of ``upstream/daemon_pose_filter_hook.patch``::
 
     reachy-mini-daemon --pose-filter reachy_collision.daemon_hook:make_filter --pose-filter-mode log
+    reachy-mini-daemon --pose-filter reachy_collision.daemon_hook:make_filter_v2_causal --pose-filter-mode log
+
+Two factories (``FACTORIES``): "v1" (``make_filter``, below) and "v2-causal" (``make_filter_v2_causal``: the
+native filter v2 in its causal mode, see the end of this module and docs/filter_v2.md "Native port").
 
 The daemon calls the filter from its control-loop thread on every tick where it runs IK, with the final head
 pose (target + tracking + speech offsets) and the requested body yaw. Each call is one step of the native v1
@@ -41,18 +45,24 @@ MODES = ("log", "enforce")
 GAP_S = 0.1  # no call for this long (joint-space path, IK not run): reseed from the request
 
 
-def _build_native(profile: str, cfg: FilterConfig, max_queries: int):
-    try:  # the packaged bridge (reachy-mini-safeshell)
-        from ._native import build_filter  # type: ignore[import-not-found]
-    except ImportError:  # the study repository: native/glue.py
+def _glue():
+    """The bridge that builds the native objects: the packaged one (reachy-mini-safeshell), else native/glue.py."""
+    try:
+        from . import _native  # type: ignore[attr-defined]
+
+        return _native
+    except ImportError:  # the study repository
         import importlib.util
 
         path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "native", "glue.py")
         spec = importlib.util.spec_from_file_location("reachy_collision_glue", path)
         glue = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(glue)
-        build_filter = glue.build_filter
-    return build_filter(profile, cfg, max_queries=max_queries)
+        return glue
+
+
+def _build_native(profile: str, cfg: FilterConfig, max_queries: int):
+    return _glue().build_filter(profile, cfg, max_queries=max_queries)
 
 
 @dataclass
@@ -134,3 +144,75 @@ def make_filter(mode: str = "log") -> DaemonPoseFilter:
                          summary_s=float(os.environ.get("SAFESHELL_SUMMARY_S", "5")))
     logger.info("pose filter ready: %r", f)
     return f
+
+
+# ------------------------------------------------------------------------------------------ filter v2, causal
+class DaemonPoseFilterV2(DaemonPoseFilter):
+    """Filter v2 in its causal mode (``reachy_collision_native.FilterV2.step``), same callable interface.
+
+    Per tick: the lag model on the outputs already sent predicts the measured pose, the request is extrapolated
+    over the horizon (no look-ahead input exists in the daemon), then the v2 gate (regional head margins on rim60
+    + the exact head hull, rods with the approach-speed rule, speed rule, slide, bisection, hold). Bounded by a
+    query cap and an optional deadline; a deadline overrun holds the last accepted output (three in a row latch
+    until the next reseed). The retract-pose allowlist (G6) needs the move name, which the hook does not get.
+
+    Settings: ``SAFESHELL_V2_CONFIG`` (parameter file, default reachy_collision/filter_v2_config.json),
+    ``SAFESHELL_MAX_QUERIES`` (GJK calls per tick, default 600), ``SAFESHELL_DEADLINE_MS`` (default off),
+    ``SAFESHELL_EXTRAPOLATE`` (velocity | accel | hold)."""
+
+    def __init__(self, mode: str = "log", max_queries: int | None = 600, deadline_ms: float | None = None,
+                 extrapolate: str = "velocity", config_path: str | None = None, history: int = 30_000,
+                 summary_s: float = 5.0):
+        if mode not in MODES:
+            raise ValueError(f"mode must be one of {MODES}, got {mode!r}")
+        from .filter_v2 import V2Config
+
+        self.mode, self.profile, self.margin_mm = mode, "rim60", V2Config.from_file(config_path).head_target_mm
+        cfg = V2Config.from_file(config_path, rate_hz=50.0)
+        self.native = _glue().build_v2(cfg, causal=True, mode=mode, max_queries=max_queries,
+                                       deadline_s=None if deadline_ms is None else deadline_ms * 1e-3,
+                                       extrapolate=extrapolate)
+        self.ticks = collections.deque(maxlen=history)
+        self.calls = 0
+        self.reseeds = 0
+        self._last_now = None
+        self._summary_s = summary_s
+        self._summary_t = time.monotonic()
+        self._summary_from = 0
+
+    def __repr__(self) -> str:
+        return f"safeshell v2 causal native (rim60 + rods, {self.mode})"
+
+    def __call__(self, pose, body_yaw, now):
+        t0 = time.perf_counter()
+        pose = np.asarray(pose, dtype=float)
+        body_yaw = float(body_yaw)
+        if self._last_now is None or now - self._last_now > GAP_S:
+            self.native.reset()  # the next step seeds from its request (history = that request held)
+            self.reseeds += 1
+        self._last_now = now
+        out_pose, out_by, cls, _slack, flags = self.native.step(pose, body_yaw, now, None)
+        last = self.native.last
+        self.calls += 1
+        self.ticks.append(HookTick(now, time.perf_counter() - t0, cls, float(last["request_head_mm"]),
+                                   float(last["target_head_mm"]), "modified" in flags, body_yaw, float(out_by),
+                                   pose, np.asarray(out_pose)))
+        if self._summary_s and now - self._summary_t >= self._summary_s:
+            self._log_summary(now)
+        return out_pose, out_by
+
+
+def make_filter_v2_causal(mode: str = "log") -> DaemonPoseFilterV2:
+    """Factory for ``--pose-filter reachy_collision.daemon_hook:make_filter_v2_causal`` (environment settings)."""
+    q = os.environ.get("SAFESHELL_MAX_QUERIES", "600")
+    d = os.environ.get("SAFESHELL_DEADLINE_MS")
+    f = DaemonPoseFilterV2(mode=mode, max_queries=None if q.lower() == "none" else int(q),
+                           deadline_ms=float(d) if d else None,
+                           extrapolate=os.environ.get("SAFESHELL_EXTRAPOLATE", "velocity"),
+                           config_path=os.environ.get("SAFESHELL_V2_CONFIG"),
+                           summary_s=float(os.environ.get("SAFESHELL_SUMMARY_S", "5")))
+    logger.info("pose filter ready: %r", f)
+    return f
+
+
+FACTORIES = {"v1": make_filter, "v2-causal": make_filter_v2_causal}

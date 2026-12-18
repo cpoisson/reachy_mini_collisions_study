@@ -21,6 +21,8 @@ use pyo3::prelude::*;
 pub mod filter;
 pub mod geom;
 mod py_filter;
+mod py_v2;
+pub mod v2;
 
 use geom::M4;
 
@@ -452,5 +454,6 @@ impl PyClearance {
 fn reachy_collision_native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyClearance>()?;
     m.add_class::<py_filter::PyFilter>()?;
+    m.add_class::<py_v2::PyFilterV2>()?;
     Ok(())
 }
