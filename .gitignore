@@ -21,3 +21,5 @@ results/e1_daemon_sim_*/*.npz
 # python packaging
 dist/
 build/
+# local clips for the deck (the owner adds the GIFs; they stay out of git)
+presentation/media/

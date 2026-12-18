@@ -210,8 +210,8 @@ INIT["Collision model"] = (el) => {
   const MODES = {
     real: { body: 1, head: 1, hull: false, pieces: false, text: "The real parts, from the visual meshes in robot.urdf. These are not used for the collision check." },
     collision: { body: 0, head: 0, hull: true, pieces: true, text: "The collision model: one convex hull for the head and 7 convex blocks for the shell rim, each in its own colour. The white line joins the closest points." },
-    both: { body: 0.3, head: 0.3, hull: true, pieces: true, text: "Both at once. The convex shapes wrap the real parts, so they sit slightly outside them." },
-    "head hull": { body: 1, head: 0.3, hull: true, pieces: false, text: "The head's convex hull, 70 vertices. It spans the hollows of the head, so it is larger than the real part." },
+    both: { body: 0.3, head: 0.3, hull: true, pieces: true, text: "Both at once. The convex shapes follow the real parts only roughly: outside them in places, inside them in others." },
+    "head hull": { body: 1, head: 0.3, hull: true, pieces: false, text: "The head's convex hull, 70 vertices. It spans the hollows of the head, but the 1.15.1 head pokes out of it by up to 7 mm in places." },
     "7 shell pieces": { body: 0.25, head: 1, hull: false, pieces: true, text: "The shell rim split into 7 convex blocks. The gaps between them are part of the model: nothing is checked there." },
   };
   let mode = "both";
@@ -695,7 +695,7 @@ INIT["Ruled out"] = (el) => {
   const P = D.geometry.plane, tops = D.geometry.shell_tops;
   const rows = [
     ["plane", "Plane under the head", `It can't represent a rim. At neutral the bottom of the head (${fr(P.neutral_lowest_reduced, 0)} mm) is already below the highest rim top (${fr(Math.max(...tops), 0)} mm), so neutral is flagged (${fr(P.neutral_clearance, 1)} mm). Contacts are on the side anyway.`],
-    ["placo", "Placo shapes (Pollen's engine option: cylinder, discs, boxes)", `The shapes are too far from the printed shell: wrong on ${ST.placo.wrong.join(", ")}. Placo IK with collision costs 3.64 ms per tick on the robot, 18 % of a tick.`],
+    ["placo", "Placo shapes (Pollen's engine option: cylinder, discs, boxes)", `The shapes differ from the printed shell; they disagree with the labels on ${ST.placo.wrong.join(", ")}. Placo IK with collision costs 3.64 ms per tick on the robot, 18 % of a tick.`],
     ["capsule", "Capsule + spheres", "The capsule fitted around the head is too cautious, so it blocks large parts of normal motion."],
     ["table4", "Clearance table without x and y (4D)", "4D means the table keeps only z, roll, pitch and yaw and takes the worst case over x and y. x moves the limit by several degrees, so the worst case blocks most motion."],
     ["table6_nn", "Clearance table, nearest cell (6D)", "It reads the smallest value at the corners of the grid cell around the pose, so a whole 5° cell is blocked as soon as one of its corners is close. It is the fastest check measured (31 µs on the robot)."],
@@ -740,7 +740,7 @@ const ROWS = [
   ["cone", "Tilt cone θmax(φ, z)", "13 µs", "–", false, "ignores x, y, yaw"],
   ["cone2", "Improved cone (x, y, yaw terms)", "15 µs", "–", false, "passes 21 % of frames under 5 mm"],
   ["plane", "Plane under the head (32 v.)", "5.3 µs", "~60 µs", true, "neutral already flagged"],
-  ["placo", "Placo shapes (Pollen, IK + collision)", "265 µs", "3.64 ms", false, "shapes off, 18 % of a tick"],
+  ["placo", "Placo shapes (Pollen, IK + collision)", "265 µs", "3.64 ms", false, "disagree with 3 labels, 18 % of a tick"],
   ["capsule", "Capsule + spheres", "30 µs", "320 µs", false, "capsule too cautious"],
   ["table6_nn", "Clearance table, nearest cell (6D)", "3.5 µs", "31 µs", false, "whole cells blocked"],
   ["table4", "Clearance table without x and y (4D)", "10 µs", "87 µs", false, "x moves the limit"],
@@ -1116,7 +1116,7 @@ INIT["Plan: tickets"] = (el) => {
     const slots = paral.length ? [-1, 2, -2, 3, -3] : [-1, 1, -2, 2, -3, 3];
     others.forEach((id, i) => (pos[id] = [colX(l), midY + slots[i] * gap]));
   }
-  Object.keys(PLAN.external).forEach((e, i) => { const tgt = T.find((t) => t.deps.includes(e)); pos[e] = [colX(layer[tgt.id] - 1), midY + 3.9 * gap + i * 50]; });
+  Object.keys(PLAN.external).forEach((e, i) => { const tgt = T.find((t) => t.deps.includes(e)); pos[e] = [colX(layer[tgt.id] - 1), midY + 3 * gap + i * 50]; });
   const s = svg("svg", { width: W, height: H }, $("#plan-graph", el));
   const defs = svg("defs", {}, s);
   for (const [id, col] of [["ga", "#5a5a5a"], ["gc", "#c96a45"]]) {
@@ -1148,7 +1148,12 @@ INIT["Plan: tickets"] = (el) => {
     const t = byId[id];
     const crit = onPath.has(id);
     const g = svg("g", {}, s);
-    svg("rect", { x, y, width: nw, height: nh, rx: 8, fill: t && t.session ? "#1b1208" : "#000", stroke: crit ? "#c96a45" : t && t.session ? "#d9a441" : "#4a4a4a", "stroke-width": crit ? 2.2 : 1.2, "stroke-dasharray": t ? "" : "4 3" }, g);
+    const stc = { done: "#7fb08a", partly: "#d9a441", open: "#8a8a8a", replaced: "#5a5a5a" }[t && t.status] || "#8a8a8a";
+    svg("rect", { x, y, width: nw, height: nh, rx: 8, fill: t && t.session ? "#1b1208" : "#000", stroke: crit ? "#c96a45" : t && t.session ? "#d9a441" : "#4a4a4a", "stroke-width": crit ? 2.2 : 1.2, "stroke-dasharray": t && t.status !== "replaced" ? "" : "4 3", opacity: t && t.status === "replaced" ? 0.55 : 1 }, g);
+    if (t && t.status) {
+      const lab = { done: "✓ done", partly: "◐ partly", open: "○ open", replaced: "replaced" }[t.status];
+      svg("text", { x: x + nw - 5, y: y + 15, "font-size": 8.6, "text-anchor": "end", fill: stc, "font-family": "JetBrains Mono, monospace" }, g).textContent = lab;
+    }
     svg("text", { x: x + 7, y: y + 15, "font-size": 12.5, "font-weight": 800, fill: "#fff", "font-family": "Archivo" }, g).textContent = t ? id : "external";
     wrap(t ? t.title : PLAN.external[id], 16).slice(0, 2).forEach((l, i) => (svg("text", { x: x + 7, y: y + 28 + i * 11, "font-size": 9.6, fill: "#8a8a8a" }, g).textContent = l));
     if (t) {
