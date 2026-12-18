@@ -87,3 +87,4 @@ Sides are given from the robot's point of view.
 |---|---|
 | side_to_side_sway | still touches slightly on the robot's right side, at the rods |
 | side_peekaboo | lost a bit of its expressiveness and fluidity |
+| side_to_side_sway, after PR #39 | still touches a little on the robot's right side, but less (closest measured rod 4.61 mm, against 4.47 before) |
