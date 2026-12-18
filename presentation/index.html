@@ -118,7 +118,7 @@
 </section>
 
 <section class="slide" data-title="Gentle contact">
-  <h2><span class="kicker">1 · product</span>A gentle touch is safe: limit the speed of arrival, not the distance <span class="tag proto">in filter v2, not tuned on the robot</span></h2>
+  <h2><span class="kicker">1 · product</span>A gentle touch is safe: limit the speed of arrival, not the distance <span class="tag proto">in filter v2, checked on the robot on two moves</span></h2>
   <div class="row">
     <div class="col grow" style="gap:6px">
       <canvas id="gc-canvas" style="width:100%;height:330px;border:1px solid var(--rule);border-radius:14px;background:#070707"></canvas>
@@ -464,18 +464,19 @@
 </section>
 
 <section class="slide lead" data-title="CM4 cost">
-  <h2><span class="kicker">3 · the study</span>On the CM4 the worst ticks went from 13.9 to 6.9 ms; the target is 5 <span class="tag proto">work in progress</span></h2>
+  <h2><span class="kicker">3 · the study</span>On the CM4 the worst ticks went from 13.9 to 6.8 ms; the target is 5 <span class="tag proto">work in progress</span></h2>
   <div class="row" style="gap:24px">
     <div class="col" style="width:560px;flex:none;gap:8px">
       <h3 style="margin-top:0">Filter v2, causal mode, CM4, p99 per tick</h3>
       <div class="kv" style="grid-template-columns:170px 1fr;align-items:center;gap:8px 12px">
         <span>before the cascade</span><div style="display:flex;align-items:center;gap:8px"><div style="width:229px;height:16px;background:var(--terracotta);border-radius:3px"></div><b>13.9 ms</b></div>
-        <span>with the cascade</span><div style="display:flex;align-items:center;gap:8px"><div style="width:113px;height:16px;background:var(--amber);border-radius:3px"></div><b>6.9 ms</b></div>
-        <span>whole library</span><div style="display:flex;align-items:center;gap:8px"><div style="width:153px;height:16px;background:var(--amber);border-radius:3px;opacity:.6"></div><b>9.3 ms</b></div>
+        <span>head cascade</span><div style="display:flex;align-items:center;gap:8px"><div style="width:113px;height:16px;background:var(--amber);border-radius:3px"></div><b>6.9 ms</b></div>
+        <span>+ rod cascade</span><div style="display:flex;align-items:center;gap:8px"><div style="width:112px;height:16px;background:var(--amber);border-radius:3px"></div><b>6.8 ms</b></div>
+        <span>whole library</span><div style="display:flex;align-items:center;gap:8px"><div style="width:101px;height:16px;background:var(--amber);border-radius:3px;opacity:.6"></div><b>6.1 ms</b></div>
         <span>target</span><div style="display:flex;align-items:center;gap:8px"><div style="width:82px;height:16px;border:2px solid var(--sage);border-radius:3px"></div><b>5 ms</b></div>
         <span>one tick</span><div style="display:flex;align-items:center;gap:8px"><div style="width:330px;height:16px;border:1px dashed var(--rule-strong);border-radius:3px"></div><b>20 ms</b></div>
       </div>
-      <p class="small" style="margin-top:6px">Labelled and typical moves unless noted, daemon backend stopped. The median tick went from 3.9 to 1.9 ms. The ticks over budget are the ones that bisect or hold, with 5–7 gate evaluations each.</p>
+      <p class="small" style="margin-top:6px">Labelled and typical moves unless noted. Rod-cascade row and library: daemon running, motors on; the others: daemon stopped. The median tick went from 3.9 to 1.6 ms. Pipelining the filter one tick ahead (+20 ms latency) takes it off the control loop; not yet measured inside the daemon. The ticks over budget are the ones that bisect or hold, with 5–7 gate evaluations each.</p>
     </div>
     <div class="col grow">
       <h3 style="margin-top:0">The cascade: a cheap bound before each exact query</h3>
@@ -487,10 +488,10 @@
       <h3>Where the time goes now</h3>
       <p class="small">The rod-lip search takes 33 %, the exact GJK 26 % and the forward kinematics of the predicted poses 23 % (about 270 IK per ordinary tick). Shares measured on the Mac.</p>
       <h3>Next</h3>
-      <p class="small">A conservative cascade for the rods, then fewer IK calls. If that's not enough: run the filter one tick ahead on another core, which adds 20 ms of latency and leaves every decision unchanged.</p>
+      <p class="small">The rod cascade is done: 61 % of rod checks settle without the exact search, and the decisions are identical. It barely moves p99, because the slowest ticks are head GJK during gate retries. Next: run the filter one tick ahead on another core (built, opt-in). That adds 20 ms of latency, leaves every decision unchanged, and still has to be measured inside the daemon on the CM4.</p>
     </div>
   </div>
-  <div class="src">results/v2_native_cm4_cascade.txt, docs/filter_v2.md (native port: cascade, CM4 measured with the cascade, where the remaining time goes, deployment options), docs/dev_notes.md (2026-12-18).</div>
+  <div class="src">results/v2_native_cm4_cascade.txt, results/v2_native_cm4_rodcascade.txt, docs/filter_v2.md (native port: cascade, CM4 measured with the cascade, where the remaining time goes, deployment options), docs/dev_notes.md (2026-12-18).</div>
 </section>
 
 <section class="slide lead" data-title="Distribution">
@@ -568,7 +569,7 @@
     <div>
       <h3 style="margin-top:0">In the system</h3>
       <ul class="small">
-        <li><b>CM4 budget:</b> 6.9 ms p99 against a 5 ms target.</li>
+        <li><b>CM4 budget:</b> 6.8 ms p99 against a 5 ms target.</li>
         <li><b>Bypasses:</b> joint-space commands skip the IK and the hook. Raw motor packets (<span class="mono">/api/move/ws/raw/write</span>) skip everything.</li>
         <li><b>No move identity in the daemon:</b> the hook doesn't know which move plays, so it can't apply the retract-pose allowlist.</li>
         <li><b>One robot, one shell.</b> The margins are fitted on the very labels they reproduce. Nothing is held out yet, and other units may differ.</li>
@@ -583,7 +584,7 @@
   <table style="font-size:14px">
     <thead><tr><th style="width:240px">piece</th><th>what it does</th><th style="width:300px">state</th></tr></thead>
     <tbody>
-      <tr><td>Filter v2, Python and Rust</td><td>Full mode for known moves, causal mode for the daemon. Shared config file for the margins and rod rules.</td><td>On main. CM4 p99 6.9 ms.</td></tr>
+      <tr><td>Filter v2, Python and Rust</td><td>Full mode for known moves, causal mode for the daemon. Shared config file for the margins and rod rules.</td><td>On main. CM4 p99 6.1–6.8 ms.</td></tr>
       <tr><td><span class="mono">reachy-mini-safeshell</span></td><td><span class="mono">check</span>, <span class="mono">protect</span>, <span class="mono">SafePoseFilter</span>, <span class="mono">play</span>, <span class="mono">to_dataset</span> for app developers.</td><td>Merged. Not on PyPI yet.</td></tr>
       <tr><td>Animation checker</td><td><span class="mono">python -m reachy_collision.check</span>: risky frames, and a proposed fix.</td><td>Merged.</td></tr>
       <tr><td>Daemon hook patch</td><td>A pose-filter hook before the IK, off / log / enforce, for 1.15.1 and 1.16.0.</td><td>Run in Pollen's mockup simulation, not on the robot.</td></tr>
@@ -628,7 +629,7 @@
   <table style="font-size:14px">
     <thead><tr><th style="width:110px">ticket</th><th>what</th><th style="width:330px">why</th></tr></thead>
     <tbody>
-      <tr><td class="mono">A3c #29</td><td>A conservative cascade for the rods, fewer IK calls, pipelining one tick ahead if needed.</td><td>CM4 p99 6.9 ms, target 5 ms.</td></tr>
+      <tr><td class="mono">A3c #29</td><td>Rod cascade done (61 % of rod checks settled cheaply). Next: measure the pipelined hook inside the daemon on the CM4.</td><td>CM4 p99 6.8 ms inline, target 5 ms.</td></tr>
       <tr><td class="mono">B4 #30</td><td>Per-side tuning in the shared config: rod 5 (right), the back rods 3/4, the front-left head bias.</td><td>The remaining light touches are one-sided.</td></tr>
       <tr><td class="mono">A1c, S1</td><td>The 2-minute manual rod check: torque off, head supported, slide it until a rod touches.</td><td>Measures where the real lip sits.</td></tr>
       <tr><td class="mono">C4 #31</td><td>The operator plays the limit sweeps and compares with the predicted report.</td><td>First coverage beyond the library.</td></tr>
