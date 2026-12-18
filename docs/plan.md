@@ -2,6 +2,8 @@
 
 Status: v4.
 
+The vision behind this plan is in [vision.md](vision.md).
+
 All findings in this repo come from **one robot with one shell**. They do not imply protection on other units.
 
 ## Status (updated 2026-12-17, night)

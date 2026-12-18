@@ -1,6 +1,8 @@
 # Reachy Mini head/shell collision study
 
-**Goal.** Find the most compute-efficient way to give Reachy Mini a head/shell collision envelope that can be enforced on every control tick of the daemon (about 50 Hz, a 20 ms period), and check by measurement whether a precomputed lookup table is that way. The study is offline against the URDF collision geometry (reachy_mini 1.15.1), plus labelled real-world runs on a robot.
+**Vision.** Every animation played on a Reachy Mini should be safe and stay expressive, without its author having to think about it. See [docs/vision.md](docs/vision.md): what safe and expressive mean, the three integration steps, and the guiding principle.
+
+**Original goal.** Find the most compute-efficient way to give Reachy Mini a head/shell collision envelope that can be enforced on every control tick of the daemon (about 50 Hz, a 20 ms period), and check by measurement whether a precomputed lookup table is that way. The study is offline against the URDF collision geometry (reachy_mini 1.15.1), plus labelled real-world runs on a robot.
 
 The daemon (1.15.1) uses `AnalyticalKinematics` (Rust) with no collision check. Only relative head-body yaw (65°) and body yaw (160°) are clamped. The optional Placo engine (`--kinematics-engine Placo --check-collision`) has a self-collision constraint on simplified primitives.
 
