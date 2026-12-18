@@ -1,4 +1,4 @@
-"""Stage 1 of the native filter v2 cascade is conservative: its bounds never exceed the exact values.
+"""Stage 1 of the native filter v2 cascades (head and rods) is conservative: its bounds never exceed the exact values.
 
 Over every head pose of the library (emotions and dances), the limit sweeps of the live UI, and perturbed copies
 of each (random offsets up to 12 mm and 12 deg, which reach deep inside the shell), compares on the rim60 model:
@@ -6,7 +6,10 @@ of each (random offsets up to 12 mm and 12 deg, which reach deep inside the shel
 * the stage-1 lower bound of the signed head-shell distance (``FilterV2.lower_bound_body``) with the exact
   GJK/EPA distance (``contact_body``);
 * the stage-1 lower bound of the regional slack (``FilterV2.regional_lower_bound``, per-piece bias bounds) with
-  the exact regional slack (``FilterV2.regional``).
+  the exact regional slack (``FilterV2.regional``);
+* per rod, the rod stage-1 lower bound (``FilterV2.rod_lower_bounds``: capsules around the band window) with the
+  value of the causal rod test (the window's sphere bound when far, else the exact distance) and with the exact
+  window distance.
 
 Poses are visited in move order, so the separating directions cached by the exact queries are warm, as in the
 filter; each pose is checked both before its own exact query (directions from the previous pose) and after.
@@ -56,13 +59,21 @@ def check(names, every=1, perturb=1, tol=1e-9, seed=0):
     f = build_v2(causal=True)
     rng = np.random.default_rng(seed)
     out = {"poses": 0, "dist_viol": 0, "reg_viol": 0, "accept_viol": 0, "dist_max_excess": -np.inf, "reg_max_excess": -np.inf,
-           "dist_gap": [], "reg_gap": [], "near": 0}
+           "dist_gap": [], "reg_gap": [], "near": 0, "rods": 0, "rod_viol": 0, "rod_max_excess": -np.inf, "rod_gap": []}
     for name in names:
         for k, T in enumerate(poses_of(name)):
             if k % every:
                 continue
             for P in [T] + [perturbed(T, rng) for _ in range(perturb)]:
                 P = np.ascontiguousarray(P, float)
+                rb = f.rod_lower_bounds(P)
+                if rb is not None:
+                    lb6, val6, ex6 = (np.asarray(x, float) for x in rb)
+                    e = np.maximum(lb6 - val6, lb6 - ex6)
+                    out["rods"] += 6
+                    out["rod_viol"] += int((e > tol).sum())
+                    out["rod_max_excess"] = max(out["rod_max_excess"], float(e.max()))
+                    out["rod_gap"] += list((ex6 - lb6)[ex6 < 20.0])
                 lb_cold = f.lower_bound_body(P)
                 rb_cold = f.regional_lower_bound(P)
                 d = f.contact_body(P)[0]  # exact; refreshes the cached directions
@@ -104,6 +115,7 @@ def main():
         names, every = emotion_names() + dance_names() + list(sweeps.NAMES), 1
     r = check(names, every=every, perturb=a.perturb, tol=a.tol)
     g = np.asarray(r["dist_gap"])
+    rg = np.asarray(r["rod_gap"])
     h = np.asarray(r["reg_gap"])
     text = "\n".join([
         f"Stage-1 conservativeness (native filter v2 cascade), rim60: {len(names)} moves/sweeps, {r['poses']} poses "
@@ -114,12 +126,15 @@ def main():
         f"tightness on the {r['near']} poses within 20 mm (exact - bound, mm): distance p50 {np.median(g):.3f} "
         f"p90 {np.percentile(g, 90):.3f} max {g.max():.2f}; regional slack p50 {np.median(h):.3f} "
         f"p90 {np.percentile(h, 90):.3f} max {h.max():.2f}",
+        f"rod stage-1 bound > rod-test value or exact window distance + {a.tol:g} mm: {r['rod_viol']} of {r['rods']} rods "
+        f"(max bound - value {r['rod_max_excess']:+.2e} mm); tightness on the {len(rg)} rods within 20 mm (exact - "
+        f"bound, mm): p50 {np.median(rg):.3f} p90 {np.percentile(rg, 90):.3f} max {rg.max():.2f}",
     ])
     print(text)
     if not a.quick:
         with open(a.out, "w") as fh:
             fh.write(text + "\n")
-    return 0 if r["dist_viol"] == 0 and r["reg_viol"] == 0 and r["accept_viol"] == 0 else 1
+    return 0 if r["dist_viol"] == 0 and r["reg_viol"] == 0 and r["accept_viol"] == 0 and r["rod_viol"] == 0 else 1
 
 
 if __name__ == "__main__":

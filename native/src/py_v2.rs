@@ -120,6 +120,7 @@ fn parse_config(d: Option<&Bound<'_, PyDict>>) -> PyResult<V2Config> {
             "tail_s" => c.tail_s = v.extract()?,
             "tail_step_s" => c.tail_step_s = v.extract()?,
             "cascade_band_mm" => c.cascade_band_mm = v.extract()?,
+            "rod_cascade" => c.rod_cascade = v.extract()?,
             _ => return Err(PyKeyError::new_err(format!("unknown config key {k}"))),
         }
     }
@@ -387,6 +388,21 @@ impl PyFilterV2 {
     fn regional_lower_bound(&self, t_body: PyReadonlyArrayDyn<f64>) -> PyResult<f64> {
         let m = m4_in(&t_body)?;
         Ok(self.f.regional_lower_bound(&m))
+    }
+
+    /// Rod stage 1 of a body pose (joints from the IK when q6 is None), per rod [mm]: (stage-1 lower bound,
+    /// the causal rod test's value (window sphere bound when far, else exact), the exact window distance).
+    #[pyo3(signature = (t_body, q6=None))]
+    fn rod_lower_bounds(&mut self, t_body: PyReadonlyArrayDyn<f64>, q6: Option<Vec<f64>>) -> PyResult<Option<([f64; 6], [f64; 6], [f64; 6])>> {
+        let m = m4_in(&t_body)?;
+        let q = q6.map(|v| six(v, "q6")).transpose()?;
+        Ok(self.f.rod_stage1_check(&m, q))
+    }
+
+    /// Rod stage-1 counters since creation: rod values bounded, rod values settled by the bound alone.
+    #[getter]
+    fn rod_stats(&self) -> (u64, u64) {
+        self.f.rod_stats()
     }
 
     /// Cascade counters since creation: stage-1 bounds computed, stage-1 bounds that settled the request (no

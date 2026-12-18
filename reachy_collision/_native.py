@@ -174,7 +174,7 @@ def build_v2(cfg=None, causal=False, **overrides):
     if causal:
         d.update(V2_CAUSAL_DEFAULTS)
     for k, v in overrides.items():  # per-rod values given as one scalar apply to the six rods
-        if k.startswith("rod_") and k != "rod_window_s" and np.ndim(v) == 0:
+        if k.startswith("rod_") and k not in ("rod_window_s", "rod_cascade") and np.ndim(v) == 0:
             v = [float(v)] * 6
         d[k] = v
     rods = StewartRods()

@@ -165,8 +165,22 @@ def test_cascade_stage1_is_conservative():
     from cascade_check import check
 
     r = check(["dying1", "side_peekaboo", "dance2", "sweep_tilt_circle"], every=4, perturb=2)
-    assert r["poses"] > 1000
-    assert r["dist_viol"] == 0 and r["reg_viol"] == 0 and r["accept_viol"] == 0, r
+    assert r["poses"] > 1000 and r["rods"] > 6000
+    assert r["dist_viol"] == 0 and r["reg_viol"] == 0 and r["accept_viol"] == 0 and r["rod_viol"] == 0, r
+
+
+@pytest.mark.parametrize("name", ["dying1", "dance3", "chicken_peck"])
+def test_rod_cascade_changes_cost_only(name):
+    """With and without the rod stage 1, every causal output and report is bit-identical: the bound only
+    settles rod values that cannot change a decision, the speeds or a reported value."""
+    _, _, f0, a = _causal(name, rod_cascade=False)
+    _, _, f1, b = _causal(name)
+    for x, y in zip(a, b):
+        for k in x:
+            if k not in ("cost_s", "shape_s"):
+                np.testing.assert_array_equal(np.asarray(x[k]), np.asarray(y[k]), err_msg=k)
+    bounded, settled = f1.rod_stats
+    assert f0.rod_stats == (0, 0) and settled > bounded / 4
 
 
 @pytest.mark.parametrize("name", ["side_peekaboo", "dance2"])
