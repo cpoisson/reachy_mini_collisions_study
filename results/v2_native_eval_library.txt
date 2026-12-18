@@ -6,20 +6,20 @@ contact H/R; modified: ticks > 1 mm or 1 deg; y amp; vel corr. Columns original 
 
 Cost per tick on the Mac, us p50 / p99 / max, by tick class:
 causal (one step per tick, Python call included):
-  ordinary    23573 ticks      378 /    1667 /    2343 us
-  shaped       5998 ticks      715 /    2231 /    5982 us
-  held         2762 ticks     2373 /    2840 /    3160 us
-  projected    2303 ticks     1526 /    2607 /    3009 us
-  allowed      1964 ticks      212 /    1067 /    1198 us
-  bisected      178 ticks     1799 /    3164 /    3242 us
-  all         36778 ticks      457 /    2596 /    5982 us
+  ordinary    23773 ticks      167 /     354 /     668 us
+  shaped       5785 ticks      282 /     594 /    1099 us
+  projected    3919 ticks      476 /     838 /    1063 us
+  allowed      1964 ticks       27 /     131 /     270 us
+  held          849 ticks      781 /    1283 /    1464 us
+  bisected      488 ticks      907 /    1584 /    1810 us
+  all         36778 ticks      191 /     957 /    1810 us
 full (gate per tick; the look-ahead shaping is extra, below):
-  ordinary    25494 ticks      739 /    1079 /    1909 us
-  shaped       7141 ticks      730 /    1284 /    2299 us
-  allowed      1964 ticks      336 /    1363 /    1444 us
-  projected    1806 ticks     7673 /   33962 /   51736 us
-  held          258 ticks       18 /   46159 /   47227 us
-  bisected      115 ticks    36129 /   56718 /   57193 us
-  all         36778 ticks      740 /   13512 /   57193 us
-  full shaping: 118 us per tick median over moves, max 5977 us (whole move: 14.2 s for 107 moves)
-causal GJK queries per tick: p50 46, p99 629, max 1559
+  ordinary    25490 ticks      687 /     885 /    1280 us
+  shaped       7117 ticks      702 /    1056 /    1312 us
+  allowed      1964 ticks       82 /     376 /     413 us
+  projected    1833 ticks     7151 /   35638 /   42715 us
+  held          255 ticks       11 /   40916 /   42675 us
+  bisected      119 ticks    38125 /   41453 /   44191 us
+  all         36778 ticks      689 /   12547 /   44191 us
+  full shaping: 86 us per tick median over moves, max 2237 us (whole move: 8.8 s for 107 moves)
+causal GJK queries per tick: p50 4, p99 134, max 397

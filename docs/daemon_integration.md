@@ -31,19 +31,21 @@ pip install -e native/                                    # reachy_collision_nat
 reachy-mini-daemon --pose-filter reachy_collision.daemon_hook:make_filter --pose-filter-mode log
 ```
 
-A second factory, `reachy_collision.daemon_hook:make_filter_v2_causal` ("v2-causal", `FACTORIES`), runs the native filter v2 in its causal mode: the lag-model prediction from the outputs already sent, the request extrapolated instead of read ahead, rim60 + exact head hull with the regional margins, the rods with the approach-speed rule, a 600-query cap and an optional deadline (docs/filter_v2.md "Native port"). Settings: `SAFESHELL_V2_CONFIG` (the shared parameter file), `SAFESHELL_MAX_QUERIES`, `SAFESHELL_DEADLINE_MS`, `SAFESHELL_EXTRAPOLATE`. It reseeds after a gap of more than 100 ms, as v1 does.
+A second factory, `reachy_collision.daemon_hook:make_filter_v2_causal` ("v2-causal", `FACTORIES`), runs the native filter v2 in its causal mode: the lag-model prediction from the outputs already sent, the request extrapolated instead of read ahead, rim60 + exact head hull with the regional margins, the rods with the approach-speed rule, the cascade (a conservative bound before each GJK query), a 600-query cap and an optional deadline (docs/filter_v2.md "Native port"). Settings: `SAFESHELL_V2_CONFIG` (the shared parameter file), `SAFESHELL_MAX_QUERIES`, `SAFESHELL_DEADLINE_MS`, `SAFESHELL_EXTRAPOLATE`. It reseeds after a gap of more than 100 ms, as v1 does.
 
 ### v2-causal in the simulation (1.16.0, `results/e1_daemon_sim_v2causal/report.txt`)
 
 `tools/e1_daemon_sim.py run --filter v2-causal --pythonpath <native build>` plays the same scenario. The report gives clearances with v2's own geometry (rim60) and the predicted measured pose (lag model) of the hook input and of what IK received.
 
+Rerun with the cascade and the tail checks (docs/filter_v2.md "Native port"); the previous run (07151e0) is given in brackets.
+
 - **Enforce, before → after.**
-  - Target clearance: stream 1.1 → 6.9 mm, stream with offsets −4.1 → 7.0 mm, dying1 with wobble −44.9 → 6.2 mm.
-  - Predicted head slack (≥ 0 keeps 3 mm above the region's contact level): stream −5.8 → +0.0, stream with offsets −8.6 → +0.1, dying1 with wobble −50.1 → −1.5 mm. The −1.5 mm is the horizon gap described in docs/filter_v2.md: a held pose re-evaluates below its acceptance slack, and the floor follows it.
-  - Predicted rod criterion: never a predicted rod hit (≥ +0.9 mm); dying1 +0.7 → +2.5 mm.
-  - IK received exactly the hook output (0.000 mm, 1,956 ticks). In log mode it received the hook input unchanged (0.000 mm).
-- **Loop rate and jitter.** Off mode ran at 38.6–39.9 Hz, log and enforce at 39.0–41.6 Hz. The interval sd was 2.7–3.6 ms and p99 28.7–30.0 ms in every mode. The maximum, 35–44 ms, is again set when dying1 starts. The hook does not change the loop. The Mac was more loaded than during the v1 run: off mode then ran at 43.5 Hz.
-- **Hook cost.** It costs 3.3–4.4 ms per tick at the median and 5.2–7.7 ms at p99, with a maximum of 8.4 ms. The idle phase costs 20 µs: steady-state ticks return the previous result. The stream keeps the head near the rim on 80 % of ticks, which is the expensive case. The daemon's figures are also about 2× the offline ones for that case, from the load and the control-loop thread. This fits in the Mac's 25 ms loop. On the CM4 (estimate, about 5–10×) it would not fit, so the cap and deadline have to be measured there first.
+  - Target clearance: stream 1.1 → 6.4 mm, stream with offsets −4.1 → 7.0 mm, dying1 with wobble −44.7 → 6.0 mm.
+  - Predicted head slack (≥ 0 keeps 3 mm above the region's contact level): stream −5.8 → +0.1, stream with offsets −8.4 → +0.1, dying1 with wobble −49.6 → −0.0 mm (−1.5 mm), idle +0.1 mm (−0.7 mm). Two things caused the −1.5 mm of the previous run. Mainly, the 600-query cap ran out and the hold was not re-checked against the lag dynamics. Secondly, the response peaks after the 140 ms horizon. Both are fixed; docs/filter_v2.md has the analysis. The remaining 0.05 mm comes from the hook assuming 50 Hz while the mockup loop ran at about 40 Hz.
+  - Predicted rod criterion: never a predicted rod hit; dying1 with wobble +0.3 mm (+2.5 mm). The cap used to hold the head back, which kept the rods away as a side effect.
+  - IK received exactly the hook output (0.000 mm, 1,923 ticks). In log mode it received the hook input unchanged (0.000 mm).
+- **Loop rate and jitter.** Off mode ran at 38.3–39.9 Hz, log and enforce at 39.1–41.0 Hz. The interval sd was 3.2–3.9 ms and p99 29.5–30.0 ms in every mode. The maximum, 49–59 ms, is set when dying1 starts, in off mode too. The hook does not change the loop.
+- **Hook cost.** It costs 0.9–1.7 ms per tick at the median and 2.0–4.5 ms at p99, with a maximum of 5.3 ms (before: 3.3–4.4 ms, 5.2–7.7 ms and 8.4 ms). The idle phase costs 21–53 µs, because steady-state ticks return the previous result. Offline the same filter costs 0.2 ms p50 and 0.9 ms p99. The daemon's figures are higher because of the control-loop thread, the Python wrapper and the Mac's load. On the CM4, `python -m reachy_mini_safeshell.bench` (no motion, no daemon) gives the filter's own cost; the knob measurements of 07151e0 are in `results/v2_native_cm4_knobs.txt`.
 
 ## Simulation run (Mac, `--mockup-sim --no-media`)
 
