@@ -26,5 +26,8 @@ reachy-collision-check = "reachy_collision.check:main"
 [tool.setuptools]
 packages = ["reachy_collision"]
 
+[tool.setuptools.package-data]
+reachy_collision = ["filter_v2_config.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -130,7 +130,7 @@ class Filter(unittest.TestCase):
         out = predict_move(F, [t.body_pose for t in ticks])
         self.assertLess(np.nanmin(orig["rod"]), 0.0)  # calibrated contact criterion: a rod hit
         self.assertGreater(np.nanmin(out["rod"]), 0.5)
-        self.assertGreaterEqual(np.nanmin(out["rod_slack"]), F.cfg.rod_margin_mm - 0.1)  # the filter's own
+        self.assertGreaterEqual(np.nanmin(out["rod_gate"]), -0.1)  # the filter's own
         y = lambda key: np.ptp([xyzrpy_from_pose(getattr(t, key))[1] for t in ticks])  # noqa: E731
         self.assertGreater(y("body_pose") / y("request_body_pose"), 0.85)  # y amplitude mostly kept (0.89)
 

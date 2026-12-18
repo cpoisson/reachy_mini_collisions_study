@@ -132,3 +132,62 @@ class NativeEnvelope:
 
     def contacts_body(self, T_body, within_mm):
         return [self._c(c) for c in self._f.contacts_body(np.ascontiguousarray(T_body, float), within_mm)]
+
+
+# ------------------------------------------------------------------------------------------ filter v2
+V2_CAUSAL_DEFAULTS = dict(extrapolate="velocity", speed_window_s=0.5, max_queries=600, shape_share=0.4,
+                          deadline_s=None, mode="enforce", latch_after=3, skip_bound=True, proj_iters=4,
+                          bisect_iters=4)
+
+
+def _track_dict(ref):
+    from reachy_collision.filter_v2 import JOINTS, load_track_model
+
+    doc = load_track_model(ref)
+    return dict(lags=[[float(doc["joints"][j][k]) for k in ("d", "w", "z")] for j in JOINTS[1:]],
+                K=np.asarray(doc["static"]["K"], float).tolist(), b=np.asarray(doc["static"]["b"], float).tolist())
+
+
+def v2_config_dict(cfg=None, **overrides):
+    """V2Config (default: the shared parameter file) -> the native config dict (per-rod values as 6-lists)."""
+    from reachy_collision.filter_v2 import V2Config
+
+    cfg = cfg or V2Config()
+    d = {}
+    for f in fields(cfg):
+        v = getattr(cfg, f.name)
+        if f.name in ("track_model", "track_model_rods"):
+            continue
+        if f.name.startswith("rod_") and f.name not in ("rod_window_s",):
+            v = cfg.rod_param(f.name).tolist()
+        elif f.name == "head_bias_mm":
+            v = [(float(a), float(b)) for a, b in sorted(v.items())]
+        elif f.name in ("weights", "allow_tags"):
+            v = list(v)
+        d[f.name] = v
+    d.update(overrides)
+    return d
+
+
+def build_v2(cfg=None, causal=False, **overrides):
+    """Native filter v2 (rim60 + exact head hull, rim-lip rods, the lag models of ``cfg``).
+
+    ``causal=True`` adds the causal defaults (V2_CAUSAL_DEFAULTS: velocity extrapolation, 400-query budget,
+    enforce); ``overrides`` replace any config key."""
+    from reachy_collision.filter_v2 import V2Config
+    from reachy_collision.geometry import HEAD_Z_OFFSET, T_BD0
+    from reachy_collision.rod_lip import lip_table
+    from reachy_collision.rods import StewartRods
+
+    cfg = cfg or V2Config()
+    head, shell, p = profile_vertices("rim60")
+    d = v2_config_dict(cfg)
+    if causal:
+        d.update(V2_CAUSAL_DEFAULTS)
+    d.update(overrides)
+    rods = StewartRods()
+    rod = dict(t_motor=np.array(rods.geo.T_motor, float), head_ball=np.asarray(rods.head_ball_sdk, float),
+               t_bd0_inv=np.linalg.inv(T_BD0), z_offset=float(HEAD_Z_OFFSET))
+    return rcn.FilterV2(head, shell, np.linalg.inv(p.T_bd0), p.head_radius_m() * 1e3, kinematics_data(),
+                        np.ascontiguousarray(lip_table(), float), rod, _track_dict(cfg.track_model),
+                        _track_dict(cfg.track_model_rods), d)
