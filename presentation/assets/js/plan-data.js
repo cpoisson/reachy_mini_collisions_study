@@ -2,7 +2,7 @@
 // goals, tickets (with their dependency lists), critical path, robot sessions, safety rules.
 // The dependency graph is drawn from `tickets[].deps` only.
 
-export const PLAN_VERSION = "docs/plan.md v3, not started";
+export const PLAN_VERSION = "docs/plan.md v3, superseded by v4";
 
 export const goals = [
   {

@@ -132,3 +132,8 @@ ol.options li::marker { color: var(--sage); font-family: var(--mono); }
 ul.attr li { margin-bottom: 5px; }
 .three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
 table.inputs td { padding: 3px 6px; }
+
+/* statement slides: larger body text */
+.lead p, .lead li { font-size: 17px; }
+.lead .small, .lead p.small, .lead .small li { font-size: 14.5px; }
+.lead h3 { font-size: 17px; }

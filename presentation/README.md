@@ -1,6 +1,6 @@
 # Presentation: Reachy Mini head/shell collisions
 
-HTML slides (31) with interactive three.js scenes: the problem, the head axes and the collision model, what protects the shell today, four strategies in detail plus the ones ruled out and how we pick one, margins, what the filter does, a library-wide expressiveness pass, the animation checker, and the plan (docs/plan.md v3).
+HTML slides (50) with interactive three.js scenes, in five parts: product (the problem as perceived, why it matters, safe and expressive, scope), engineering (how a move reaches the motors, the head axes, the collision model with the Stewart rods, the study's moves, where to filter, the compute budget), the study (Pollen's stack and what the study adds, strategies, the rods at low cost, CM4 cost, distribution), results (operator retests, limitations, what's available now) and a conclusion placeholder. The appendix holds the dev plan and the detailed slides of the first pass: four strategies, margins, the prototype filter, the library study and the animation checker.
 
 ## Run
 
