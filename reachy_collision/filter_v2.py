@@ -87,12 +87,13 @@ def load_params(path=None) -> dict:
 def load_track_model(ref) -> dict:
     """A lag model: a path (relative to the repository root, or absolute) or an inline dict. Outside a checkout
     of the repository (installed package), a relative ``results/<name>`` falls back to the shipped copy
-    ``reachy_collision/data/<name>``."""
+    ``reachy_collision/data/<name>`` (only for ``results/`` references: any other missing path is an error)."""
     if isinstance(ref, dict):
         return ref
     p = Path(ref)
     if not p.is_absolute():
-        p = ROOT / p if (ROOT / p).exists() else Path(__file__).resolve().parent / "data" / p.name
+        shipped = Path(__file__).resolve().parent / "data" / p.name
+        p = shipped if not (ROOT / p).exists() and p.parts[:1] == ("results",) and shipped.exists() else ROOT / p
     return json.loads(p.read_text())
 
 

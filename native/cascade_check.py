@@ -55,7 +55,7 @@ def check(names, every=1, perturb=1, tol=1e-9, seed=0):
 
     f = build_v2(causal=True)
     rng = np.random.default_rng(seed)
-    out = {"poses": 0, "dist_viol": 0, "reg_viol": 0, "dist_max_excess": -np.inf, "reg_max_excess": -np.inf,
+    out = {"poses": 0, "dist_viol": 0, "reg_viol": 0, "accept_viol": 0, "dist_max_excess": -np.inf, "reg_max_excess": -np.inf,
            "dist_gap": [], "reg_gap": [], "near": 0}
     for name in names:
         for k, T in enumerate(poses_of(name)):
@@ -68,6 +68,10 @@ def check(names, every=1, perturb=1, tol=1e-9, seed=0):
                 d = f.contact_body(P)[0]  # exact; refreshes the cached directions
                 r = f.regional(P)[1]
                 lb, rb = f.lower_bound_body(P), f.regional_lower_bound(P)
+                # with a finite acceptance threshold (as the filter calls it), pieces may be skipped: the value
+                # returned must still be a lower bound
+                for acc in (5.0, 13.0, 30.0):
+                    out["accept_viol"] += int(f.lower_bound_body(P, acc) - d > tol)
                 if not (np.isfinite(d) and np.isfinite(r)):
                     continue
                 out["poses"] += 1
@@ -106,6 +110,7 @@ def main():
         f"(every pose{'' if every == 1 else f' / {every}'} + {a.perturb} perturbed copies of up to 12 mm / 12 deg)",
         f"distance bound > exact + {a.tol:g} mm: {r['dist_viol']} poses (max bound - exact {r['dist_max_excess']:+.2e} mm)",
         f"regional-slack bound > exact + {a.tol:g} mm: {r['reg_viol']} poses (max bound - exact {r['reg_max_excess']:+.2e} mm)",
+        f"distance bound with an acceptance threshold of 5, 13 or 30 mm > exact: {r['accept_viol']} cases",
         f"tightness on the {r['near']} poses within 20 mm (exact - bound, mm): distance p50 {np.median(g):.3f} "
         f"p90 {np.percentile(g, 90):.3f} max {g.max():.2f}; regional slack p50 {np.median(h):.3f} "
         f"p90 {np.percentile(h, 90):.3f} max {h.max():.2f}",
@@ -114,7 +119,7 @@ def main():
     if not a.quick:
         with open(a.out, "w") as fh:
             fh.write(text + "\n")
-    return 0 if r["dist_viol"] == 0 and r["reg_viol"] == 0 else 1
+    return 0 if r["dist_viol"] == 0 and r["reg_viol"] == 0 and r["accept_viol"] == 0 else 1
 
 
 if __name__ == "__main__":

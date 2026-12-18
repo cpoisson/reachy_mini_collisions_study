@@ -180,3 +180,12 @@ def test_verify_only_exit_code(monkeypatch):
     assert bg.main(["--verify-only"]) == 1
     monkeypatch.setattr(bg, "verify", lambda d: {"verified": True})
     assert bg.main(["--verify-only"]) == 0
+
+
+def test_dataset_name_never_becomes_a_path(tmp_path):
+    victim = tmp_path / "victim.json"
+    victim.write_text("keep")
+    d = {"name": str(tmp_path / "victim"), "time": [0.0, 0.02, 0.04],
+         "set_target_data": [{"head": np.eye(4).tolist(), "antennas": [0, 0], "body_yaw": 0.0}] * 3}
+    tr = safeshell.load(d)
+    assert victim.read_text() == "keep" and tr.name == str(tmp_path / "victim")

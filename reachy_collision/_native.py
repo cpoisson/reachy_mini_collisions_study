@@ -173,7 +173,10 @@ def build_v2(cfg=None, causal=False, **overrides):
     d = v2_config_dict(cfg)
     if causal:
         d.update(V2_CAUSAL_DEFAULTS)
-    d.update(overrides)
+    for k, v in overrides.items():  # per-rod values given as one scalar apply to the six rods
+        if k.startswith("rod_") and k != "rod_window_s" and np.ndim(v) == 0:
+            v = [float(v)] * 6
+        d[k] = v
     rods = StewartRods()
     rod = dict(t_motor=np.array(rods.geo.T_motor, float), head_ball=np.asarray(rods.head_ball_sdk, float),
                t_bd0_inv=np.linalg.inv(T_BD0), z_offset=float(HEAD_Z_OFFSET))

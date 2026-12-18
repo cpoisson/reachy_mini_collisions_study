@@ -238,6 +238,9 @@ impl Core {
         let hp: Vec<Vector> = head_pts.iter().map(v).collect();
         let head = Hull::new(&hp).ok_or("degenerate head hull")?;
         let head_sphere = bounding_sphere(&hp);
+        if shell_pieces.is_empty() {
+            return Err("no shell piece".into());
+        }
         let mut shell = vec![];
         let mut shell_sphere = vec![];
         for (i, s) in shell_pieces.iter().enumerate() {
@@ -441,15 +444,19 @@ impl Core {
         best
     }
 
-    /// Stage-1 lower bound [mm] of the signed head-shell distance of a body pose, stopping as soon as it is
-    /// below `accept_mm` (`accept_mm` = +inf: the tightest bound over every piece).
+    /// Stage-1 lower bound [mm] of the signed head-shell distance of a body pose. With a finite `accept_mm`
+    /// the search stops at the first piece whose bound is below it and returns -inf ("below the threshold,
+    /// unknown"); otherwise the value is a lower bound in which the pieces skipped by their sphere bound count
+    /// as `accept_mm` (they are at least that far). `accept_mm` = +inf: the tightest bound over every piece.
     pub fn lower_bound_body(&self, t_body: &M4, accept_mm: f64) -> f64 {
-        let mut lb_min = f64::INFINITY;
+        let mut lb_min = accept_mm;
+        let mut below = false;
         self.for_each_piece_bound(t_body, accept_mm, |_, lb, _| {
             lb_min = lb_min.min(lb);
-            !(lb_min < accept_mm && accept_mm.is_finite())
+            below = lb_min < accept_mm && accept_mm.is_finite();
+            !below
         });
-        lb_min
+        if below { f64::NEG_INFINITY } else { lb_min }
     }
 
     /// Shell piece vertices in the SDK body frame [m] (z offset removed), for per-piece precomputations.

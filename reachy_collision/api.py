@@ -58,9 +58,11 @@ def load(move, dt: float = DT) -> Trajectory:
         from .check import load_dataset_file
 
         with tempfile.TemporaryDirectory() as d:
-            p = os.path.join(d, f"{move.get('name', 'move')}.json")
+            p = os.path.join(d, "move.json")  # a fixed name: the move's own name never becomes a path
             Path(p).write_text(json.dumps(move))
-            return load_dataset_file(p, dt)
+            tr = load_dataset_file(p, dt)
+        tr.name = str(move.get("name", "move"))
+        return tr
     if hasattr(move, "evaluate") and hasattr(move, "duration"):
         ts = np.arange(0.0, float(move.duration), dt)
         ev = [move.evaluate(float(t)) for t in ts]
@@ -131,7 +133,10 @@ def protect(move, *, filter: str = "v2", geometry: str = "rim60", cache: bool = 
     if cache:
         from ._cache import cache_dir
 
-        path = cache_dir() / "protected" / f"{tr.name}-{key}.npz"
+        import re
+
+        safe = re.sub(r"[^A-Za-z0-9_.-]", "_", tr.name).lstrip(".")[:64] or "move"  # the name never makes a path
+        path = cache_dir() / "protected" / f"{safe}-{key}.npz"
         if path.exists():
             return _load_npz(path)
     if flt == "v2":

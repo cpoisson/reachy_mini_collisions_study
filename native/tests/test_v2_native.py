@@ -166,7 +166,7 @@ def test_cascade_stage1_is_conservative():
 
     r = check(["dying1", "side_peekaboo", "dance2", "sweep_tilt_circle"], every=4, perturb=2)
     assert r["poses"] > 1000
-    assert r["dist_viol"] == 0 and r["reg_viol"] == 0, r
+    assert r["dist_viol"] == 0 and r["reg_viol"] == 0 and r["accept_viol"] == 0, r
 
 
 @pytest.mark.parametrize("name", ["side_peekaboo", "dance2"])
@@ -257,3 +257,8 @@ def test_steady_reuse_respects_the_allowlist():
     assert "allowed" in f.last["flags"]
     f.step(h, 0.0, 0.8, None)
     assert "allowed" not in f.last["flags"]
+
+
+def test_scalar_rod_override_applies_to_the_six_rods():
+    f = build_v2(causal=True, rod_static_mm=1.0, rod_margin_mm=0.5)
+    assert f is not None

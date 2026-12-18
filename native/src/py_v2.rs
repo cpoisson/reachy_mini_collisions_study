@@ -123,8 +123,8 @@ fn parse_config(d: Option<&Bound<'_, PyDict>>) -> PyResult<V2Config> {
             _ => return Err(PyKeyError::new_err(format!("unknown config key {k}"))),
         }
     }
-    if c.rate_hz <= 0.0 || c.head_bias_mm.is_empty() || c.proj_iters > 64 || c.bisect_iters > 32 || c.seg_max_samples > 4096 {
-        return Err(PyValueError::new_err("rate_hz > 0, head_bias_mm non-empty, proj_iters <= 64, bisect_iters <= 32, seg_max_samples <= 4096"));
+    if !(c.rate_hz >= 1.0) || c.head_bias_mm.is_empty() || c.proj_iters > 64 || c.bisect_iters > 32 || c.seg_max_samples > 4096 {
+        return Err(PyValueError::new_err("rate_hz >= 1 (a lag-model history of at least one tick), head_bias_mm non-empty, proj_iters <= 64, bisect_iters <= 32, seg_max_samples <= 4096"));
     }
     Ok(c)
 }
@@ -377,9 +377,10 @@ impl PyFilterV2 {
 
     /// Stage-1 lower bound [mm] of the head-shell signed distance of a body pose (every piece, no narrow
     /// phase; uses the separating directions cached by the earlier exact queries).
-    fn lower_bound_body(&self, t_body: PyReadonlyArrayDyn<f64>) -> PyResult<f64> {
+    #[pyo3(signature = (t_body, accept_mm=None))]
+    fn lower_bound_body(&self, t_body: PyReadonlyArrayDyn<f64>, accept_mm: Option<f64>) -> PyResult<f64> {
         let m = m4_in(&t_body)?;
-        Ok(self.f.core.lower_bound_body(&m, f64::INFINITY))
+        Ok(self.f.core.lower_bound_body(&m, accept_mm.unwrap_or(f64::INFINITY)))
     }
 
     /// Stage-1 lower bound [mm] of the regional slack of a body pose (every piece, no narrow phase).
