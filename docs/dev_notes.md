@@ -30,6 +30,24 @@ A running journal of the study: what was done, what was decided, what is open. N
   - helpful1 (head, right cheek with base rotation) is untouched by this change.
   - go_away1 still reads −0.0 mm on the rods. calming1 is pinned on the back lip (velocity correlation 0.10).
 
+## 2026-12-17, night: native v2, limit sweeps, handoff before context compaction
+
+- **Limit sweeps** are in the live UI (#31, main 031e0d2): six slow sweeps along the limit, filtered v2/v1 only, with per-segment status and a predicted-vs-measured report. Offline, the head stays at about 6 mm or more; the rods ride about 0.3 mm from the lip on the lateral and backward sweeps. **Waiting for the operator's visual check.**
+- **Filter v2 in Rust** (#29, branch `native-v2` 07151e0, pushed, not merged; includes the e1-daemon-hook merge):
+  - **Full mode (known trajectories):** 34/39 moves identical to Python within 0.1 mm / 0.1°, verdicts identical on all 39. The divergent ones are chaotic in Python too: a 1 nm input change moves them as much.
+  - **Causal mode (daemon hook, no future):** clears every labelled contact and predicts no library contact. Without look-ahead it costs fidelity: 22 % of ticks modified against 19.7 %, velocity correlation 0.83 against 0.88. side_peekaboo collapses (y amplitude 0.29) when the per-tick query cap runs out along the rim.
+  - **Cost is the blocker:** causal p99 is 2.6 ms on the Mac. Estimated at 13–26 ms on the CM4, it does not fit a 20 ms tick. The cost is the geometry: 11–15 GJK calls per rim60 query near the rim, times 8 predicted poses per gate check. Next: cheaper near-rim geometry (broad phase per piece, fewer pieces, a coarser hull for the gate), reuse queries across predicted poses, then **measure on the CM4** (A6).
+  - **Gap in v2 itself (Python too):** the gate looks 140 ms ahead, but the fitted lag peaks at about 0.2–0.25 s, so a held pose can drift slightly below zero slack (−1.5 mm predicted on dying1 + wobble in the sim). A 0.3 s horizon did not fix it; this needs a real fix.
+  - **Daemon sim with v2-causal (1.16.0 mockup):** loop rate and jitter are unchanged. Clearance goes from −44.9 to +6.2 mm on dying1 + wobble, and from −4.1 to +7.0 mm on the stream with offsets. The hook takes 3.3–4.4 ms per tick at the median on the Mac.
+  - **Shared config** `reachy_collision/filter_v2_config.json`: per-region head biases, per-rod parameters (rods 3/4/5 separately), lag models and release floor, read by Python and Rust. Ready for the B4 per-side tuning; nothing tuned yet.
+- **Branches not yet on main:** `d1-package` (v0.1 package), `e1-daemon-hook` (daemon patch), `native-v2` (contains e1). Merging them is I1 (#34).
+- **Open, by priority:**
+  1. Operator: visual check of the limit sweeps.
+  2. B4 (#30): per-side tuning in the shared config (rod 5 right, back rods 3/4, front-left head bias), then retest sway / dance2 / dance3.
+  3. I1 (#34): merge the three branches.
+  4. Native v2 cost and the lag-horizon gap, then the CM4 timing.
+  5. fish-os public join (#35), the reachy-mini-safeshell TestPyPI release (#25–#28), the Pollen report and licence.
+
 ## 2026-12-17, late evening: rods
 
 - **The rod approach-speed rule fixed most rod contacts.** side_to_side_sway still grazes slightly on the robot's right side (rod 5 side). dance3 grazes slightly with the robot's left cheek: a head contact, in the front-left region. dance2 grazes very slightly with a rod towards the back (back lip, rods 3/4).
