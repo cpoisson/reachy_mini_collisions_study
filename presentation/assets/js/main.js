@@ -1116,7 +1116,7 @@ INIT["Plan: tickets"] = (el) => {
     const slots = paral.length ? [-1, 2, -2, 3, -3] : [-1, 1, -2, 2, -3, 3];
     others.forEach((id, i) => (pos[id] = [colX(l), midY + slots[i] * gap]));
   }
-  Object.keys(PLAN.external).forEach((e, i) => { const tgt = T.find((t) => t.deps.includes(e)); pos[e] = [colX(layer[tgt.id] - 1), midY + 3.9 * gap + i * 50]; });
+  Object.keys(PLAN.external).forEach((e, i) => { const tgt = T.find((t) => t.deps.includes(e)); pos[e] = [colX(layer[tgt.id] - 1), midY + 3 * gap + i * 50]; });
   const s = svg("svg", { width: W, height: H }, $("#plan-graph", el));
   const defs = svg("defs", {}, s);
   for (const [id, col] of [["ga", "#5a5a5a"], ["gc", "#c96a45"]]) {
@@ -1148,7 +1148,12 @@ INIT["Plan: tickets"] = (el) => {
     const t = byId[id];
     const crit = onPath.has(id);
     const g = svg("g", {}, s);
-    svg("rect", { x, y, width: nw, height: nh, rx: 8, fill: t && t.session ? "#1b1208" : "#000", stroke: crit ? "#c96a45" : t && t.session ? "#d9a441" : "#4a4a4a", "stroke-width": crit ? 2.2 : 1.2, "stroke-dasharray": t ? "" : "4 3" }, g);
+    const stc = { done: "#7fb08a", partly: "#d9a441", open: "#8a8a8a", replaced: "#5a5a5a" }[t && t.status] || "#8a8a8a";
+    svg("rect", { x, y, width: nw, height: nh, rx: 8, fill: t && t.session ? "#1b1208" : "#000", stroke: crit ? "#c96a45" : t && t.session ? "#d9a441" : "#4a4a4a", "stroke-width": crit ? 2.2 : 1.2, "stroke-dasharray": t && t.status !== "replaced" ? "" : "4 3", opacity: t && t.status === "replaced" ? 0.55 : 1 }, g);
+    if (t && t.status) {
+      const lab = { done: "✓ done", partly: "◐ partly", open: "○ open", replaced: "replaced" }[t.status];
+      svg("text", { x: x + nw - 5, y: y + 15, "font-size": 8.6, "text-anchor": "end", fill: stc, "font-family": "JetBrains Mono, monospace" }, g).textContent = lab;
+    }
     svg("text", { x: x + 7, y: y + 15, "font-size": 12.5, "font-weight": 800, fill: "#fff", "font-family": "Archivo" }, g).textContent = t ? id : "external";
     wrap(t ? t.title : PLAN.external[id], 16).slice(0, 2).forEach((l, i) => (svg("text", { x: x + 7, y: y + 28 + i * 11, "font-size": 9.6, fill: "#8a8a8a" }, g).textContent = l));
     if (t) {

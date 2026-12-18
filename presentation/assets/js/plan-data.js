@@ -46,29 +46,30 @@ export const validationQuestions = [
 ];
 
 export const tickets = [
-  { id: "A1", title: "Core library", deps: [], text: "reachy_collision/: signed distance (EPA), witness points, normal, frame conversions, pinned geometry. First task: fix the body-yaw fallback in real_eval.py, rebuild the target body yaw from target_head_joints[0], mark missing data, recompute the target-side table. Diff the geometry between 1.15.1 and 1.16.x. Golden tests." },
-  { id: "A5", title: "Animation checker", deps: ["A1"], text: "reachy-collision-check, for animators and CI. Reports the risky frames of a recorded or procedural move (targets; optional tracking anchor and wobble; simulated flags kept apart from observed contacts). Once B exists, it proposes a corrected animation: filtered, smoothed and exported in the dataset format for review and re-recording. The correction depends on B." },
-  { id: "L1", title: "Library expressivity study", deps: ["A1", "B2a"], text: "Run each candidate filter over the full emotions and dances libraries (plus speech gestures). Report per move and per family the ticks modified, the deviation, and whether the move still reads the same. Feeds the strategy decision and E4." },
-  { id: "A7", title: "Safe test tooling", deps: ["A1"], text: "Operator stop, cancel first, telemetry watchdog, checked retreat path, ≥ 50 Hz monitoring with no swallowed exceptions. Dry-run tests." },
-  { id: "A3", title: "Native prototype", deps: ["A1"], text: "Rust, parry3d, PyO3, abi3 aarch64 wheel; or an extension of reachy_mini_rust_kinematics. Distance only, with a bounding-sphere quick accept." },
-  { id: "B2a", title: "Reference filter (Python)", deps: ["A1"], text: "One projection method plus a hold-last-safe fallback, automatic body yaw resolved inside the candidate loop, one acceptance gate, a segment check on the joint-interpolation path, slack semantics, rate limits, fail-safe enforce semantics." },
-  { id: "S1", title: "Robot session 1", session: true, deps: ["A7"], text: "A4: hand-guided contacts plus near-contact negatives. A2: Python cost on the CM4." },
-  { id: "B1a", title: "Static margin map", deps: ["S1", "A1"], text: "From S1 (validation question 1), with the rest region handled explicitly." },
-  { id: "S2", title: "Robot session 2", session: true, deps: ["B1a", "B2a", "A7"], text: "Slow boundary verification with B1a, then B3: overshoot and lag with conservative interior moves, amplitude and speed raised separately. Ends with a validated speed envelope or an explicit speed restriction." },
-  { id: "B", title: "Final margins + filter", deps: ["S2"], text: "B1 + B2, checked against validation questions 1 and 2." },
-  { id: "G6", title: "Gentle contact", deps: ["S2"], text: "Intentional gentle contact: velocity damper toward the shell, tangential speed limit in a contact band, optional lower stiffness, per-animation opt-in. Designed and evaluated after S2, since it needs the speed envelope." },
-  { id: "C1", title: "Before/after report", deps: ["B"], text: "Per move and pooled; confirmed no-hits kept apart from unlabelled stress gestures." },
-  { id: "C2", title: "Viewer and demo", deps: ["C1"], text: "Generated from the C1 outputs (static three.js)." },
-  { id: "A3b", title: "Native filter port", deps: ["B", "A3"], text: "Single call, parity test < 0.1 mm against Python." },
-  { id: "S3", title: "Robot session 3", session: true, deps: ["B", "A7", "A3b"], text: "C3: filtered runs (validation question 3). Prefiltered paths played with competing sources disabled; the joints and yaw actually accepted, timing and skipped ticks are checked. A6: native and filter cost per tick class." },
-  { id: "D1", title: "App package + API", deps: ["B"], text: "The geometry-hash check is specified only once the daemon exposes the hash; otherwise a version check." },
-  { id: "D2", title: "Guide + agent prompt", deps: ["D1", "A5"], text: "" },
-  { id: "E1", title: "Daemon patch", deps: ["B", "A3b"], text: "Hook after tracking and wobble; joint-space paths via FK; off/log/enforce; geometry profiles (default log, enforce opt-in, unknown profile means no enforcement); per-tick timing; tests." },
-  { id: "S4", title: "Robot session 4", session: true, deps: ["E1", "D2", "S3", "ext:pilot"], text: "E2: daemon in log, then enforce mode, with the pilot app; rollback tested first; jitter compared with the baseline. D3: pilot app before/after (filtered only)." },
-  { id: "E3", title: "Upstream issue/PR", deps: ["S4", "C1"], text: "" },
-  { id: "E4", title: "Move adjustments", deps: ["B"], text: "Proposed changes to moves that reached the shell on this unit (observed contacts only)." },
+  { id: "A1", status: "done", title: "Core library", deps: [], text: "reachy_collision/: signed distance (EPA), witness points, normal, frame conversions, pinned geometry. First task: fix the body-yaw fallback in real_eval.py, rebuild the target body yaw from target_head_joints[0], mark missing data, recompute the target-side table. Diff the geometry between 1.15.1 and 1.16.x. Golden tests." },
+  { id: "A5", status: "done", title: "Animation checker", deps: ["A1"], text: "reachy-collision-check, for animators and CI. Reports the risky frames of a recorded or procedural move (targets; optional tracking anchor and wobble; simulated flags kept apart from observed contacts). Once B exists, it proposes a corrected animation: filtered, smoothed and exported in the dataset format for review and re-recording. The correction depends on B." },
+  { id: "L1", status: "done", title: "Library expressivity study", deps: ["A1", "B2a"], text: "Run each candidate filter over the full emotions and dances libraries (plus speech gestures). Report per move and per family the ticks modified, the deviation, and whether the move still reads the same. Feeds the strategy decision and E4." },
+  { id: "A7", status: "done", title: "Safe test tooling", deps: ["A1"], text: "Operator stop, cancel first, telemetry watchdog, checked retreat path, ≥ 50 Hz monitoring with no swallowed exceptions. Dry-run tests." },
+  { id: "A3", status: "done", title: "Native prototype", deps: ["A1"], text: "Rust, parry3d, PyO3, abi3 aarch64 wheel; or an extension of reachy_mini_rust_kinematics. Distance only, with a bounding-sphere quick accept." },
+  { id: "B2a", status: "done", title: "Reference filter (Python)", deps: ["A1"], text: "One projection method plus a hold-last-safe fallback, automatic body yaw resolved inside the candidate loop, one acceptance gate, a segment check on the joint-interpolation path, slack semantics, rate limits, fail-safe enforce semantics." },
+  { id: "S1", status: "partly", title: "Robot session 1", session: true, deps: ["A7"], text: "A4: hand-guided contacts plus near-contact negatives. A2: Python cost on the CM4." },
+  { id: "B1a", status: "replaced", title: "Static margin map", deps: ["S1", "A1"], text: "From S1 (validation question 1), with the rest region handled explicitly." },
+  { id: "S2", status: "done", title: "Robot session 2", session: true, deps: ["B1a", "B2a", "A7"], text: "Slow boundary verification with B1a, then B3: overshoot and lag with conservative interior moves, amplitude and speed raised separately. Ends with a validated speed envelope or an explicit speed restriction." },
+  { id: "B", status: "partly", title: "Final margins + filter", deps: ["S2"], text: "B1 + B2, checked against validation questions 1 and 2." },
+  { id: "G6", status: "done", title: "Gentle contact", deps: ["S2"], text: "Intentional gentle contact: velocity damper toward the shell, tangential speed limit in a contact band, optional lower stiffness, per-animation opt-in. Designed and evaluated after S2, since it needs the speed envelope." },
+  { id: "C1", status: "done", title: "Before/after report", deps: ["B"], text: "Per move and pooled; confirmed no-hits kept apart from unlabelled stress gestures." },
+  { id: "C2", status: "done", title: "Viewer and demo", deps: ["C1"], text: "Generated from the C1 outputs (static three.js)." },
+  { id: "A3b", status: "done", title: "Native filter port", deps: ["B", "A3"], text: "Single call, parity test < 0.1 mm against Python." },
+  { id: "S3", status: "done", title: "Robot session 3", session: true, deps: ["B", "A7", "A3b"], text: "C3: filtered runs (validation question 3). Prefiltered paths played with competing sources disabled; the joints and yaw actually accepted, timing and skipped ticks are checked. A6: native and filter cost per tick class." },
+  { id: "D1", status: "done", title: "App package + API", deps: ["B"], text: "The geometry-hash check is specified only once the daemon exposes the hash; otherwise a version check." },
+  { id: "D2", status: "partly", title: "Guide + agent prompt", deps: ["D1", "A5"], text: "" },
+  { id: "E1", status: "partly", title: "Daemon patch", deps: ["B", "A3b"], text: "Hook after tracking and wobble; joint-space paths via FK; off/log/enforce; geometry profiles (default log, enforce opt-in, unknown profile means no enforcement); per-tick timing; tests." },
+  { id: "S4", status: "open", title: "Robot session 4", session: true, deps: ["E1", "D2", "S3", "ext:pilot"], text: "E2: daemon in log, then enforce mode, with the pilot app; rollback tested first; jitter compared with the baseline. D3: pilot app before/after (filtered only)." },
+  { id: "E3", status: "open", title: "Upstream issue/PR", deps: ["S4", "C1"], text: "" },
+  { id: "E4", status: "partly", title: "Move adjustments", deps: ["B"], text: "Proposed changes to moves that reached the shell on this unit (observed contacts only)." },
 ];
 
+// status: done | partly | open | replaced (as of 2026-12-18; see docs/plan.md Status)
 export const external = { "ext:pilot": "pilot app available" };
 
 // docs/plan.md v3: A1 → A7 → S1 → B1a → S2 → B → A3b → (S3 ∥ E1) → S4 → E3

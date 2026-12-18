@@ -277,6 +277,38 @@
   <div class="src">docs/operator_session_2026-12-17.md (labels, interesting cases to keep), docs/plan.md (A1: fear1 and downcast1 both at 7.91 mm on targets), docs/filter_v2.md.</div>
 </section>
 
+<section class="slide" data-title="Sandbox">
+  <h2><span class="kicker">2 · engineering</span>Try it: play any recorded move, or set a pose, and watch the clearance</h2>
+  <div class="row">
+    <div class="col grow" style="gap:6px">
+      <div id="sandbox-view" class="view3d grow"><div class="overlay" id="sandbox-overlay"></div></div>
+      <div class="timeline">
+        <select id="sb-move" style="max-width:260px"></select>
+        <button id="sb-play">▶</button>
+        <input type="range" id="sb-t" min="0" max="1" step="1" value="0">
+        <select id="sb-speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+        <span id="sb-time" class="readout" style="width:70px"></span>
+      </div>
+      <div id="sb-chart" class="chart"></div>
+    </div>
+    <div class="panel">
+      <div class="card" style="padding:8px 12px">
+        <div style="display:flex;align-items:baseline;gap:10px"><span class="big" id="sb-d">–</span><span>mm</span><span class="small" id="sb-state"></span></div>
+        <div class="readout" id="sb-info"></div>
+      </div>
+      <div id="sb-sliders"></div>
+      <div class="slider"><span>margin</span><input type="range" id="sb-margin" min="0" max="10" step="0.5" value="5"><output id="sb-margin-o">5 mm</output></div>
+      <div>
+        <div class="tiny" style="margin-bottom:3px">Worst measured frame of each run (relative pose, body_yaw 0):</div>
+        <div class="btns" id="sb-presets"></div>
+      </div>
+      <div><label class="chk"><input type="checkbox" id="sb-vis" checked>visual meshes</label><label class="chk"><input type="checkbox" id="sb-inf">shell grown by 5 mm</label><label class="chk"><input type="checkbox" id="sb-wit" checked>witness points</label></div>
+      <div class="tiny" id="sb-check">Checking the JS distance against coal…</div>
+    </div>
+  </div>
+  <div class="src">Distance computed in the browser (assets/js/geom.js): GJK when apart, minimum separating axis (faces and edge pairs, exact for polyhedra) when overlapping. Reference: coal via common.Clearance("mesh") on Pollen's coarse collision meshes. Shell pieces turn light red when they overlap the head and orange inside the margin.</div>
+</section>
+
 <section class="slide" data-title="Where safeshell sits">
   <h2><span class="kicker">2 · engineering</span>Where to filter: in the app, in the daemon before IK, or before the motors</h2>
   <div id="ss-diagram" style="height:250px"></div>
@@ -593,7 +625,7 @@
       <h3 style="margin-top:0">Dev plan</h3>
       <ul class="small"><li>What's next</li><li>Goals and validation questions (plan v3)</li><li>Tickets and dependencies (plan v3)</li><li>Robot sessions and the rules for physical tests</li></ul>
       <h3>The first analysis</h3>
-      <ul class="small"><li>The 13 labelled runs</li><li>What drives contact</li><li>Sandbox: any pose, any recorded move</li></ul>
+      <ul class="small"><li>The 13 labelled runs</li><li>What drives contact</li></ul>
     </div>
     <div>
       <h3 style="margin-top:0">Strategies in detail</h3>
@@ -645,9 +677,9 @@
 <section class="slide" data-title="Plan: tickets">
   <h2><span class="kicker">appendix · plan <span class="plan-version"></span></span>Tickets and their dependencies</h2>
   <div id="plan-graph" style="position:relative;height:470px"></div>
-  <div class="legend" style="margin-top:2px"><span><i style="background:var(--terracotta);height:4px"></i>critical path</span><span>orange border: robot session (robot and operator)</span><span>hover a ticket for its content</span></div>
+  <div class="legend" style="margin-top:2px"><span><i style="background:var(--terracotta);height:4px"></i>critical path</span><span>orange border: robot session (robot and operator)</span><span>hover a ticket for its content</span><span style="color:#7fb08a">✓ done</span><span style="color:#d9a441">◐ partly</span><span style="color:#8a8a8a">○ open</span><span style="color:#5a5a5a">replaced (dashed)</span></div>
   <p class="small" style="margin-top:4px" id="plan-cp"></p>
-  <div class="src">Drawn from the "Depends on" column of docs/plan.md v3 (assets/js/plan-data.js). Columns follow the longest path from A1.</div>
+  <div class="src">Drawn from the "Depends on" column of docs/plan.md v3 (assets/js/plan-data.js). Status as of 2026-12-18, from the plan's Status section: B1a was replaced by margins calibrated on the labelled runs; S1's hand-guided contacts are still to do; S4 needs the daemon patch installed on the robot. Columns follow the longest path from A1.</div>
 </section>
 
 <section class="slide" data-title="Plan: sessions and safety">
@@ -718,37 +750,7 @@
   <div class="src">Worst measured frames: data/played_2026-12-16/ (one robot, one shell); clearances computed live with the mesh model. At the worst frames of the hits the contact normal is 17 to 70° from vertical and the head point 5 to 33 mm above its lowest point (results/plane_eval_m5.txt).</div>
 </section>
 
-<section class="slide" data-title="Sandbox">
-  <h2><span class="kicker">appendix · sandbox</span>Head, the 7 shell pieces and the live clearance, with any recorded move</h2>
-  <div class="row">
-    <div class="col grow" style="gap:6px">
-      <div id="sandbox-view" class="view3d grow"><div class="overlay" id="sandbox-overlay"></div></div>
-      <div class="timeline">
-        <select id="sb-move" style="max-width:260px"></select>
-        <button id="sb-play">▶</button>
-        <input type="range" id="sb-t" min="0" max="1" step="1" value="0">
-        <select id="sb-speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
-        <span id="sb-time" class="readout" style="width:70px"></span>
-      </div>
-      <div id="sb-chart" class="chart"></div>
-    </div>
-    <div class="panel">
-      <div class="card" style="padding:8px 12px">
-        <div style="display:flex;align-items:baseline;gap:10px"><span class="big" id="sb-d">–</span><span>mm</span><span class="small" id="sb-state"></span></div>
-        <div class="readout" id="sb-info"></div>
-      </div>
-      <div id="sb-sliders"></div>
-      <div class="slider"><span>margin</span><input type="range" id="sb-margin" min="0" max="10" step="0.5" value="5"><output id="sb-margin-o">5 mm</output></div>
-      <div>
-        <div class="tiny" style="margin-bottom:3px">Worst measured frame of each run (relative pose, body_yaw 0):</div>
-        <div class="btns" id="sb-presets"></div>
-      </div>
-      <div><label class="chk"><input type="checkbox" id="sb-vis" checked>visual meshes</label><label class="chk"><input type="checkbox" id="sb-inf">shell grown by 5 mm</label><label class="chk"><input type="checkbox" id="sb-wit" checked>witness points</label></div>
-      <div class="tiny" id="sb-check">Checking the JS distance against coal…</div>
-    </div>
-  </div>
-  <div class="src">Distance computed in the browser (assets/js/geom.js): GJK when apart, minimum separating axis (faces and edge pairs, exact for polyhedra) when overlapping. Reference: coal via common.Clearance("mesh") on Pollen's coarse collision meshes. Shell pieces turn light red when they overlap the head and orange inside the margin.</div>
-</section>
+
 
 <section class="slide" data-title="How could we filter">
   <h2><span class="kicker">appendix · the question</span>How could a filter handle these moves?</h2>
