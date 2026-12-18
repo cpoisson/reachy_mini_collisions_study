@@ -1,6 +1,13 @@
+---
+type: Lab Notebook
+title: "Dev notes: the study's lab notebook"
+description: "A running journal of the study, newest entry first: what was done, measured and decided on each day, and what was open."
+tags: [notebook, journal, history]
+---
+
 # Dev notes
 
-A running journal of the study: what was done, what was decided, what is open. Newest entry first. The roadmap and ticket states live in [plan.md](plan.md); this file records the reasoning and the state of play.
+A running journal of the study: what was done, what was decided, what is open. Newest entry first. The roadmap and ticket states live in [plan.md](plan.md); this file records the reasoning and the state of play. Decisions taken here are also recorded in [decisions/](decisions/index.md).
 
 ## 2026-12-17, late night: rods, approach-speed cap
 
