@@ -95,7 +95,7 @@ def job(path):
             continue
         i = int(np.nanargmin(cm))
         win = np.abs(t - t[i]) < 0.1
-        v = -np.diff(cm) / np.diff(t)  # backward differences: closing speed over each interval up to the minimum
+        v = -np.diff(cm) / GRID  # backward differences on the uniform daemon-time grid, up to the minimum
         back = v[max(0, i - 10):i]  # the intervals of the preceding 100 ms
         rods[r + 1] = {"t": float(t[i]), "measured": float(cm[i]), "predicted": float(np.nanmin(C["rods"][win, r])),
                        "speed_measured": float(np.nanmax(back)) if np.any(np.isfinite(back)) else 0.0}
