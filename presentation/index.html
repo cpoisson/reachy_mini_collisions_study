@@ -504,7 +504,7 @@
         <li>No mesh shipped: the shell model is built on the user's machine from the meshes in their <span class="mono">reachy_mini</span> install, because Pollen's design files are CC BY-NC-SA.</li>
         <li>Wheels for Linux (robot and PC), macOS and Windows.</li>
       </ul>
-      <p class="small"><b>State:</b> merged, not on PyPI yet. Community project, not affiliated with Pollen.</p>
+      <p class="small"><b>State:</b> moving to its own repository, <span class="mono">cpoisson/reachy-mini-safeshell</span>. Not on PyPI yet. Community project, not affiliated with Pollen.</p>
     </div>
     <div class="card">
       <h3 style="margin-top:0">A guide and a prompt <span class="tag">app developers</span></h3>
@@ -585,7 +585,7 @@
     <thead><tr><th style="width:240px">piece</th><th>what it does</th><th style="width:300px">state</th></tr></thead>
     <tbody>
       <tr><td>Filter v2, Python and Rust</td><td>Full mode for known moves, causal mode for the daemon. Shared config file for the margins and rod rules.</td><td>On main. CM4 p99 6.1–6.8 ms.</td></tr>
-      <tr><td><span class="mono">reachy-mini-safeshell</span></td><td><span class="mono">check</span>, <span class="mono">protect</span>, <span class="mono">SafePoseFilter</span>, <span class="mono">play</span>, <span class="mono">to_dataset</span> for app developers.</td><td>Merged. Not on PyPI yet.</td></tr>
+      <tr><td><span class="mono">reachy-mini-safeshell</span></td><td><span class="mono">check</span>, <span class="mono">protect</span>, <span class="mono">SafePoseFilter</span>, <span class="mono">play</span>, <span class="mono">to_dataset</span> for app developers.</td><td>Working in the study; moving to its own repository (cpoisson/reachy-mini-safeshell). Not on PyPI yet.</td></tr>
       <tr><td>Animation checker</td><td><span class="mono">python -m reachy_collision.check</span>: risky frames, and a proposed fix.</td><td>Merged.</td></tr>
       <tr><td>Daemon hook patch</td><td>A pose-filter hook before the IK, off / log / enforce, for 1.15.1 and 1.16.0.</td><td>Run in Pollen's mockup simulation, not on the robot.</td></tr>
       <tr><td><span class="mono">safeshell-bench</span></td><td>Measures the filter's cost per tick class on any machine, the CM4 included.</td><td>Merged.</td></tr>
