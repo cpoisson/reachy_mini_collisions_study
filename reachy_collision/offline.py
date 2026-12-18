@@ -40,7 +40,7 @@ def _dev(Ta, Tb, by):
 
 
 def metrics(f: SafetyFilter, traj: Trajectory, res: list, seg_samples: int = 4) -> dict:
-    env, margin = f.env, f.cfg.margin_mm
+    env = f.env
     idx = [k for k, r in enumerate(res) if r is not None]
     R = [res[k] for k in idx]
     n = len(R)

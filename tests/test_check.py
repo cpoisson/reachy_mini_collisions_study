@@ -78,7 +78,6 @@ def test_propose_fix_round_trip(tmp_path, capsys):
     r = ck.check(ck.load_dataset_file(str(out)), "rim60")
     assert r["verdict"] != "hits the model" and ck.exit_code(r) == 0
     # and it moves no faster than the original, tick by tick (plus the filter's release floor)
-    import numpy as np
     from reachy_collision.frames import pose_delta
 
     a, b = load_move("dying1"), ck.load_dataset_file(str(out))

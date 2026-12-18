@@ -13,7 +13,6 @@ meshes of the same release, and with the refined pieces of this study. Offline; 
 Each number printed is the one in geometry/README.md (fit_coarse.txt, eval_refined.txt)."""
 
 import argparse
-import json
 import os
 import re
 

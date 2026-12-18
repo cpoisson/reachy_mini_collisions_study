@@ -8,7 +8,6 @@ Output: results/trajectories.npz (q, name index, gt columns)."""
 import glob
 import json
 import os
-import sys
 
 import numpy as np
 from reachy_mini.utils import create_head_pose
