@@ -1,0 +1,40 @@
+# Vision
+
+Every animation played on a Reachy Mini should be safe and stay expressive, without its author having to think about it.
+
+Read this before deciding scope, priorities or trade-offs in the study or in the `reachy-mini-safeshell` package. When a choice conflicts with it, the vision wins, or this file changes first.
+
+## The problem
+
+Some animations bang the head against the shell, knock the Stewart rods on the lip of the opening, or scrape the shell on the way down. That wears the shells and spoils the moment: a knock, a jerky stop, an unpleasant feel. Nothing in Pollen's stack prevents it today. The collision check is off, and only yaw is clamped.
+
+## Safe and expressive
+
+- **Safe:** no strong impact and no scraping against the shell. A gentle touch is allowed: Pollen's retract poses rest on the shell by design.
+- **Expressive:** keep the amplitude and speed the robot is capable of. Slow approaches to the shell must stay possible, and so must fast moves that are safe.
+
+## For every animation, at every stage
+
+It applies to Pollen's library, community apps and AI-generated animations alike, at three moments:
+
+- **while designing:** early feedback to animators and to the AI tools that generate animations;
+- **at publication:** the animation is checked before it's shared;
+- **at playback:** a live safety net.
+
+## Three steps
+
+1. **Now, in the app:** the `reachy-mini-safeshell` package and a prompt any developer, or their coding agent, can use to fix an app.
+2. **Next, in Pollen's daemon:** a hook just before the IK, so every app is protected without changing anything. This is the main proposal to Pollen.
+3. **Last resort, just before the motors,** for commands that bypass the IK.
+
+## What the project delivers
+
+- **A study** that documents the problem, the methods tried and the measurements on the robot (this repository).
+- **A clean, reusable package** in its own repository (`cpoisson/reachy-mini-safeshell`).
+- **An integration proposal to Pollen,** with a report on their collision meshes.
+
+Everything is open source under Apache 2.0, as a community project. What Pollen provides is always kept clearly apart from what this project adds.
+
+## Guiding principle
+
+Change the motion as little as possible. Predict where the robot will really be, lag included, correct only what's needed, and fit within the robot's compute budget.

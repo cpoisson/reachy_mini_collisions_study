@@ -145,7 +145,7 @@ def v2_config_dict(cfg=None, **overrides):
     d = {}
     for f in fields(cfg):
         v = getattr(cfg, f.name)
-        if f.name in ("track_model", "track_model_rods"):
+        if f.name in ("track_model", "track_model_rods", "shape_smooth_ticks"):  # the last: Python only (#30)
             continue
         if f.name.startswith("rod_") and f.name not in ("rod_window_s",):
             v = cfg.rod_param(f.name).tolist()

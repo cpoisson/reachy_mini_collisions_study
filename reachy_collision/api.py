@@ -104,6 +104,21 @@ def _resolve_geometry(geometry: str) -> str:
 
 
 # ------------------------------------------------------------------------------------------- protect
+def _v2_settings_hash() -> str:
+    """Hash of filter v2's effective settings (parameter file and lag models), so a cached result is not reused
+    after a tuning change (#30)."""
+    import dataclasses
+    import json
+
+    from .filter_v2 import V2Config, load_track_model
+
+    cfg = V2Config()
+    d = dataclasses.asdict(cfg)
+    d["track_model"] = load_track_model(cfg.track_model)
+    d["track_model_rods"] = load_track_model(cfg.track_model_rods)
+    return ":" + hashlib.sha256(json.dumps(d, sort_keys=True, default=str).encode()).hexdigest()[:16]
+
+
 def protect(move, *, filter: str = "v2", geometry: str = "rim60", cache: bool = True) -> Trajectory:  # noqa: A002
     """Filtered copy of a move: same timing, head poses and body yaw changed only where the move comes too
     close to the shell (or the Stewart rods to the rim, with v2). Antennas are unchanged.
@@ -111,7 +126,7 @@ def protect(move, *, filter: str = "v2", geometry: str = "rim60", cache: bool = 
     ``move``: an emotion or dance name, a dataset file, a ``Trajectory`` or a reachy_mini ``Move`` (see
     ``load``). ``filter``: ``"v2"`` (offline, predicts the measured pose, needs ``geometry="rim60"``) or
     ``"v1"`` (the per-tick filter run over the move). ``cache``: the result is stored in the user cache dir,
-    keyed by the move content, the filter, the geometry hash and the package version.
+    keyed by the move content, the filter, its effective settings (v2), the geometry hash and the package version.
 
     The result's ``meta`` dict says which filter and geometry were used and how many frames changed.
     """
@@ -128,7 +143,8 @@ def protect(move, *, filter: str = "v2", geometry: str = "rim60", cache: bool = 
     from .geometry import get_profile
 
     pin = get_profile(geo).sha256
-    key = hashlib.sha256(f"{_content_hash(tr)}|{flt}|{geo}|{pin}|{_version()}".encode()).hexdigest()[:32]
+    key = hashlib.sha256(f"{_content_hash(tr)}|{flt}{_v2_settings_hash() if flt == 'v2' else ''}|{geo}|{pin}|"
+                         f"{_version()}".encode()).hexdigest()[:32]
     path = None
     if cache:
         from ._cache import cache_dir

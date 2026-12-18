@@ -105,6 +105,10 @@ The distances were predicted within −1.3 to +0.7 mm. At the closest point, tho
 
 The filter applies 0.15 s × (v − 20 mm/s), capped at 8 mm, plus 0.3 mm. A rod may come close to the lip only slowly. Run through the same prediction, v2 now approaches the lip at ≤ 66–68 mm/s within 8 mm and ≤ 41–51 mm/s within 5 mm (the hits: ≥ 90). Its closest predicted distance is 7.8 mm on sway, 3.5 on dance2 and 3.0 on dance3.
 
+## Third retest: the right side (2026-12-18)
+
+side_to_side_sway still touched slightly at the rods on the robot's right side. On the measured joints, rod 5 reached 4.51–4.66 mm, while the filter had predicted 7.8 mm. Rod 2, on the left, reached 4.69–4.99 mm and did not touch. Unfiltered, rod 5 stops at 3.43–3.67 mm, against 3.10–3.20 for rod 2, so the right side touches about 0.4 mm earlier. The prediction is 3.3 mm optimistic on every rod of the filtered runs: the robot does not follow the short z/x correction v2 adds at each end of the stroke, and its lateral stroke stays at ±42–44 mm. Rod 5 now has its own approach-speed rule (`rod_vcap_mm_s` 0, `rod_tau_s` 0.25 s). The analysis, the margins left and why the back rods 3/4 are unchanged are in [filter_v2.md](filter_v2.md) ("Third update"), and the per-run numbers in `results/prediction_gap.txt` (`tools/prediction_gap.py`).
+
 ## Manual rod check (2 minutes)
 
 The goal is to check where the rods really touch with the head still. The model says: rod 2 on the left lip at head y ≈ +43 mm, rod 5 on the right lip at y ≈ −43 mm, and rod 3 on the back-left lip at head x ≈ −20, y ≈ +13 mm.
