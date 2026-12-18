@@ -23,7 +23,7 @@ It applies to Pollen's library, community apps and AI-generated animations alike
 
 ## Three steps
 
-1. **Now, in the app:** the `reachy-mini-safeshell` package and a prompt any developer, or their coding agent, can use to fix an app.
+1. **Now, in the app:** the `reachy-mini-safeshell` package and a prompt any developer, or their coding agent, can use to fix an app. A demo app shows the integration end to end (#48).
 2. **Next, in Pollen's daemon:** a hook just before the IK, so every app is protected without changing anything. This is the main proposal to Pollen.
 3. **Last resort, just before the motors,** for commands that bypass the IK.
 
