@@ -213,6 +213,13 @@ def test_enforce_seed_failure_returns_no_pose():
     f = build_v2(causal=True, mode="enforce")
     pose, by, cls, _, flags = f.step(far, 0.0, 0.0, None)
     assert "no_safe_output" in flags and np.isnan(pose).all() and math.isnan(by)
+    assert "unreachable" in flags and "error" not in flags and f.failures == 0
+    # recovers as soon as a request is checkable (understanding1 is out of reach on every frame)
+    for k in range(5):
+        f.step(far, 0.0, 0.02 * (k + 1), None)
+    assert not f.latched
+    pose, by, cls, _, flags = f.step(np.eye(4), 0.0, 0.2, None)
+    assert cls == "ordinary" and "no_safe_output" not in flags and np.isfinite(pose).all()
     g = build_v2(causal=True, mode="log")
     pose, by, *_ = g.step(far, 0.0, 0.0, None)
     np.testing.assert_allclose(pose, far)

@@ -195,10 +195,10 @@ class DaemonPoseFilterV2(DaemonPoseFilter):
         last = self.native.last
         if last.get("error"):
             logger.warning("pose filter v2: %s (%s)", last["error"], ", ".join(flags))
-            if self.mode == "enforce" and "no_safe_output" in flags:
-                # no accepted output to hold (failed seed, or a failure right after a reset): never pass the
-                # request on; the daemon's hook turns this into an error and keeps the previous joints
-                raise RuntimeError(f"safeshell v2: no safe output ({last['error']})")
+        if self.mode == "enforce" and "no_safe_output" in flags:
+            # no accepted output to hold (failed or unreachable seed, or a failure right after a reset): never
+            # pass the request on; the daemon's hook turns this into an error and keeps the previous joints
+            raise RuntimeError(f"safeshell v2: no safe output ({last.get('error') or ', '.join(flags)})")
         self.calls += 1
         self.ticks.append(HookTick(now, time.perf_counter() - t0, cls, float(last["request_head_mm"]),
                                    float(last["target_head_mm"]), "modified" in flags, body_yaw, float(out_by),

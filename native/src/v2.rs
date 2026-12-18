@@ -647,6 +647,9 @@ pub enum Abort {
     Deadline,
     Budget,
     Error(String),
+    /// enforce, first tick: the request is out of reach and no output was accepted yet (nothing to send; the
+    /// daemon's own IK would fail on it too). Not a failure: the next checkable request seeds.
+    Unreachable,
 }
 
 type R<T> = Result<T, Abort>;
@@ -2569,7 +2572,7 @@ impl FilterV2 {
                 let (mut acc, mut h) = self.first(&td, &tr, allowed)?;
                 if self.cfg.enforce && self.seed_unchecked {
                     // no seed candidate passed IK and the joint limits: nothing checked to send
-                    return Err(Abort::Error("seed: no candidate within reach and joint limits".into()));
+                    return Err(if un { Abort::Unreachable } else { Abort::Error("seed: no candidate within joint limits".into()) });
                 }
                 // causal seed: also bring the predicted poses (the robot assumed at rest on the seed) outside the
                 // margins, on the binding constraint, as the full mode's shaping does for frame 0
@@ -2713,10 +2716,20 @@ impl FilterV2 {
                     t.error = None;
                     t
                 }
+                Ok(Err(Abort::Unreachable)) if !late => {
+                    // unreachable request before any accepted output: nothing to send, not a failure (no
+                    // latch); every tick seeds again until a request is checkable
+                    (self.cs, self.rod_hist) = saved;
+                    self.consecutive = 0;
+                    let mut t = self.hold_tick(flag::UNREACHABLE, "unreachable".into(), &h, body_yaw);
+                    t.error = None;
+                    t
+                }
                 other => {
                     let (f, e) = match other {
                         Ok(Ok(_)) | Ok(Err(Abort::Deadline)) => (flag::DEADLINE, "deadline overrun".to_string()),
                         Ok(Err(Abort::Budget)) => (flag::BUDGET, "budget".to_string()),
+                        Ok(Err(Abort::Unreachable)) => (flag::UNREACHABLE, "unreachable".to_string()),
                         Ok(Err(Abort::Error(e))) => (flag::ERROR, e),
                         Err(_) => (flag::ERROR, "panic".to_string()),
                     };

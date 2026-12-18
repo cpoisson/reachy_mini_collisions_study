@@ -132,3 +132,18 @@ def test_v2_config_env_sets_the_defaults(tmp_path):
     env = dict(__import__("os").environ, SAFESHELL_V2_CONFIG=str(cfg), PYTHONPATH=root)
     out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True).stdout
     assert out.split() == ["4.25", "4.25", "3.0"]
+
+
+def test_v2_causal_enforce_recovers_after_unreachable_requests():
+    """An unreachable request before any accepted output: the adapter raises (the daemon keeps its joints),
+    without latching; the first checkable request is filtered normally."""
+    from reachy_collision.daemon_hook import DaemonPoseFilterV2
+
+    far = np.eye(4)
+    far[2, 3] = 0.25
+    f = DaemonPoseFilterV2(mode="enforce", summary_s=0)
+    for k in range(5):
+        with pytest.raises(RuntimeError, match="no safe output"):
+            f(far, 0.0, 100.0 + 0.02 * k)
+    q, by = f(np.eye(4), 0.0, 100.1)
+    assert np.isfinite(q).all() and f.native.last["cls"] == "ordinary"
