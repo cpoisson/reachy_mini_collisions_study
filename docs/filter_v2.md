@@ -8,7 +8,7 @@ The labels come from the operator's before/after session at 1× ([operator_sessi
 `data/labels_operator_2026-12-17.jsonl`). v1 still touched in four places:
 
 - **Stewart rods:** side_to_side_sway hits with its rods on both sides. dance2 filtered hits mostly with a rod.
-- **Front-right cheek:** helpful1 ("clack"), lonely1 and irritated2 (light). Pollen's coarse blocks sit up to 25 mm too low in this region.
+- **Front-right cheek:** helpful1 ("clack"), lonely1 and irritated2 (light). In this region the tops of Pollen's coarse collision blocks sit up to 25 mm below the crest of the visual shell.
 - **Back of the head:** fear1 still hits hard and headbanger_combo gives a small clack. This comes from lag and overshoot.
 - **Retract poses:** waiting and mini-deep-sleep were held up and rose when they should stay down.
 
@@ -376,7 +376,7 @@ Where causal is still worse than full, and why:
 
 The causal p99 target of ≤ 1 ms on the Mac is met: 0.92 ms (library 0.96 ms), with a worst tick of 1.3 ms (library 1.8 ms). A cap of 150 queries is now reached on 70 ticks, 56 of them on side_peekaboo, and changes fidelity by at most 0.01 (`results/v2_native_eval_cap150.txt`). Before, the same cap collapsed side_peekaboo and dying1. The full mode's shaping adds about 80 µs per tick (median per move).
 
-**CM4.** The lead measured 07151e0 on the robot's CM4 (aarch64 wheel, daemon backend stopped, single process; `results/v2_native_cm4_knobs.txt`). Causal p50/p99 over all ticks was 3.9/13.9 ms, with ordinary ticks at 3.2/6.6 ms; that is 5–8× the Mac. The knobs trade fidelity for cost and leave p50 where it is:
+**CM4.** 07151e0 was measured on the robot's CM4 (aarch64 wheel, daemon backend stopped, single process; `results/v2_native_cm4_knobs.txt`). Causal p50/p99 over all ticks was 3.9/13.9 ms, with ordinary ticks at 3.2/6.6 ms; that is 5–8× the Mac. The knobs trade fidelity for cost and leave p50 where it is:
 
 - `max_queries` 300: 3.9/9.3 ms, side_peekaboo y amplitude 0.00;
 - `max_queries` 150: 3.9/7.1 ms, worse still;
@@ -445,7 +445,7 @@ Other ideas from the review do not keep the outputs bit-identical, and none of t
 | **gate at 25 Hz, interpolate between** | one gate call every 2 ticks: Mac 139/756 µs per call (fewer predicted poses at 40 ms steps), so CM4 ≈ 1.1/5.7 ms on the gate tick and ≈ 0 on the other | −0.01 / +0.44 mm (the interpolated midpoints are not gated) | mean velocity correlation 0.863 → 0.834; fear1 0.85 → 0.76; dying1 0.59 → 0.61 and y amplitude 0.86 → 0.99 | reaction 40 ms instead of 20 ms; the lag model is fitted at 50 Hz and used at 25 Hz |
 | **coarser tail** (140–320 ms) | the head channel only: one predicted pose fewer per evaluation, about 3 % | dying1+wobble replay: `tail_step_s` 0.09 −0.06 mm, a single sample at 0.26 s −1.46 mm, against −0.05 mm now | – | 0 |
 
-The coarser tail does not keep the gap fix (the bar was ≥ −0.05 mm), so it is not implemented. The options that reach the 5 ms target on the control loop are pipelining (+20 ms latency, no change in safety or decisions) or pipelining combined with the 25 Hz gate. My recommendation is pipelining: the 20 ms is small next to the robot's own 20–57 ms dead time, and the filter's decisions stay exactly what they are.
+The coarser tail does not keep the gap fix (the bar was ≥ −0.05 mm), so it is not implemented. The options that reach the 5 ms target on the control loop are pipelining (+20 ms latency, no change in safety or decisions) or pipelining combined with the 25 Hz gate. The recommended option is pipelining: the 20 ms is small next to the robot's own 20–57 ms dead time, and the filter's decisions stay exactly what they are.
 
 **Pipelining is implemented, opt-in** (`SAFESHELL_PIPELINE=1`, `DaemonPoseFilterV2(pipeline=True)`; docs/daemon_integration.md). The filter runs on a worker thread one tick behind the control loop, and the native step releases the GIL. A result that is not ready is not waited for: the last output is held. In the daemon simulation (`results/e1_daemon_sim_v2pipelined/report.txt`) the control loop's call costs 22–33 µs at the median, 32–148 µs at p99 and at most 0.8 ms (the synchronous seed). Unpipelined on the same build, it costs 0.5–0.7 ms at the median and 0.7–1.6 ms at p99, with one 37 ms outlier from the Mac. The worker took 0.4 ms p50, 1.6 ms p99 and 1.9 ms at most, with no late tick. Clearances and predicted slacks are those of the unpipelined run. On the CM4 the worker has 20 ms per tick against an estimated max of 9–14 ms.
 

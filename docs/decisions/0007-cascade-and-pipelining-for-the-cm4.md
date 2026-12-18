@@ -44,7 +44,7 @@ times the predicted poses of each gate check; then the rod search, FK and about 
 ## Consequences
 
 - **Good:** CM4 p99 went from 13.9 to 6.9 ms (head cascade), then 6.1–6.8 ms with the rod cascade
-  and the daemon running; pipelined, the control loop pays 22–33 µs per call in the Mac simulation.
+  (maxima 10.6–13.6 ms), on a standalone bench beside an idle daemon (motors on); pipelined, the control loop pays 22–33 µs per call in the Mac simulation.
 - **Bad / cost:** +20 ms latency (more when the worker is late), small next to the robot's 20–57 ms
   dead time; more code to keep provably conservative.
 

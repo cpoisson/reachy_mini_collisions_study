@@ -7,16 +7,16 @@ Some Reachy Mini animations bang the head against the body shell, knock the Stew
 Community project, not affiliated with or endorsed by Pollen Robotics. Reachy Mini, its design files, daemon and libraries are Pollen Robotics' work; what this study adds is listed [below](#prior-work-at-pollen-and-what-this-study-adds).
 
 - **The deck:** <https://charlespoisson.com/reachy_mini_collisions_study/> (interactive slides, 3D views of the head and shell; online once Pages is enabled, or run it locally, see [The deck](#the-deck)).
-- **The package for apps:** `reachy-mini-safeshell`, in its own repository, coming soon. Its code is developed here meanwhile (`reachy_mini_safeshell/`, [CHANGELOG](CHANGELOG.md)).
+- **The package for apps:** `reachy-mini-safeshell` lives in its own repository, [cpoisson/reachy-mini-safeshell](https://github.com/cpoisson/reachy-mini-safeshell), which builds and releases it. This repository builds and publishes no package: `reachy_mini_safeshell/` here is the study's copy of its first version, kept for the study's tests.
 - **The decisions and why:** [docs/decisions/](docs/decisions/index.md). All the docs: [docs/index.md](docs/index.md).
-- **Key docs:** [filter v2](docs/filter_v2.md), [Stewart rods](docs/stewart_rods.md), [daemon integration](docs/daemon_integration.md), [report on Pollen's collision meshes](docs/upstream/collision_model_report.md) (draft), [plan and safety rules](docs/plan.md), [lab notebook](docs/dev_notes.md).
+- **Key docs:** [filter v2](docs/filter_v2.md), [Stewart rods](docs/stewart_rods.md), [daemon integration](docs/daemon_integration.md), [report on the coarse collision meshes](docs/upstream/collision_model_report.md) (draft, being shared with Pollen), [plan and safety rules](docs/plan.md), [lab notebook](docs/dev_notes.md).
 
 ## Who this is for
 
 | You are | You want to | Go to |
 |---|---|---|
-| A Reachy Mini user or app developer | know whether a move hits the shell, and protect your app | the [animation checker](docs/animation_checker.md) (`reachy-collision-check <move>`), then the package (coming soon) |
-| A Pollen Robotics engineer | see what is wrong with the coarse meshes and how a check fits the daemon | the [mesh report](docs/upstream/collision_model_report.md), [daemon integration](docs/daemon_integration.md), [DR-0005](docs/decisions/0005-integration-positions.md) |
+| A Reachy Mini user or app developer | know whether a move hits the shell, and protect your app | the [animation checker](docs/animation_checker.md) (`reachy-collision-check <move>`), then the [package](https://github.com/cpoisson/reachy-mini-safeshell) |
+| A Pollen Robotics engineer | see the differences we measured between the coarse collision meshes and the visual meshes, and how a check fits the daemon | the [mesh report](docs/upstream/collision_model_report.md), [daemon integration](docs/daemon_integration.md), [DR-0005](docs/decisions/0005-integration-positions.md) |
 | Interested in the method | know what was tried, measured and decided | the [deck](https://charlespoisson.com/reachy_mini_collisions_study/), the [decisions](docs/decisions/index.md), the results below |
 
 ## In short
@@ -24,9 +24,18 @@ Community project, not affiliated with or endorsed by Pollen Robotics. Reachy Mi
 - **Contact is lateral, on the rim,** and depends on tilt, x/y shift and yaw together; the Stewart rods also hit the lip. No low-dimensional envelope (table, cone, plane) holds.
 - **The check:** the exact distance (GJK/EPA) between the convex head hull and convex shell pieces, about 1 % of a tick on the robot's CM4, estimated from the Mac ([DR-0001](docs/decisions/0001-gjk-on-convex-pieces.md)).
 - **The robot lags its targets** by 20–57 ms, so the filter checks the pose the robot will reach, not only the command ([DR-0003](docs/decisions/0003-predict-the-lag.md)). The rods get a cheap second test and may not approach the lip fast ([DR-0004](docs/decisions/0004-rods-as-a-second-step.md)).
-- **Filter v2** removed or reduced the contacts seen on the robot, with light grazes left on a few moves, while keeping amplitude and rhythm; the native version runs at 6.1–6.8 ms p99 per tick on the CM4 with the daemon running ([filter v2](docs/filter_v2.md)).
+- **Filter v2, on the robot:** in Python, with the coupled tracking model (PR #45), it removed or reduced the contacts on the moves the operator retested, with light touches left that the operator accepted for now. What was validated where is in the table below.
+- **Filter v2, native (Rust) port:** offline only. On a standalone bench on the CM4 beside an idle daemon (motors on), it costs 6.1–6.8 ms p99 per tick against a 5 ms target ([filter v2](docs/filter_v2.md)).
 - **Proposal to Pollen:** a hook in the daemon just before the IK, so that, once enabled, every app's pose commands are protected without changing the app; joint-space commands skip the IK and need a last check before the motors, not built yet ([daemon integration](docs/daemon_integration.md)).
-- Every finding comes from **one robot with one shell**.
+- Every finding comes from **one robot with one shell**, and nothing is held out: the margins are fitted on the labels they reproduce.
+
+## What has been validated on the robot
+
+| | what | evidence |
+|---|---|---|
+| **Validated on the robot** | Python filter v2, full mode, with the coupled tracking model and the head approach-speed rule (PR #45) | Operator retests at 1×, 2026-12-18: side_to_side_sway perfect; side_peekaboo, dance2 and dance3 with light touches, accepted by the operator for now ([session](docs/operator_session_2026-12-17.md)). Earlier Python v2 versions were retested on fear1, headbanger_combo, lonely1 (OK), mini-deep-sleep (perfect), waiting (a slight tremor) and helpful1 (still touches a little). |
+| **Offline only** | the native (Rust) causal filter v2, which still uses the earlier lag models (#44); the app filter (`SafePoseFilter`, filter v1 on rim60 at 3 mm); the six limit sweeps, not yet played | [filter v2](docs/filter_v2.md), [live UI](docs/live_ui.md) |
+| **Never run on the robot** | the daemon hook | run in Pollen's mockup simulation only ([daemon integration](docs/daemon_integration.md)) |
 
 ## Prior work at Pollen and what this study adds
 
@@ -55,10 +64,10 @@ Added by this study:
 - The library-wide impact study (`presentation/build_assets.py`).
 - The reference filter: projection, safety slack, one acceptance gate, path check ([docs/filter_b2a.md](docs/filter_b2a.md)).
 - Filter v2: lag prediction, look-ahead, regional margins, the Stewart rods and their approach-speed rule, a gentle approach for retract poses ([docs/filter_v2.md](docs/filter_v2.md), [docs/stewart_rods.md](docs/stewart_rods.md)).
-- The native (Rust) filter with its CM4 timings, and the `reachy-mini-safeshell` package.
+- The native (Rust) filter with its CM4 timings, and the first version of the `reachy-mini-safeshell` package (now in [its own repository](https://github.com/cpoisson/reachy-mini-safeshell)).
 - The margin calibration plan (`docs/plan.md`, `record_limits.py`).
 - The animation checker ([docs/animation_checker.md](docs/animation_checker.md)).
-- The refined rim geometry (`geometry/`, `rim60`) and a [report on Pollen's coarse meshes](docs/upstream/collision_model_report.md) (draft, not filed).
+- The refined rim geometry (`geometry/`, `rim60`) and a [report](docs/upstream/collision_model_report.md) on the differences we measured between the coarse collision meshes and the visual meshes. Those collision meshes are commented out in Pollen's `robot_simple_collision.urdf`; the report is a draft, being shared with Pollen.
 - The safety protocol for physical tests (`docs/plan.md`).
 - The integration proposals: a daemon hook patch (`upstream/`, [docs/daemon_integration.md](docs/daemon_integration.md)) and the [integration review](docs/review_integration_options.md).
 
@@ -192,7 +201,7 @@ The clearance is the signed distance between the head hull and the shell pieces:
 - Pollen's retract poses read about −4.5 mm on the coarse meshes and −0.8 to −1.8 mm on rim60. Without the allowlist hook, the filter holds them away (up to 14–25 mm with the coarse meshes, 6–12 mm with rim60 at 3 mm).
 - In Python on a Mac, a median ordinary tick costs about 140 µs (280 µs with rim60). Ticks spent near the boundary reach several milliseconds.
 
-Filter v2, the native port and the package's API are described in [docs/filter_v2.md](docs/filter_v2.md) and [README_PYPI.md](README_PYPI.md).
+Filter v2 and the native port are described in [docs/filter_v2.md](docs/filter_v2.md); the package's API in [its repository](https://github.com/cpoisson/reachy-mini-safeshell).
 
 `demo/s0/` holds the prefiltered trajectories for the S0 robot demo (8 mm margin), with the requested versions for comparison.
 
@@ -260,9 +269,9 @@ Two-rate architecture: a validated-pose safety tier at ≤50 Hz and an interpola
 
 | file | role |
 |---|---|
-| `reachy_collision/`, `pyproject.toml` | core library (clearance, geometry profiles, frames, kinematics, moves), the reference filter and filter v2 |
-| `reachy_mini_safeshell/`, `README_PYPI.md`, `CHANGELOG.md` | the `reachy-mini-safeshell` package (moving to its own repository) |
-| `native/` | Rust port of the check and the filters (PyO3 wheel), parity and cascade checks |
+| `reachy_collision/`, `pyproject.toml` | core library (clearance, geometry profiles, frames, kinematics, moves), the reference filter and filter v2; installed in development mode, never published |
+| `reachy_mini_safeshell/` | the study's copy of the first version of the `reachy-mini-safeshell` API, for its tests; the package is developed and released in [cpoisson/reachy-mini-safeshell](https://github.com/cpoisson/reachy-mini-safeshell) |
+| `native/` | Rust port of the check and the filters (PyO3 extension, built locally with `pip install ./native`), parity and cascade checks |
 | `upstream/`, `docs/upstream/` | daemon hook patches and the draft report to Pollen |
 | `geometry/` | refined rim pieces, exact head hull, comparison with Pollen's meshes (CC BY-NC-SA, see its LICENSE.md) |
 | `filter_b2a.py`, `export_s0.py`, `tests/` | offline filter evaluation, S0 demo export, golden and behaviour tests |
@@ -282,7 +291,7 @@ Two-rate architecture: a validated-pose safety tier at ≤50 Hz and an interpola
 
 ## Versions
 
-The study follows [semantic versioning](https://semver.org): a minor version (1.1.0) for new results or methods, a patch (1.0.1) for fixes and corrections. Each version is a git tag `vX.Y.Z` with a GitHub release, and [CHANGELOG.md](CHANGELOG.md) says what changed. Cite it with [CITATION.cff](CITATION.cff). The package has its own version numbers.
+The study follows [semantic versioning](https://semver.org): a minor version (1.1.0) for new results or methods, a patch (1.0.1) for fixes and corrections. Each version is a git tag `vX.Y.Z` with a GitHub release, and [CHANGELOG.md](CHANGELOG.md) says what changed. Cite it with [CITATION.cff](CITATION.cff). The package is versioned and released from its own repository.
 
 ## The deck
 
@@ -291,7 +300,7 @@ The study follows [semantic versioning](https://semver.org): a minor version (1.
 ## Licence
 
 - Code, documentation and data produced by this study: [Apache 2.0](LICENSE).
-- Meshes derived from or copied from Pollen Robotics' Reachy Mini design files (`geometry/` meshes, `presentation/assets/visual/`): Creative Commons BY-SA-NC, following Pollen Robotics' licence for its hardware design files. See [geometry/LICENSE.md](geometry/LICENSE.md) and [presentation/assets/visual/LICENSE.md](presentation/assets/visual/LICENSE.md).
+- Meshes and mesh-derived data copied or derived from Pollen Robotics' Reachy Mini design files (the `geometry/` meshes and fit data, `presentation/assets/visual/`, `presentation/assets/data/geometry.json`, and the files listed in [results/LICENSE.md](results/LICENSE.md)): CC BY-NC-SA (version not stated by Pollen; 4.0 assumed pending confirmation), following Pollen Robotics' licence for its hardware design files. See [geometry/LICENSE.md](geometry/LICENSE.md), [presentation/assets/visual/LICENSE.md](presentation/assets/visual/LICENSE.md) and [presentation/assets/data/LICENSE.md](presentation/assets/data/LICENSE.md).
 - Motion data from the `pollen-robotics/reachy-mini-emotions-library` dataset and from Pollen's [dances library](https://github.com/pollen-robotics/reachy_mini_dances_library) (the recorded and filtered moves in `data/`, `demo/s0/`, `presentation/assets/`): Apache 2.0, as published by Pollen Robotics.
 - The Archivo font in `presentation/assets/fonts/`: SIL Open Font License, see `OFL.txt` there.
 

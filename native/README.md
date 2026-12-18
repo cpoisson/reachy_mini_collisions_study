@@ -161,7 +161,7 @@ This gives `reachy_collision_native-0.1.0-cp312-abi3-manylinux_2_28_aarch64.whl`
 
 ## Extend `reachy_mini_rust_kinematics`, or ship a separate wheel?
 
-I only looked at the installed wheel (v1.0.3), not its source repository, so this is a judgement from how it is packaged, not a review of its code.
+This is based on the installed wheel (v1.0.3) only, not its source repository: a judgement from how it is packaged, not a review of its code.
 
 **Extending Pollen's crate**
 * For: the robot already installs it, so no new dependency, no second wheel to version or ship in the daemon image, and the clearance could be called right next to the IK in one native call (the daemon needs IK, then FK, then distance per tick).
