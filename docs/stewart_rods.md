@@ -117,7 +117,7 @@ The 3.3 mm was the per-motor lag model, not the rods. The six servos drive one r
 
 The goal is to check where the rods really touch with the head still. The model says: rod 2 on the left lip at head y ≈ +43 mm, rod 5 on the right lip at y ≈ −43 mm, and rod 3 on the back-left lip at head x ≈ −20, y ≈ +13 mm.
 
-1. **Safe mode.** Stop every app and leave the live UI idle. Hold the head with one hand, then run `python record_limits.py record --host 192.168.1.41 --out data/rod_check.jsonl --allow-disabled`. This turns the torque off (gravity compensation needs Placo), records the pose and joints at 20 Hz, and sends no motion. Keep supporting the head: it sinks without torque.
+1. **Safe mode.** Stop every app and leave the live UI idle. Hold the head with one hand, then run `python record_limits.py record --host <robot-ip> --out data/rod_check.jsonl --allow-disabled`. This turns the torque off (gravity compensation needs Placo), records the pose and joints at 20 Hz, and sends no motion. Keep supporting the head: it sinks without torque.
 2. **Left and right.** Keep the head level at its normal height and slide it slowly to its left, along +y, until a rod touches the lip, or until the head stops. At the first touch, press `c`; press `n` about 2 mm before it. Do the same to the right.
 3. **Back.** Move the head straight back, then back-left and back-right, and tag the same way.
 4. **What to look at for each direction:**
