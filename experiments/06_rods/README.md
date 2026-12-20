@@ -32,5 +32,33 @@ HF_HUB_OFFLINE=1 python experiments/06_rods/rod_recalibrate.py [--refit]        
 python experiments/06_rods/rod_retest.py                                      # needs logs/ui
 ```
 
+## The upper lip, checked against the mesh (#56)
+
+**Question.** The rod test searches a table of about 9,000 points (one per degree of azimuth, the lip and the inner
+wall every mm down to 25 mm). Could a smooth model replace it (a periodic B-spline lip and a ruled wall), and what
+shape must that model have? This first look reads Pollen's visual mesh only (`body_top_3dprint.stl`, one shell).
+
+```sh
+HF_HUB_OFFLINE=1 python experiments/06_rods/lip_check.py      # about 5 s; needs matplotlib
+```
+
+Outputs in `results/lip_check/` (derived from Pollen's mesh, CC BY-NC-SA, see its `LICENSE.md`): `summary.json`,
+`innermost.csv` (per 0.5° of azimuth, the crest and the point closest to the axis), `unrolled.png`, `top_view.png`,
+`sections.png`, and `sections_1to1.pdf`, the eight cuts at true scale on one A4 page for checking against the physical
+shell (print at 100 %; a 50 mm bar checks the scale).
+
+- **The closest point to the axis is on the top edge.** Per 0.5° of azimuth, within 30 mm below the crest, it lies
+  0.9 to 4.4 mm below the crest, never deeper than 8 mm. The table's row 0 is that point at every degree.
+- **r(θ) is smooth, z(θ) is not.** The radius of that point varies smoothly with azimuth, but its height jumps by
+  1 to 4 mm (near 73°, 140° and 166°): the top of the inner face is near vertical over 1 to 4 mm (at 140°, within
+  0.2 mm of the smallest radius over 4.2 mm of height), so the innermost point moves from one facet to another. The
+  lip must therefore be a profile, not a point.
+- **One straight line per azimuth does not fit the wall.** Fitted through the table's rows from the lip down, its
+  largest error per azimuth is 0.68 mm at the median and 1.42 mm at worst, and it lies up to 0.55 mm outside the mesh,
+  the optimistic side. The wall bends near the top, so the model needs a profile of 2 segments.
+
+Every figure comes from one shell's visual mesh: what the mesh lacks near the top edge (clips, bosses, print
+artefacts) is for the operator to check on the shell.
+
 `rods_eval.py --report-only` rewrites the text report from the JSON. Check against the committed results:
 `python -m experiments.reproduce 06` (the steps whose inputs are absent are skipped).

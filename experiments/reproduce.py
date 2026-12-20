@@ -173,6 +173,10 @@ STEPS = [
           t(f"{E6}/results/rod_lip_eval.txt", ignore=[r"µs"])], needs=["logs"]),
     step("06", "rod_recalibrate", PY + [f"{E6}/rod_recalibrate.py"],
          [j(f"{E6}/results/rod_recalibration.json"), t(f"{E6}/results/rod_recalibration.txt")], needs=["logs"]),
+    step("06", "lip_check", PY + [f"{E6}/lip_check.py"],
+         [j(f"{E6}/results/lip_check/summary.json", rtol=1e-9, atol=1e-9),
+          t(f"{E6}/results/lip_check/innermost.csv"),
+          skip(f"{E6}/results/lip_check/sections_1to1.pdf", "figure")], fast=True),
     step("06", "rod_retest", PY + [f"{E6}/rod_retest.py"], [j(f"{E6}/results/rod_retest.json")], needs=["logs"]),
     # 07 trajectory optimisation -------------------------------------------------------------------------
     step("07", "optimize dying1", PY + [f"{E7}/optimize_trajectory.py", "dying1"],

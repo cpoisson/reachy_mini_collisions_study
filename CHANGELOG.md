@@ -17,6 +17,9 @@ README's "Versions" section. Every finding comes from one robot with one shell.
 
 ### Added
 
+- The upper-lip check of the shell mesh (`experiments/06_rods/lip_check.py`, #56): the point closest to the axis is
+  on the top edge at every azimuth, the lip must be a profile and the wall needs 2 segments; the cuts at true scale
+  for checking on the physical shell.
 - A locked environment, `requirements.lock` (Python 3.12, reachy_mini 1.15.1), replacing `requirements.txt`.
 - `python -m experiments.reproduce`: reruns the offline experiments in a copy of the checkout and compares their
   outputs with the committed results; the fast set runs in CI. A link checker for the docs and the deck in CI.

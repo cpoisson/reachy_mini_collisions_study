@@ -9,6 +9,17 @@ tags: [notebook, journal, history, log]
 
 The study's lab notebook, newest entry first: what was done, measured and decided, and what was open. Each day ends with the changes made to the docs. This file merges the former `dev_notes.md` (the notebook) and `log.md` (the docs changes). The roadmap and ticket states live in [plan.md](plan.md); decisions taken here are also recorded in [decisions/](decisions/index.md).
 
+## 2026-12-20: the upper lip of the shell, checked against the mesh (#56)
+
+- **Why.** The rod test is the largest share of the causal filter's time on the Mac (33 %). #56 proposes to replace its point table (360 azimuths × 26 rows) by a smooth model: a periodic B-spline lip and a ruled wall, the distance being a 1-D minimisation over azimuth. Before building it, `experiments/06_rods/lip_check.py` reads Pollen's visual mesh to see what shape the model needs. One shell, the robot not moved.
+- **Found.** Per 0.5° of azimuth, the point of the shell closest to the axis within 30 mm of the crest is always on the top edge, 0.9 to 4.4 mm below the crest, and the table's row 0 is that point at every degree. Its radius r(θ) is smooth; its height jumps by 1 to 4 mm, because the top of the inner face is near vertical over 1 to 4 mm and the innermost point moves between facets. The lip must be a profile, not a point. One straight line per azimuth misses the wall by up to 1.42 mm (median 0.68), up to 0.55 mm on the outer, optimistic side: the profile needs 2 segments.
+- **Decided (operator).** Only the geometry changes. The rod rule (the margin from the approach speed, the per-rod settings) stays as it is; the goal is no contact. The model is built in Python behind an option, the table stays the default, and the evaluation against the table decides.
+- **For the operator.** `results/lip_check/sections_1to1.pdf` has the eight cuts at true scale, to hold against the physical shell (print at 100 %).
+
+### Docs changes
+
+- `experiments/06_rods/README.md`: the lip check, its command and findings; `experiments/reproduce.py`: its step (#56).
+
 ## 2026-12-18, late night: the repository by study question (#51)
 
 - **Layout.** Every result now sits next to the script that produced it, in `experiments/NN_<question>/` (01 envelopes to 10 parity with the package), each with a README: question, command, runtime, inputs, outputs, conclusion and the decision record. The rejected experiments (tables, cone, plane, proxy) stay: they explain the method. The operator and safety tooling moved to `robot/` (`python -m robot.stop_now`, ...), the Pollen-derived meshes to `assets/meshes/` with their own licence notice, the Rust crate to `experiments/08_native_cost/` and the daemon patches to `experiments/09_daemon_hook/upstream/`. The study's copy of the `reachy-mini-safeshell` package is gone: the package has its own repository.

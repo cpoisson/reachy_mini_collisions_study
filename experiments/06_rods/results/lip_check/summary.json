@@ -10,16 +10,16 @@
  },
  "innermost_depth_below_crest_mm": {
   "p50": 2.2473050032718946,
-  "max": 4.423725633994346,
+  "max": 4.4237256339943745,
   "at_deg": 34.0,
   "deg_deeper_than_8mm": 0.0
  },
  "table_row0_minus_innermost_mm": {
-  "max": 2.842170943040401e-14,
+  "max": 1.4210854715202004e-14,
   "at_deg": 7
  },
  "table_all_rows_minus_innermost_mm": {
-  "max": 2.842170943040401e-14,
+  "max": 1.4210854715202004e-14,
   "at_deg": 7
  },
  "axis_offset_mm": {
@@ -29,18 +29,26 @@
  "spline_on_row0": {
   "0.0": {
    "n_ctrl": 359,
-   "max_dev_mm": 9.345730545338359e-14,
-   "max_outward_mm": 2.842170943040401e-14
+   "max_dev_mm": 8.152998959044795e-14,
+   "max_outward_mm": 4.263256414560601e-14
   },
   "0.05": {
    "n_ctrl": 45,
-   "max_dev_mm": 0.72356850215985,
+   "max_dev_mm": 0.723568502159905,
    "max_outward_mm": 0.12339887352025869
   },
   "0.5": {
    "n_ctrl": 15,
-   "max_dev_mm": 2.510533470773494,
-   "max_outward_mm": 0.5122095524485388
+   "max_dev_mm": 2.5105334707735363,
+   "max_outward_mm": 0.5122095524486099
   }
+ },
+ "wall_one_line_per_azimuth_mm": {
+  "note": "largest |line - mesh| per azimuth over the table's rows; outward = line outside the mesh",
+  "p50": 0.6833380654984929,
+  "max": 1.4214931988802277,
+  "at_deg": 27,
+  "max_outward": 0.5539679696198618,
+  "outward_at_deg": 140
  }
 }

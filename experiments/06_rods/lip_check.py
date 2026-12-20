@@ -1,6 +1,8 @@
-"""Upper-lip check: per azimuth about the shell axis (x = y = 0), the point of the shell surface closest to the
-axis in the top band, compared with the rod-lip table (row 0 = innermost within 8 mm of the crest), and a
-periodic cubic B-spline fitted to the lip. Run from the study repo root:
+"""Upper-lip check (#56): per azimuth about the shell axis (x = y = 0), the point of the shell surface closest to
+the axis in the top band, compared with the rod-lip table (row 0 = innermost within 8 mm of the crest); a
+periodic cubic B-spline fitted to the lip; one straight line per azimuth fitted to the inner wall (the table's
+rows, anchored at the lip). Figures, including the sections at true scale for checking on the physical shell
+(sections_1to1.pdf, print at 100 %). Run from the study repo root:
   HF_HUB_OFFLINE=1 python experiments/06_rods/lip_check.py   (needs matplotlib)
 """
 import json
@@ -97,6 +99,20 @@ def main():
         res[s_mm2] = dict(n_ctrl=len(tck[1][0]) - 3, max_dev_mm=float(dist.max()),
                           max_outward_mm=float(np.max(r_sp - np.hypot(lip[:, 0], lip[:, 1]))))
 
+    # one straight line per azimuth for the inner wall: least squares on r(z) through the table's rows,
+    # anchored at the lip (row 0); error = line - mesh radius (> 0: the line lies outside the mesh, optimistic)
+    r_tab_all, z_tab = r_tab, L[..., 2]
+    line_max, line_out = [], []
+    for d in range(360):
+        m = np.isfinite(r_tab_all[d])
+        rr, zz = r_tab_all[d, m], z_tab[d, m]
+        dz = zz - zz[0]
+        b = np.sum(dz[1:] * (rr[1:] - rr[0])) / np.sum(dz[1:] ** 2)
+        e = rr[0] + b * dz - rr
+        line_max.append(np.abs(e).max())
+        line_out.append(max(0.0, e.max()))
+    line_max, line_out = np.array(line_max), np.array(line_out)
+
     worst = int(np.argmax(A[:, 4]))
     summary = dict(
         top_band_mm=TOP_MM,
@@ -109,6 +125,10 @@ def main():
         table_all_rows_minus_innermost_mm=dict(max=float(np.nanmax(d_rows)), at_deg=int(np.nanargmax(d_rows))),
         axis_offset_mm=dict(x=float(np.mean(A[:, 5])), y=float(np.mean(A[:, 6]))),
         spline_on_row0=res,
+        wall_one_line_per_azimuth_mm=dict(
+            note="largest |line - mesh| per azimuth over the table's rows; outward = line outside the mesh",
+            p50=float(np.median(line_max)), max=float(line_max.max()), at_deg=int(np.argmax(line_max)),
+            max_outward=float(line_out.max()), outward_at_deg=int(np.argmax(line_out))),
     )
     json.dump(summary, open(f"{OUT}/summary.json", "w"), indent=1)
     np.savetxt(f"{OUT}/innermost.csv", A, delimiter=",", fmt="%.3f",
@@ -163,6 +183,62 @@ def main():
     axs[0, 0].legend(fontsize=7)
     fig.tight_layout()
     fig.savefig(f"{OUT}/sections.png", dpi=110)
+    plt.close("all")
+    sections_1to1(P, A, L, plt)
+
+
+WHERE = {0: "right", 45: "front-right", 90: "front", 135: "front-left", 180: "left", 225: "back-left",
+         270: "back", 315: "back-right"}  # shell azimuth -> robot side (shell frame: 0 = robot's right, 90 = front)
+
+
+def sections_1to1(P, A, L, plt):
+    """The 8 sections at true scale (1 mm on the page = 1 mm on the shell), on one A4 page, for the operator to
+    hold against the physical shell (a contour gauge on the lip). Axes from the innermost point: mm outward
+    (away from the shell axis) and mm below the crest."""
+    from matplotlib.backends.backend_pdf import PdfPages
+
+    MM = 1 / 25.4
+    W, H = 45.0, 50.0  # axes size [mm]: outward -10..+35, depth -4..+46
+    fig = plt.figure(figsize=(210 * MM, 297 * MM))
+    fig.text(0.5, 1 - 10 / 297, "Reachy Mini shell: cuts through the rim of the opening, at true scale "
+             "(print at 100 %, not fit to page)", ha="center", fontsize=9)
+    fig.text(0.5, 1 - 15 / 297, "From Pollen Robotics' visual mesh body_top_3dprint.stl (CC BY-NC-SA). "
+             "In each cut the shell axis is to the left, outside to the right, the crest at the top.",
+             ha="center", fontsize=7)
+    for i, d in enumerate((0, 45, 90, 135, 180, 225, 270, 315)):
+        seg, rr = section(P, d)
+        k = int(d / STEP)
+        r0, crest = A[k, 2], A[k, 1]
+        col, row = i % 3, i // 3
+        ax = fig.add_axes([(18 + col * 65) / 210, 1 - (32 + H + row * (H + 30)) / 297, W / 210, H / 297])
+        for s, z in zip(rr * 1e3, seg[:, :, 2] * 1e3):
+            ax.plot(s - r0, crest - z, "k-", lw=0.6)
+        rows = np.hypot(L[int(d), :, 0], L[int(d), :, 1]) - r0
+        ax.plot(rows, crest - L[int(d), :, 2], "b.", ms=1.5)
+        ax.plot(0, crest - A[k, 3], "ro", ms=2.5)
+        ax.set_xlim(-10, 35)
+        ax.set_ylim(46, -4)
+        ax.set_xticks(np.arange(-10, 36, 10))
+        ax.set_xticks(np.arange(-10, 36, 1), minor=True)
+        ax.set_yticks(np.arange(0, 46, 10))
+        ax.set_yticks(np.arange(-4, 47, 1), minor=True)
+        ax.grid(which="major", lw=0.4, color="0.6")
+        ax.grid(which="minor", lw=0.15, color="0.85")
+        ax.tick_params(labelsize=5)
+        ax.set_xlabel("mm outward from the innermost point", fontsize=5)
+        ax.set_ylabel("mm below the crest", fontsize=5)
+        ax.set_title(f"{d}\u00b0, {WHERE[d]}: crest z {crest:.1f} mm\ninnermost {A[k, 4]:.1f} mm below the crest, "
+                     f"{r0:.1f} mm from the axis", fontsize=5.5)
+    fig.text(18 / 210, 22 / 297, "Red: the innermost point within 30 mm of the crest. Blue: the rod test's table "
+             "(the lip, then the inner wall every mm). Shell azimuth: 0\u00b0 robot's right, 90\u00b0 front.",
+             fontsize=6.5)
+    fig.text(18 / 210, 17 / 297, "Scale check: the black bar must measure 50 mm.", fontsize=6.5)
+    bar = fig.add_axes([18 / 210, 10 / 297, 50 / 210, 2 / 297])
+    bar.axis("off")
+    bar.add_patch(plt.Rectangle((0, 0), 1, 1, color="k", transform=bar.transAxes))
+    with PdfPages(f"{OUT}/sections_1to1.pdf", metadata={"CreationDate": None, "ModDate": None}) as pdf:
+        pdf.savefig(fig)
+    plt.close(fig)
 
 
 if __name__ == "__main__":
