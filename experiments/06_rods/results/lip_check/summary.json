@@ -1,0 +1,46 @@
+{
+ "top_band_mm": 30.0,
+ "crest_z_mm": {
+  "min": 100.61841040258858,
+  "max": 149.95688554762802
+ },
+ "innermost_r_mm": {
+  "min": 49.29085212869018,
+  "max": 70.09532410888642
+ },
+ "innermost_depth_below_crest_mm": {
+  "p50": 2.2473050032718946,
+  "max": 4.423725633994346,
+  "at_deg": 34.0,
+  "deg_deeper_than_8mm": 0.0
+ },
+ "table_row0_minus_innermost_mm": {
+  "max": 2.842170943040401e-14,
+  "at_deg": 7
+ },
+ "table_all_rows_minus_innermost_mm": {
+  "max": 2.842170943040401e-14,
+  "at_deg": 7
+ },
+ "axis_offset_mm": {
+  "x": 0.0033228450245511945,
+  "y": 1.8986836629312798
+ },
+ "spline_on_row0": {
+  "0.0": {
+   "n_ctrl": 359,
+   "max_dev_mm": 9.345730545338359e-14,
+   "max_outward_mm": 2.842170943040401e-14
+  },
+  "0.05": {
+   "n_ctrl": 45,
+   "max_dev_mm": 0.72356850215985,
+   "max_outward_mm": 0.12339887352025869
+  },
+  "0.5": {
+   "n_ctrl": 15,
+   "max_dev_mm": 2.510533470773494,
+   "max_outward_mm": 0.5122095524485388
+  }
+ }
+}
