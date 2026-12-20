@@ -152,6 +152,9 @@ class V2Config:
     rod_cap_mm: float | tuple = _P["rod_cap_mm"]  # ... up to 8 mm: a fast rod stays out of an 8 mm band at the lip
     rod_margin_mm: float | tuple = _P["rod_margin_mm"]
     rods: bool = True
+    # rod lip geometry (#56): "table" (the point table, default), "spline" (the smooth model of
+    # reachy_collision.rod_lip, its fit error subtracted from every distance) or "spline-local"; Python only
+    rod_lip_geometry: str = _P.get("rod_lip_geometry", "table")
     predict: bool = True
     horizon_s: float = _P["horizon_s"]
     tail_s: float = _P.get("tail_s", 0.0)  # head channel: predicted poses past the horizon, up to tail_s ...
@@ -428,7 +431,7 @@ class FilterV2:
         self.kin = Kinematics(automatic_body_yaw=True)
         self.kin0 = Kinematics(automatic_body_yaw=False)
         self.head = HeadShell("rim60", use_native)
-        self.lip = RodLip(LipRadii(), self.kin0)
+        self.lip = RodLip(LipRadii(), self.kin0, geometry=self.cfg.rod_lip_geometry)
         dt = 1.0 / self.cfg.rate_hz
         H = max(1, int(round(self.cfg.horizon_s * self.cfg.rate_hz)))
         self.track = Tracking(model_path, dt, horizon_ticks=H, tail_ticks=tail_ticks(self.cfg, H))

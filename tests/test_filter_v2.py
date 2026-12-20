@@ -134,6 +134,54 @@ class RodLip(unittest.TestCase):
                 self.assertLess(cen[i] - d, 0.5)
 
 
+class RodLipSpline(unittest.TestCase):
+    """The smooth lip model (#56): conservative against the mesh, at most the table plus its fit error."""
+
+    @classmethod
+    def setUpClass(cls):
+        from reachy_collision.rod_lip import RodLip as Lip
+
+        cls.S, cls.T = Lip(geometry="spline"), Lip()
+
+    def test_fit_error_small_and_local_envelope_bounds_it(self):
+        m = self.S.model
+        self.assertLess(m.fit_error_mm, 0.5)
+        th = np.radians(np.arange(0.0, 360.0, 0.05))
+        self.assertAlmostEqual(float(m.error_mm(th).max()), m.fit_error_mm, delta=0.05)
+        self.assertGreaterEqual(float(m.error_mm(th).min()), 0.0)
+
+    def test_not_farther_than_the_mesh_capsule(self):
+        import coal
+
+        from reachy_collision.rods import Capsule
+        from rods_scene import Scene
+
+        S = Scene()
+        for T in (pose_from_xyzrpy(-0.02, 0.0, 0.0, 0.0, -0.2, 0.0), pose_from_xyzrpy(0.0, 0.04, 0.0, 0.0, 0.0, 0.0),
+                  pose_from_xyzrpy(0.0, -0.04, 0.0, 0.0, 0.0, 0.0)):
+            q = F.ik6(T)
+            cen = self.S.per_rod(T, q)[0]
+            tab = self.T.per_rod(T, q)[0]
+            low, top, _ = S.rods.ends(T, q)
+            for i in range(6):
+                g, tf = S._shape(Capsule("r", i + 1, low[i], top[i], 1e-6))
+                S._res.clear()
+                d = coal.distance(g, tf, S.shell, S._I, S._req, S._res) * 1e3
+                if d < 8:
+                    self.assertLessEqual(cen[i], d + 1e-6)
+                    self.assertLessEqual(cen[i], tab[i] + self.S.model.fit_error_mm)
+                    self.assertLess(d - cen[i], 1.0)
+
+    def test_option_reaches_the_filter_and_not_the_native_port(self):
+        from reachy_collision._native import v2_config_dict
+        from reachy_collision.filter_v2 import V2Config
+
+        self.assertEqual(F.lip.geometry, "table")
+        self.assertNotIn("rod_lip_geometry", v2_config_dict())
+        with self.assertRaises(ValueError):
+            v2_config_dict(V2Config(rod_lip_geometry="spline"))
+
+
 class RodSpeedCriterion(unittest.TestCase):
     def test_slow_approach_allowed_fast_one_not(self):
         C = np.full((12, 6), 8.0)

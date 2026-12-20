@@ -154,6 +154,10 @@ def v2_config_dict(cfg=None, **overrides):
     d = {}
     for f in fields(cfg):
         v = getattr(cfg, f.name)
+        if f.name == "rod_lip_geometry":
+            if v != "table":
+                raise ValueError(f"rod_lip_geometry={v!r}: the native port has the point table only (#56)")
+            continue
         if f.name in ("track_model", "track_model_rods", "shape_smooth_ticks") or f.name in NATIVE_SKIPS:
             continue  # shape_smooth_ticks (#30) and the head speed rule (#42): Python only
         if f.name.startswith("rod_") and f.name not in ("rod_window_s",):
