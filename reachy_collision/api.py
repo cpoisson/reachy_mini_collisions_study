@@ -99,7 +99,7 @@ def _resolve_geometry(geometry: str) -> str:
         _RIM60_MISSING = True  # warn and try to build once per process
         warnings.warn(f"{e}\nFalling back to geometry='{FALLBACK_GEOMETRY}' (Pollen's coarse blocks, filter v1, "
                       "5 mm margin): coarser and more conservative. Build rim60 with "
-                      "`python -m reachy_mini_safeshell.build_geometry`.", RuntimeWarning, stacklevel=3)
+                      "`python -m reachy_collision.build_geometry`.", RuntimeWarning, stacklevel=3)
         return FALLBACK_GEOMETRY
 
 

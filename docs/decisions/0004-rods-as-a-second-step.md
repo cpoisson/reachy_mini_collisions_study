@@ -8,7 +8,7 @@ tags: [decision, filter, stewart-rods, speed]
 generated: { by: pi/claude-opus-5.5, at: 2026-12-18T15:48:52Z }
 sources:
   - { id: rods, resource: "/stewart_rods.md", title: "Stewart rods and motor horns, retests" }
-  - { id: notes, resource: "/dev_notes.md", title: "Lab notebook, 2026-12-17 night and late night" }
+  - { id: notes, resource: "/log.md", title: "Lab notebook, 2026-12-17 night and late night" }
   - { id: v2, resource: "/filter_v2.md", title: "Filter v2, margins and expressiveness" }
 ---
 
@@ -53,10 +53,10 @@ at ≥ 90 mm/s predicted, every no-hit at ≤ 29 mm/s[^notes].
 
 ## Confirmation
 
-`tools/rod_recalibrate.py` reproduces the label separation (it needs the robot logs; its results are
-committed in `results/`); `tools/v2_eval.py` reports rod slack and
+`experiments/06_rods/rod_recalibrate.py` reproduces the label separation (it needs the robot logs; its results are
+committed in `results/`); `experiments/05_filter_v2/v2_eval.py` reports rod slack and
 approach speeds per move; the operator's retests close it.
 
 [^rods]: [Stewart rods and motor horns](../stewart_rods.md).
-[^notes]: [Lab notebook](../dev_notes.md), 2026-12-17 night and late night.
+[^notes]: [Lab notebook](../log.md), 2026-12-17 night and late night.
 [^v2]: [Filter v2](../filter_v2.md), "What it does", steps 4 and 5.

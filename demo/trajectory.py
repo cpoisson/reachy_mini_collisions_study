@@ -8,7 +8,7 @@ import re
 
 import numpy as np
 
-from safety.geometry import S0_MARGIN_MM, Segment, Target, matrix, number, vector
+from robot.safety.geometry import S0_MARGIN_MM, Segment, Target, matrix, number, vector
 
 SCHEMA = "reachy-collision-trajectory/1"
 KNOWN_HITS = {"dying1", "dance2", "dance3", "side_peekaboo", "fear1", "lonely1"}

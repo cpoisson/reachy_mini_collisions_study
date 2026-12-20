@@ -26,7 +26,7 @@ The input is what the daemon has just before IK: a world head pose and the body 
 
 ## Results
 
-Run with `HF_HUB_OFFLINE=1 python filter_b2a.py --margin 5` and `--margin 8` (and `--geometry rim60 --margin 3`). The full tables are in `results/filter_b2a_m5.txt` and `results/filter_b2a_m8.txt` (JSON next to them). The 13 recorded runs use the commanded targets with the reconstructed body yaw, at the recorded rate (about 25 Hz). The library uses the dataset targets at 50 Hz: 107 moves and 36,778 ticks.
+Run with `HF_HUB_OFFLINE=1 python experiments/04_filter_v1/filter_b2a.py --margin 5` and `--margin 8` (and `--geometry rim60 --margin 3`). The full tables are in `experiments/04_filter_v1/results/filter_b2a_m5.txt` and `experiments/04_filter_v1/results/filter_b2a_m8.txt` (JSON next to them). The 13 recorded runs use the commanded targets with the reconstructed body yaw, at the recorded rate (about 25 Hz). The library uses the dataset targets at 50 Hz: 107 moves and 36,778 ticks.
 
 **Protection.** On the 13 runs and the whole library, every move that starts outside the margin keeps every output and every sampled segment at or above the margin (minimum output slack 0.005 mm at both margins). Five moves start inside it: `mini-deep-sleep`, `toc-toc-toc`, `waiting` and `wake-mini-up` start at about −4.5 mm, and `grid_snap` starts at 5.9 mm, which is inside the 8 mm margin. For those, the slack never decreases and the head leaves at the release rate. This is the coarse geometry's verdict, not a guarantee on the robot. fear1 is the weak spot. Its commanded targets keep 7.9 mm, so at 5 mm the filter leaves it untouched, and at 8 mm it moves it by at most 0.6 mm on the run (1.2 mm on the dataset version). On the robot, fear1 overshot its target and touched. A margin on targets does not cover that overshoot.
 
@@ -66,12 +66,12 @@ Most of the tail comes from fine segment sampling when the output sits on the bo
 
 ## Refined geometry (rim60) at 3 mm
 
-`Envelope("rim60")` loads the 60 rim pieces of `geometry/shell_rim_60` and the exact hull of Pollen's visual head parts (2,233 vertices), as described in `geometry/README.md`. It is not the default yet. With the same filter at 3 mm (`results/filter_b2a_rim60_m3.txt`):
+`Envelope("rim60")` loads the 60 rim pieces of `assets/meshes/shell_rim_60` and the exact hull of Pollen's visual head parts (2,233 vertices), as described in `experiments/02_convex_geometry/README.md`. It is not the default yet. With the same filter at 3 mm (`experiments/04_filter_v1/results/filter_b2a_rim60_m3.txt`):
 
 - **Retract poses.** They now read −0.8 to −1.8 mm instead of −4.5 to −5.9 mm. Without the allowlist they are still held, but only up to 6–12 mm away.
 - **Library outside the hits.** 22.7 % of ticks are modified, with p99 deviation 11.9 mm / 16.7°. At 5 mm with the coarse meshes it was 24.2 %, with 16.5 mm / 20.8°.
 - **No output goes below the margin.** The minimum output slack is 0.06 mm.
-- **fear1 is still untouched on targets.** Its targets keep 6.8 mm on rim60, so a 3 mm margin on targets cannot catch it. Its 3 mm catch in `geometry/README.md` is on measured poses.
+- **fear1 is still untouched on targets.** Its targets keep 6.8 mm on rim60, so a 3 mm margin on targets cannot catch it. Its 3 mm catch in `experiments/02_convex_geometry/README.md` is on measured poses.
 - **Cost.** It is about twice the coarse model on ordinary ticks (282 µs median in Python) and up to 150 ms on the worst penetrating tick. It needs the native port.
 
 ## Limits

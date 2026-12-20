@@ -1,7 +1,7 @@
 # Decisions
 
 Decision records (MADR 4 minimal, with a one-sentence Y-statement in `description`). Numbered, never rewritten once accepted: a change is a new record.
-The reasoning behind each one is in the [lab notebook](../dev_notes.md).
+The reasoning behind each one is in the [lab notebook](../log.md).
 
 * [DR-0001](0001-gjk-on-convex-pieces.md) - Check clearance with GJK on convex pieces, not a lookup table, a tilt cone or a plane.
 * [DR-0002](0002-per-tick-filter-and-whole-move-optimisation.md) - Correct known moves as a whole; keep the per-tick filter as the live safety net.

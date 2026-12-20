@@ -145,7 +145,7 @@ def build(c: Controller, verdicts: dict):
     with gr.Blocks(title="Reachy Mini live collision console") as demo:
         gr.Markdown(f"# Reachy Mini: live collision console\nRobot `{c.url}`. **Play moves the robot.** "
                     "STOP (or Escape) cancels and holds the measured pose. "
-                    "Independent stop: `python stop_now.py --execute --url <robot>`.")
+                    "Independent stop: `python -m robot.stop_now --execute --url <robot>`.")
         move = gr.State("")
         with gr.Row():
             with gr.Column(scale=2):

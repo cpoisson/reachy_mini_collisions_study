@@ -21,7 +21,7 @@ Per tick k (50 Hz), with the request known ``preview_s`` ahead:
    own peak steps, body frame and world frame, with a release floor), is accepted if: IK and joint limits;
    head target clearance >= ``head_target_mm`` with a displacement-bound segment check from the last
    output; and the **predicted measured poses** (``track_model``: the coupled model of
-   results/tracking_model.json, #42, fed with the outputs already sent, the candidate, then the candidate held)
+   experiments/03_lag_tracking/results/tracking_model.json, #42, fed with the outputs already sent, the candidate, then the candidate held)
    at every tick of the next ``horizon_s``, then every ``tail_step_s`` up to ``tail_s`` (a held output keeps
    moving the measured pose past the horizon) and at steady state keep, per region, the head clearance >=
    ``head_static_mm`` + min(``head_cap_mm``, ``head_tau_s`` x (v - ``head_vfloor_mm_s``)) + ``head_margin_mm``,
@@ -39,7 +39,7 @@ Per tick k (50 Hz), with the request known ``preview_s`` ahead:
 
 Geometry: rim60 + exact head hull for the head (native parry queries when ``reachy_collision_native`` is
 importable, else coal), and the cheap rim-lip rod test (``reachy_collision.rod_lip``, centre-line distances
-with the speed criterion recalibrated on the robot retest, tools/rod_recalibrate.py).
+with the speed criterion recalibrated on the robot retest, experiments/06_rods/rod_recalibrate.py).
 """
 
 from __future__ import annotations
@@ -60,14 +60,14 @@ from .rod_lip import LipRadii, RodLip
 
 ROOT = Path(__file__).resolve().parents[1]
 # the study's tracking model; the package ships a copy (data/overshoot_model.json, kept identical by the tests)
-MODEL_PATH = ROOT / "results/overshoot_model.json"
+MODEL_PATH = ROOT / "experiments/03_lag_tracking/results/overshoot_model.json"
 if not MODEL_PATH.exists():
     MODEL_PATH = Path(__file__).resolve().parent / "data/overshoot_model.json"
-ROD_MODEL_PATH = ROOT / "results/overshoot_model_rods.json"  # refit on every 1x run (tools/rod_recalibrate.py)
+ROD_MODEL_PATH = ROOT / "experiments/06_rods/results/overshoot_model_rods.json"  # refit on every 1x run (experiments/06_rods/rod_recalibrate.py)
 if not ROD_MODEL_PATH.exists():
     ROD_MODEL_PATH = Path(__file__).resolve().parent / "data/overshoot_model_rods.json"
 # Tunable parameters (head rule per region, rod rule per rod, lag models, release floor), shared with the
-# native port (native/glue.py). SAFESHELL_V2_CONFIG points to another file of the same form.
+# native port (experiments/08_native_cost/glue.py). SAFESHELL_V2_CONFIG points to another file of the same form.
 CONFIG_PATH = Path(__file__).with_name("filter_v2_config.json")
 # per-region head parameters: {azimuth [deg, body frame, 0 = front, 90 = left]: value}, 45-degree sectors
 HEAD_REGIONAL = ("head_bias_mm", "head_static_mm", "head_tau_s", "head_cap_mm")
@@ -90,22 +90,22 @@ def load_params(path=None) -> dict:
 
 def load_track_model(ref) -> dict:
     """A lag model: a path (relative to the repository root, or absolute) or an inline dict. Outside a checkout
-    of the repository (installed package), a relative ``results/<name>`` falls back to the shipped copy
-    ``reachy_collision/data/<name>`` (only for ``results/`` references: any other missing path is an error)."""
+    of the repository (installed package), a relative ``experiments/<NN>/results/<name>`` falls back to the shipped
+    copy ``reachy_collision/data/<name>`` (only for ``results/`` references: any other missing path is an error)."""
     if isinstance(ref, dict):
         return ref
     p = Path(ref)
     if not p.is_absolute():
         shipped = Path(__file__).resolve().parent / "data" / p.name
-        p = shipped if not (ROOT / p).exists() and p.parts[:1] == ("results",) and shipped.exists() else ROOT / p
+        p = shipped if not (ROOT / p).exists() and "results" in p.parts[:-1] and shipped.exists() else ROOT / p
     return json.loads(p.read_text())
 
 
 # the defaults of V2Config (so FilterV2(), filter_move() and the native build_v2()): SAFESHELL_V2_CONFIG when set
 # (read once, at import), else the bundled file; an explicit V2Config(...) or V2Config.from_file(path) wins
 _P = load_params()
-# Calibrated rod contact criterion on predicted poses (tools/rod_recalibrate.py): contact when c < tau * v.
-# Second calibration (after the retest of the first one, tools/rod_recalibrate.py): contact when
+# Calibrated rod contact criterion on predicted poses (experiments/06_rods/rod_recalibrate.py): contact when c < tau * v.
+# Second calibration (after the retest of the first one, experiments/06_rods/rod_recalibrate.py): contact when
 # c < min(ROD_CONTACT_CAP_MM, ROD_CONTACT_TAU_S * (v - ROD_CONTACT_VCAP_MM_S)), v the approach speed.
 ROD_CONTACT_STATIC_MM = 0.0
 ROD_CONTACT_VCAP_MM_S = 20.0
@@ -129,7 +129,7 @@ class V2Config:
     # Predicted poses (#42): per region, need clearance >= head_static_mm + min(head_cap_mm, head_tau_s * (v -
     # head_vfloor_mm_s)) + head_margin_mm, v the head's approach speed toward the shell (largest closing speed of
     # the predicted minimum clearance over head_window_s, within head_speed_band_mm of the shell). Calibrated on
-    # the labelled runs (tools/head_rule_calibrate.py): every head contact violates it, no no-hit does.
+    # the labelled runs (experiments/05_filter_v2/head_rule_calibrate.py): every head contact violates it, no no-hit does.
     head_static_mm: dict = field(default_factory=lambda: dict(_P["head_static_mm"]))
     head_tau_s: dict = field(default_factory=lambda: dict(_P["head_tau_s"]))
     head_cap_mm: dict = field(default_factory=lambda: dict(_P["head_cap_mm"]))
@@ -140,7 +140,7 @@ class V2Config:
     # the static regional bias of #30 (need >= head_target_mm + bias): the native port's head rule until it takes
     # the speed rule (Python ignores it)
     head_bias_mm: dict = field(default_factory=lambda: dict(_P["head_bias_mm"]))
-    # Rods (tools/rod_recalibrate.py, docs/stewart_rods.md): on the pose predicted with the refitted model, a rod
+    # Rods (experiments/06_rods/rod_recalibrate.py, docs/stewart_rods.md): on the pose predicted with the refitted model, a rod
     # touches when its centre-line distance to the rim band c < rod_static_mm + rod_tau_s * v, v being its
     # approach speed toward the lip over the last rod_window_s. The labelled hits all approach at >= 118 mm/s
     # (measured), the closest no-hits at <= 29 mm/s: the criterion is a velocity damper, as G6 for the head.
@@ -216,7 +216,7 @@ def step_response(d, w, z, tau):
 
 def coupled_step_response(A, B, d, dt, n):
     """G (6, 6, n): Stewart joint i at k * dt after a unit step of target j at 0, held, for the coupled model
-    q'' = A (u(t - d) - q) - B q' (tools/tracking_model.py), from rest."""
+    q'' = A (u(t - d) - q) - B q' (experiments/03_lag_tracking/tracking_model.py), from rest."""
     from scipy.linalg import expm
 
     A, B = np.asarray(A, float), np.asarray(B, float)
@@ -242,8 +242,8 @@ def coupled_step_response(A, B, d, dt, n):
 
 class Tracking:
     """Measured Stewart joints predicted from the joint targets sent: the coupled model of
-    results/tracking_model.json (one rigid head on six servos, #42), or a per-motor lag model
-    (results/overshoot_model*.json, the form of #30)."""
+    experiments/03_lag_tracking/results/tracking_model.json (one rigid head on six servos, #42), or a per-motor lag model
+    (experiments/03_lag_tracking/results/overshoot_model*.json, the form of #30)."""
 
     def __init__(self, path=MODEL_PATH, dt=0.02, memory_s=0.6, horizon_ticks=7, tail_ticks=()):
         doc = load_track_model(path)

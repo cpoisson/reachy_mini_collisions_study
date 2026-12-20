@@ -21,7 +21,7 @@ class Tracking(unittest.TestCase):
         import json
 
         from reachy_collision.filter_v2 import MODEL_PATH, step_response
-        from tools.overshoot_model import simulate
+        from overshoot_model import simulate
 
         p = json.loads(MODEL_PATH.read_text())["joints"]["stewart_3"]
         t = np.arange(0, 0.6, 0.01)
@@ -57,9 +57,9 @@ class Tracking(unittest.TestCase):
 class CoupledTracking(unittest.TestCase):
     def test_step_response_matches_the_fitting_simulation(self):
         from reachy_collision.filter_v2 import coupled_step_response, load_track_model
-        from tools.tracking_model import simulate
+        from tracking_model import simulate
 
-        c = load_track_model("results/tracking_model.json")["coupled"]
+        c = load_track_model("experiments/03_lag_tracking/results/tracking_model.json")["coupled"]
         A, B, d = (np.asarray(c[k], float) for k in ("A", "B", "d"))
         G = coupled_step_response(A, B, d, 0.01, 60)
         u = np.zeros((60, 1, 6))
@@ -80,7 +80,7 @@ class CoupledTracking(unittest.TestCase):
         from reachy_collision import _native
         from reachy_collision.filter_v2 import MODEL_PATH, V2Config
 
-        d = _native._track_dict("results/tracking_model.json", MODEL_PATH)
+        d = _native._track_dict("experiments/03_lag_tracking/results/tracking_model.json", MODEL_PATH)
         self.assertEqual(len(d["lags"]), 6)
         keys = _native.v2_config_dict(V2Config())
         self.assertIn("head_bias_mm", keys)
@@ -118,7 +118,7 @@ class RodLip(unittest.TestCase):
         import coal
 
         from reachy_collision.rods import Capsule
-        from tools.rods_scene import Scene
+        from rods_scene import Scene
 
         S = Scene()
         T = pose_from_xyzrpy(-0.02, 0.0, 0.0, 0.0, -0.2, 0.0)  # head back and up: rods 3/4 near the back lip

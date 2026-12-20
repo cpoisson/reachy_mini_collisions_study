@@ -15,12 +15,12 @@ This document reviews a proposal for a lightweight head/shell filter in the conv
 
 ## Integration options reviewed
 
-1. **App-side hook vs daemon-side offsets.** The daemon applies face tracking (`linear_pose_interpolation` towards the tracking aim) and speech wobble (`compose_world_offset`) *after* `set_target()`, inside `update_target_head_joints_from_ik`. A filter in `moves.py` never sees the final pose. In `results/gestures.txt`, a worst-case wobble stack removes another 10–20 mm (an upper bound), and a face-tracking anchor of pitch +10° / yaw ±20° turns 9 of the 22 gestures into collisions. Only a check placed after the offsets and before IK covers this.
+1. **App-side hook vs daemon-side offsets.** The daemon applies face tracking (`linear_pose_interpolation` towards the tracking aim) and speech wobble (`compose_world_offset`) *after* `set_target()`, inside `update_target_head_joints_from_ik`. A filter in `moves.py` never sees the final pose. In `experiments/01_envelopes/results/gestures.txt`, a worst-case wobble stack removes another 10–20 mm (an upper bound), and a face-tracking anchor of pitch +10° / yaw ±20° turns 9 of the 22 gestures into collisions. Only a check placed after the offsets and before IK covers this.
 2. **Present overshoots target.** Measured present poses exceeded the commanded targets: fear1 roll 31.6° vs 27.6°, downcast1 pitch 32.7° vs 22.5°, dance2 roll 33.0° vs 30.0°, dying1 roll 33.5° vs 30.0°. A filter on targets therefore needs extra margin, or calibration against present poses. Our margins were validated on present poses.
-3. **Refuse/hold vs projection.** The daemon already holds the previous joints when IK fails, which is the refuse/hold behaviour. Holding freezes the head at the last accepted pose and jumps when a far-away target becomes valid again. That is exactly the pose jump the proposal wants to avoid. Measured projection (`results/project_simple.txt`): gradient sliding along the boundary never penetrated and stayed within a few mm / degrees of the request on most moves (2–8 mm / 3–6.5°; up to 22 mm / 19° on dying1). Bisection back toward the last safe pose also never penetrated, but stuck at up to 26 mm / 40° away. Prefer projection, with rate limiting on release.
+3. **Refuse/hold vs projection.** The daemon already holds the previous joints when IK fails, which is the refuse/hold behaviour. Holding freezes the head at the last accepted pose and jumps when a far-away target becomes valid again. That is exactly the pose jump the proposal wants to avoid. Measured projection (`experiments/01_envelopes/results/project_simple.txt`): gradient sliding along the boundary never penetrated and stayed within a few mm / degrees of the request on most moves (2–8 mm / 3–6.5°; up to 22 mm / 19° on dying1). Bisection back toward the last safe pose also never penetrated, but stuck at up to 26 mm / 40° away. Prefer projection, with rate limiting on release.
 4. **Per-tick path check.** At ~50 Hz, consecutive targets are close, but the free space is not convex: two safe end poses do not imply a safe segment. A cheap check is to subsample the segment, which costs a few times the 16 µs GJK. The alternative is to bound the per-tick displacement against the margin (see `docs/future_work.md`).
 5. **Simulation fidelity.** The MuJoCo model shipped with reachy_mini (`descriptions/reachy_mini/mjcf/reachy_mini.xml`) *does* include shell/head collision. It uses the same 7 coarse shell pieces and 1 coarse head piece (`class="collision"`, `contype=1`). A sim "with/without" comparison therefore reproduces our mesh model, including its known errors: at least 3.5 mm optimistic on fear1 (a real hit the mesh model passes at a 3 mm margin) and about 5 mm conservative around the rest pose (`waiting`). It can validate the plumbing (logging, no jumps, p99 time), not the margin.
-6. **Sim-only evidence vs real labels.** The 13 real labels are the only evidence about the real shell. Any margin claim must be checked against them and against new hand-guided contacts (`record_limits.py`), then verified slowly on the robot (`verify_slow.py`). Simulation cannot replace that.
+6. **Sim-only evidence vs real labels.** The 13 real labels are the only evidence about the real shell. Any margin claim must be checked against them and against new hand-guided contacts (`robot/record_limits.py`), then verified slowly on the robot (`robot/verify_slow.py`). Simulation cannot replace that.
 7. **App distribution.**
    - An app hook protects only that app's own moves. Other apps, the dashboard, recorded-move endpoints, SDK scripts and the joint-space paths (`set_target_head_joint_positions`, `goto_joint_positions`) bypass it.
    - The apps venv and the daemon can run different SDK versions (observed: 1.16.0 in the apps venv vs 1.15.1 in the daemon). An app-side filter would rely on geometry and conventions from a version the daemon is not running.
@@ -39,7 +39,7 @@ This document reviews a proposal for a lightweight head/shell filter in the conv
 
 ### How it was evaluated
 
-The harness is the same one used for the other candidates (`plane_eval.py`, `fit_plane.py`, `envelope.HullFilter`):
+The harness is the same one used for the other candidates (`experiments/01_envelopes/plane_eval.py`, `experiments/01_envelopes/fit_plane.py`, `envelope.HullFilter`):
 
 - **Ground truth:** the coarse convex collision meshes (head: 1 convex piece; shell: a ring of 7 convex wall pieces) with a 5 mm margin.
 - **Data sets:**
@@ -62,7 +62,7 @@ The harness is the same one used for the other candidates (`plane_eval.py`, `fit
 | reference: Placo IK + collision | 265 µs | 3.64 ms measured | – | – | – | 10/13 (Placo primitives) | – |
 | reference: analytical IK (paid today) | 3.1 µs | 39 µs measured | – | – | – | – | – |
 
-Raw output is in `results/plane_eval_m5.txt` and `results/plane_eval_m5.json`.
+Raw output is in `experiments/01_envelopes/results/plane_eval_m5.txt` and `experiments/01_envelopes/results/plane_eval_m5.json`.
 
 #### Is the contact under the head (plane) or lateral, on the rim?
 

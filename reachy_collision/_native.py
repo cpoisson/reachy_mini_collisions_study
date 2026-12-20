@@ -130,7 +130,7 @@ V2_CAUSAL_DEFAULTS = dict(extrapolate="velocity", speed_window_s=0.5, max_querie
 
 
 def _track_dict(ref, legacy=None):
-    """The per-motor lag model the native port runs. A coupled model (results/tracking_model.json, #42, Python
+    """The per-motor lag model the native port runs. A coupled model (experiments/03_lag_tracking/results/tracking_model.json, #42, Python
     only) falls back to ``legacy`` (the #30 per-motor file of that channel) until the port takes it."""
     from reachy_collision.filter_v2 import JOINTS, load_track_model
 

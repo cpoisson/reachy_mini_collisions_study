@@ -16,7 +16,7 @@ from test_safety import FakeDaemon  # noqa: E402
 
 from demo.live_core import Controller, LiveRun, Settings, announcement, describe  # noqa: E402
 from reachy_collision.moves import Trajectory  # noqa: E402
-from safety import SafetyError  # noqa: E402
+from robot.safety import SafetyError  # noqa: E402
 
 
 def synthetic(name, seconds=1.0):

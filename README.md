@@ -7,9 +7,9 @@ Some Reachy Mini animations bang the head against the body shell, knock the Stew
 Community project, not affiliated with or endorsed by Pollen Robotics. Reachy Mini, its design files, daemon and libraries are Pollen Robotics' work; what this study adds is listed [below](#prior-work-at-pollen-and-what-this-study-adds).
 
 - **The deck:** <https://charlespoisson.com/reachy_mini_collisions_study/> (interactive slides, 3D views of the head and shell; online once Pages is enabled, or run it locally, see [The deck](#the-deck)).
-- **The package for apps:** `reachy-mini-safeshell` lives in its own repository, [cpoisson/reachy-mini-safeshell](https://github.com/cpoisson/reachy-mini-safeshell), which builds and releases it. This repository builds and publishes no package: `reachy_mini_safeshell/` here is the study's copy of its first version, kept for the study's tests.
+- **The package for apps:** `reachy-mini-safeshell` lives in its own repository, [cpoisson/reachy-mini-safeshell](https://github.com/cpoisson/reachy-mini-safeshell), which builds and releases it. This repository builds and publishes no package.
 - **The decisions and why:** [docs/decisions/](docs/decisions/index.md). All the docs: [docs/index.md](docs/index.md).
-- **Key docs:** [filter v2](docs/filter_v2.md), [Stewart rods](docs/stewart_rods.md), [daemon integration](docs/daemon_integration.md), [report on the coarse collision meshes](docs/upstream/collision_model_report.md) (draft, being shared with Pollen), [plan and safety rules](docs/plan.md), [lab notebook](docs/dev_notes.md).
+- **Key docs:** [filter v2](docs/filter_v2.md), [Stewart rods](docs/stewart_rods.md), [daemon integration](docs/daemon_integration.md), [report on the coarse collision meshes](docs/upstream/collision_model_report.md) (draft, being shared with Pollen), [plan and safety rules](docs/plan.md), [lab notebook](docs/log.md).
 
 ## Who this is for
 
@@ -58,14 +58,14 @@ Added by this study:
 
 - 13 runs labelled hit or no hit on a real robot (one robot, one shell), in `data/played_2026-12-16/`, and the operator's before/after labels of 2026-12-17 ([session](docs/operator_session_2026-12-17.md)).
 - The finding that contact is lateral, on the rim, and depends on tilt, position and yaw together.
-- Measured costs of the options on the CM4 (`results/bench_robot.json`).
+- Measured costs of the options on the CM4 (`experiments/01_envelopes/results/bench_robot.json`).
 - The evaluation of GJK on Pollen's meshes as a per-tick check.
-- The comparison of strategies, including the improved cone (`tilt_cone_v2.py`).
+- The comparison of strategies, including the improved cone (`experiments/01_envelopes/tilt_cone_v2.py`).
 - The library-wide impact study (`presentation/build_assets.py`).
 - The reference filter: projection, safety slack, one acceptance gate, path check ([docs/filter_b2a.md](docs/filter_b2a.md)).
 - Filter v2: lag prediction, look-ahead, regional margins, the Stewart rods and their approach-speed rule, a gentle approach for retract poses ([docs/filter_v2.md](docs/filter_v2.md), [docs/stewart_rods.md](docs/stewart_rods.md)).
 - The native (Rust) filter with its CM4 timings, and the first version of the `reachy-mini-safeshell` package (now in [its own repository](https://github.com/cpoisson/reachy-mini-safeshell)).
-- The margin calibration plan (`docs/plan.md`, `record_limits.py`).
+- The margin calibration plan (`docs/plan.md`, `robot/record_limits.py`).
 - The animation checker ([docs/animation_checker.md](docs/animation_checker.md)).
 - The refined rim geometry (`geometry/`, `rim60`) and a [report](docs/upstream/collision_model_report.md) on the differences we measured between the coarse collision meshes and the visual meshes. Those collision meshes are commented out in Pollen's `robot_simple_collision.urdf`; the report is a draft, being shared with Pollen.
 - The safety protocol for physical tests (`docs/plan.md`).
@@ -94,9 +94,9 @@ Clearance is the minimum over present (measured) poses in the rotating body fram
 | proud3 | no hit | 8.0 | 6.0 | pass ✔ | pass ✔ |
 | **correct** | | | | **11/13** | **12/13** (Placo primitives: 10/13) |
 
-With a 5 mm margin the mesh model catches all 6 hits and passes 6 of the 7 no-hits. The 6D mesh table gives the same verdicts. The remaining error is `waiting` (z −46 mm, pitch +31°, x −23 mm). That is the low, back region around the sleep pose, where the robot physically rests: the mesh model reads −5.9 mm at the SDK sleep pose. So the coarse meshes are about 5 mm conservative there. In the head-up + roll region (fear1) they are at least 3.5 mm optimistic. One global margin cannot be both tight and correct everywhere. This is what the hand-guided calibration below is for. Per-frame details, including the worst frame, the max-|roll| frame and the min-z frame, are in `results/real_eval_m{3,5}.txt`.
+With a 5 mm margin the mesh model catches all 6 hits and passes 6 of the 7 no-hits. The 6D mesh table gives the same verdicts. The remaining error is `waiting` (z −46 mm, pitch +31°, x −23 mm). That is the low, back region around the sleep pose, where the robot physically rests: the mesh model reads −5.9 mm at the SDK sleep pose. So the coarse meshes are about 5 mm conservative there. In the head-up + roll region (fear1) they are at least 3.5 mm optimistic. One global margin cannot be both tight and correct everywhere. This is what the hand-guided calibration below is for. Per-frame details, including the worst frame, the max-|roll| frame and the min-z frame, are in `experiments/01_envelopes/results/real_eval_m{3,5}.txt`.
 
-**On commanded targets.** The table above uses measured poses. The same runs also logged the commanded head pose, but not the commanded body yaw (`target_body_yaw` is null in every frame). An earlier version of `real_eval.py` silently used the measured body yaw instead. It now takes the body yaw from `target_head_joints[0]`, which is the first output of the daemon's IK (the `yaw_body` joint, after automatic body yaw). We checked that index: running the IK on the logged target pose with that yaw reproduces the logged Stewart joints (median error per run at most 0.9°), better than with the measured yaw (up to 1.3°) or a zero yaw (up to 8.5° on the runs that turn the body). The remaining error comes from the pose and the joints being logged at slightly different instants. Frames without it would be marked missing and left out; none of the 13 runs has one.
+**On commanded targets.** The table above uses measured poses. The same runs also logged the commanded head pose, but not the commanded body yaw (`target_body_yaw` is null in every frame). An earlier version of `experiments/01_envelopes/real_eval.py` silently used the measured body yaw instead. It now takes the body yaw from `target_head_joints[0]`, which is the first output of the daemon's IK (the `yaw_body` joint, after automatic body yaw). We checked that index: running the IK on the logged target pose with that yaw reproduces the logged Stewart joints (median error per run at most 0.9°), better than with the measured yaw (up to 1.3°) or a zero yaw (up to 8.5° on the runs that turn the body). The remaining error comes from the pose and the joints being logged at slightly different instants. Frames without it would be marked missing and left out; none of the 13 runs has one.
 
 | move | observed | target [mm] | measured [mm] |
 |---|---|---:|---:|
@@ -114,17 +114,17 @@ With a 5 mm margin the mesh model catches all 6 hits and passes 6 of the 7 no-hi
 | curious1 | no hit | 11.7 | 12.7 |
 | amazed1 | no hit | 15.5 | 15.8 |
 
-The correction moves target clearances by at most 0.5 mm (curious1, which turns its body by up to 61°). It does not create a separation: fear1 (a hit) and downcast1 (a no-hit) both read 7.9 mm on their targets, and relief1 8.7 mm. No single margin on targets catches fear1 without also flagging downcast1. On targets, the hits other than fear1 already penetrate the coarse meshes. fear1 is caught on measured poses only, where it overshoots its target by about 4 mm of clearance. Details are in `results/real_eval_m{3,5}.txt`.
+The correction moves target clearances by at most 0.5 mm (curious1, which turns its body by up to 61°). It does not create a separation: fear1 (a hit) and downcast1 (a no-hit) both read 7.9 mm on their targets, and relief1 8.7 mm. No single margin on targets catches fear1 without also flagging downcast1. On targets, the hits other than fear1 already penetrate the coarse meshes. fear1 is caught on measured poses only, where it overshoots its target by about 4 mm of clearance. Details are in `experiments/01_envelopes/results/real_eval_m{3,5}.txt`.
 
 **What drives contact.** The labels show combined tilt, not roll alone or z alone. lonely1 hits at roll 23° + pitch 23°. amazed1 (roll 29.5°, pitch 5°) and waiting (pitch 31°, roll 1°) do not. Relative yaw is not the driver: curious1 reaches 50° relative yaw without contact.
 
-`tilt_cone.py` tests a pure tilt cone θ_max(tilt direction, z) taken from the mesh model at x = y = yaw = 0. It gets only 8/13. It wrongly flags downcast1 and waiting, whose head is shifted back (x −17 / −23 mm), which buys room when pitching down. It misses dance2, dance3 and fear1, which carry lateral or forward offsets. The boundary is cone-like in (roll, pitch, z), but x/y shift it by several degrees. A tilt-cone formula would need at least an x term, and its constants should come from measured contacts.
+`experiments/01_envelopes/tilt_cone.py` tests a pure tilt cone θ_max(tilt direction, z) taken from the mesh model at x = y = yaw = 0. It gets only 8/13. It wrongly flags downcast1 and waiting, whose head is shifted back (x −17 / −23 mm), which buys room when pitching down. It misses dance2, dance3 and fear1, which carry lateral or forward offsets. The boundary is cone-like in (roll, pitch, z), but x/y shift it by several degrees. A tilt-cone formula would need at least an x term, and its constants should come from measured contacts.
 
 ## Results
 
 ### Cost per call (single thread, Python, includes pose conversion)
 
-Mac = Apple M2 Pro. Robot = Raspberry Pi CM4 (Cortex-A72), measured under the live daemon load with `nice -n 19`. Values are medians, with p99 in `results/bench_*.json`.
+Mac = Apple M2 Pro. Robot = Raspberry Pi CM4 (Cortex-A72), measured under the live daemon load with `nice -n 19`. Values are medians, with p99 in `experiments/01_envelopes/results/bench_*.json`.
 
 | candidate | Mac | robot | % of 20 ms tick (robot) | memory |
 |---|---:|---:|---:|---:|
@@ -162,11 +162,11 @@ Real-motion frames: all 88 emotions + all dances at 50 Hz, 36,815 frames. Margin
 
 Real labels at a 5 mm margin: plane filter 6/13 (9/13 at best when fitted to the labels); GJK full hull 12/13, like the 6D table. Contact is lateral, against the inner rim wall, not under the head (see the [plane-filter evaluation](docs/review_integration_options.md#plane-filter-evaluation)).
 
-Clearance sensitivity near the envelope (median |∂d/∂q|, mesh): z 0.79 mm/mm, roll 0.56 mm/°, x 0.56 mm/mm, pitch 0.32 mm/°, yaw 0.23 mm/°, y 0.09 mm/mm (`results/sensitivity.json`). Roll, z, pitch and x dominate. x cannot be bounded away. A 4D table that takes the worst case over x/y loses most of the usable range. Shifting resolution from yaw/y to roll/pitch/z did not help: the uniform 5 mm/5° grid with multilinear interpolation is already within 0.34 mm.
+Clearance sensitivity near the envelope (median |∂d/∂q|, mesh): z 0.79 mm/mm, roll 0.56 mm/°, x 0.56 mm/mm, pitch 0.32 mm/°, yaw 0.23 mm/°, y 0.09 mm/mm (`experiments/01_envelopes/results/sensitivity.json`). Roll, z, pitch and x dominate. x cannot be bounded away. A 4D table that takes the worst case over x/y loses most of the usable range. Shifting resolution from yaw/y to roll/pitch/z did not help: the uniform 5 mm/5° grid with multilinear interpolation is already within 0.34 mm.
 
-**Projection quality** (`results/project_simple.txt`, per-tick filter on the suspect moves): no output ever penetrates. Gradient projection on the table slides along the boundary: max deviation from the request was 2–8 mm / 3–6.5° on most moves (up to 22 mm / 19° on dying1, 15 mm on waiting). Bisection back toward the last safe output sticks to the boundary, up to 26 mm / 40° away.
+**Projection quality** (`experiments/01_envelopes/results/project_simple.txt`, per-tick filter on the suspect moves): no output ever penetrates. Gradient projection on the table slides along the boundary: max deviation from the request was 2–8 mm / 3–6.5° on most moves (up to 22 mm / 19° on dying1, 15 mm on waiting). Bisection back toward the last safe output sticks to the boundary, up to 26 mm / 40° away.
 
-### Speech gestures (conversation app v1.3.1, first 3 s, `results/gestures.txt`)
+### Speech gestures (conversation app v1.3.1, first 3 s, `experiments/01_envelopes/results/gestures.txt`)
 
 - **Neutral anchor:** only helpful1 is below 3 mm (1.2 mm, relative yaw 48° + roll 16°). amazed1 (|roll| 27°) and fear1 (|roll| 23° on target) keep 15.4 mm and 7.2 mm on their targets. downcast1, welcoming2 and relief1 keep 7.9 / 9.9 / 8.7 mm.
 - **Face-tracking anchor** (pitch +10°, yaw ±20°): grateful1, loving1, amazed1, downcast1, irritated1, welcoming2, helpful1, relief1 and resigned1 are flagged. Their tilt adds onto the anchor tilt.
@@ -218,33 +218,29 @@ The planned method has three steps:
 
 Reachy Mini's head is a Stewart platform: 6 coupled motors produce one 6-DoF pose, so there are no independent joint ranges to sweep. Each touch gives one point on a 5-dimensional contact surface in (x, y, z, roll, pitch, relative yaw). A few dozen hand-sampled points cannot tabulate that surface. They are used to **calibrate** the geometric model instead: they measure where the mesh is optimistic or conservative and set the margin per region. The model then supplies the full boundary.
 
-- `record_limits.py record`: checks that no app or move is running, then requests `gravity_compensation`. In 1.15.1 that mode needs the daemon to run with `--kinematics-engine Placo`; otherwise it is refused (409), and `--allow-disabled` switches to torque off, so support the head. The script polls `/api/state/full` at 20 Hz into JSONL; pressing `c` tags a contact and `n` a near-contact. It sends no motion.
-- `record_limits.py compare contacts.jsonl`: prints the mesh and primitive clearance at each tagged pose, the model optimism, and a suggested margin.
-- `verify_slow.py boundary` (step 2): slow min-jerk gotos (≥2 s per segment), one parameter at a time, toward the table boundary minus `--stop-mm`, at 50/75/90/100 % of the way.
-- `verify_slow.py replay_suspects`: replays the labelled and suspect moves at 0.25×, 0.5× and 1×.
+- `robot/record_limits.py record`: checks that no app or move is running, then requests `gravity_compensation`. In 1.15.1 that mode needs the daemon to run with `--kinematics-engine Placo`; otherwise it is refused (409), and `--allow-disabled` switches to torque off, so support the head. The script polls `/api/state/full` at 20 Hz into JSONL; pressing `c` tags a contact and `n` a near-contact. It sends no motion.
+- `robot/record_limits.py compare contacts.jsonl`: prints the mesh and primitive clearance at each tagged pose, the model optimism, and a suggested margin.
+- `robot/verify_slow.py boundary` (step 2): slow min-jerk gotos (≥2 s per segment), one parameter at a time, toward the table boundary minus `--stop-mm`, at 50/75/90/100 % of the way.
+- `robot/verify_slow.py replay_suspects`: replays the labelled and suspect moves at 0.25×, 0.5× and 1×.
 - Both modes are dry-run unless `--execute` is given. They refuse to run if an app or move is active or the motors are not `enabled`, log present-vs-target state, and go back to neutral on Ctrl-C. Present-vs-target joint error is logged only as a secondary contact hint, because tracking lag confounds it.
 
 ## Reproduce
 
+Each result sits next to the script that produced it, in [experiments/](experiments/README.md): one folder per study
+question, with the exact commands, the runtime, the inputs and the conclusion. The environment is locked
+(`requirements.lock`: Python 3.12, reachy_mini 1.15.1):
+
 ```sh
 uv venv -p 3.12 .venv && . .venv/bin/activate
-uv pip install -r requirements.txt     # pins urdfdom/tinyxml2 so placo 0.9.14 imports
-python check_model.py                  # frame conventions; primitive clearance == pinocchio; Rust IK == Placo IK
-python trajectories.py                 # all emotions (HF rev 1e0cb803…) + dances -> results/trajectories.npz
-python sensitivity.py
-./build_all.sh                         # tables (~10 min on 10 cores; 6D mesh table 108 s, 33 MB, not committed)
-python fit_proxy.py --model simple && python fit_proxy.py --model mesh
-python evaluate.py --model mesh --margin 5 --only x-y-z
-python real_eval.py --margin 5 --mesh-delta 0.34   # 13 labelled real-world moves
-python gestures_eval.py && python tilt_cone.py && python project_eval.py
-python tilt_cone_v2.py                  # closed-form cones with x, y, yaw terms -> results/tilt_cone_v2.txt
-python fit_plane.py --n 32 && python fit_plane.py --n 70 && python plane_eval.py --margin 5   # plane-filter review
-OMP_NUM_THREADS=1 python bench.py --json results/bench_mac.json
-./robot_bench.sh                       # optional: CPU-only bench on the robot in a throwaway /tmp venv, cleaned afterwards
-uv pip install -e . pytest && HF_HUB_OFFLINE=1 python -m pytest   # core library and filter tests
-HF_HUB_OFFLINE=1 python filter_b2a.py --margin 5 && HF_HUB_OFFLINE=1 python filter_b2a.py --margin 8
-HF_HUB_OFFLINE=1 python export_s0.py --margin 8                     # demo/s0/
+uv pip install -r requirements.lock && uv pip install -e . --no-deps
+(cd experiments/08_native_cost && maturin develop --release)   # the native extension (Rust toolchain)
+HF_HUB_OFFLINE=1 python -m pytest                               # the library, the filters, the safety tooling
+python -m experiments.reproduce                                 # rerun the fast experiments and compare with the committed results
+python -m experiments.reproduce --all                           # every offline experiment whose inputs are present
 ```
+
+The robot telemetry logs and shock recordings behind experiments 03, 05 (calibration) and 06 are not published; the
+list is in [experiments/README.md](experiments/README.md#inputs-not-published).
 
 Conventions: the SDK world frame is x forward, y left, z up; positive yaw turns the head left. A pose relative to the body is `Rz(-body_yaw) @ T_world`. The shell colliders hang off `yaw_body`, so only relative yaw matters. The ground-truth models are (1) the Placo primitives from `robot_simple_collision.urdf` (head cylinder r 49 mm vs 2 discs + 2 boxes) and (2) the coarse convex meshes from `assets/collision/coarse` (commented out in the URDF).
 
@@ -259,7 +255,7 @@ Conventions: the SDK world frame is x forward, y left, z up; positive yaw turns 
 
 ## Integration
 
-Three positions ([DR-0005](docs/decisions/0005-integration-positions.md)): the package in the app now; a hook in the daemon between face tracking and speech wobble and the IK, the main proposal to Pollen ([docs/daemon_integration.md](docs/daemon_integration.md), `upstream/*.patch`); and a last check on joint targets before the motors. Enforce mode fails safe, log mode fails open ([DR-0006](docs/decisions/0006-enforce-fail-safe-log-fail-open.md)).
+Three positions ([DR-0005](docs/decisions/0005-integration-positions.md)): the package in the app now; a hook in the daemon between face tracking and speech wobble and the IK, the main proposal to Pollen ([docs/daemon_integration.md](docs/daemon_integration.md), `experiments/09_daemon_hook/upstream/*.patch`); and a last check on joint targets before the motors. Enforce mode fails safe, log mode fails open ([DR-0006](docs/decisions/0006-enforce-fail-safe-log-fail-open.md)).
 
 ## Future work
 
@@ -267,25 +263,15 @@ Two-rate architecture: a validated-pose safety tier at ≤50 Hz and an interpola
 
 ## Files
 
-| file | role |
+| path | what |
 |---|---|
-| `reachy_collision/`, `pyproject.toml` | core library (clearance, geometry profiles, frames, kinematics, moves), the reference filter and filter v2; installed in development mode, never published |
-| `reachy_mini_safeshell/` | the study's copy of the first version of the `reachy-mini-safeshell` API, for its tests; the package is developed and released in [cpoisson/reachy-mini-safeshell](https://github.com/cpoisson/reachy-mini-safeshell) |
-| `native/` | Rust port of the check and the filters (PyO3 extension, built locally with `pip install ./native`), parity and cascade checks |
-| `upstream/`, `docs/upstream/` | daemon hook patches and the draft report to Pollen |
-| `geometry/` | refined rim pieces, exact head hull, comparison with Pollen's meshes (CC BY-NC-SA, see its LICENSE.md) |
-| `filter_b2a.py`, `export_s0.py`, `tests/` | offline filter evaluation, S0 demo export, golden and behaviour tests |
-| `demo/` | S0 prefiltered trajectories and the live operator console (`demo/live_ui.py`) |
-| `safety/`, `stop_now.py`, `record_limits.py`, `verify_slow.py` | robot safety tooling and procedures (operator only) |
-| `tools/` | lag model, whole-move optimisation, rod and v2 evaluations, daemon simulation |
-| `common.py`, `motions.py` | geometry (coal), Rust IK reachability, pose conventions, motion loaders |
-| `envelope.py` | runtime candidates (table, proxy, hull/plane filter, projection) |
-| `fit_plane.py`, `plane_eval.py` | plane-filter proposal: reduced head hull, shell half-spaces, evaluation |
-| `build_table.py`, `build_all.sh`, `fit_proxy.py` | precompute |
-| `evaluate.py`, `real_eval.py`, `gestures_eval.py`, `tilt_cone.py`, `tilt_cone_v2.py`, `project_eval.py`, `sensitivity.py`, `check_model.py` | analysis |
-| `bench.py`, `robot_bench.sh` | timing |
+| `reachy_collision/`, `pyproject.toml`, `requirements.lock` | the library (clearance, geometry profiles, frames, kinematics, moves, the reference filter and filter v2, the daemon hook adapter); installed in development mode, never published |
+| [`experiments/`](experiments/README.md) | one folder per study question: scripts, committed results, README; `python -m experiments.reproduce` |
+| `robot/` | operator and safety tooling, run by the operator only: `safety/`, `python -m robot.stop_now`, `robot.record_limits`, `robot.verify_slow`, `robot.record_shocks` |
+| [`assets/meshes/`](assets/meshes/README.md) | meshes derived from Pollen's design files: the rim60 and rim174 pieces, the lower-head pieces, the deep-sleep pose (CC BY-NC-SA, see its LICENSE.md) |
+| `demo/` | S0 prefiltered trajectories, the limit sweeps and the live operator console (`demo/live_ui.py`) |
 | `data/` | labelled real-world runs (`played_2026-12-16/` with `play.py`) and the operator's labels |
-| `results/` | text/JSON outputs, small proxies; tables are rebuilt by `build_all.sh` |
+| `tests/` | golden and behaviour tests of the library, the filters, the daemon hook and the safety tooling |
 | `presentation/` | the deck, published by `.github/workflows/pages.yml` |
 | `docs/` | vision, plan, decisions, method notes and the lab notebook ([index](docs/index.md)) |
 
@@ -300,7 +286,7 @@ The study follows [semantic versioning](https://semver.org): a minor version (1.
 ## Licence
 
 - Code, documentation and data produced by this study: [Apache 2.0](LICENSE).
-- Meshes and mesh-derived data copied or derived from Pollen Robotics' Reachy Mini design files (the `geometry/` meshes and fit data, `presentation/assets/visual/`, `presentation/assets/data/geometry.json`, and the files listed in [results/LICENSE.md](results/LICENSE.md)): CC BY-NC-SA (version not stated by Pollen; 4.0 assumed pending confirmation), following Pollen Robotics' licence for its hardware design files. See [geometry/LICENSE.md](geometry/LICENSE.md), [presentation/assets/visual/LICENSE.md](presentation/assets/visual/LICENSE.md) and [presentation/assets/data/LICENSE.md](presentation/assets/data/LICENSE.md).
+- Meshes and mesh-derived data copied or derived from Pollen Robotics' Reachy Mini design files (the meshes in `assets/meshes/`, the fit data listed in [experiments/02_convex_geometry/results/LICENSE.md](experiments/02_convex_geometry/results/LICENSE.md), `presentation/assets/visual/`, `presentation/assets/data/geometry.json`, and the files listed in [experiments/01_envelopes/results/LICENSE.md](experiments/01_envelopes/results/LICENSE.md)): CC BY-NC-SA (version not stated by Pollen; 4.0 assumed pending confirmation), following Pollen Robotics' licence for its hardware design files. See [assets/meshes/LICENSE.md](assets/meshes/LICENSE.md), [presentation/assets/visual/LICENSE.md](presentation/assets/visual/LICENSE.md) and [presentation/assets/data/LICENSE.md](presentation/assets/data/LICENSE.md).
 - Motion data from the `pollen-robotics/reachy-mini-emotions-library` dataset and from Pollen's [dances library](https://github.com/pollen-robotics/reachy_mini_dances_library) (the recorded and filtered moves in `data/`, `demo/s0/`, `presentation/assets/`): Apache 2.0, as published by Pollen Robotics.
 - The Archivo font in `presentation/assets/fonts/`: SIL Open Font License, see `OFL.txt` there.
 

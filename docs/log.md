@@ -1,23 +1,174 @@
+---
+type: Lab Notebook
+title: "Log: the study's lab notebook"
+description: "The study's journal, newest entry first: what was done, measured and decided on each day, what was open, and one dated line for each change to the docs."
+tags: [notebook, journal, history, log]
+---
+
 # Log
 
-## 2026-12-18
+The study's lab notebook, newest entry first: what was done, measured and decided, and what was open. Each day ends with the changes made to the docs. This file merges the former `dev_notes.md` (the notebook) and `log.md` (the docs changes). The roadmap and ticket states live in [plan.md](plan.md); decisions taken here are also recorded in [decisions/](decisions/index.md).
 
-* Pre-publication review fixes (#49): `plan.md` (filter v2 played on the robot, ticket V3 "validation before claims", E5 and D1b/D1d wording), `daemon_integration.md` and DR-0007 (CM4 figures from a standalone bench beside an idle daemon), `filter_v2.md` and `operator_session_2026-12-17.md` (neutral wording on the coarse meshes, no agent voice), `dev_notes.md` (CM4 wording).
-* docs/ becomes an OKF v0.2 bundle (#35): `index.md`, this log, and decision records DR-0001 to DR-0007 in `decisions/`, drawn from the lab notebook and the plan. The README is rewritten for public readers; `AGENTS.md`, `CHANGELOG.md` (study 1.0.0) and `CITATION.cff` are added.
-* `vision.md`: the study's vision.
-* `stewart_rods.md`, `dev_notes.md`: sway retest after the rod 5 rule, per-side margins (#30).
-* `filter_v2.md`, `dev_notes.md`: CM4 timings after the rod cascade with the daemon running, pipelined hook (#29, #37).
-* `dev_notes.md`, `plan.md`, `daemon_integration.md`: integration of native v2, the daemon hook and the package merged (#34, #36).
-* `live_ui.md`: limit sweeps. `plan.md`: tickets A3c, B4, C4, E1b, M1, I1. Operator retests of the rod approach-speed rule.
+## 2026-12-18, late night: the repository by study question (#51)
 
-## 2026-12-17
+- **Layout.** Every result now sits next to the script that produced it, in `experiments/NN_<question>/` (01 envelopes to 10 parity with the package), each with a README: question, command, runtime, inputs, outputs, conclusion and the decision record. The rejected experiments (tables, cone, plane, proxy) stay: they explain the method. The operator and safety tooling moved to `robot/` (`python -m robot.stop_now`, ...), the Pollen-derived meshes to `assets/meshes/` with their own licence notice, the Rust crate to `experiments/08_native_cost/` and the daemon patches to `experiments/09_daemon_hook/upstream/`. The study's copy of the `reachy-mini-safeshell` package is gone: the package has its own repository.
+- **Reproducibility.** A locked environment (`requirements.lock`, Python 3.12, reachy_mini 1.15.1) and `python -m experiments.reproduce`, which reruns the offline experiments in a copy of the checkout and compares their outputs with the committed results. CI runs the fast set and checks the links of the docs and the deck. What reproduced and what did not is in [experiments/README.md](../experiments/README.md).
+- **Inputs not published.** The live UI logs (`logs/ui`), the shock recordings (`data/shocks`, `data/shocks_noimu`) and the live contact labels (`data/labels_live.jsonl`) stay out of git; the results computed from them are marked as such.
 
-* `stewart_rods.md`: rods recalibrated on the measured retest poses, then the approach-speed cap near the lip.
-* `filter_v2.md`: filter v2 (rim60, rods, lag prediction, regional margins, gentle retract approach); operator retest results.
-* `operator_session_2026-12-17.md`: manual inspections and contact labels.
-* `trajectory_optimisation.md`: tracking model and optimised dying1 and headbanger_combo.
-* `live_ui.md`: the live operator console and its simple page.
-* `plan.md`: v3 then v4, status section, S0, G6, package tickets D1a–D1d; attribution to Pollen.
-* `filter_b2a.md`, `geometry_diff.md`, `animation_checker.md`, `upstream/`: core library, reference filter, checker and the draft report to Pollen.
-* `review_integration_options.md`, `future_work.md`: plane-filter review and two-rate architecture.
-* `dev_notes.md`: the lab notebook starts.
+### Docs changes
+
+- `log.md` merges `dev_notes.md` (the notebook) and the former `log.md`; `index.md` lists the experiments; the README, the deck and every doc point to the new paths (#51).
+- `safeshell-daemon-adapter.md` and `safeshell-app-e2e.md` from #52 kept in `docs/`, with their links to the daemon patches and the parity report moved to the new paths (#51).
+
+## 2026-12-18: integration merged, native v2 measured on the CM4
+
+- **Rod cascade merged (PR #37):** 61 % of rod values settle without the exact search (0 violations on 698,874), outputs bit-identical to before. Measured on the CM4 on a standalone bench **beside an idle daemon (motors on)**: labelled p50/p99/max 1.6/6.8/10.6 ms, library 1.4/6.1/13.6 ms (experiments/08_native_cost/results/v2_native_cm4_rodcascade.txt). Inline, it fits the 20 ms tick but misses the 5 ms target. The opt-in pipelined hook (`SAFESHELL_PIPELINE=1`, worker thread one tick behind, +20 ms latency) costs the control loop 22–33 µs in the Mac sim. It is not yet measured inside the daemon on the CM4: that needs the patched daemon installed on the robot.
+
+- **PR #36 merged** (closes #34): the safeshell package, the daemon hook patch, native v2 with the head cascade, five enforce-mode fail-safe fixes, the 320 ms horizon tail check and `safeshell-bench`.
+- **CM4, measured** (daemon backend stopped): causal p99 went from 13.9 to 6.9 ms with the head cascade (library p99 9.3, max 14 ms). The target is 5 ms. The geometry build takes 37 s on first run.
+- **What's left is rods and FK, not head GJK:** rod-lip search 33 %, regional GJK 26 %, FK 23 %, about 270 IK per ordinary tick. Next: a conservative rod cascade, then fewer IK, then pipelining one tick ahead (+20 ms) if needed (#29, branch perf/29-rod-cascade).
+- **Options ruled out:** query caps (they destroy side_peekaboo and dying1), hold extrapolation (−0.5 mm head slack), a coarser horizon tail (reopens the gap), FK caching (no gain, and it flips a decision).
+
+### Docs changes
+
+- Brought over SafeShell's daemon adapter guide, app test protocol and raw CM4 benchmark; linked the existing Python/Rust parity report (#51).
+- Pre-publication review fixes (#49): `plan.md` (filter v2 played on the robot, ticket V3 "validation before claims", E5 and D1b/D1d wording), `daemon_integration.md` and DR-0007 (CM4 figures from a standalone bench beside an idle daemon), `filter_v2.md` and `operator_session_2026-12-17.md` (neutral wording on the coarse meshes, no agent voice), `dev_notes.md` (CM4 wording).
+- docs/ becomes an OKF v0.2 bundle (#35): `index.md`, this log, and decision records DR-0001 to DR-0007 in `decisions/`, drawn from the lab notebook and the plan. The README is rewritten for public readers; `AGENTS.md`, `CHANGELOG.md` (study 1.0.0) and `CITATION.cff` are added.
+- `vision.md`: the study's vision.
+- `stewart_rods.md`, `dev_notes.md`: sway retest after the rod 5 rule, per-side margins (#30).
+- `filter_v2.md`, `dev_notes.md`: CM4 timings after the rod cascade with the daemon running, pipelined hook (#29, #37).
+- `dev_notes.md`, `plan.md`, `daemon_integration.md`: integration of native v2, the daemon hook and the package merged (#34, #36).
+- `live_ui.md`: limit sweeps. `plan.md`: tickets A3c, B4, C4, E1b, M1, I1. Operator retests of the rod approach-speed rule.
+
+## 2026-12-17, late night: rods, approach-speed cap
+
+- **Retest at 23:25** (first speed criterion): dance2 way better but rods slightly, side_to_side_sway still on both sides, dance3 only rods slightly at the back.
+- **The prediction erred on speed, not distance.** Distances were within −1.3 to +0.7 mm. At the closest point, the robot approached 1.6–3× faster than predicted. The shaping had slowed the predicted approach only at the closest point, and the real head kept its momentum. The margin of 0.29 mm was tuned to the edge.
+- **New rule:** no fast rod near the lip. Need c ≥ min(8 mm, 0.15 s × (v − 20 mm/s)) + 0.3 mm. All hits approach at ≥ 90 mm/s predicted and all no-hits at ≤ 29. The calibrated form (0.1 s) separates 20 hit runs from 30 clear runs, with label margins of 1.06 and 0.46 mm.
+- **Rejected:**
+  - a static 1.5–2 mm rod margin on predicted poses, because curious1 reads 0.47 mm and its prediction is up to 4 mm off;
+  - an extra y-amplitude correction, because the refitted model already predicts ±43 mm.
+- **Cost:** side_to_side_sway y amplitude 0.89; dance3 velocity correlation 0.85; the typical moves are unchanged.
+- **Next:** the operator's retest of the three moves, and the 2-minute manual rod check.
+
+## 2026-12-17, night: the rods, recalibrated on the measured retest
+
+- **Ground truth.** The v2 retest logs hold the measured poses and joints, so the rods were placed where the robot really put them (`experiments/06_rods/rod_retest.py`).
+  - dance2: rod 3 touches on the crest of the back-left lip, mid-shaft, centre-line 2.1 mm (original) and 2.45 mm (v2).
+  - side_to_side_sway: rods 2 and 5 touch the side crests at head y ±43 mm (3.1 / 3.3 mm).
+- **The geometry was right.** The lip test agrees with the mesh within 0.06 mm. The measured joints give the same rods as the IK, and no socket or wall below the lip is involved.
+- **The tracking model was wrong for these strokes.** It was fitted on dying1 and headbanger_combo only, and predicted the rods 0.6–4 mm too optimistically: sway predicted ±38–40 mm, measured ±43. On dance2, v2 moved the target 3 mm and the measured peak 0.4 mm.
+- **Speed, not distance.** curious1 (no hit) comes closer than dance2 under v2 (hit), but slowly: 27 mm/s against 146. Every labelled hit approaches at ≥ 109 mm/s and every no-hit at ≤ 29. The labels are impacts.
+- **Change.**
+  - Rod channel: tracking model refitted on 150 runs (`experiments/06_rods/results/overshoot_model_rods.json`), and a velocity-damper criterion c < τ·v (τ = 37.5 ms calibrated, 55 ms in the filter, capped at 4.5 mm, margin 0.25 mm).
+  - Head channel: unchanged.
+  - The criterion reproduces all 48 labelled runs, but with only 0.29 mm of label margin on predicted poses.
+- **Open.**
+  - The static term is 0, which means slow rod grazes are allowed. The 2-minute manual rod check ([stewart_rods.md](stewart_rods.md#manual-rod-check-2-minutes)) should measure whether the real lip sits where the mesh says.
+  - helpful1 (head, right cheek with base rotation) is untouched by this change.
+  - go_away1 still reads −0.0 mm on the rods. calming1 is pinned on the back lip (velocity correlation 0.10).
+
+## 2026-12-17, night: native v2, limit sweeps, handoff before context compaction
+
+- **Limit sweeps** are in the live UI (#31, main 031e0d2): six slow sweeps along the limit, filtered v2/v1 only, with per-segment status and a predicted-vs-measured report. Offline, the head stays at about 6 mm or more; the rods ride about 0.3 mm from the lip on the lateral and backward sweeps. **Waiting for the operator's visual check.**
+- **Filter v2 in Rust** (#29, branch `native-v2` 07151e0, pushed, not merged; includes the e1-daemon-hook merge):
+  - **Full mode (known trajectories):** 34/39 moves identical to Python within 0.1 mm / 0.1°, verdicts identical on all 39. The divergent ones are chaotic in Python too: a 1 nm input change moves them as much.
+  - **Causal mode (daemon hook, no future):** clears every labelled contact and predicts no library contact. Without look-ahead it costs fidelity: 22 % of ticks modified against 19.7 %, velocity correlation 0.83 against 0.88. side_peekaboo collapses (y amplitude 0.29) when the per-tick query cap runs out along the rim.
+  - **Cost is the blocker:** causal p99 is 2.6 ms on the Mac. Estimated at 13–26 ms on the CM4, it does not fit a 20 ms tick. The cost is the geometry: 11–15 GJK calls per rim60 query near the rim, times 8 predicted poses per gate check. Next: cheaper near-rim geometry (broad phase per piece, fewer pieces, a coarser hull for the gate), reuse queries across predicted poses, then **measure on the CM4** (A6).
+  - **Gap in v2 itself (Python too):** the gate looks 140 ms ahead, but the fitted lag peaks at about 0.2–0.25 s, so a held pose can drift slightly below zero slack (−1.5 mm predicted on dying1 + wobble in the sim). A 0.3 s horizon did not fix it; this needs a real fix.
+  - **Daemon sim with v2-causal (1.16.0 mockup):** loop rate and jitter are unchanged. Clearance goes from −44.9 to +6.2 mm on dying1 + wobble, and from −4.1 to +7.0 mm on the stream with offsets. The hook takes 3.3–4.4 ms per tick at the median on the Mac.
+  - **Shared config** `reachy_collision/filter_v2_config.json`: per-region head biases, per-rod parameters (rods 3/4/5 separately), lag models and release floor, read by Python and Rust. Ready for the B4 per-side tuning; nothing tuned yet.
+- **Branches not yet on main:** `d1-package` (v0.1 package), `e1-daemon-hook` (daemon patch), `native-v2` (contains e1). Merging them is I1 (#34).
+- **Open, by priority:**
+  1. Operator: visual check of the limit sweeps.
+  2. B4 (#30): per-side tuning in the shared config (rod 5 right, back rods 3/4, front-left head bias), then retest sway / dance2 / dance3.
+  3. I1 (#34): merge the three branches.
+  4. Native v2 cost and the lag-horizon gap, then the CM4 timing.
+  5. fish-os public join (#35), the reachy-mini-safeshell TestPyPI release (#25–#28), the Pollen report and licence.
+
+## 2026-12-17, late evening: rods
+
+- **The rod approach-speed rule fixed most rod contacts.** side_to_side_sway still grazes slightly on the robot's right side (rod 5 side). dance3 grazes slightly with the robot's left cheek: a head contact, in the front-left region. dance2 grazes very slightly with a rod towards the back (back lip, rods 3/4).
+- **Both are light and one-sided,** which suggests regional or per-rod asymmetry, not a model error. The next tuning is per side: the rod 5 margin, the back rods (3/4), and the front-left head bias. Parameters only, so that the native port (in progress) can take them as config.
+
+## 2026-12-17, evening: filter v2 on the robot
+
+- **Fixed:** lonely1, fear1, headbanger_combo. mini-deep-sleep perfect; waiting almost perfect, with a slight tremor going down (the gentle-approach speed limit probably chatters near the shell).
+- **Still failing:**
+  - helpful1: corner of the right cheek on the second movement, while the base rotates. Suspects: body-yaw prediction during fast base rotation; front-right bias still too small.
+  - dance2 and side_to_side_sway: the rods still hit. The rim-crossing rod model with a 4.4 mm effective radius is not conservative enough on the robot; it needs a hand check of the real rod/lip contact (S1) and recalibration.
+- **dying1:** set aside for a next-level improvement. The optimised version still grazes slightly. Its end should rest down "as if dead", but the optimiser holds it off the shell, the same issue the retract poses had before G6. Treat its final rest as a retract pose with the gentle approach.
+- **Optimiser, for reference:** per-motor lag model fitted on the 1× logs; a smooth B-spline correction per head axis over the whole move; the cost keeps pose, velocity profile and peak timing; constraints are clearance ≥ 3 mm on the predicted measured pose (rim60, head only, rods not included), joint limits and speed caps; L-BFGS with penalties.
+
+## 2026-12-17, end of day
+
+### Where we are
+
+Nothing is running: no agent, the live UI is stopped, and the robot is in use by another app. Everything below is on `main`.
+
+**Ready but not yet tried on the robot**
+- **Filter v2** ([filter_v2.md](filter_v2.md)), the default "Filtered (v2)" on the live UI simple page:
+  - **Geometry:** rim60 plus the exact head hull.
+  - **Head margin per region:** 3 mm plus a bias of 2.6–6.7 mm.
+  - **Rods** as a cheap second step: the rod crossing the rim plane and the inner wall down to 25 mm, with an effective radius of 4.4 mm.
+  - **Prediction:** the per-motor lag model gives look-ahead on predicted measured poses.
+  - **Retract poses:** allowed, with the gentle approach (≤ 6 mm/s).
+  - **y amplitude:** kept where possible.
+  - **Implementation:** Python, precomputed at UI start-up (1–2 min).
+- **Predicted v2 results:**
+  - every labelled residual contact under v1 is cleared: helpful1, lonely1, fear1, headbanger_combo, irritated2, dance2, side_to_side_sway;
+  - y amplitude goes from 0.60 to 0.89 on dying1 and from 0.81 to 1.00 on side_peekaboo;
+  - waiting and mini-deep-sleep go down slowly and stay down (2 % of ticks modified, against 100 % with v1);
+  - 18.7 % of library ticks are modified, against 26.3 % with v1.
+- **Caveat:** the regional head bias was tuned on the same moves that touched under v1, so the offline check is partly circular. Only a robot session tests it.
+- **Side effects:**
+  - calming1 is pinned on the back lip by its rods (velocity correlation 0.05);
+  - dying1's roll range grows 1.19×;
+  - cheerful1 and welcoming2 change by up to 4 mm / 9°, only on frames the IK cannot reach.
+- **Optimised versions of dying1 and headbanger_combo** ([trajectory_optimisation.md](trajectory_optimisation.md)): whole-move optimisation with the lag model, giving dying1 a velocity correlation of 0.92 and amplitudes of 0.83–0.99. The predicted minimum is optimistic by 1.2–3.8 mm, and a 6 mm margin is an option. Not played yet.
+
+**Tried on the robot today** (operator session, [operator_session_2026-12-17.md](operator_session_2026-12-17.md))
+- **Filter v1** (pollen-coarse 8 mm, per tick, at 1×):
+  - removes or reduces most contacts and leaves typical moves unchanged;
+  - still touches on fear1 (hard, back), headbanger_combo (clack), helpful1 (right cheek, not acceptable), lonely1 (bottom right cheek, front), and dance2 (mostly a rod);
+  - loses y amplitude on dying1 and side_peekaboo;
+  - breaks the retract poses (waiting, mini-deep-sleep).
+- **Contact detection from the IMU (~80 Hz) and the robot mic:** not conclusive, since motion and motor noise dominate. The next candidate is the motor tracking error.
+
+### What we learned today
+
+- **Lag more than overshoot.** The robot lags its targets: motor dead time is 20–48 ms and the body's is 57 ms, with step overshoot of only about 1 %. A filter that checks only commanded targets is late at 1×. Prediction over a short horizon fixes most of it.
+- **The rods are real.** The Stewart rods hit the shell: on side_to_side_sway on both sides, and on dance2. A cheap rim-crossing test matches the full capsule model.
+- **The coarse blocks are optimistic at the front-right,** which explains the right-cheek contacts (helpful1, lonely1). They are too conservative in the rest region.
+- **Horns sit on their stops.** Pollen's joint limits are the horn-on-tricap angles; within 3° of a limit a horn is 0–0.3 mm from the tricap.
+- **Per-tick filtering costs expressiveness:** it reacts late and catches up slowly. Whole-move optimisation keeps rhythm and peaks, so it is the better tool for known animations. The per-tick filter remains the safety net for live offsets (tracking, wobble).
+
+### Reference cases to keep
+
+waiting and mini-deep-sleep (retract), side_to_side_sway (rods), fear1 (lag), helpful1 and lonely1 (front-right cheek), dying1 and side_peekaboo (y expressiveness).
+
+### Fixes made on the real robot (safety tooling and live UI)
+
+The daemon's float32 pose needs a 1e-3 orthonormality tolerance. Telemetry runs at 48.8 Hz, so the minimum is 40 Hz. The arrival gate is 8 mm / 6° with antennas ignored. Ack timeouts are 150–300 ms. The robot is reached by IP, not mDNS. Return to neutral and back-off work from contact. Antennas return to rest. TTS is off by default.
+
+### Next
+
+1. **Robot session (operator):** restart the UI, replay the v1 residual cases with v2 (helpful1, lonely1, fear1, headbanger_combo, dance2, side_to_side_sway, waiting, mini-deep-sleep), and compare dying1 optimised against v2.
+2. **Port v2 to Rust** (prediction, look-ahead, rod step) for real-time use in the daemon. Measure the CM4 cost (A6).
+3. **S1:** hand-guided contacts, and check rods 3/4 against the back lip. Decide on a 2–3° joint margin from the URDF limits.
+4. **Contact detection:** try the motor tracking error as an automatic contact signal.
+5. **Python package for apps (D1a–D1d):** `reachy-mini-safeshell` on PyPI after the v2 retest; code only, collision pieces regenerated from the `reachy_mini` meshes; pilot in santa_factory on a branch.
+6. **fish-os (public variant)** before going public (#35): AGENTS.md block, docs as an OKF bundle, branch/PR workflow.
+7. **Upstream and publication:** confirm the meshes licence with Pollen (CC BY-SA-NC version), then send the collision-model report (E5) and make the repo public.
+
+### Docs changes, 2026-12-17
+
+- `stewart_rods.md`: rods recalibrated on the measured retest poses, then the approach-speed cap near the lip.
+- `filter_v2.md`: filter v2 (rim60, rods, lag prediction, regional margins, gentle retract approach); operator retest results.
+- `operator_session_2026-12-17.md`: manual inspections and contact labels.
+- `trajectory_optimisation.md`: tracking model and optimised dying1 and headbanger_combo.
+- `live_ui.md`: the live operator console and its simple page.
+- `plan.md`: v3 then v4, status section, S0, G6, package tickets D1a–D1d; attribution to Pollen.
+- `filter_b2a.md`, `geometry_diff.md`, `animation_checker.md`, `upstream/`: core library, reference filter, checker and the draft report to Pollen.
+- `review_integration_options.md`, `future_work.md`: plane-filter review and two-rate architecture.
+- `dev_notes.md`: the lab notebook starts.

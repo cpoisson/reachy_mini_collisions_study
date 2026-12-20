@@ -1,8 +1,0 @@
-# python 3.12, macOS arm64 / linux aarch64
-reachy_mini[placo_kinematics]==1.15.1
-# placo 0.9.14 wheels are linked against urdfdom 4 / tinyxml2 10 (newer cmeel pkgs break the import)
-cmeel-urdfdom>=4,<5
-cmeel-tinyxml2<11
-scipy
-huggingface_hub
-reachy_mini_dances_library==0.2.1

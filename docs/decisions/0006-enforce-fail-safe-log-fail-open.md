@@ -9,7 +9,7 @@ generated: { by: pi/claude-opus-5.5, at: 2026-12-18T15:48:52Z }
 sources:
   - { id: plan, resource: "/plan.md", title: "Plan v4, enforcement semantics" }
   - { id: daemon, resource: "/daemon_integration.md", title: "Plugging safeshell into the daemon" }
-  - { id: notes, resource: "/dev_notes.md", title: "Lab notebook, 2026-12-18" }
+  - { id: notes, resource: "/log.md", title: "Lab notebook, 2026-12-18" }
 ---
 
 # DR-0006: Enforce mode fails safe; log mode fails open
@@ -51,11 +51,11 @@ the move it was correcting play unfiltered[^plan].
 ## Confirmation
 
 Exceptions, deadline overruns, stale state and the unreachable seed are tested in the native filter
-and the daemon adapter (`native/tests`, `tests/`); PR #36 fixed five enforce-mode paths[^notes].
+and the daemon adapter (`experiments/08_native_cost/tests`, `tests/`); PR #36 fixed five enforce-mode paths[^notes].
 
 ## Open
 
-The daemon adapters (`reachy_collision/daemon_hook.py`, `upstream/*.patch`) do not yet do all of this:
+The daemon adapters (`reachy_collision/daemon_hook.py`, `experiments/09_daemon_hook/upstream/*.patch`) do not yet do all of this:
 
 - the patch defaults to `off`, not `log`;
 - the hook does not receive the measured pose, so it seeds from the request, also after a gap;
@@ -65,4 +65,4 @@ The daemon adapters (`reachy_collision/daemon_hook.py`, `upstream/*.patch`) do n
   result is used when it arrives.
 
 [^plan]: [Plan](../plan.md), "Enforcement semantics".
-[^notes]: [Lab notebook](../dev_notes.md), 2026-12-18.
+[^notes]: [Lab notebook](../log.md), 2026-12-18.
