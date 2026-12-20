@@ -1,11 +1,9 @@
-# Licence of the meshes in this folder
+# Licence of the mesh-derived data in this folder
 
-The meshes in this folder (`shell_rim_60/`, `shell_rim_174/`, `head_lower/`, `deep_sleep/`) are derived from the Reachy Mini hardware design files by Pollen Robotics: the visual and collision meshes shipped in the `reachy_mini` package. Pollen Robotics publishes those design files under Creative Commons BY-NC-SA (see the Reachy Mini repository README), so these files are distributed under the same terms: CC BY-NC-SA (version not stated by Pollen; 4.0 assumed pending confirmation).
+These files hold geometry taken from Pollen Robotics' Reachy Mini visual shell mesh (`body_top_3dprint.stl`, shipped in the `reachy_mini` package):
 
-- Attribution: Reachy Mini design files © Pollen Robotics, https://github.com/pollen-robotics/reachy_mini
-- ShareAlike: derivatives must use the same licence.
-- NonCommercial: no commercial use.
+- `innermost.csv`: per 0.5° of azimuth, the crest height and the point of the shell closest to its axis.
+- `sections.png`, `top_view.png`, `unrolled.png`: sections of the shell and plots of those points.
+- `summary.json`: figures computed from the same points (crest range, radii, depths, spline fit errors).
 
-Licence text: https://creativecommons.org/licenses/by-nc-sa/4.0/
-
-The scripts that produce these files (`experiments/02_convex_geometry/`) are code under the repository's Apache 2.0 licence. `deep_sleep/mini_deep_sleep_deepest.json` is a text summary of distances and also falls under Apache 2.0.
+They are derived from the Reachy Mini hardware design files by Pollen Robotics and are distributed under the same terms: CC BY-NC-SA (version not stated by Pollen; 4.0 assumed pending confirmation). Attribution: Reachy Mini design files © Pollen Robotics, https://github.com/pollen-robotics/reachy_mini. Licence text: https://creativecommons.org/licenses/by-nc-sa/4.0/
