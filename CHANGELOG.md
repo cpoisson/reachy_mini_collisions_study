@@ -20,6 +20,11 @@ README's "Versions" section. Every finding comes from one robot with one shell.
 - The upper-lip check of the shell mesh (`experiments/06_rods/lip_check.py`, #56): the point closest to the axis is
   on the top edge at every azimuth, the lip must be a profile and the wall needs 2 segments; the cuts at true scale
   for checking on the physical shell.
+- A smooth rod-lip model behind an option (`RodLip(geometry="spline")`, `V2Config.rod_lip_geometry`, Python only;
+  the table stays the default) and its evaluation against the table (`experiments/06_rods/lip_model_eval.py`, #56):
+  never farther than the mesh, but with the rod rule unchanged it costs expressiveness at the back lip (mean velocity
+  correlation 0.901 → 0.872, seven library moves losing more than 0.05) and leaves a predicted rod contact on
+  go_away1; not kept.
 - A locked environment, `requirements.lock` (Python 3.12, reachy_mini 1.15.1), replacing `requirements.txt`.
 - `python -m experiments.reproduce`: reruns the offline experiments in a copy of the checkout and compares their
   outputs with the committed results; the fast set runs in CI. A link checker for the docs and the deck in CI.

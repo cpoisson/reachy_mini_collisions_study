@@ -9,16 +9,18 @@ tags: [notebook, journal, history, log]
 
 The study's lab notebook, newest entry first: what was done, measured and decided, and what was open. Each day ends with the changes made to the docs. This file merges the former `dev_notes.md` (the notebook) and `log.md` (the docs changes). The roadmap and ticket states live in [plan.md](plan.md); decisions taken here are also recorded in [decisions/](decisions/index.md).
 
-## 2026-12-20: the upper lip of the shell, checked against the mesh (#56)
+## 2026-12-20: the upper lip of the shell, and a smooth model of it against the table (#56)
 
 - **Why.** The rod test is the largest share of the causal filter's time on the Mac (33 %). #56 proposes to replace its point table (360 azimuths × 26 rows) by a smooth model: a periodic B-spline lip and a ruled wall, the distance being a 1-D minimisation over azimuth. Before building it, `experiments/06_rods/lip_check.py` reads Pollen's visual mesh to see what shape the model needs. One shell, the robot not moved.
 - **Found.** Per 0.5° of azimuth, the point of the shell closest to the axis within 30 mm of the crest is always on the top edge, 0.9 to 4.4 mm below the crest, and the table's row 0 is that point at every degree. Its radius r(θ) is smooth; its height jumps by 1 to 4 mm, because the top of the inner face is near vertical over 1 to 4 mm and the innermost point moves between facets. The lip must be a profile, not a point. One straight line per azimuth misses the wall by up to 1.42 mm (median 0.68), up to 0.55 mm on the outer, optimistic side: the profile needs 2 segments.
 - **Decided (operator).** Only the geometry changes. The rod rule (the margin from the approach speed, the per-rod settings) stays as it is; the goal is no contact. The model is built in Python behind an option, the table stays the default, and the evaluation against the table decides.
 - **For the operator.** `results/lip_check/sections_1to1.pdf` has the eight cuts at true scale, to hold against the physical shell (print at 100 %).
+- **The model, built and evaluated against the table** (`reachy_collision/rod_lip.py`, `RodLip(geometry="spline")`, Python only, the table still the default; `experiments/06_rods/lip_model_eval.py`). A 2-segment profile per azimuth (the near-vertical top of the inner face down to a knee, then the wall), its parameters periodic cubic B-splines, the distance a minimum over the ±8° window of exact segment-segment distances, the largest fit error (0.30 mm) subtracted everywhere. Where a value can bind, the model never exceeds the table (cascade rod values). But it sits 0.42 mm below the table at the median, mostly at the back lip, and with the rule unchanged filter v2 pays for it: a predicted rod contact it cannot clear on go_away1, the mean velocity correlation of the modified library moves 0.901 → 0.872, seven moves losing more than 0.05 (go_away1, reprimand2, calming1, boredom2, chin_lead, dying1, jackson_square), held ticks 317 → 570. A uniform 0.25 mm margin on the table costs much less on the same moves. Subtracting each azimuth's own fit error does no better. Not measured: the labelled robot runs (`logs/ui` absent on that machine) and the native cost (the Python model is 3.6× slower per call than the table, which says nothing about Rust).
+- **Verdict: the change is not kept**, the port to Rust is not started; the table stays. Details and figures in `experiments/06_rods/README.md`.
 
 ### Docs changes
 
-- `experiments/06_rods/README.md`: the lip check, its command and findings; `experiments/reproduce.py`: its step (#56).
+- `experiments/06_rods/README.md`: the lip check, the model and its evaluation against the table; `experiments/reproduce.py`: their steps (#56).
 
 ## 2026-12-18, late night: the repository by study question (#51)
 

@@ -60,5 +60,46 @@ shell (print at 100 %; a 50 mm bar checks the scale).
 Every figure comes from one shell's visual mesh: what the mesh lacks near the top edge (clips, bosses, print
 artefacts) is for the operator to check on the shell.
 
+## The smooth lip model against the table (#56)
+
+**Question.** With only the geometry changed (the rod rule of filter v2, its approach-speed margin and per-rod
+settings, kept as they are), does a smooth model of the rim keep the rods off the shell as the table does, at the
+same expressiveness and for less computation?
+
+**Model** (`reachy_collision/rod_lip.py`, `RodLip(geometry="spline")`, `V2Config.rod_lip_geometry`; Python only,
+the table stays the default and the native port refuses the option). Per azimuth, a profile of 2 segments: the
+near-vertical top of the inner face, from the crest height down to a knee that holds the lip, then the wall to
+26 mm below the crest. Both segments come from two lines that stay inside the mesh's inner face, weighted toward the
+innermost samples; their 5 parameters are periodic cubic B-splines in azimuth (45 control points). A rod's distance
+is the minimum over the table's ±8° window of exact segment-segment distances (a 1° scan, then 0.1° and 0.01°
+around the best). Checked on 1.87 million samples of the mesh's inner face, the model lies at most 0.30 mm outside
+the mesh (at 14°, on the rounded crest); that error is subtracted from every distance, so the model is never farther
+from the rods than the mesh. A variant subtracts each azimuth's own error (`"spline-local"`).
+
+```sh
+HF_HUB_OFFLINE=1 python experiments/06_rods/lip_model_eval.py fit cascade filter control   # about 12 min on 12 cores
+HF_HUB_OFFLINE=1 python experiments/06_rods/lip_model_eval.py runs                         # needs logs/ui (not published)
+```
+
+Outputs in `results/lip_model/` (derived from Pollen's mesh, CC BY-NC-SA, see its `LICENSE.md`):
+`lip_model_eval.{txt,json}`, `sections_model.png` and `sections_model_top.png` (the table and the model on the mesh).
+
+| | result |
+|---|---|
+| Fit | largest error 0.30 mm outside the mesh (2.4 % of the samples on that side, p99.9 0.13 mm); the model lies 0.18 mm inside the mesh at the median, 0.75 mm at p99, up to 2.1 mm at the crest corner above the lip |
+| Rod values of the cascade check (699,588, of which 202,843 within 20 mm) | where a value can bind (table < 8.3 mm, the rule's largest requirement) the model never exceeds the table (largest model − table −0.11 mm), so model ≤ table + fit error holds; within 20 mm the model is 0.42 mm below the table at the median (p1 −0.76). The native stage-1 bounds, built on the table, exceed the model's value 476 times within 20 mm (up to 1.22 mm): a port needs its own stage 1 |
+| Filter v2, 107 library moves (labelled and typical included) | table: no predicted head or rod contact. Model: a new predicted rod contact on go_away1 (criterion −1.50 mm, the filter holds 89 ticks and cannot clear it); judged by the model, the table's own outputs of calming1, dying1, go_away1 and reprimand2 become rod contacts. Worst rod criterion on the labelled moves +0.53 → +2.40 mm (dying1) |
+| Expressiveness | mean velocity correlation of the 54 modified moves 0.901 → 0.872; 7 moves lose more than 0.05 (go_away1 −0.29, reprimand2 −0.29, calming1 −0.28, boredom2 −0.23, chin_lead −0.20, dying1 −0.15, jackson_square −0.10), none gains; held ticks 317 → 570. side_to_side_sway, dance2, dance3, side_peekaboo: within 0.05 |
+| Control | the table lowered by a uniform 0.25 mm costs far less on the same moves (go_away1 0.35, reprimand2 0.72, boredom2 0.56, chin_lead 0.77), and by 0.01 mm it moves go_away1 and boredom2 by ±0.1: these moves sit where the filter is unstable, but the model's loss is one-sided |
+| Computation | Python only: 2.2 ms per call against 0.61 for the table (numpy overhead; 59 profile evaluations per rod against the table's search of about 150 points), the rod test's share of the gate time 43 → 69 %. The native cost is not measured |
+| Labelled runs | not run: they need `logs/ui`, which is not on the machine that ran this |
+
+The local-error variant does no better (velocity correlation 0.869, 8 moves losing more than 0.05, a predicted head
+contact on dance3 after 172 held ticks). **Conclusion: the change is not kept.** Under the current rule, a model
+that is never farther than the mesh sits 0.2 to 0.4 mm inside the table at the back lip, where calming1, go_away1,
+reprimand2, boredom2, chin_lead and dying1 keep their rods, and the filter pays for it in expressiveness and holds;
+the port to Rust is not started. The table remains the reference; the model stays in the code as an option.
+Every figure comes from one shell's visual mesh.
+
 `rods_eval.py --report-only` rewrites the text report from the JSON. Check against the committed results:
 `python -m experiments.reproduce 06` (the steps whose inputs are absent are skipped).
