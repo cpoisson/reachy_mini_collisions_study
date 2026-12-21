@@ -9,6 +9,17 @@ tags: [notebook, journal, history, log]
 
 The study's lab notebook, newest entry first: what was done, measured and decided, and what was open. Each day ends with the changes made to the docs. This file merges the former `dev_notes.md` (the notebook) and `log.md` (the docs changes). The roadmap and ticket states live in [plan.md](plan.md); decisions taken here are also recorded in [decisions/](decisions/index.md).
 
+## 2026-12-21: compute in the shipped Rust, p99 first (operator decisions)
+
+- **Decided (operator), recorded as [DR-0008](decisions/0008-compute-in-rust-p99-first.md).** Rust is what ships: compute is measured and optimised in the package's Rust filter, the study's Python is the prototype. P0: the contributors to the p99 per tick (cpoisson/reachy-mini-safeshell#11). P1: the rest, including the rod test (cpoisson/reachy-mini-safeshell#12). No pass/fail threshold until Pollen's requirements are known: the better option wins, p99 on the CM4 first, and an option that adds a predicted contact loses. On moves where the rods limit the head, a loss of motion is accepted.
+- **The 5 ms target.** It comes from DR-0007 ("the control loop can give the filter about 5 ms of its 20 ms tick"), with no measurement behind it. In the app, the limit is the app's own loop (16.7 ms at 60 Hz) and the CPU it shares with the daemon on a Wireless; in the daemon, it is the daemon's own time per tick, not yet measured on the CM4.
+- **Consequence for #56.** The verdict on the smooth rod-lip model stays "not kept" on the evidence so far, but its compute gain is now to be measured in the package's Rust on the CM4 (#12) before a final decision. Still open: the predicted rod contact on go_away1 with the model, the labelled robot runs (`logs/ui`), and the operator's check of the true-scale cuts.
+- **Measurement conditions** for every CM4 comparison: filter pinned to one core, fixed CPU governor, clock and temperature recorded, at least 3 runs with the spread, a fresh baseline on `main` first; daemon stopped, daemon running with motors on and the robot idle, and one run with a real app.
+
+### Docs changes
+
+- `decisions/0008-compute-in-rust-p99-first.md` and `decisions/index.md`: DR-0008. `experiments/06_rods/README.md`: the next step for the model (#56).
+
 ## 2026-12-20: the upper lip of the shell, and a smooth model of it against the table (#56)
 
 - **Why.** The rod test is the largest share of the causal filter's time on the Mac (33 %). #56 proposes to replace its point table (360 azimuths × 26 rows) by a smooth model: a periodic B-spline lip and a ruled wall, the distance being a 1-D minimisation over azimuth. Before building it, `experiments/06_rods/lip_check.py` reads Pollen's visual mesh to see what shape the model needs. One shell, the robot not moved.

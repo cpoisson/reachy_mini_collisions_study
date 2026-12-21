@@ -99,6 +99,9 @@ contact on dance3 after 172 held ticks). **Conclusion: the change is not kept.**
 that is never farther than the mesh sits 0.2 to 0.4 mm inside the table at the back lip, where calming1, go_away1,
 reprimand2, boredom2, chin_lead and dying1 keep their rods, and the filter pays for it in expressiveness and holds;
 the port to Rust is not started. The table remains the reference; the model stays in the code as an option.
+Since then ([DR-0008](../../docs/decisions/0008-compute-in-rust-p99-first.md), 2026-12-21), compute prevails and a
+loss of motion on rod-limited moves is accepted: the model's gain is to be measured in the package's Rust on the CM4
+(cpoisson/reachy-mini-safeshell#12) before a final decision, behind the p99 work.
 Every figure comes from one shell's visual mesh.
 
 `rods_eval.py --report-only` rewrites the text report from the JSON. Check against the committed results:
