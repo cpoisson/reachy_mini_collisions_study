@@ -1,8 +1,11 @@
-# Filter v2
+# Predictive clearance
 
-Offline study and live-UI default, reachy_mini 1.15.1, one robot and one shell. The robot was not moved for
-this work. Filter v2 is now the **Filtered (v2)** button of the live UI's simple page. The per-tick filter of
-the 2026-12-17 session stays available as **Filtered (v1)** (pollen-coarse, 8 mm), and **Optimized** is unchanged.
+Predictive clearance (v2 in code and experiment records) uses a tracking model to check where the head and
+rods are expected to move, not just the poses they are commanded to reach. It is the live UI's default filter.
+**Target clearance** (v1) checks commanded poses against pollen-coarse at 8 mm.
+**Whole-move optimisation** is a separate offline method that edits the entire clip for head clearance.
+
+Study setup: reachy_mini 1.15.1, one robot and one shell. Offline evaluations and operator retests are identified below.
 
 The labels come from the operator's before/after session at 1× ([operator_session_2026-12-17.md](operator_session_2026-12-17.md),
 `data/labels_operator_2026-12-17.jsonl`). v1 still touched in four places:

@@ -61,6 +61,9 @@ SIMPLE = dict(geometry="pollen-coarse", margin_mm=8.0, speed=1.0, abort_mm=DEFAU
 SIMPLE_MODES = {"original": ("original",), "filtered": ("filtered",), "both": ("original", "filtered"),
                 "filtered_v1": ("filtered_v1",), "both_v1": ("original", "filtered_v1"),
                 "optimized": ("optimized",), "both_optimized": ("original", "optimized")}
+TARGET_CLEARANCE = "Target clearance"
+PREDICTIVE_CLEARANCE = "Predictive clearance"
+WHOLE_MOVE_OPTIMISATION = "Whole-move optimisation"
 V2_GEOMETRY = "rim60"
 # Offline-optimised moves (experiments/07_trajectory_optimisation/optimize_trajectory.py): demo/s0/<move>.optimized.json, checked against their
 # own geometry and margin (at least this one) before play.
@@ -98,6 +101,14 @@ class Settings:
     accept_contact: bool = False
     optimized: bool = False  # play demo/s0/<move>.optimized.json (filter_on must be True)
     v2: bool = False  # filter v2 (reachy_collision.filter_v2) instead of the per-tick filter (filter_on must be True)
+
+    @property
+    def playback_label(self):
+        if self.optimized:
+            return WHOLE_MOVE_OPTIMISATION
+        if self.v2:
+            return PREDICTIVE_CLEARANCE
+        return TARGET_CLEARANCE if self.filter_on else "Original"
 
     def validate(self):
         if self.optimized and not self.filter_on:
@@ -682,14 +693,13 @@ class Controller:
         during = m.get("min_measured_playback_mm")
         mm = "–" if during is None else f"{during:.1f} mm"
         share = 100 * (m.get("ticks_modified") or 0) / max(1, m.get("filter_frames") or 1)
+        label = run.settings.playback_label
         if run.settings.optimized:
-            line = f"optimized: min clearance {mm}, {share:.0f} % of ticks modified by the offline optimiser"
-        elif run.settings.v2:
-            line = f"filtered (v2): min clearance {mm}, {share:.0f} % of ticks modified by the filter"
+            line = f"{label}: min clearance {mm}, {share:.0f} % of ticks modified by the offline optimiser"
         elif run.settings.filter_on:
-            line = f"filtered (v1): min clearance {mm}, {share:.0f} % of ticks modified by the filter"
+            line = f"{label}: min clearance {mm}, {share:.0f} % of ticks modified by the filter"
         else:
-            line = f"original: min clearance {mm}, 0 % of ticks modified (unfiltered)"
+            line = f"{label}: min clearance {mm}, 0 % of ticks modified (unfiltered)"
         if run.settings.speed != 1.0:
             line = line.replace(":", f" at {run.settings.speed:g}×:", 1)
         if run.aborted:

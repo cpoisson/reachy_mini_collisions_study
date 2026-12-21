@@ -22,8 +22,8 @@ scripts, the committed results and how to reproduce each of them.
 * [01 envelopes](../experiments/01_envelopes/README.md) - Tables, proxy, tilt cone, plane filter and GJK against the mesh ground truth and the 13 labelled runs (rejected candidates kept).
 * [02 convex geometry](../experiments/02_convex_geometry/README.md) - Pollen's coarse meshes against the visual meshes, and the refined rim60 pieces.
 * [03 lag tracking](../experiments/03_lag_tracking/README.md) - How the head lags its targets: per-motor and coupled tracking models.
-* [04 filter v1](../experiments/04_filter_v1/README.md) - The reference per-tick filter (B2a) on the labelled runs and the library.
-* [05 filter v2](../experiments/05_filter_v2/README.md) - Prediction, look-ahead, regional head rule: calibration and evaluation.
+* [04 Target clearance](../experiments/04_filter_v1/README.md) - The reference per-tick filter (B2a) on the labelled runs and the library.
+* [05 Predictive clearance](../experiments/05_filter_v2/README.md) - Prediction, look-ahead, regional head rule: calibration and evaluation.
 * [06 rods](../experiments/06_rods/README.md) - Stewart rods and horns against the lip, the approach-speed rule, the shocks.
 * [07 trajectory optimisation](../experiments/07_trajectory_optimisation/README.md) - Whole-move correction of known moves.
 * [08 native cost](../experiments/08_native_cost/README.md) - The Rust port: parity, cascade, cost on the Mac and the CM4.
@@ -33,7 +33,7 @@ scripts, the committed results and how to reproduce each of them.
 # Methods
 
 * [reference filter (B2a)](filter_b2a.md) - The first per-tick filter: safety slack, projection, one acceptance gate, fail-safe enforce mode.
-* [filter v2](filter_v2.md) - Prediction of the measured pose, look-ahead shaping, regional margins, rods, retract poses, native port and CM4 cost.
+* [Predictive clearance](filter_v2.md) - Prediction of the measured pose, look-ahead shaping, regional margins, rods, retract poses, native port and CM4 cost.
 * [Stewart rods](stewart_rods.md) - Rods and motor horns against the shell lip: model, retests and the approach-speed rule.
 * [whole-move optimisation](trajectory_optimisation.md) - The tracking (lag) model and offline correction of known moves.
 * [animation checker](animation_checker.md) - `reachy-collision-check`: risky frames of a move and a proposed fix.

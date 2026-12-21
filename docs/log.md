@@ -9,6 +9,11 @@ tags: [notebook, journal, history, log]
 
 The study's lab notebook, newest entry first: what was done, measured and decided, and what was open. Each day ends with the changes made to the docs. This file merges the former `dev_notes.md` (the notebook) and `log.md` (the docs changes). The roadmap and ticket states live in [plan.md](plan.md); decisions taken here are also recorded in [decisions/](decisions/index.md).
 
+## 2026-12-21: filter names (#58)
+
+- The operator UI, guide and presentation use **Target clearance**, **Predictive clearance** and
+  **Whole-move optimisation**. Versioned code identifiers and the historical experiment records are unchanged.
+
 ## 2026-12-18, late night: the repository by study question (#51)
 
 - **Layout.** Every result now sits next to the script that produced it, in `experiments/NN_<question>/` (01 envelopes to 10 parity with the package), each with a README: question, command, runtime, inputs, outputs, conclusion and the decision record. The rejected experiments (tables, cone, plane, proxy) stay: they explain the method. The operator and safety tooling moved to `robot/` (`python -m robot.stop_now`, ...), the Pollen-derived meshes to `assets/meshes/` with their own licence notice, the Rust crate to `experiments/08_native_cost/` and the daemon patches to `experiments/09_daemon_hook/upstream/`. The study's copy of the `reachy-mini-safeshell` package is gone: the package has its own repository.
