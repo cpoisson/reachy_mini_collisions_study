@@ -1,0 +1,52 @@
+## fit
+Fit (Pollen's visual mesh, one shell): 45 control points per B-spline, profile fitted every 0.1 deg under the inner face of the neighbours within 0.2 deg, checked on 1,874,735 samples of the inner face (every 0.05 deg, 0.1 mm in depth, to 26 mm below the crest)
+  largest distance of a mesh sample on the axis side of the model (added to the margin): 0.298 mm, at 14.30 deg, 0.5 mm below the crest; samples on that side 2.36 %, p99.9 0.131 mm
+  gap between the model and the mesh (model inside, mm): p50 0.18, p90 0.32, p99 0.75, max 2.14 (at the crest corner, above the lip)
+  knee depth below the crest: 1.2 to 5.6 mm (median 2.2); the top point is 0.42 mm above the crest spline
+## cascade
+Cascade rod values (113 moves and sweeps, every pose + 2 moved copies): 699,588 rod values; 9,817 rods pass through the wall (moved copies deep inside the shell: left out of the comparisons, the distance to the band means nothing there); 202,843 others within 20 mm of the band (table)
+  Python table against the native exact window distance (within 15 mm): max |diff| 4.42e-13 mm
+  model - table within 20 mm [mm]: min -1.789, p1 -0.759, p50 -0.422, p99 -0.259, max +1.582
+  model above table + fit error (0.298 mm): 21 values; model above table within 15 mm: 24; where a value can bind (table < 8.3 mm, the rule's largest requirement): above table + fit error 0, above table 0, largest model - table -0.111 mm
+  native stage-1 bound (built on the table) above the model's value: 488 values (476 within 20 mm), largest excess 4.27 mm (+1.22 within 20 mm)
+## filter
+Filter v2 (Python, full mode) with each geometry (table; spline = the model, its largest fit error everywhere; spline-local = the fit error of each azimuth), 107 library moves (which hold the labelled and typical moves); each output judged by the table and by the model; retract poses (G6) left out
+  table        output judged by the table : predicted head contacts 0 , rod contacts 0 
+  table        output judged by the spline: predicted head contacts 0 , rod contacts 4 ['calming1', 'dying1', 'go_away1', 'reprimand2']
+  spline       output judged by the table : predicted head contacts 0 , rod contacts 1 ['go_away1']
+  spline       output judged by the spline: predicted head contacts 0 , rod contacts 1 ['go_away1']
+  spline-local output judged by the table : predicted head contacts 1 ['dance3'], rod contacts 0 
+  spline-local output judged by the spline: predicted head contacts 1 ['dance3'], rod contacts 0 
+  worst rod criterion, labelled, judged by the table: table +0.53 (dying1); spline +2.40 (dying1) / by the model +1.32 (dying1); spline-local +1.34 (dying1) / by the model +0.50 (dying1)
+  worst rod criterion, typical, judged by the table: table +0.50 (curious1); spline +0.91 (curious1) / by the model +0.48 (curious1); spline-local +0.66 (curious1) / by the model +0.23 (curious1)
+  worst rod criterion, library, judged by the table: table +0.19 (go_away1); spline -1.50 (go_away1) / by the model -1.80 (go_away1); spline-local +0.66 (curious1) / by the model +0.23 (curious1)
+Expressiveness per move against the table: ticks modified (> 1 mm or 1 deg), velocity correlation, y amplitude, held ticks
+  spline: mean velocity correlation of the 54 moves the table modifies 0.901 -> 0.872 (-0.029); ticks modified 16.4 -> 17.0 %; held ticks 317 -> 570; losing > 0.05: go_away1 -0.29, reprimand2 -0.29, calming1 -0.28, boredom2 -0.23, chin_lead -0.20, dying1 -0.15, jackson_square -0.10; gaining > 0.05: none
+  spline-local: mean velocity correlation of the 54 moves the table modifies 0.901 -> 0.869 (-0.032); ticks modified 16.4 -> 17.2 %; held ticks 317 -> 616; losing > 0.05: go_away1 -0.31, chin_lead -0.26, reprimand2 -0.25, calming1 -0.22, boredom2 -0.21, dying1 -0.17, jackson_square -0.14, dance3 -0.13; gaining > 0.05: none
+  side_to_side_sway   82% 0.960 y 0.83 held 23 |  82% 0.963 y 0.82 held 19 |  82% 0.966 y 0.82 held 17
+  dance2              34% 0.912 y 1.00 held 4 |  36% 0.927 y 1.00 held 3 |  35% 0.917 y 1.00 held 3
+  dance3              22% 0.836 y 1.00 held 1 |  23% 0.789 y 1.00 held 7 |  36% 0.705 y 0.96 held 172
+  side_peekaboo       39% 0.981 y 1.00 held 0 |  39% 0.981 y 1.00 held 0 |  39% 0.981 y 1.00 held 0
+  dying1              86% 0.689 y 0.78 held 17 |  86% 0.544 y 1.02 held 63 |  86% 0.520 y 0.95 held 43
+  go_away1           100% 0.389 y 0.99 held 22 |  99% 0.101 y 3.54 held 89 | 100% 0.080 y 3.16 held 53
+  reprimand2          43% 0.649 y 1.47 held 7 |  57% 0.362 y 1.57 held 93 |  51% 0.395 y 1.16 held 53
+  calming1            71% 0.295 y 0.75 held 0 |  72% 0.010 y 3.45 held 14 |  72% 0.078 y 3.44 held 0
+  boredom2            13% 0.571 y 1.82 held 4 |  16% 0.341 y 1.29 held 14 |  16% 0.360 y 1.07 held 36
+  chin_lead           69% 0.828 y 1.00 held 0 |  84% 0.631 y 1.00 held 30 |  83% 0.564 y 1.00 held 0
+Cost (Python, this machine; not the native port): per tick of the gate, by class, ms p50 / p99 / max; the rod test within it; rod-test calls per tick (p50)
+  allowed   table n 1964 tick 2/17/32 rod 1/11/19 (1) | spline n 1964 tick 5/46/68 rod 2/35/62 (1) | spline-local n 1964 tick 5/51/78 rod 2/42/71 (1)
+  bisected  table n 119 tick 165/1259/1441 rod 75/585/685 (110) | spline n 176 tick 106/1003/2142 rod 76/717/1575 (30) | spline-local n 156 tick 113/1127/2192 rod 80/805/1688 (30)
+  held      table n 317 tick 5/1097/1201 rod 0/498/542 (0) | spline n 570 tick 29/759/2544 rod 19/567/1859 (10) | spline-local n 616 tick 32/637/1029 rod 22/469/736 (10)
+  ordinary  table n 26404 tick 12/35/72 rod 5/17/35 (10) | spline n 26202 tick 28/76/124 rod 19/54/92 (10) | spline-local n 26175 tick 31/83/146 rod 22/61/121 (10)
+  projected table n 1277 tick 138/814/1179 rod 61/381/546 (100) | spline n 1070 tick 300/1072/2148 rod 219/764/1566 (100) | spline-local n 1040 tick 327/1308/2193 rod 247/952/1640 (100)
+  shaped    table n 6697 tick 12/34/68 rod 5/17/33 (10) | spline n 6796 tick 28/69/104 rod 19/49/73 (10) | spline-local n 6827 tick 31/77/112 rod 22/56/89 (10)
+  rod test per call (ms) and share of the gate time: table 0.61 ms, 43 %; spline 2.22 ms, 69 %; spline-local 2.52 ms, 71 % (Python: numpy call overhead dominates the model's cost; the native cost is not measured)
+## control
+Control: the table lowered by a constant (a uniform margin, no shape change) on the moves that changed most; velocity correlation / ticks modified (> 1 mm or 1 deg) / held ticks
+  go_away1           table 0.389 / 100 % / 22 | spline 0.101 / 99 % / 89 | spline-local 0.080 / 100 % / 53 | table-0.01 0.483 / 100 % / 10 | table-0.25 0.346 / 100 % / 1
+  reprimand2         table 0.649 / 43 % / 7 | spline 0.362 / 57 % / 93 | spline-local 0.395 / 51 % / 53 | table-0.01 0.665 / 44 % / 9 | table-0.25 0.715 / 42 % / 1
+  calming1           table 0.295 / 71 % / 0 | spline 0.010 / 72 % / 14 | spline-local 0.078 / 72 % / 0 | table-0.01 0.332 / 71 % / 2 | table-0.25 0.160 / 72 % / 0
+  boredom2           table 0.571 / 13 % / 4 | spline 0.341 / 16 % / 14 | spline-local 0.360 / 16 % / 36 | table-0.01 0.458 / 14 % / 2 | table-0.25 0.564 / 13 % / 2
+  chin_lead          table 0.828 / 69 % / 0 | spline 0.631 / 84 % / 30 | spline-local 0.564 / 83 % / 0 | table-0.01 0.832 / 65 % / 0 | table-0.25 0.768 / 73 % / 1
+## runs
+Labelled runs: skipped, logs/ui is not present on this machine (robot logs, not published). Rerun `python experiments/06_rods/lip_model_eval.py runs` where the logs are.

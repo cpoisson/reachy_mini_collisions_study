@@ -28,6 +28,30 @@ The study's lab notebook, newest entry first: what was done, measured and decide
 - The operator UI, guide and presentation use **Target clearance**, **Predictive clearance** and
   **Whole-move optimisation**. Versioned code identifiers and the historical experiment records are unchanged.
 
+## 2026-12-21: compute in the shipped Rust, p99 first (operator decisions)
+
+- **Decided (operator), recorded as [DR-0009](decisions/0009-compute-in-rust-p99-first.md).** Rust is what ships: compute is measured and optimised in the package's Rust filter, the study's Python is the prototype. P0: the contributors to the p99 per tick (cpoisson/reachy-mini-safeshell#11). P1: the rest, including the rod test (cpoisson/reachy-mini-safeshell#12). No pass/fail threshold until Pollen's requirements are known: the better option wins, p99 on the CM4 first, and an option that adds a predicted contact loses. On moves where the rods limit the head, a loss of motion is accepted.
+- **The 5 ms target.** It comes from DR-0007 ("the control loop can give the filter about 5 ms of its 20 ms tick"), with no measurement behind it. In the app, the limit is the app's own loop (16.7 ms at 60 Hz) and the CPU it shares with the daemon on a Wireless; in the daemon, it is the daemon's own time per tick, not yet measured on the CM4.
+- **Consequence for #56.** The verdict on the smooth rod-lip model stays "not kept" on the evidence so far, but its compute gain is now to be measured in the package's Rust on the CM4 (#12) before a final decision. Still open: the predicted rod contact on go_away1 with the model, the labelled robot runs (`logs/ui`), and the operator's check of the true-scale cuts.
+- **Measurement conditions** for every CM4 comparison: filter pinned to one core, fixed CPU governor, clock and temperature recorded, at least 3 runs with the spread, a fresh baseline on `main` first; daemon stopped, daemon running with motors on and the robot idle, and one run with a real app.
+
+### Docs changes
+
+- `decisions/0009-compute-in-rust-p99-first.md` and `decisions/index.md`: DR-0009. `experiments/06_rods/README.md`: the next step for the model (#56).
+
+## 2026-12-20: the upper lip of the shell, and a smooth model of it against the table (#56)
+
+- **Why.** The rod test is the largest share of the causal filter's time on the Mac (33 %). #56 proposes to replace its point table (360 azimuths × 26 rows) by a smooth model: a periodic B-spline lip and a ruled wall, the distance being a 1-D minimisation over azimuth. Before building it, `experiments/06_rods/lip_check.py` reads Pollen's visual mesh to see what shape the model needs. One shell, the robot not moved.
+- **Found.** Per 0.5° of azimuth, the point of the shell closest to the axis within 30 mm of the crest is always on the top edge, 0.9 to 4.4 mm below the crest, and the table's row 0 is that point at every degree. Its radius r(θ) is smooth; its height jumps by 1 to 4 mm, because the top of the inner face is near vertical over 1 to 4 mm and the innermost point moves between facets. The lip must be a profile, not a point. One straight line per azimuth misses the wall by up to 1.42 mm (median 0.68), up to 0.55 mm on the outer, optimistic side: the profile needs 2 segments.
+- **Decided (operator).** Only the geometry changes. The rod rule (the margin from the approach speed, the per-rod settings) stays as it is; the goal is no contact. The model is built in Python behind an option, the table stays the default, and the evaluation against the table decides.
+- **For the operator.** `results/lip_check/sections_1to1.pdf` has the eight cuts at true scale, to hold against the physical shell (print at 100 %).
+- **The model, built and evaluated against the table** (`reachy_collision/rod_lip.py`, `RodLip(geometry="spline")`, Python only, the table still the default; `experiments/06_rods/lip_model_eval.py`). A 2-segment profile per azimuth (the near-vertical top of the inner face down to a knee, then the wall), its parameters periodic cubic B-splines, the distance a minimum over the ±8° window of exact segment-segment distances, the largest fit error (0.30 mm) subtracted everywhere. Where a value can bind, the model never exceeds the table (cascade rod values). But it sits 0.42 mm below the table at the median, mostly at the back lip, and with the rule unchanged filter v2 pays for it: a predicted rod contact it cannot clear on go_away1, the mean velocity correlation of the modified library moves 0.901 → 0.872, seven moves losing more than 0.05 (go_away1, reprimand2, calming1, boredom2, chin_lead, dying1, jackson_square), held ticks 317 → 570. A uniform 0.25 mm margin on the table costs much less on the same moves. Subtracting each azimuth's own fit error does no better. Not measured: the labelled robot runs (`logs/ui` absent on that machine) and the native cost (the Python model is 3.6× slower per call than the table, which says nothing about Rust).
+- **Verdict: the change is not kept**, the port to Rust is not started; the table stays. Details and figures in `experiments/06_rods/README.md`.
+
+### Docs changes
+
+- `experiments/06_rods/README.md`: the lip check, the model and its evaluation against the table; `experiments/reproduce.py`: their steps (#56).
+
 ## 2026-12-18, late night: the repository by study question (#51)
 
 - **Layout.** Every result now sits next to the script that produced it, in `experiments/NN_<question>/` (01 envelopes to 10 parity with the package), each with a README: question, command, runtime, inputs, outputs, conclusion and the decision record. The rejected experiments (tables, cone, plane, proxy) stay: they explain the method. The operator and safety tooling moved to `robot/` (`python -m robot.stop_now`, ...), the Pollen-derived meshes to `assets/meshes/` with their own licence notice, the Rust crate to `experiments/08_native_cost/` and the daemon patches to `experiments/09_daemon_hook/upstream/`. The study's copy of the `reachy-mini-safeshell` package is gone: the package has its own repository.
