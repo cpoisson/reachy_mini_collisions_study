@@ -2,6 +2,8 @@
 
 Predictive clearance (v2 in code and experiment records) uses a tracking model to check where the head and
 rods are expected to move, not just the poses they are commanded to reach. It is the live UI's default filter.
+It has two modes: **whole move known** ("full" in code and records), with look-ahead, and **live** ("causal"),
+one tick at a time with no future input.
 **Target clearance** (v1) checks commanded poses against pollen-coarse at 8 mm.
 **Whole-move optimisation** is a separate offline method that edits the entire clip for head clearance.
 
@@ -22,7 +24,7 @@ Code: `reachy_collision/filter_v2.py` (filter), `reachy_collision/rod_lip.py` (r
 `experiments/05_filter_v2/v2_calibrate.py`. The tunable parameters live in `reachy_collision/filter_v2_config.json`, shared with
 the native port. These are the head bias per region, the rod rule per rod, the lag models and the release
 floor; tuning needs no rebuild. The live UI precomputes v2 in Python at startup, v2 first. A native port in Rust
-has a full mode, with the same output, and a causal mode for the daemon hook (see "Native port" below).
+has both modes: whole move known (full), with the same output, and live (causal), for the daemon hook (see "Native port" below).
 
 ```sh
 PYTHONPATH=. HF_HUB_OFFLINE=1 python experiments/05_filter_v2/v2_eval.py --labelled --library   # experiments/05_filter_v2/results/filter_v2_eval{.txt,_all.json}, 2.5 min on 10 cores
@@ -283,11 +285,11 @@ shaping. That is 0.1–18 s per move, 1–2 min for the page's 25 moves in the b
 
 ## Native port
 
-`experiments/08_native_cost/src/v2.rs` is filter v2 in Rust (PyO3 class `FilterV2`, built by `experiments/08_native_cost/glue.py:build_v2`; usage in
+`experiments/08_native_cost/src/v2.rs` is Predictive clearance in Rust (PyO3 class `FilterV2`, built by `experiments/08_native_cost/glue.py:build_v2`; usage in
 experiments/08_native_cost/README.md). One core with two modes.
 
-- **Full mode** gets the whole requested move, as the Python filter does. It runs the same steps with the same arithmetic.
-- **Causal mode** is for the daemon hook `(head_pose, body_yaw, now) -> (head_pose, body_yaw)`, one call per tick, with no future input:
+- **Whole move known (full mode)** gets the whole requested move, as the Python filter does. It runs the same steps with the same arithmetic.
+- **Live (causal mode)** is for the daemon hook `(head_pose, body_yaw, now) -> (head_pose, body_yaw)`, one call per tick, with no future input:
   - the lag model runs on the history of the outputs already sent;
   - the request is extrapolated over the 140 ms horizon (constant velocity by default; constant acceleration clamped; or hold);
   - shaping corrections are kept per tick, and a correction found for a future tick accumulates over the following ticks, in place of the full mode's 3 rounds;
