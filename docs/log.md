@@ -9,6 +9,12 @@ tags: [notebook, journal, history, log]
 
 The study's lab notebook, newest entry first: what was done, measured and decided, and what was open. Each day ends with the changes made to the docs. This file merges the former `dev_notes.md` (the notebook) and `log.md` (the docs changes). The roadmap and ticket states live in [plan.md](plan.md); decisions taken here are also recorded in [decisions/](decisions/index.md).
 
+## 2026-12-23: a speed rule instead of the list of resting moves (#73)
+
+- [Experiment 12](../experiments/12_slow_contact/README.md): approach speeds of 44 library moves and 169 recorded runs. The
+  rule chosen is a step at 20 mm/s, for `protect` and live. A smooth ramp was set aside for its live cost.
+- Open: the before/after on the 107 moves, the CM4 timing, the owner's verdict on the robot.
+
 ## 2026-12-23: speed for SafeShell, force for the motors (#71)
 
 - The owner decided that SafeShell limits speed only; a strong static press is handled first by motor control. Recorded in [DR-0012](decisions/0012-speed-not-force.md).
