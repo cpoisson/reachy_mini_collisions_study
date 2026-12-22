@@ -81,4 +81,4 @@ note what you see and hear. Risky moves from the study (`dying1`, `dance2`, `dan
 
 Write the results in study issue #48: each move with its outcome, what stays uncovered, and the installed
 versions (`pip list | grep -i -E "safeshell|numpy|reachy"`). What this test covers for the first time: the Rust
-filter v2 (the app filter, causal) on the robot; until then it has run offline only.
+live Predictive clearance (the app filter) on the robot; until then it has run offline only.

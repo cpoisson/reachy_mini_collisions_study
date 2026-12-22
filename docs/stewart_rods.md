@@ -46,7 +46,7 @@ Cost on the Mac (Python, library frames): the median check goes from 173 µs to 
 
 ## Filter v2 retest: the rods on the measured poses (2026-12-17, 22:40)
 
-With filter v2 the rods still hit on dance2 and side_to_side_sway ([operator_session_2026-12-17.md](operator_session_2026-12-17.md)). The v2 runs and their originals were played at 1×. Their logs hold the commanded targets and the measured poses and joints, so the rods can be placed where the robot actually put them (`experiments/06_rods/rod_retest.py`, `experiments/06_rods/results/rod_retest.json`). Distances below are centre-line distances from the rod axis to the rim (the shaft radius is 2.5 mm).
+With Predictive clearance (v2) the rods still hit on dance2 and side_to_side_sway ([operator_session_2026-12-17.md](operator_session_2026-12-17.md)). The v2 runs and their originals were played at 1×. Their logs hold the commanded targets and the measured poses and joints, so the rods can be placed where the robot actually put them (`experiments/06_rods/rod_retest.py`, `experiments/06_rods/results/rod_retest.json`). Distances below are centre-line distances from the rod axis to the rim (the shaft radius is 2.5 mm).
 
 | run | closest rod | where | measured | predicted by v2 | approach speed (measured) |
 |---|---|---|---|---|---|
