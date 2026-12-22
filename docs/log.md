@@ -16,7 +16,7 @@ The study's lab notebook, newest entry first: what was done, measured and decide
   ([experiment 10](../experiments/10_parity_safeshell/README.md)).
 - Two faults found and fixed in the package's live filter: a tracking memory too short (0.6 s) and one slack floor shared by
   the head and the rods. The frozen Python filter has both.
-- Open: accept `sweep_tilt_circle`, or smooth the head rule where the closest point jumps between regions.
+- **Decided by the owner.** The four remaining contacts are accepted; the calibrated head rule is unchanged.
 
 ## 2026-12-22: SafeShell on Pollen's fine meshes (#67)
 
