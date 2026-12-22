@@ -9,6 +9,12 @@ tags: [notebook, journal, history, log]
 
 The study's lab notebook, newest entry first: what was done, measured and decided, and what was open. Each day ends with the changes made to the docs. This file merges the former `dev_notes.md` (the notebook) and `log.md` (the docs changes). The roadmap and ticket states live in [plan.md](plan.md); decisions taken here are also recorded in [decisions/](decisions/index.md).
 
+## 2026-12-23: speed for SafeShell, force for the motors (#71)
+
+- The owner decided that SafeShell limits speed only; a strong static press is handled first by motor control. Recorded in [DR-0012](decisions/0012-speed-not-force.md).
+- Speeds computed from the recorded runs: the contacts he called gentle close in at 18 mm/s at most within 3 mm of the shell; the slowest original move he labelled a contact, `lonely1`, at 37 mm/s or more.
+- Open: whether the daemon or the motors limit a sustained press.
+
 ## 2026-12-22: the live filter judged by the Python reference (cpoisson/reachy-mini-safeshell#20)
 
 - What `SafePoseFilter` sends for the 45 parity moves, judged with `predict_move` and coal: predicted contacts go from

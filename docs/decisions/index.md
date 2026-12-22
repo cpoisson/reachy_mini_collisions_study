@@ -14,3 +14,4 @@ The reasoning behind each one is in the [lab notebook](../log.md).
 * [DR-0009](0009-compute-in-rust-p99-first.md) - Optimise the shipped Rust filter, p99 first, by comparison until Pollen's requirements are known.
 * [DR-0010](0010-defer-daemon-integration.md) - Defer daemon deployment; keep the hook as a prototype and integrate in apps for now.
 * [DR-0011](0011-pollen-fine-meshes-in-safeshell.md) - Ship SafeShell on Pollen's fine collision meshes; keep rim60 as the study's reference.
+* [DR-0012](0012-speed-not-force.md) - SafeShell limits speed and lets slow contact through; a strong static press belongs to motor control.
