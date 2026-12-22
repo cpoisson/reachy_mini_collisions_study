@@ -76,8 +76,7 @@ The study runs on a real robot with a person, the operator, in front of it.
   `experiments/08_native_cost`; the study calls the package through its bindings.
 - Python is for offline tooling: fitting, the geometry build, plots, the live UI, experiment scripts. A Python
   sketch of a core idea is rewritten in Rust before it produces a result the study cites.
-- Until the Rust filter has been played on the robot, the Python filter remains the reference for claims about
-  the robot.
+- The crate is the reference; the Python filters are frozen as a historical record.
 
 ## Docs and versions
 
