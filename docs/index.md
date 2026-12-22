@@ -13,7 +13,7 @@ scripts, the committed results and how to reproduce each of them.
 
 * [vision](vision.md) - The goal (safe and expressive animations), the three integration steps and the guiding principle.
 * [plan](plan.md) - Roadmap v4: status per ticket, goals, safety rules for physical tests, where the filter sits.
-* [decisions](decisions/index.md) - Decision records: GJK on convex pieces, filter modes, lag prediction, rods, integration, failure modes, CM4 budget.
+* [decisions](decisions/index.md) - Decision records: GJK on convex pieces, filter modes, lag prediction, rods, integration, failure modes, CM4 budget, Rust-first core.
 * [log](log.md) - The lab notebook: dated entries, newest first, with the reasoning, the state of play and the changes to the docs.
 
 # Experiments
