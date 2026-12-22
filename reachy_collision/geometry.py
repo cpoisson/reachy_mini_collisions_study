@@ -213,6 +213,19 @@ def rim60() -> GeometryProfile:
         description="60 convex rim pieces of Pollen's visual shell (CoACD) + exact hull of Pollen's visual head"))
 
 
+def pollen_fine() -> GeometryProfile:
+    """Pollen's fine convex shell blocks, shipped with reachy_mini, and the exact hull of the visual head parts: what
+    reachy-mini-safeshell uses (#67)."""
+    import reachy_mini
+
+    fine = os.path.join(os.path.dirname(reachy_mini.__file__), "descriptions/reachy_mini/urdf/assets/collision/fine")
+    T_shell = urdf_T([0, 0, 0.195], [5.72119e-18, 0, -3.14159])
+    shell = [_load_convex(os.path.join(fine, f"body_top_3dprint_collider_{s}.stl"), T_shell, s) for s in SHELL_PIECES]
+    return _finish(GeometryProfile(
+        name="pollen-fine", head=[exact_head_hull()], shell=shell, reachy_mini_version=_reachy_version(),
+        description="Pollen's fine convex shell blocks + exact hull of Pollen's visual head"))
+
+
 def load_manifest(path: str) -> GeometryProfile:
     """Load a profile from a directory (or file) with a ``profile.json`` manifest::
 
@@ -238,7 +251,8 @@ def load_manifest(path: str) -> GeometryProfile:
                                    reachy_mini_version=_reachy_version(), description=spec.get("description", "")))
 
 
-_REGISTRY: dict[str, Callable[[], GeometryProfile]] = {"pollen-coarse": pollen_coarse, "rim60": rim60}
+_REGISTRY: dict[str, Callable[[], GeometryProfile]] = {"pollen-coarse": pollen_coarse, "pollen-fine": pollen_fine,
+                                                       "rim60": rim60}
 _CACHE: dict[str, GeometryProfile] = {}
 
 

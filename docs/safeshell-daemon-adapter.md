@@ -20,7 +20,6 @@ about 85 lines in three files, removes nothing, and is off by default:
 ```sh
 git apply /path/to/study/upstream/daemon_pose_filter_hook.patch && pip install -e .  # reachy_mini v1.16.0 checkout
 pip install reachy-mini-safeshell
-uvx --from "reachy-mini-safeshell[geometry]>=0.1.0a1" safeshell-build-geometry   # as the daemon's user
 reachy-mini-daemon --pose-filter reachy_mini_safeshell.daemon_hook:make_filter_v2_causal --pose-filter-mode log
 ```
 
@@ -49,13 +48,13 @@ reachy-mini-daemon --pose-filter reachy_mini_safeshell.daemon_hook:make_filter_v
 
 | Factory | Filter | Needs |
 |---|---|---|
-| `make_filter_v2_causal` | Predictive clearance, live: the coupled tracking model predicts the measured pose from the outputs already sent, the request is extrapolated, the head rule (per region, from the approach speed) on rim60 and the rod rules (per rod), a query cap. Rust (`safeshell::hook`), with the pipelined mode | rim60 built |
+| `make_filter_v2_causal` | Predictive clearance, live: the coupled tracking model predicts the measured pose from the outputs already sent, the request is extrapolated, the head rule (per region, from the approach speed) on Pollen's fine meshes and the rod rules (per rod), a query cap. Rust (`safeshell::hook`), with the pipelined mode | nothing to build |
 | `make_filter` | Target clearance: commanded poses only, IK with automatic body yaw, joint limits, clearance, projection | a geometry profile |
 
 Environment variables, read once when the backend starts: `SAFESHELL_PIPELINE` (1: pipelined),
 `SAFESHELL_MAX_QUERIES` (GJK calls per tick: 600 for v2, 256 for v1), `SAFESHELL_DEADLINE_MS` (off by default),
 `SAFESHELL_EXTRAPOLATE` (`velocity`, `accel` or `hold`), `SAFESHELL_V2_CONFIG`, `SAFESHELL_SUMMARY_S` (period of
-the INFO summary line, 5 s by default). For v1 only: `SAFESHELL_PROFILE` (`pollen-coarse` or `rim60`) and
+the INFO summary line, 5 s by default). For v1 only: `SAFESHELL_PROFILE` (`pollen-coarse` or `pollen-fine`) and
 `SAFESHELL_MARGIN_MM`.
 
 ## Cost and pipelining
