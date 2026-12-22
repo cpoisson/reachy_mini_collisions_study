@@ -2,9 +2,9 @@
 
     python -m demo.live_ui [--url http://<robot-ip>:8000] [--port 7860] [--advanced]
 
-The default page plays a move original, filtered (filter v2, the default; or v1 for comparison), or original
-then filtered at 1x (and optimized, or original then optimized, when demo/s0/<move>.optimized.json exists),
-and the limit sweeps (demo/sweeps.py) filtered only, at 1x or 0.5x; --advanced gives every control.
+The default page plays the original, Target clearance, Predictive clearance (default), or Whole-move
+optimisation (when demo/s0/<move>.optimized.json exists), with before/after comparisons at 1x. Limit
+sweeps (demo/sweeps.py) are filtered only, at 1x or 0.5x; --advanced gives every control.
 
 Served on localhost only. Pressing Play moves the robot; see docs/live_ui.md.
 """
@@ -23,7 +23,8 @@ if not __package__:
 import gradio as gr
 import pandas as pd
 
-from demo.live_core import (BACK_OFF_MM, DEFAULT_ABORT_MM, DEFAULT_MARGIN, DEFAULT_URL, GEOMETRIES, LABELS, RISKY, TYPICAL,
+from demo.live_core import (BACK_OFF_MM, DEFAULT_ABORT_MM, DEFAULT_MARGIN, DEFAULT_URL, GEOMETRIES, LABELS,
+                            PREDICTIVE_CLEARANCE, RISKY, TARGET_CLEARANCE, TYPICAL, WHOLE_MOVE_OPTIMISATION,
                             Controller, Settings, checker_verdicts, say)
 
 CSS = """
@@ -145,7 +146,7 @@ def build(c: Controller, verdicts: dict):
     with gr.Blocks(title="Reachy Mini live collision console") as demo:
         gr.Markdown(f"# Reachy Mini: live collision console\nRobot `{c.url}`. **Play moves the robot.** "
                     "STOP (or Escape) cancels and holds the measured pose. "
-                    "Independent stop: `python stop_now.py --execute --url <robot>`.")
+                    "Independent stop: `python -m robot.stop_now --execute --url <robot>`.")
         move = gr.State("")
         with gr.Row():
             with gr.Column(scale=2):
@@ -260,18 +261,16 @@ def build(c: Controller, verdicts: dict):
 def simple_status(c: Controller):
     run = c.run
     done, total = c.precomputed
-    cache = "" if done >= total else f" (preparing filtered moves {done}/{total}; filter v2 first)"
+    cache = "" if done >= total else f" (preparing moves {done}/{total}; {PREDICTIVE_CLEARANCE} first)"
     if run is None or (run.done and not c.busy):
         return f"Ready.{cache}"
     st = run.settings
-    kind = ("optimized" if st.optimized else "filtered (v2)" if st.v2 else "filtered (v1)" if st.filter_on
-            else "original")
     tick = f", tick {run.tick}/{run.total_ticks - 1}" if run.stream_start is not None else ""
     speed = "" if st.speed == 1.0 else f" {st.speed:g}×"
     segment = ""
     if run.sweep is not None and run.stream_start is not None and run.segment >= 0 and run.phase == "playing":
         segment = f" · **{run.sweep.segments[run.segment].label}**"
-    return f"{run.settings.move} {kind}{speed}: {run.phase}{tick}{segment}{cache}"
+    return f"{st.move} · {st.playback_label}{speed}: {run.phase}{tick}{segment}{cache}"
 
 
 SWEEP_SPEED_CHOICES = [("1×", 1.0), ("0.5×", 0.5)]
@@ -280,23 +279,24 @@ SWEEP_SPEED_CHOICES = [("1×", 1.0), ("0.5×", 0.5)]
 def build_simple(c: Controller, sweep_names=()):
     choices = RISKY + TYPICAL
     with gr.Blocks(title="Reachy Mini: before / after the filter") as demo:
-        gr.Markdown(f"### Reachy Mini: before / after the collision filter\nRobot `{c.url}`, 1×. Filtered (v2): "
-                    "rim60 + Stewart rods, checked on the predicted measured pose, gentle approach on retract "
-                    "poses. Filtered (v1): pollen-coarse 8 mm per tick, for comparison. "
+        gr.Markdown(f"### Reachy Mini: before / after the collision filter\nRobot `{c.url}`, 1×. "
+                    f"**{TARGET_CLEARANCE}** checks commanded head poses (pollen-coarse, 8 mm). "
+                    f"**{PREDICTIVE_CLEARANCE}** also predicts motion from motor lag and checks the head and rods. "
+                    f"**{WHOLE_MOVE_OPTIMISATION}** adjusts the entire move offline for head clearance.\n\n"
                     "**The buttons move the robot.** STOP or Escape: cancel and hold.")
         move = gr.Dropdown(choices, value=choices[0], label="Move")
         with gr.Row():
             original = gr.Button("Original", variant="secondary", elem_classes="big-btn")
-            filtered = gr.Button("Filtered (v2)", variant="primary", elem_classes="big-btn")
-            both = gr.Button("Original then filtered (v2)", variant="primary", elem_classes="big-btn")
+            filtered = gr.Button(PREDICTIVE_CLEARANCE, variant="primary", elem_classes="big-btn")
+            both = gr.Button(f"Original → {PREDICTIVE_CLEARANCE}", variant="primary", elem_classes="big-btn")
         with gr.Row():
-            filtered_v1 = gr.Button("Filtered (v1)", variant="secondary", elem_classes="big-btn")
-            both_v1 = gr.Button("Original then filtered (v1)", variant="secondary", elem_classes="big-btn")
+            filtered_v1 = gr.Button(TARGET_CLEARANCE, variant="secondary", elem_classes="big-btn")
+            both_v1 = gr.Button(f"Original → {TARGET_CLEARANCE}", variant="secondary", elem_classes="big-btn")
         # Shown only when demo/s0/<move>.optimized.json exists (offline whole-move optimisation).
         has_opt = c.has_optimized(choices[0])
         with gr.Row():
-            optimized = gr.Button("Optimized", variant="primary", elem_classes="big-btn", visible=has_opt)
-            both_opt = gr.Button("Original then optimized", variant="primary", elem_classes="big-btn",
+            optimized = gr.Button(WHOLE_MOVE_OPTIMISATION, variant="primary", elem_classes="big-btn", visible=has_opt)
+            both_opt = gr.Button(f"Original → {WHOLE_MOVE_OPTIMISATION}", variant="primary", elem_classes="big-btn",
                                  visible=has_opt)
         sweep_titles = [(f"{n}: {c.sweep(n).title} ({c.sweep(n).move.t[-1]:.0f} s)", n) for n in sweep_names]
         with gr.Group(visible=bool(sweep_titles)):
@@ -307,8 +307,8 @@ def build_simple(c: Controller, sweep_names=()):
                                 label="Limit sweep")
             sweep_speed = gr.Radio(SWEEP_SPEED_CHOICES, value=1.0, label="Sweep speed")
             with gr.Row():
-                sweep_v2 = gr.Button("Sweep filtered (v2)", variant="primary", elem_classes="big-btn")
-                sweep_v1 = gr.Button("Sweep filtered (v1)", variant="secondary", elem_classes="big-btn")
+                sweep_v2 = gr.Button(f"Sweep: {PREDICTIVE_CLEARANCE}", variant="primary", elem_classes="big-btn")
+                sweep_v1 = gr.Button(f"Sweep: {TARGET_CLEARANCE}", variant="secondary", elem_classes="big-btn")
         stop = gr.Button("STOP", variant="stop", elem_id="stop-btn")
         status = gr.Markdown(simple_status(c))
         result = gr.Markdown()

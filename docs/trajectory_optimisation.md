@@ -7,9 +7,9 @@ overshoots and lags its targets, so a safe target is not a safe measured pose. A
 advance, so we can correct the whole move at once, against the pose the robot will actually reach.
 
 ```
-HF_HUB_OFFLINE=1 python -m tools.overshoot_model                    # fit -> results/overshoot_model.json
-HF_HUB_OFFLINE=1 python -m tools.optimize_trajectory dying1         # -> demo/s0/dying1.optimized.json, results/optimisation_dying1.{json,npz}
-uv run --no-project --with matplotlib --with numpy python tools/plot_optimisation.py dying1   # -> results/optimisation_dying1.png
+HF_HUB_OFFLINE=1 python experiments/03_lag_tracking/overshoot_model.py                    # fit -> experiments/03_lag_tracking/results/overshoot_model.json
+HF_HUB_OFFLINE=1 python experiments/07_trajectory_optimisation/optimize_trajectory.py dying1         # -> demo/s0/dying1.optimized.json, experiments/07_trajectory_optimisation/results/optimisation_dying1.{json,npz}
+uv run --no-project --with matplotlib --with numpy python experiments/07_trajectory_optimisation/plot_optimisation.py dying1   # -> experiments/07_trajectory_optimisation/results/optimisation_dying1.png
 ```
 
 ## Tracking model (1×, fitted on the 2026-12-17 live UI logs)
@@ -85,10 +85,10 @@ headbanger_combo (422 ticks, 311 s):
 On dying1 the optimised move keeps the timing (0 ms peak lag) and the velocity profile (0.92 vs 0.65). Its
 amplitudes are 0.83–0.99 of the original, against 0.58–0.84 for the filter. The deviation that remains is
 mostly the final slump, which the original holds 40 mm inside the shell. The optimised slump keeps
-roll ≈ 10° and pitch ≈ 6°, where the original has 28° and 22° (see `results/optimisation_dying1.png`). Almost
+roll ≈ 10° and pitch ≈ 6°, where the original has 28° and 22° (see `experiments/07_trajectory_optimisation/results/optimisation_dying1.png`). Almost
 every tick changes a little, because the spline correction is smooth.
 
-Plots: `results/optimisation_dying1.png`, `results/optimisation_headbanger_combo.png` (axes over time,
+Plots: `experiments/07_trajectory_optimisation/results/optimisation_dying1.png`, `experiments/07_trajectory_optimisation/results/optimisation_headbanger_combo.png` (axes over time,
 targets solid and predicted measured dotted, then rim60 clearance).
 
 ## Limits
@@ -103,7 +103,7 @@ targets solid and predicted measured dotted, then rim60 clearance).
 
 ## Live UI
 
-The simple page shows **Optimized** and **Original then optimized** when `demo/s0/<move>.optimized.json`
+The simple page shows **Whole-move optimisation** and **Original → Whole-move optimisation** when `demo/s0/<move>.optimized.json`
 exists for the selected move. They behave like the other buttons: 1×, measured abort off (logged), checked
 entry, return to neutral, STOP. The file is checked before play with its own geometry and margin (rim60,
 3 mm), the library speed cap and the 1.25× bound; each streamed segment is also checked with pollen-coarse

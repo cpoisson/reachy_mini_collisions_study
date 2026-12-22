@@ -12,7 +12,7 @@ A profile holds:
 Profiles are pluggable. ``pollen-coarse`` is built in: Pollen's coarse convex decomposition shipped in
 ``descriptions/reachy_mini/urdf/assets/collision/coarse`` (one head hull, seven shell blocks), placed as
 in the commented-out block of ``robot_simple_collision.urdf``. ``rim60`` is the refined model of ticket A1b
-(geometry/README.md): 60 convex pieces of Pollen's visual shell near the rim and the exact hull of Pollen's
+(experiments/02_convex_geometry/README.md): 60 convex pieces of Pollen's visual shell near the rim and the exact hull of Pollen's
 visual head parts. It is not the default yet. Other profiles can be registered with
 ``register_profile`` or loaded from a directory holding a ``profile.json`` manifest (see ``load_manifest``).
 """
@@ -189,13 +189,13 @@ def exact_head_hull() -> Piece:
 
 
 def geometry_dir() -> str:
-    """The repository's geometry/ directory (override with REACHY_COLLISION_GEOMETRY_DIR)."""
+    """The repository's assets/meshes/ directory (override with REACHY_COLLISION_GEOMETRY_DIR)."""
     return os.environ.get("REACHY_COLLISION_GEOMETRY_DIR",
-                          os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "geometry"))
+                          os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "meshes"))
 
 
 def rim60() -> GeometryProfile:
-    """Refined rim geometry (A1b, geometry/README.md): 60 convex pieces from a CoACD decomposition of
+    """Refined rim geometry (A1b, experiments/02_convex_geometry/README.md): 60 convex pieces from a CoACD decomposition of
     Pollen's visual shell (body_down frame, metres), and the exact hull of Pollen's visual head parts."""
     import glob
 

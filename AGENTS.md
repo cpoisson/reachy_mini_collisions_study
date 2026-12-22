@@ -64,13 +64,27 @@ The study runs on a real robot with a person, the operator, in front of it.
 - **Licences.** Code, docs and data of the study: Apache 2.0 ([LICENSE](LICENSE)). Meshes copied
   from or derived from Pollen's design files, and data files derived from them: CC BY-NC-SA
   (version not stated by Pollen; 4.0 assumed pending confirmation), with a `LICENSE.md` in every
-  folder that holds them (copy [geometry/LICENSE.md](geometry/LICENSE.md) for a new one). The Archivo
+  folder that holds them (copy [assets/meshes/LICENSE.md](assets/meshes/LICENSE.md) for a new one). The Archivo
   font: OFL. Add no third-party file without its licence, and no mesh to the package.
 - Every finding comes from one robot and one shell; say so when it matters.
 
+## Where code goes
+
+- **The core is written once, in Rust, in the `reachy-mini-safeshell` crate**
+  ([DR-0008](docs/decisions/0008-rust-first-for-the-core.md)): clearance, tracking-model prediction, filters,
+  checker, daemon hook. Add no feature to `reachy_collision/filter*.py` or to the crate in
+  `experiments/08_native_cost`; the study calls the package through its bindings.
+- Python is for offline tooling: fitting, the geometry build, plots, the live UI, experiment scripts. A Python
+  sketch of a core idea is rewritten in Rust before it produces a result the study cites.
+- The crate is the reference; the Python filters are frozen as a historical record.
+
 ## Docs and versions
 
-- [docs/dev_notes.md](docs/dev_notes.md) is the lab notebook: dated entries, newest first. Keep
-  its history; a decision taken there also becomes a record in `docs/decisions/`.
+- [docs/log.md](docs/log.md) is the lab notebook and the docs log: dated entries, newest first,
+  each day ending with the docs changes. Keep its history; a decision taken there also becomes a
+  record in `docs/decisions/`.
+- Each result sits in `experiments/NN_<question>/results/` next to the script that made it, and the
+  experiment's README says how to rerun it. A new result gets a step in `experiments/reproduce.py`
+  when its inputs are in git; robot logs and recordings stay out of git (`experiments/README.md`).
 - New results, methods or fixes go to [CHANGELOG.md](CHANGELOG.md) under "Unreleased". The study
   follows semver (see the README's "Versions"); a person creates the tags.

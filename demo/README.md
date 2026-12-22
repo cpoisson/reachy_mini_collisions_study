@@ -11,7 +11,7 @@ tracking/wobble cannot be verified read-only in daemon 1.15.1.
    clearing live offsets can itself change the effective target. Review the
    filtered output offline. Run from the repository root:
    `python -m demo.play_filtered demo/s0/lonely1.filtered.json --speed 0.25`.
-2. In a second terminal prepare `python stop_now.py --execute`. Its default
+2. In a second terminal prepare `python -m robot.stop_now --execute`. Its default
    `--mode hold` cancels moves, reads the measured pose and requests an
    acknowledged hold without changing motor mode. Use only if a stop is
    needed. `--mode disabled` is an explicit escalation: **the head drops onto the shell: put a hand under it first**.

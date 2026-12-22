@@ -13,20 +13,21 @@ HF_HUB_OFFLINE=1 python -m demo.live_ui --url http://<robot-ip>:8000
 The page is served on `http://127.0.0.1:7860` only. Options: `--port`, `--python-filter`, `--say`,
 `--advanced` (the full page below).
 Keep the robot in view, no app running, and the independent stop ready in a terminal:
-`python stop_now.py --execute --url http://<robot-ip>:8000`.
+`python robot/stop_now.py --execute --url http://<robot-ip>:8000`.
 
 ## Default page: before / after
 
-One move list (risky first, then typical), the buttons **Original**, **Filtered (v2)**, **Original then
-filtered (v2)**, **Filtered (v1)**, **Original then filtered (v1)**, STOP (or Escape), one status line and,
-after each run, one result line per move played: "min clearance X mm, Y % of ticks modified by the filter"
-(minimum measured during playback, model pollen-coarse). **Filtered (v2)** is the default filtered mode
-([filter_v2.md](filter_v2.md): rim60 + Stewart rods, checked on the predicted measured pose, gentle approach
-on the retract poses; logs `<move>_v2.jsonl`). Its plan is checked with rim60 at its 3 mm target margin
-(retract poses: never below their own deepest frame), at most 1.25× the original's speeds (or the filter's
-25 mm/s, 30°/s release floor) and the library cap, then every streamed segment with pollen-coarse at the
-plan's own minimum − 0.1 mm. **Filtered (v1)** is the per-tick pollen-coarse 8 mm filter, kept for
-comparison (logs `<move>_on.jsonl`). Fixed settings: 1×, **measured abort off** (monitored and logged,
+One move list (risky first, then typical), with **Original**, **Predictive clearance**, **Target clearance**,
+and buttons to play the original then each filtered version. STOP (or Escape) cancels the run. The result
+line reports minimum clearance measured during playback (pollen-coarse) and the share of ticks modified.
+
+[**Predictive clearance**](filter_v2.md) is the default filter: it uses the tracking model to predict how
+the head and Stewart rods will move, with a gentle approach for retract poses (logs `<move>_v2.jsonl`).
+Its plan is checked with rim60 at its 3 mm target margin (retract poses: never below their own deepest
+frame), at most 1.25× the original's speeds (or the filter's 25 mm/s, 30°/s release floor) and the library
+cap, then every streamed segment with pollen-coarse at the plan's own minimum − 0.1 mm.
+**Target clearance** checks the commanded poses with pollen-coarse at 8 mm, without a tracking model
+(logs `<move>_on.jsonl`). Fixed settings: 1×, **measured abort off** (monitored and logged,
 never aborts), no "accept contact" gate. The library speed cap, the filtered-vs-original speed
 check (≤ 1.25×) and the planned-path checks of a filtered plan stay; STOP cancels and holds.
 
@@ -46,15 +47,15 @@ the 100 ms stale-telemetry watchdog as before. Timeouts name the request ("GET /
 reply within 300 ms") and every error says which phase it happened in.
 
 To be quick:
-* every listed move is filtered and checked once at startup, in the background, filter v2 first (Python,
-  1–2 min for the 25 moves on the Mac), then v1 (native, about 9 s) and the originals; the page does not
+* every listed move is filtered and checked once at startup, in the background, Predictive clearance first (Python,
+  1–2 min for the 25 moves on the Mac), then Target clearance (native, about 9 s) and the originals; the page does not
   wait for it and shows its progress;
 * no checker verdicts on this page (they stay on `--advanced`);
 * one connection check (`GET /api/daemon/status`) instead of the pre-flight GETs: motor mode is watched
   on every telemetry sample and REST moves are checked during the goto; no app check, so stop apps first;
 * checked entry goto with a 1 s floor (return 1.5 s) and peak bounds of 30 mm/s and 45°/s (3× the
   advanced page): about 1 s from a start within 16 mm / 24°;
-* **Optimized** and **Original then optimized** appear when `demo/s0/<move>.optimized.json` exists (offline
+* **Whole-move optimisation** and **Original → Whole-move optimisation** appear when `demo/s0/<move>.optimized.json` exists (offline
   whole-move optimisation, [trajectory_optimisation.md](trajectory_optimisation.md)); same 1× behaviour, the
   file checked with its own geometry and margin before play, logs `<move>_opt.jsonl`;
 * "Original then filtered" uses one connection: original, checked return to neutral, 1 s pause,
@@ -70,8 +71,8 @@ summary).
 
 A third group on the default page: slow test moves (`demo/sweeps.py`) requested **beyond** the head-shell
 or rod-shell boundary and played through the filter, so that the filtered output rides along the limit
-and the operator can check by eye how close the head and the rods get. Only **Sweep filtered (v2)** and
-**Sweep filtered (v1)** (for comparison): the originals reach into the shell by design and are refused,
+and the operator can check by eye how close the head and the rods get. Only **Sweep: Predictive clearance** and
+**Sweep: Target clearance** (for comparison): the originals reach into the shell by design and are refused,
 also by the S0 player (their files are flagged `known_hit`). Speed 1× (default) or 0.5×; the head returns
 to idle at the end, as for the other moves.
 

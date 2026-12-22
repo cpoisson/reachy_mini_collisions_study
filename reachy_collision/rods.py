@@ -19,7 +19,7 @@ Model (radii from the meshes, see docs/stewart_rods.md):
 * horn: capsule from the hub centre to the ball centre, radius 8.4 mm at the hub. To avoid inflating the
   thin end of the arm, the horn is split into a hub capsule (0 to 12 mm, radius 8.4 mm) and an arm
   capsule (12 to 40 mm, radius 4.5 mm); the tip ball is inside the lower socket sphere. A horn turns about
-  a fixed axis, so the study (tools/rods_scene.py) also uses its exact meshes; the capsules over-cover the
+  a fixed axis, so the study (experiments/06_rods/rods_scene.py) also uses its exact meshes; the capsules over-cover the
   flat arm by up to 2 mm in thickness.
 
 Everything is computed in the ``body_down_3dprint`` frame (where the shell pieces live). The stewart

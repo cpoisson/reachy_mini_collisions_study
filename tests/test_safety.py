@@ -22,10 +22,10 @@ from scipy.spatial.transform import Rotation
 
 from demo.play_filtered import check_plan, operator_keys, requested_speed_caps, run, stream
 from demo.trajectory import SCHEMA, Trajectory, load
-from safety import Daemon, Guard, Monitor, SafetyError
-from safety.geometry import NEUTRAL, Target
-from safety.monitor import Sample, same_pose
-from stop_now import stop_now
+from robot.safety import Daemon, Guard, Monitor, SafetyError
+from robot.safety.geometry import NEUTRAL, Target
+from robot.safety.monitor import Sample, same_pose
+from robot.stop_now import stop_now
 
 
 class FakeDaemon:
@@ -401,7 +401,7 @@ class SafetyTests(unittest.IsolatedAsyncioTestCase):
             async with Monitor(daemon, lambda *_: 20, 5, discard) as monitor:
                 guard = Guard(daemon, monitor, asyncio.Event())
                 await guard.ready()
-                with self.assertLogs("safety.daemon", "WARNING") as retry, self.assertRaisesRegex(
+                with self.assertLogs("robot.safety.daemon", "WARNING") as retry, self.assertRaisesRegex(
                         ExceptionGroup, "hold stored; cancellation reported errors"):
                     await guard.abort()
             self.assertEqual(len(retry.records), 2)
@@ -417,7 +417,7 @@ class SafetyTests(unittest.IsolatedAsyncioTestCase):
                 guard = Guard(daemon, monitor, stop)
                 await guard.ready()
                 stop.set()
-                with self.assertLogs("safety.daemon", "WARNING"):
+                with self.assertLogs("robot.safety.daemon", "WARNING"):
                     self.assertIn("hold stored", await guard.abort())
             posts = [p for m, p, _ in fake.events if m == "POST"]
             self.assertEqual(posts, ["/api/move/stop"] * 3 + ["/api/move/set_target"])
@@ -427,7 +427,7 @@ class SafetyTests(unittest.IsolatedAsyncioTestCase):
             fake.moves = [str(uuid4())]
             fake.rest_stop_failures = 3
             async with Monitor(daemon, lambda *_: 20, 5, discard) as monitor:
-                with self.assertLogs("safety.daemon", "WARNING"), self.assertRaisesRegex(
+                with self.assertLogs("robot.safety.daemon", "WARNING"), self.assertRaisesRegex(
                         ExceptionGroup, "cancel and hold failed") as exc:
                     await Guard(daemon, monitor, asyncio.Event()).abort()
                 self.assertIn("REST moves still running, no hold sent", str(exc.exception.exceptions[-1]))
@@ -438,7 +438,7 @@ class SafetyTests(unittest.IsolatedAsyncioTestCase):
             fake.moves = [str(uuid4())]
             fake.rest_stop_delay = fake.sdk_delay = 0.3
             start = time.monotonic()
-            with self.assertLogs("safety.daemon", "WARNING"), self.assertRaisesRegex(
+            with self.assertLogs("robot.safety.daemon", "WARNING"), self.assertRaisesRegex(
                     ExceptionGroup, "failed after three attempts"):
                 await daemon.cancel()
             self.assertLess(time.monotonic() - start, 0.55)

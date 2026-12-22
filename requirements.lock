@@ -1,0 +1,713 @@
+# Locked environment of the study: Python 3.12 on macOS (arm64) and Linux, reachy_mini 1.15.1.
+# Pins taken from the environment that produced the results (pip freeze of 2026-12-18) where they apply.
+#
+# Install (from the repository root):
+#   uv venv -p 3.12 .venv && . .venv/bin/activate
+#   uv pip install -r requirements.lock
+#   uv pip install -e . --no-deps
+#   (cd experiments/08_native_cost && maturin develop --release)   # the native extension (Rust toolchain)
+# Without uv: python3.12 -m venv .venv && .venv/bin/pip install -r requirements.lock, then the same two steps.
+#
+# Regenerate after changing pyproject.toml (keeps the current pins unless they conflict):
+#   uv pip compile pyproject.toml --extra dev --universal --python-version 3.12 --no-header \
+#     -c requirements.lock -o requirements.lock
+aiohappyeyeballs==2.7.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   aiohttp
+aiohttp==3.14.5 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini-collisions-study (pyproject.toml)
+    #   reachy-mini
+aiosignal==1.4.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   aiohttp
+annotated-doc==0.0.7 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   fastapi
+    #   typer
+annotated-types==0.8.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   pydantic
+anyio==4.16.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   fastapi
+    #   gradio
+    #   httpx
+    #   starlette
+    #   watchfiles
+asttokens==3.0.2 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   stack-data
+attrs==26.1.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   aiohttp
+brotli==1.2.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   gradio
+certifi==2026.11.20 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   httpcore
+    #   httpx
+    #   reachy-mini
+    #   requests
+cffi==2.1.1 ; (python_full_version < '3.13' and implementation_name == 'pypy' and sys_platform == 'darwin') or (python_full_version < '3.13' and implementation_name == 'pypy' and sys_platform == 'linux')
+    # via pyzmq
+charset-normalizer==3.5.3 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   requests
+click==8.5.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   huggingface-hub
+    #   uvicorn
+cmeel==0.62.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   cmeel-assimp
+    #   cmeel-boost
+    #   cmeel-console-bridge
+    #   cmeel-octomap
+    #   cmeel-qhull
+    #   cmeel-tinyxml2
+    #   cmeel-urdfdom
+    #   cmeel-zlib
+    #   coal-library
+    #   eigenpy
+    #   eiquadprog
+    #   pin
+    #   placo
+    #   rhoban-cmeel-jsoncpp
+cmeel-assimp==5.4.3.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   coal-library
+cmeel-boost==1.87.0.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   coal-library
+    #   eigenpy
+    #   eiquadprog
+    #   pin
+cmeel-console-bridge==1.0.2.3 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   cmeel-urdfdom
+cmeel-octomap==1.10.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   coal-library
+cmeel-qhull==8.0.2.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   coal-library
+cmeel-tinyxml2==10.0.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini-collisions-study (pyproject.toml)
+    #   cmeel-urdfdom
+cmeel-urdfdom==4.0.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini-collisions-study (pyproject.toml)
+    #   pin
+cmeel-zlib==1.3.2 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   cmeel-assimp
+coacd==1.0.14 ; (python_full_version < '3.13' and platform_machine != 'x86_64' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via reachy-mini-collisions-study (pyproject.toml)
+coal-library==3.0.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini-collisions-study (pyproject.toml)
+    #   pin
+contourpy==1.4.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via matplotlib
+cycler==0.12.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via matplotlib
+eigenpy==3.10.3 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   coal-library
+eiquadprog==1.2.9 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   placo
+executing==2.3.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   stack-data
+fastapi==0.168.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   gradio
+    #   reachy-mini
+filelock==4.6.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   huggingface-hub
+flatbuffers==26.12.11 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   onnxruntime
+fonttools==4.69.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via matplotlib
+frozenlist==1.8.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   aiohttp
+    #   aiosignal
+fsspec==2026.9.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   gradio-client
+    #   huggingface-hub
+gradio==6.33.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini-collisions-study (pyproject.toml)
+gradio-client==2.7.2 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   gradio
+    #   hf-gradio
+groovy==0.1.2 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   gradio
+gstreamer-bundle==1.28.3 ; python_full_version < '3.13' and sys_platform == 'darwin'
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini
+gstreamer-cli==1.28.10 ; python_full_version < '3.13' and sys_platform == 'darwin'
+    # via
+    #   -c /tmp/c5.txt
+    #   gstreamer-bundle
+gstreamer-ext-runtime==1.28.10 ; python_full_version < '3.13' and sys_platform == 'darwin'
+    # via
+    #   -c /tmp/c5.txt
+    #   gstreamer-libs
+gstreamer-gtk==1.28.10 ; python_full_version < '3.13' and sys_platform == 'darwin'
+    # via
+    #   -c /tmp/c5.txt
+    #   gstreamer-bundle
+gstreamer-libs==1.28.10 ; python_full_version < '3.13' and sys_platform == 'darwin'
+    # via
+    #   -c /tmp/c5.txt
+    #   gstreamer-bundle
+    #   gstreamer-cli
+    #   gstreamer-plugins-libs
+gstreamer-plugins==1.28.10 ; python_full_version < '3.13' and sys_platform == 'darwin'
+    # via
+    #   -c /tmp/c5.txt
+    #   gstreamer-bundle
+gstreamer-plugins-gpl==1.28.10 ; python_full_version < '3.13' and sys_platform == 'darwin'
+    # via
+    #   -c /tmp/c5.txt
+    #   gstreamer-bundle
+gstreamer-plugins-gpl-restricted==1.28.10 ; python_full_version < '3.13' and sys_platform == 'darwin'
+    # via
+    #   -c /tmp/c5.txt
+    #   gstreamer-bundle
+gstreamer-plugins-libs==1.28.10 ; python_full_version < '3.13' and sys_platform == 'darwin'
+    # via
+    #   -c /tmp/c5.txt
+    #   gstreamer-plugins
+    #   gstreamer-plugins-gpl
+    #   gstreamer-plugins-gpl-restricted
+    #   gstreamer-plugins-restricted
+gstreamer-plugins-restricted==1.28.10 ; python_full_version < '3.13' and sys_platform == 'darwin'
+    # via
+    #   -c /tmp/c5.txt
+    #   gstreamer-bundle
+gstreamer-python==1.28.10 ; python_full_version < '3.13' and sys_platform == 'darwin'
+    # via
+    #   -c /tmp/c5.txt
+    #   gstreamer-bundle
+h11==0.16.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   httpcore
+    #   uvicorn
+hf-gradio==0.4.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   gradio
+hf-xet==1.8.2 ; (python_full_version < '3.13' and platform_machine == 'AMD64' and sys_platform == 'darwin') or (python_full_version < '3.13' and platform_machine == 'aarch64' and sys_platform == 'darwin') or (python_full_version < '3.13' and platform_machine == 'amd64' and sys_platform == 'darwin') or (python_full_version < '3.13' and platform_machine == 'arm64' and sys_platform == 'darwin') or (python_full_version < '3.13' and platform_machine == 'x86_64' and sys_platform == 'darwin') or (python_full_version < '3.13' and platform_machine == 'AMD64' and sys_platform == 'linux') or (python_full_version < '3.13' and platform_machine == 'aarch64' and sys_platform == 'linux') or (python_full_version < '3.13' and platform_machine == 'amd64' and sys_platform == 'linux') or (python_full_version < '3.13' and platform_machine == 'arm64' and sys_platform == 'linux') or (python_full_version < '3.13' and platform_machine == 'x86_64' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   huggingface-hub
+httpcore==1.0.9 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   httpx
+httptools==0.9.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   uvicorn
+httpx==0.29.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   gradio
+    #   gradio-client
+    #   huggingface-hub
+    #   safehttpx
+huggingface-hub==1.33.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini-collisions-study (pyproject.toml)
+    #   gradio
+    #   gradio-client
+    #   reachy-mini
+idna==3.22 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   anyio
+    #   httpx
+    #   requests
+    #   yarl
+ifaddr==0.2.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   zeroconf
+importlib-resources==7.1.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   libusb-package
+iniconfig==2.3.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   pytest
+ipython==9.19.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   meshcat
+ipython-pygments-lexers==1.2.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   ipython
+ischedule==1.2.7 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   placo
+jedi==0.20.2 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   ipython
+jinja2==3.1.6 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   gradio
+    #   reachy-mini
+kiwisolver==1.5.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via matplotlib
+libusb-package==1.0.30.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini
+mapbox-earcut==2.1.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via reachy-mini-collisions-study (pyproject.toml)
+markdown-it-py==4.4.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   rich
+markupsafe==3.0.4 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   gradio
+    #   jinja2
+matplotlib==3.11.2 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini-collisions-study (pyproject.toml)
+matplotlib-inline==0.2.2 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   ipython
+maturin==1.16.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini-collisions-study (pyproject.toml)
+mdurl==0.1.2 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   markdown-it-py
+meshcat==0.3.2 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   placo
+meteorjson==3.13.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   gradio
+multidict==7.3.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   aiohttp
+    #   yarl
+networkx==3.7 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via reachy-mini-collisions-study (pyproject.toml)
+numpy==2.3.5 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini-collisions-study (pyproject.toml)
+    #   cmeel-boost
+    #   coacd
+    #   contourpy
+    #   gradio
+    #   mapbox-earcut
+    #   matplotlib
+    #   meshcat
+    #   onnxruntime
+    #   pandas
+    #   reachy-mini
+    #   scipy
+    #   shapely
+    #   trimesh
+onnxruntime==1.27.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini
+opentelemetry-api==1.46.2 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   fastapi
+packaging==26.4 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   gradio
+    #   gradio-client
+    #   huggingface-hub
+    #   matplotlib
+    #   onnxruntime
+    #   pytest
+pandas==3.1.2 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   gradio
+parso==0.8.8 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   jedi
+pexpect==4.9.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   ipython
+pillow==13.0.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   gradio
+    #   matplotlib
+    #   meshcat
+pin==3.4.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   placo
+pip==26.3.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via reachy-mini
+placo==0.9.14 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini
+platformdirs==4.15.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini-collisions-study (pyproject.toml)
+    #   reachy-mini
+pluggy==1.7.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   pytest
+prompt-toolkit==3.0.53 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   ipython
+    #   questionary
+propcache==0.5.4 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   aiohttp
+    #   yarl
+protobuf==7.37.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   onnxruntime
+psutil==7.2.2 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   ipython
+    #   reachy-mini
+ptyprocess==0.7.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   pexpect
+pulsectl==24.12.0 ; python_full_version < '3.13' and sys_platform == 'linux'
+    # via reachy-mini
+pure-eval==0.2.4 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   stack-data
+pycairo==1.27.0 ; python_full_version < '3.13' and sys_platform == 'darwin'
+    # via
+    #   -c /tmp/c5.txt
+    #   pygobject
+pycairo==1.29.2 ; python_full_version < '3.13' and sys_platform == 'linux'
+    # via
+    #   -c /tmp/c5.txt
+    #   pygobject
+pycparser==3.12 ; (python_full_version < '3.13' and implementation_name == 'pypy' and sys_platform == 'darwin') or (python_full_version < '3.13' and implementation_name == 'pypy' and sys_platform == 'linux')
+    # via cffi
+pydantic==2.14.4 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   fastapi
+    #   gradio
+    #   reachy-mini
+    #   typer
+pydantic-core==2.50.5 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   pydantic
+pydub==0.25.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   gradio
+pygments==2.21.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   ipython
+    #   ipython-pygments-lexers
+    #   pytest
+    #   rich
+pygobject==3.46.0 ; python_full_version < '3.13' and sys_platform == 'linux'
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini-collisions-study (pyproject.toml)
+    #   reachy-mini
+pygobject==3.50.2 ; python_full_version < '3.13' and sys_platform == 'darwin'
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini-collisions-study (pyproject.toml)
+pyngrok==9.1.5 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   meshcat
+pyparsing==3.3.4 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via matplotlib
+pyserial==3.5 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini
+    #   winnie-nfc
+pytest==9.2.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini-collisions-study (pyproject.toml)
+python-dateutil==4.0.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   matplotlib
+    #   pandas
+python-dotenv==1.2.4 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   uvicorn
+python-multipart==0.0.35 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   gradio
+    #   reachy-mini
+pytz==2026.6 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   gradio
+pyusb==1.3.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini
+pyyaml==6.0.5 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   gradio
+    #   huggingface-hub
+    #   pyngrok
+    #   reachy-mini
+    #   uvicorn
+pyzmq==27.3.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   meshcat
+questionary==2.1.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini
+reachy-mini==1.15.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini-collisions-study (pyproject.toml)
+    #   reachy-mini-dances-library
+reachy-mini-dances-library==0.2.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini-collisions-study (pyproject.toml)
+reachy-mini-motor-controller==1.6.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini
+reachy-mini-rust-kinematics==1.0.3 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini
+requests==2.34.2 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini
+rhoban-cmeel-jsoncpp==1.9.4.9 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   placo
+rich==15.0.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini
+    #   typer
+rtree==1.4.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via reachy-mini-collisions-study (pyproject.toml)
+rustypot==1.16.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini
+safehttpx==0.1.8 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   gradio
+scipy==1.18.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini-collisions-study (pyproject.toml)
+semantic-version==2.10.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   gradio
+setuptools==84.2.1 ; python_full_version < '3.13' and sys_platform == 'darwin'
+    # via
+    #   -c /tmp/c5.txt
+    #   gstreamer-libs
+shapely==2.2.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via reachy-mini-collisions-study (pyproject.toml)
+shellingham==1.5.4 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   typer
+stack-data==0.6.3 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   ipython
+starlette==1.10.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   fastapi
+    #   gradio
+    #   reachy-mini
+tomlkit==0.14.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   gradio
+tornado==6.6.2 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   meshcat
+    #   reachy-mini
+tqdm==4.70.2 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   huggingface-hub
+traitlets==5.16.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   ipython
+    #   matplotlib-inline
+trimesh==5.2.5 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via reachy-mini-collisions-study (pyproject.toml)
+typer==0.29.4 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   gradio
+    #   hf-gradio
+typing-extensions==4.16.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   aiohttp
+    #   aiosignal
+    #   anyio
+    #   fastapi
+    #   gradio
+    #   gradio-client
+    #   huggingface-hub
+    #   opentelemetry-api
+    #   pydantic
+    #   pydantic-core
+    #   starlette
+    #   typing-inspection
+typing-inspection==0.4.5 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   fastapi
+    #   pydantic
+tzdata==2026.6 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   python-dateutil
+u-msgpack-python==2.9.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   meshcat
+urllib3==2.8.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   requests
+uvicorn==0.58.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   gradio
+    #   reachy-mini
+uvloop==0.24.0 ; (python_full_version < '3.13' and platform_python_implementation != 'PyPy' and sys_platform == 'darwin') or (python_full_version < '3.13' and platform_python_implementation != 'PyPy' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   uvicorn
+watchfiles==1.3.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   uvicorn
+wcwidth==0.9.6 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   prompt-toolkit
+websockets==15.0.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini
+    #   uvicorn
+winnie-nfc==1.1.0 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini
+yarl==1.25.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   aiohttp
+zeroconf==0.154.1 ; (python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')
+    # via
+    #   -c /tmp/c5.txt
+    #   reachy-mini

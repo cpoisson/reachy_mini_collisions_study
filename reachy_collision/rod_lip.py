@@ -15,7 +15,7 @@ Per rod (horn-tip ball to head ball, from the daemon's IK of the pose, as in ``r
 3. subtract the effective rod radius (calibrated on the labelled runs, ``LipRadii``).
 
 All in the ``body_down_3dprint`` (shell) frame. The full capsule model (``reachy_collision.rod_shell`` and
-``tools/rods_scene.py``) stays the reference; ``tools/v2_eval.py`` reports the agreement.
+``experiments/06_rods/rods_scene.py``) stays the reference; ``experiments/05_filter_v2/v2_eval.py`` reports the agreement.
 """
 
 from __future__ import annotations
@@ -98,7 +98,7 @@ class LipRadii:
     """Effective rod radius [mm] per region of the rim (shell-frame azimuth: 90 deg = front, 270 = back).
 
     Calibrated on the operator's labels for use on PREDICTED measured poses (tracking model of
-    results/overshoot_model.json), see docs/filter_v2.md: side_to_side_sway (sides) and dance2 (back lip) are
+    experiments/03_lag_tracking/results/overshoot_model.json), see docs/filter_v2.md: side_to_side_sway (sides) and dance2 (back lip) are
     rod hits at 3.7 and 3.7-4.0 mm centre-line distance, curious1 is a no-hit at 4.7 (sides) and 5.6 (back),
     downcast1 at 6.1 (back). One radius of 4.4 mm separates them in both regions; the nominal shaft radius is
     2.5 mm, the rest is the tracking model's error on the rods.

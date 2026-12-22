@@ -24,7 +24,7 @@ It applies to Pollen's library, community apps and AI-generated animations alike
 ## Three steps
 
 1. **Now, in the app:** the `reachy-mini-safeshell` package and a prompt any developer, or their coding agent, can use to fix an app. An end-to-end test in a real app (santa_factory) checks that path (#48).
-2. **Daemon integration — deferred:** the pre-IK hook remains a prototype. See the [no-go decision and criteria for revisiting it](decisions/0008-defer-daemon-integration.md).
+2. **Daemon integration — deferred:** the pre-IK hook remains a prototype. See the [no-go decision and criteria for revisiting it](decisions/0010-defer-daemon-integration.md).
 3. **Last resort, just before the motors,** for commands that bypass the IK.
 
 ## What the project delivers

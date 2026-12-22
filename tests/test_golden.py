@@ -15,7 +15,7 @@ from reachy_collision import Envelope, body_to_world, pose_from_xyzrpy, world_to
 from reachy_collision.moves import LABELS, load_recorded_run, target_body_yaw  # noqa: E402
 
 # min clearance [mm] over measured poses (README table) and over commanded targets (body yaw from
-# target_head_joints[0]), mesh model, from results/real_eval_m5.json
+# target_head_joints[0]), mesh model, from experiments/01_envelopes/results/real_eval_m5.json
 GOLDEN = {"amazed1": (15.772, 15.485), "curious1": (12.705, 11.702), "dance2": (-1.722, -4.771),
           "dance3": (-1.137, -3.338), "downcast1": (7.502, 7.911), "dying1": (-6.800, -37.934),
           "fear1": (3.521, 7.907), "lonely1": (0.722, -3.628), "proud3": (7.965, 10.549), "relief1": (7.425, 8.717),
@@ -140,11 +140,11 @@ def test_runs_worst_clearance(env, name):
 
 
 def test_rim60_profile():
-    """Refined geometry of A1b: matches geometry/README.md (worst measured frame per run, rest poses)."""
+    """Refined geometry of A1b: matches experiments/02_convex_geometry/README.md (worst measured frame per run, rest poses)."""
     from reachy_collision.geometry import geometry_dir
 
     if not os.path.isdir(os.path.join(geometry_dir(), "shell_rim_60")):
-        pytest.skip("geometry/shell_rim_60 not available")
+        pytest.skip("assets/meshes/shell_rim_60 not available")
     from reachy_mini.reachy_mini import SLEEP_HEAD_POSE
 
     env = Envelope("rim60")

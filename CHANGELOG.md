@@ -6,6 +6,23 @@ README's "Versions" section. Every finding comes from one robot with one shell.
 
 ## [Unreleased]
 
+### Changed
+
+- Use Target clearance, Predictive clearance and Whole-move optimisation in the operator UI and study presentation (#58).
+
+- The repository is organised by study question (#51): each experiment in `experiments/NN_<question>/` with its
+  scripts, results and a README (question, command, runtime, inputs, conclusion, decision record); the operator and
+  safety tooling in `robot/` (`python -m robot.stop_now`, ...); the meshes derived from Pollen's design files in
+  `assets/meshes/` with their licence notice; the Rust crate in `experiments/08_native_cost/`, the daemon patches
+  in `experiments/09_daemon_hook/upstream/`. `docs/log.md` now holds the lab notebook. Moves done with `git mv`.
+- The study's copy of the `reachy-mini-safeshell` package is removed; the package lives in its own repository.
+
+### Added
+
+- A locked environment, `requirements.lock` (Python 3.12, reachy_mini 1.15.1), replacing `requirements.txt`.
+- `python -m experiments.reproduce`: reruns the offline experiments in a copy of the checkout and compares their
+  outputs with the committed results; the fast set runs in CI. A link checker for the docs and the deck in CI.
+
 ## [1.0.0] - unreleased
 
 First public release of the study. Community project, not affiliated with or endorsed by Pollen Robotics.
@@ -19,7 +36,7 @@ First public release of the study. Community project, not affiliated with or end
   check and GJK on convex pieces, for cost on the CM4 and range lost on the whole emotions and dances library.
   GJK between the head hull and convex shell pieces won ([DR-0001](docs/decisions/0001-gjk-on-convex-pieces.md)).
 - **Geometry:** the refined rim decomposition of Pollen's visual shell (`rim60`) and the exact head hull, with the
-  differences we measured between the coarse collision meshes and the visual meshes (`geometry/`).
+  differences we measured between the coarse collision meshes and the visual meshes (`experiments/02_convex_geometry/`).
 - **Filters:** the reference per-tick filter (B2a), filter v2 with lag prediction, look-ahead, regional margins,
   the rods' approach-speed rule and a gentle approach for retract poses, and offline whole-move optimisation
   ([decisions](docs/decisions/index.md)).
@@ -42,7 +59,7 @@ First public release of the study. Community project, not affiliated with or end
 ### The integration proposal to Pollen
 
 - A daemon hook between the daemon's offsets and IK, with off, log and enforce modes
-  (`upstream/daemon_pose_filter_hook*.patch`, [docs/daemon_integration.md](docs/daemon_integration.md)),
+  (`experiments/09_daemon_hook/upstream/daemon_pose_filter_hook*.patch`, [docs/daemon_integration.md](docs/daemon_integration.md)),
   tested in the daemon's mockup simulation.
 - A draft report on the differences we measured between the coarse collision meshes (commented out in Pollen's
   URDF) and the visual meshes ([docs/upstream/collision_model_report.md](docs/upstream/collision_model_report.md)),

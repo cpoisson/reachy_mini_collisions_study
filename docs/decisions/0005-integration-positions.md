@@ -51,8 +51,8 @@ joint-space commands bypass an app hook, and raw motor packets bypass the IK too
 
 ## Confirmation
 
-`upstream/daemon_pose_filter_hook*.patch` applies to the daemon; `tools/e1_daemon_sim.py` runs it in
-the mockup simulation (`results/e1_daemon_sim_*`).
+`experiments/09_daemon_hook/upstream/daemon_pose_filter_hook*.patch` applies to the daemon; `experiments/09_daemon_hook/e1_daemon_sim.py` runs it in
+the mockup simulation (`experiments/09_daemon_hook/results/e1_daemon_sim_*`).
 
 [^review]: [Review of integration options](../review_integration_options.md), option 1.
 [^plan]: [Plan](../plan.md), "Where safeshell sits".

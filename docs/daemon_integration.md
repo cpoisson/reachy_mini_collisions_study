@@ -1,6 +1,6 @@
 # Plugging safeshell into the reachy_mini daemon (E1)
 
-**Deployment: no-go for now.** This page documents the prototype and its simulation results, not a deployment recipe. See [DR-0008](decisions/0008-defer-daemon-integration.md) for the CM4 timing and the late/gap replay blockers.
+**Deployment: no-go for now.** This page documents the prototype and its simulation results, not a deployment recipe. See [DR-0010](decisions/0010-defer-daemon-integration.md) for the CM4 timing and the late/gap replay blockers.
 
 **Hook feasibility.** Pollen's daemon composes the final head pose in one function, `Backend.update_target_head_joints_from_ik`. That function adds face tracking and the speech wobble to the target, then calls IK. The function is the same in 1.15.1 and 1.16.0, and every pose-space command reaches the motors through it, from the control-loop thread only. A filter placed just before the IK call sees what the motors will be asked to do, offsets included. That is position (b): inputs → daemon (+tracking/wobble) → **safeshell** → IK → motors. The upstream change is 85 added lines in 3 files, with nothing removed, and the hook is off by default. It was run in Pollen's mockup simulation on a Mac, in log mode and then in enforce mode, with both versions. The robot was not used.
 
@@ -20,7 +20,7 @@
 
 ## The patch
 
-`upstream/daemon_pose_filter_hook.patch` (1.16.0) and `upstream/daemon_pose_filter_hook_v1.15.1.patch` contain the same code, with context adapted to each version. Each applies cleanly with `git apply` to its tag and passes Pollen's ruff 0.12 configuration and mypy.
+`experiments/09_daemon_hook/upstream/daemon_pose_filter_hook.patch` (1.16.0) and `experiments/09_daemon_hook/upstream/daemon_pose_filter_hook_v1.15.1.patch` contain the same code, with context adapted to each version. Each applies cleanly with `git apply` to its tag and passes Pollen's ruff 0.12 configuration and mypy.
 
 - `abstract.py`: a `PoseFilter` type, `(head_pose, body_yaw, monotonic_time) -> (head_pose, body_yaw)`, and `load_pose_filter("module:factory", mode)`. It adds `Backend.set_pose_filter(filter, mode)` and three lines before the IK call. In **log** mode the filter is called, its output is discarded and its errors are logged. In **enforce** mode the output goes to IK. A filter error raises `ValueError`, so the loop keeps the previous joints, as it already does when IK fails.
 - `daemon.py` and `app/main.py`: `--pose-filter module:factory` and `--pose-filter-mode off|log|enforce` (default off). They are stored on `Daemon`, so the filter is installed again after a daemon restart. If the filter fails to load, the daemon start fails (state `error`). The daemon never runs without a filter it was asked to use. Checked with an unknown geometry profile.
@@ -28,14 +28,14 @@
 The adapter is `reachy_collision/daemon_hook.py` (`make_filter`). It runs one step of the native v1 filter per tick, with IK, joint limits, clearance, projection, segment check and gate all in Rust, bounded by `max_queries=256`. Settings come from the environment: `SAFESHELL_PROFILE` (`pollen-coarse` or `rim60`; an unknown value refuses to start), `SAFESHELL_MARGIN_MM` (default 5) and `SAFESHELL_MAX_QUERIES`. It logs one summary line every 5 s and reseeds itself after a gap of more than 100 ms, which happens when a joint-space command stopped IK.
 
 ```bash
-git apply upstream/daemon_pose_filter_hook.patch          # in a reachy_mini 1.16.0 checkout, then pip install -e .
-pip install -e native/                                    # reachy_collision_native (maturin)
+git apply experiments/09_daemon_hook/upstream/daemon_pose_filter_hook.patch          # in a reachy_mini 1.16.0 checkout, then pip install -e .
+pip install -e experiments/08_native_cost/                                    # reachy_collision_native (maturin)
 reachy-mini-daemon --pose-filter reachy_collision.daemon_hook:make_filter --pose-filter-mode log
 ```
 
 A second factory, `reachy_collision.daemon_hook:make_filter_v2_causal` ("v2-causal", `FACTORIES`), runs the native filter v2 in its causal mode: the lag-model prediction from the outputs already sent, the request extrapolated instead of read ahead, rim60 + exact head hull with the regional margins, the rods with the approach-speed rule, the cascade (a conservative bound before each GJK query), a 600-query cap and an optional deadline (docs/filter_v2.md "Native port"). Settings: `SAFESHELL_V2_CONFIG` (the shared parameter file), `SAFESHELL_MAX_QUERIES`, `SAFESHELL_DEADLINE_MS`, `SAFESHELL_EXTRAPOLATE`, `SAFESHELL_PIPELINE` (below). It reseeds after a gap of more than 100 ms, as v1 does. In enforce mode, a failure that leaves no accepted output to hold (a failed or unreachable seed, or a deadline overrun right after a reseed) makes the adapter raise. The hook then keeps the previous joints, and the request is never passed through. Log mode passes the request through, as before.
 
-**Pipelined, opt-in (`SAFESHELL_PIPELINE=1`).** On the CM4 the causal filter costs 6.1–6.8 ms at p99 per tick, with a maximum of 10.6–13.6 ms, measured on a standalone bench beside an idle daemon (motors on), not as the hook in the control loop (`results/v2_native_cm4_rodcascade.txt`, docs/filter_v2.md "Native port"). That is above the 5 ms the control loop can give it. Pipelined, the filter runs on a worker thread one tick behind the control loop:
+**Pipelined, opt-in (`SAFESHELL_PIPELINE=1`).** On the CM4 the causal filter costs 6.1–6.8 ms at p99 per tick, with a maximum of 10.6–13.6 ms, measured on a standalone bench beside an idle daemon (motors on), not as the hook in the control loop (`experiments/08_native_cost/results/v2_native_cm4_rodcascade.txt`, docs/filter_v2.md "Native port"). That is above the 5 ms the control loop can give it. Pipelined, the filter runs on a worker thread one tick behind the control loop:
 
 - each call returns the output the worker computed for the previous call's request and hands the new request to the worker. The control loop only pays for the hand-over, and the filter has the whole 20 ms period;
 - every command reaches IK one tick (20 ms) later. The lag model is time-invariant, so the delay shifts the predicted poses without changing them;
@@ -45,9 +45,9 @@ A second factory, `reachy_collision.daemon_hook:make_filter_v2_causal` ("v2-caus
 
 Tests: `tests/test_daemon_hook.py` (the same outputs one tick later, a late result held, no unchecked output in enforce mode).
 
-### v2-causal in the simulation (1.16.0, `results/e1_daemon_sim_v2causal/report.txt`)
+### v2-causal in the simulation (1.16.0, `experiments/09_daemon_hook/results/e1_daemon_sim_v2causal/report.txt`)
 
-`tools/e1_daemon_sim.py run --filter v2-causal --pythonpath <native build>` plays the same scenario. The report gives clearances with v2's own geometry (rim60) and the predicted measured pose (lag model) of the hook input and of what IK received.
+`experiments/09_daemon_hook/e1_daemon_sim.py run --filter v2-causal --pythonpath <native build>` plays the same scenario. The report gives clearances with v2's own geometry (rim60) and the predicted measured pose (lag model) of the hook input and of what IK received.
 
 Rerun with the cascade and the tail checks (docs/filter_v2.md "Native port"); the previous run (07151e0) is given in brackets.
 
@@ -57,11 +57,11 @@ Rerun with the cascade and the tail checks (docs/filter_v2.md "Native port"); th
   - Predicted rod criterion: never a predicted rod hit; dying1 with wobble +0.3 mm (+2.5 mm). The cap used to hold the head back, which kept the rods away as a side effect.
   - IK received exactly the hook output (0.000 mm, 1,923 ticks). In log mode it received the hook input unchanged (0.000 mm).
 - **Loop rate and jitter.** Off mode ran at 38.3–39.9 Hz, log and enforce at 39.1–41.0 Hz. The interval sd was 3.2–3.9 ms and p99 29.5–30.0 ms in every mode. The maximum, 49–59 ms, is set when dying1 starts, in off mode too. The hook does not change the loop.
-- **Hook cost.** It costs 0.9–1.7 ms per tick at the median and 2.0–4.5 ms at p99, with a maximum of 5.3 ms (before: 3.3–4.4 ms, 5.2–7.7 ms and 8.4 ms). The idle phase costs 21–53 µs, because steady-state ticks return the previous result. Offline the same filter costs 0.2 ms p50 and 0.9 ms p99. The daemon's figures are higher because of the control-loop thread, the Python wrapper and the Mac's load. On the CM4, `python -m reachy_mini_safeshell.bench` (no motion, no daemon) gives the filter's own cost; the knob measurements of 07151e0 are in `results/v2_native_cm4_knobs.txt`.
+- **Hook cost.** It costs 0.9–1.7 ms per tick at the median and 2.0–4.5 ms at p99, with a maximum of 5.3 ms (before: 3.3–4.4 ms, 5.2–7.7 ms and 8.4 ms). The idle phase costs 21–53 µs, because steady-state ticks return the previous result. Offline the same filter costs 0.2 ms p50 and 0.9 ms p99. The daemon's figures are higher because of the control-loop thread, the Python wrapper and the Mac's load. On the CM4, `python -m reachy_mini_safeshell.bench` (no motion, no daemon) gives the filter's own cost; the knob measurements of 07151e0 are in `experiments/08_native_cost/results/v2_native_cm4_knobs.txt`.
 
-### v2-causal pipelined in the simulation (1.16.0, `results/e1_daemon_sim_v2pipelined/report.txt`)
+### v2-causal pipelined in the simulation (1.16.0, `experiments/09_daemon_hook/results/e1_daemon_sim_v2pipelined/report.txt`)
 
-`tools/e1_daemon_sim.py run --filter v2-causal --pipeline` plays the same scenario. The same build unpipelined is in `reference_unpipelined_report.txt` next to it. The mockup loop ran at about 44 Hz in both.
+`experiments/09_daemon_hook/e1_daemon_sim.py run --filter v2-causal --pipeline` plays the same scenario. The same build unpipelined is in `reference_unpipelined_report.txt` next to it. The mockup loop ran at about 44 Hz in both.
 
 - **Loop rate and jitter.** Pipelined enforce ran at 43.6–44.1 Hz with an interval sd of 1.7–2.8 ms and p99 25.0 ms; unpipelined, 44.0–44.2 Hz, sd 1.8–1.9 ms, p99 24.9 ms. Off mode gives 43.6–43.9 Hz and sd 1.7–2.5 ms. The maximum interval is set when dying1 starts: 52 ms in off mode, 58–60 ms pipelined and 37 ms unpipelined. It is the daemon's own stall, as in the earlier runs (49–59 ms).
 - **Hook cost on the control loop.** Pipelined, the call costs 22–33 µs at the median, 32–148 µs at p99 and 0.8 ms at most (the synchronous seed). Unpipelined, it costs 0.5–0.7 ms at the median and 0.7–1.6 ms at p99. The worker's step took 0.4 ms p50, 1.6 ms p99 and 1.9 ms max, with **no late tick** in 2,134 calls.
@@ -69,14 +69,14 @@ Rerun with the cascade and the tail checks (docs/filter_v2.md "Native port"); th
 
 ## Simulation run (Mac, `--mockup-sim --no-media`)
 
-`tools/e1_daemon_sim.py run` starts the patched daemon on a private port, with mDNS off, telemetry off and a throwaway HOME. It plays the same scenario in off, log and enforce modes:
+`experiments/09_daemon_hook/e1_daemon_sim.py run` starts the patched daemon on a private port, with mDNS off, telemetry off and a throwaway HOME. It plays the same scenario in off, log and enforce modes:
 
 - a `set_target` stream at 50 Hz over `/ws/sdk`: a roll sweep of ±28° with the head 12 mm lower;
 - the same stream with speech offsets sent through the daemon's own `set_speech_offsets` command, plus a face-tracking aim (pitch 10°, yaw 20°, weight 0.5) injected into the backend, because the mockup has no camera;
 - `dying1` through the recorded-move REST endpoint, with a constant wobble offset;
 - an idle constant target.
 
-The results are in `results/e1_daemon_sim_v1.15.1/report.txt` and `results/e1_daemon_sim_v1.16.0/report.txt`.
+The results are in `experiments/09_daemon_hook/results/e1_daemon_sim_v1.15.1/report.txt` and `experiments/09_daemon_hook/results/e1_daemon_sim_v1.16.0/report.txt`.
 
 - **The hook sees the offsets.** Between the raw `set_target` pose and the hook input, the tracking and wobble offsets reach up to 6.0 mm / 21° in the stream and 4.0 mm / 3° in dying1. In off mode the stream reaches −1.3 mm clearance only because of the offsets: it is +1.9 mm without them.
 - **Enforce filters the IK input.** IK received exactly the hook output on every tick (0.000 mm difference, 2,123–2,126 ticks). Minimum clearance, before → after the filter: stream 1.9 → 5.0–5.1 mm, stream with offsets −1.3 → 5.0–5.1 mm, dying1 with wobble −40.6 → 5.2–5.6 mm. In log mode IK received the unfiltered pose (0.000 mm difference) and the clearance stayed at −41.5 mm on dying1.
@@ -88,7 +88,7 @@ The results are in `results/e1_daemon_sim_v1.15.1/report.txt` and `results/e1_da
 - **Joint-space paths** (`set_head_joints`, `goto_joint_positions`, the torque-on pin, `/ws/raw/write`) skip IK and the hook. Covering them is position (c): a gate on the joints at the motor write (`robot/backend.py:203`/`:205`), using FK and clearance. It needs a FK that is stateless or seeded from the present pose, plus a hold-or-slide policy in joint space. This is not done.
 - **No move identity.** The hook does not know which move is playing, so the allowlist for retract poses (sleep, wake-up, `waiting`) cannot apply. The sleep and wake-up moves are slowed near the shell.
 - **Seeding.** The filter is seeded from the first request, or after a joint-space gap, because the hook does not receive the present pose. A start inside the margin is then trusted as the starting point.
-- **CM4 cost in the control loop is not measured.** The causal v2 filter alone costs 1.4–1.6 ms at the median, 6.1–6.8 ms at p99 and up to 10.6–13.6 ms per tick on a standalone bench beside an idle daemon (motors on), inside a 20 ms tick that also does motor I/O. The hook itself has never run in a daemon on the robot. The robot backend writes the motors before IK, so a slow tick delays the next write rather than corrupting it. The [deployment decision](decisions/0008-defer-daemon-integration.md) records the current blockers and what to validate before any robot trial.
+- **CM4 cost in the control loop is not measured.** The causal v2 filter alone costs 1.4–1.6 ms at the median, 6.1–6.8 ms at p99 and up to 10.6–13.6 ms per tick on a standalone bench beside an idle daemon (motors on), inside a 20 ms tick that also does motor I/O. The hook itself has never run in a daemon on the robot. The robot backend writes the motors before IK, so a slow tick delays the next write rather than corrupting it. The [deployment decision](decisions/0010-defer-daemon-integration.md) records the current blockers and what to validate before any robot trial.
 - **Targets, not measured poses.** v1 checks the commanded pose. Measured overshoot (fear1, downcast1) needs the margin, or v2's prediction.
 - **Version skew.** The patch is per version. The adapter imports the daemon's own `reachy_mini` kinematics data, so it follows the installed version.
 

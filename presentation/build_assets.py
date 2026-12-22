@@ -20,7 +20,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.environ.setdefault("HF_HUB_OFFLINE", "1")  # the emotions dataset revision pinned in motions.py is read from the local cache
 ROOT = os.path.dirname(HERE)
-sys.path.insert(0, ROOT)
+sys.path[:0] = [ROOT, os.path.join(ROOT, "experiments", "shared"), os.path.join(ROOT, "experiments", "01_envelopes")]
 os.chdir(ROOT)
 
 import coal  # noqa: E402
@@ -156,15 +156,15 @@ def build_geometry():
     T[:3, 3] *= 1e3
     prims.append(dict(type="cylinder", r=g.radius * 1e3, hl=g.halfLength * 1e3, T=r2(T, 5), frame="head"))
 
-    # capsule + spheres proxy (results/proxy_mesh.npz, fit_proxy.py)
-    px = np.load("results/proxy_mesh.npz")
+    # capsule + spheres proxy (experiments/01_envelopes/results/proxy_mesh.npz, fit_proxy.py)
+    px = np.load("experiments/01_envelopes/results/proxy_mesh.npz")
     proxy = dict(A=r2(px["A"] * 1e3, 3), B=r2(px["B"] * 1e3, 3), rh=float(px["rh"] * 1e3),
                  P=r2(px["P"] * 1e3, 2), n=int(len(px["P"])))
 
-    # plane filter (results/plane_head32.npz + calibrated plane height from results/plane_eval_m5.json)
-    pl = np.load("results/plane_head32.npz")
-    h_plane = json.load(open("results/plane_eval_m5.json"))["plane-32"]["delta"]
-    hf = HullFilter("results/plane_head32.npz", "plane", h_plane, MARGIN)
+    # plane filter (experiments/01_envelopes/results/plane_head32.npz + calibrated plane height from experiments/01_envelopes/results/plane_eval_m5.json)
+    pl = np.load("experiments/01_envelopes/results/plane_head32.npz")
+    h_plane = json.load(open("experiments/01_envelopes/results/plane_eval_m5.json"))["plane-32"]["delta"]
+    hf = HullFilter("experiments/01_envelopes/results/plane_head32.npz", "plane", h_plane, MARGIN)
     X0 = mesh.head_in_body(np.eye(4))
     zfull = ((np.array(gh.points()) @ Th[:3, :3].T + Th[:3, 3]) @ X0[:3, :3].T + X0[:3, 3])[:, 2].min() * 1e3
     plane = dict(h=h_plane, err=float(pl["err"]) * 1e3, R=r2(pl["R"] * 1e3, 3), hull32=hull_export(pl["R"] * 1e3),
@@ -319,8 +319,8 @@ def build_slices(runs):
     qk = rl["Q"][int(np.argmin(dm))]
     R = np.arange(-40, 40.01, 1.0)
     P = np.arange(-40, 40.01, 1.0)
-    tab_lin = TableEnvelope("results/table_mesh_x-y-z-roll-pitch-yaw_8-10-5-5-5-5.npz", MARGIN, 0.34, "linear")
-    tab_nn = TableEnvelope("results/table_mesh_x-y-z-roll-pitch-yaw_8-10-5-5-5-5.npz", MARGIN, 0.0, "cellmin")
+    tab_lin = TableEnvelope("experiments/01_envelopes/results/table_mesh_x-y-z-roll-pitch-yaw_8-10-5-5-5-5.npz", MARGIN, 0.34, "linear")
+    tab_nn = TableEnvelope("experiments/01_envelopes/results/table_mesh_x-y-z-roll-pitch-yaw_8-10-5-5-5-5.npz", MARGIN, 0.0, "cellmin")
     ex = np.zeros((len(P), len(R)))
     lin = np.zeros_like(ex)
     nn = np.zeros_like(ex)
@@ -345,7 +345,7 @@ def build_slices(runs):
 # --------------------------------------------------------------- tilt cone
 def build_cone(runs):
     print("tilt cone")
-    tc = np.load("results/tilt_cone.npz")
+    tc = np.load("experiments/01_envelopes/results/tilt_cone.npz")
     PHI, ZS, TM = tc["PHI"], tc["ZS"], tc["TM"]
 
     def tilt_of(q):
@@ -475,7 +475,7 @@ def build_filter(runs):
 # --------------------------------------------------------------- segment example (non-convex free space)
 def build_segment():
     print("segment example: two safe poses, unsafe straight segment")
-    tr = np.load("results/trajectories.npz")
+    tr = np.load("experiments/01_envelopes/results/trajectories.npz")
     q = tr["q"] * S
     d = tr["gt"][:, 2] * 1e3
     cand = q[(d >= MARGIN) & (d < MARGIN + 6) & (tr["gt"][:, 0] > 0)]
@@ -505,9 +505,9 @@ ANCHORS = {"neutral": (0, 0, 0, 0, 0, 0), "face down-left": (0, 0, 0, 0, 10, 20)
 
 
 def load_library():
-    """results/trajectories.npz: every emotion (dataset rev pinned in motions.py) and dance at 50 Hz,
+    """experiments/01_envelopes/results/trajectories.npz: every emotion (dataset rev pinned in motions.py) and dance at 50 Hz,
     head pose relative to the rotating body (targets as authored), plus ground truth."""
-    tr = np.load("results/trajectories.npz")
+    tr = np.load("experiments/01_envelopes/results/trajectories.npz")
     q, nid, gt = tr["q"] * S, tr["nid"], tr["gt"]
     lib = {}
     for i, n in enumerate(str(x) for x in tr["names"]):
@@ -604,12 +604,12 @@ def build_strategies(lib, runs):
     LQ = {n: runs[n]["Q"] for n in ORDER}  # measured, relative, mm/deg
     lim = axis_limits(MARGIN)
     PHI, ZS, TM5 = cone_table(MARGIN)
-    gjk = HullFilter("results/plane_head70.npz", "gjk", 0.0, MARGIN, 0.04)
-    plane = HullFilter("results/plane_head32.npz", "plane", json.load(open("results/plane_eval_m5.json"))["plane-32"]["delta"], MARGIN)
-    t6 = TableEnvelope("results/table_mesh_x-y-z-roll-pitch-yaw_8-10-5-5-5-5.npz", MARGIN, 0.34, "linear")
-    t6n = TableEnvelope("results/table_mesh_x-y-z-roll-pitch-yaw_8-10-5-5-5-5.npz", MARGIN, 0.0, "cellmin")
-    t4 = TableEnvelope("results/table_mesh_z-roll-pitch-yaw_5-5-5-5.npz", MARGIN, 0.0, "linear")
-    cap = CapsuleProxy("results/proxy_mesh.npz", MARGIN, 0.0)
+    gjk = HullFilter("experiments/01_envelopes/results/plane_head70.npz", "gjk", 0.0, MARGIN, 0.04)
+    plane = HullFilter("experiments/01_envelopes/results/plane_head32.npz", "plane", json.load(open("experiments/01_envelopes/results/plane_eval_m5.json"))["plane-32"]["delta"], MARGIN)
+    t6 = TableEnvelope("experiments/01_envelopes/results/table_mesh_x-y-z-roll-pitch-yaw_8-10-5-5-5-5.npz", MARGIN, 0.34, "linear")
+    t6n = TableEnvelope("experiments/01_envelopes/results/table_mesh_x-y-z-roll-pitch-yaw_8-10-5-5-5-5.npz", MARGIN, 0.0, "cellmin")
+    t4 = TableEnvelope("experiments/01_envelopes/results/table_mesh_z-roll-pitch-yaw_5-5-5-5.npz", MARGIN, 0.0, "linear")
+    cap = CapsuleProxy("experiments/01_envelopes/results/proxy_mesh.npz", MARGIN, 0.0)
     K = ["x", "y", "z", "roll", "pitch", "yaw"]
 
     def flag_axis(q):
@@ -652,8 +652,8 @@ def build_strategies(lib, runs):
         print(f"  {k:11s} flags {F.mean():6.1%} of frames | false-unsafe {out[k]['false_unsafe']:6.1%} | missed (lib) "
               f"{out[k]['missed_lib']:6.1%} | labels {out[k]['labels_ok']}/13 wrong {out[k]['wrong']}  ({time.time()-t0:.0f}s)")
     # improved cone (tilt_cone_v2.py): variant b (x, y, yaw terms) with the offset fitted on the 6 recorded hits
-    if os.path.exists("results/tilt_cone_v2.json"):
-        v2 = json.load(open("results/tilt_cone_v2.json"))
+    if os.path.exists("experiments/01_envelopes/results/tilt_cone_v2.json"):
+        v2 = json.load(open("experiments/01_envelopes/results/tilt_cone_v2.json"))
         r = v2["variants"]["b"]["offsets"]["label-fitted"]
         out["cone2"] = dict(flag_share=r["flag_share"], false_unsafe=r["false_unsafe"], missed_lib=r["missed_lib"],
                             labels_ok=r["labels_ok"], wrong=r["missed_hits"] + r["flagged_nohits"], missed_hits=r["missed_hits"],
@@ -672,7 +672,7 @@ def build_strategies(lib, runs):
     dump("strategies.json", dict(margin=MARGIN, n_frames=int(len(Q)), n_moves=len(names), mesh_unsafe_share=float((~safe).mean()),
                                  axis_limits={k: r2(v, 1) for k, v in lim.items()},
                                  cone5=dict(phi=PHI.tolist(), z=ZS.tolist(), tm=r2(TM5, 1), moves=cone_moves), res=out,
-                                 cone_v2=json.load(open("results/tilt_cone_v2.json")) if os.path.exists("results/tilt_cone_v2.json") else None))
+                                 cone_v2=json.load(open("experiments/01_envelopes/results/tilt_cone_v2.json")) if os.path.exists("experiments/01_envelopes/results/tilt_cone_v2.json") else None))
     return out
 
 
@@ -689,7 +689,7 @@ def mesh_simple(q):
 def build_table_slice():
     """Didactic 2D slice of the 6D table: roll x pitch at table nodes for the other axes."""
     print("table slice")
-    t = np.load("results/table_mesh_x-y-z-roll-pitch-yaw_8-10-5-5-5-5.npz", allow_pickle=True)
+    t = np.load("experiments/01_envelopes/results/table_mesh_x-y-z-roll-pitch-yaw_8-10-5-5-5-5.npz", allow_pickle=True)
     axes = [np.asarray(a, dtype=float) for a in t["axes"]]
     D = t["D16"]
     base = dict(x=-16.0, y=0.0, z=-15.0, yaw=10.0)
@@ -700,7 +700,7 @@ def build_table_slice():
     R = np.arange(-40, 40.01, 1.0)
     ex = np.array([[clear_q([base["x"], base["y"], base["z"], rr, pp, base["yaw"]]) for rr in R] for pp in R])
     # the 4D table (z, roll, pitch, yaw; x and y bounded, worst case over them) on the same slice
-    t4 = np.load("results/table_mesh_z-roll-pitch-yaw_5-5-5-5.npz", allow_pickle=True)
+    t4 = np.load("experiments/01_envelopes/results/table_mesh_z-roll-pitch-yaw_5-5-5-5.npz", allow_pickle=True)
     a4 = [np.asarray(a, dtype=float) for a in t4["axes"]]
     n4 = t4["D16"][int(np.argmin(np.abs(a4[0] - base["z"]))), :, :, int(np.argmin(np.abs(a4[3] - base["yaw"])))].astype(float) * 0.1
     dump("table_slice.json", dict(base=base, roll_nodes=axes[3].tolist(), pitch_nodes=axes[4].tolist(),
@@ -886,9 +886,9 @@ def main():
                 sleep_clearance=round(mesh(SLEEP_HEAD_POSE) * 1e3, 2), neutral_clearance=round(mesh(np.eye(4)) * 1e3, 2),
                 built=time.strftime("%Y-%m-%d %H:%M"))
     dump("meta.json", meta)
-    # measured costs, copied as is (results/bench_mac.json, results/bench_robot.json)
-    pe = json.load(open("results/plane_eval_m5.json"))
-    dump("bench.json", dict(mac=json.load(open("results/bench_mac.json")), robot=json.load(open("results/bench_robot.json")),
+    # measured costs, copied as is (experiments/01_envelopes/results/bench_mac.json, experiments/01_envelopes/results/bench_robot.json)
+    pe = json.load(open("experiments/01_envelopes/results/plane_eval_m5.json"))
+    dump("bench.json", dict(mac=json.load(open("experiments/01_envelopes/results/bench_mac.json")), robot=json.load(open("experiments/01_envelopes/results/bench_robot.json")),
                             plane_eval_mac_us={k: v["mac_us"] for k, v in pe.items() if isinstance(v, dict) and "mac_us" in v}))
     print(f"done in {time.time()-t0:.0f} s")
 

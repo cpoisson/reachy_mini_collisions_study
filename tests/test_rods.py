@@ -107,8 +107,8 @@ def test_rod_check_matches_brute_force(envs):
 
 def test_curious1_rod_on_the_back_lip(envs):
     """Golden: on the labelled no-hit curious1 (measured poses), rod 3 reaches the back lip of the shell
-    opening while the head is 11 mm or more from the shell (results/stewart_rods.txt)."""
-    from tools.rods_eval import labelled_jobs
+    opening while the head is 11 mm or more from the shell (experiments/06_rods/results/stewart_rods.txt)."""
+    from rods_eval import labelled_jobs
 
     e0, e1 = envs
     frames = {k[1:]: v for k, v in labelled_jobs()}[("curious1", "measured")]

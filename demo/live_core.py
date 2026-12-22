@@ -25,10 +25,10 @@ import numpy as np
 
 from demo.play_filtered import FILTER_SPEED_FACTOR, check_plan, step_speeds, stream
 from demo.trajectory import EXCLUDED_FROM_S0, Trajectory, load as load_trajectory
-from safety import Daemon, Guard, Monitor, SafetyError
-from safety.daemon import TARGET_HZ
-from safety.geometry import NEUTRAL, Segment, Target, clearance_mm
-from safety.monitor import PathRejected, cancel_and_hold
+from robot.safety import Daemon, Guard, Monitor, SafetyError
+from robot.safety.daemon import TARGET_HZ
+from robot.safety.geometry import NEUTRAL, Segment, Target, clearance_mm
+from robot.safety.monitor import PathRejected, cancel_and_hold
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_URL = "http://reachy-mini.local:8000"  # pass --url http://<robot-ip>:8000 if mDNS is unreliable
@@ -61,8 +61,11 @@ SIMPLE = dict(geometry="pollen-coarse", margin_mm=8.0, speed=1.0, abort_mm=DEFAU
 SIMPLE_MODES = {"original": ("original",), "filtered": ("filtered",), "both": ("original", "filtered"),
                 "filtered_v1": ("filtered_v1",), "both_v1": ("original", "filtered_v1"),
                 "optimized": ("optimized",), "both_optimized": ("original", "optimized")}
+TARGET_CLEARANCE = "Target clearance"
+PREDICTIVE_CLEARANCE = "Predictive clearance"
+WHOLE_MOVE_OPTIMISATION = "Whole-move optimisation"
 V2_GEOMETRY = "rim60"
-# Offline-optimised moves (tools/optimize_trajectory.py): demo/s0/<move>.optimized.json, checked against their
+# Offline-optimised moves (experiments/07_trajectory_optimisation/optimize_trajectory.py): demo/s0/<move>.optimized.json, checked against their
 # own geometry and margin (at least this one) before play.
 OPTIMIZED_DIR = ROOT / "demo/s0"
 OPTIMIZED_MIN_MARGIN_MM = 3.0
@@ -98,6 +101,14 @@ class Settings:
     accept_contact: bool = False
     optimized: bool = False  # play demo/s0/<move>.optimized.json (filter_on must be True)
     v2: bool = False  # filter v2 (reachy_collision.filter_v2) instead of the per-tick filter (filter_on must be True)
+
+    @property
+    def playback_label(self):
+        if self.optimized:
+            return WHOLE_MOVE_OPTIMISATION
+        if self.v2:
+            return PREDICTIVE_CLEARANCE
+        return TARGET_CLEARANCE if self.filter_on else "Original"
 
     def validate(self):
         if self.optimized and not self.filter_on:
@@ -229,14 +240,14 @@ def default_loader(name):
 
 
 def native_glue():
-    """``native/glue.py`` if the Rust extension is importable, else None."""
+    """``experiments/08_native_cost/glue.py`` if the Rust extension is importable, else None."""
     try:
-        sys.path.insert(0, str(ROOT / "native"))
+        sys.path.insert(0, str(ROOT / "experiments/08_native_cost"))
         return importlib.import_module("glue")
     except ImportError:
         return None
     finally:
-        sys.path.remove(str(ROOT / "native"))
+        sys.path.remove(str(ROOT / "experiments/08_native_cost"))
 
 
 def proper(head):
@@ -682,14 +693,13 @@ class Controller:
         during = m.get("min_measured_playback_mm")
         mm = "–" if during is None else f"{during:.1f} mm"
         share = 100 * (m.get("ticks_modified") or 0) / max(1, m.get("filter_frames") or 1)
+        label = run.settings.playback_label
         if run.settings.optimized:
-            line = f"optimized: min clearance {mm}, {share:.0f} % of ticks modified by the offline optimiser"
-        elif run.settings.v2:
-            line = f"filtered (v2): min clearance {mm}, {share:.0f} % of ticks modified by the filter"
+            line = f"{label}: min clearance {mm}, {share:.0f} % of ticks modified by the offline optimiser"
         elif run.settings.filter_on:
-            line = f"filtered (v1): min clearance {mm}, {share:.0f} % of ticks modified by the filter"
+            line = f"{label}: min clearance {mm}, {share:.0f} % of ticks modified by the filter"
         else:
-            line = f"original: min clearance {mm}, 0 % of ticks modified (unfiltered)"
+            line = f"{label}: min clearance {mm}, 0 % of ticks modified (unfiltered)"
         if run.settings.speed != 1.0:
             line = line.replace(":", f" at {run.settings.speed:g}×:", 1)
         if run.aborted:
@@ -785,7 +795,7 @@ class Controller:
             held = await guard._cancel_hold()
             run.recovery = f"hold stored at {clearance_mm(clearance, held.measured):.1f} mm"
         except Exception as e:
-            run.recovery = f"hold failed ({describe(e)}); run python stop_now.py --execute --url {self.url}"
+            run.recovery = f"hold failed ({describe(e)}); run python -m robot.stop_now --execute --url {self.url}"
             self._log("abort", error=run.reason, recovery=run.recovery)
             return
         self._log("abort", error=run.reason, recovery=run.recovery)
@@ -933,7 +943,7 @@ class Controller:
             asyncio.run_coroutine_threadsafe(self._hold(), self.loop).result(3)
             return "STOP: moves cancelled, measured hold stored"
         except Exception as e:
-            return f"STOP FAILED ({describe(e)}); use python stop_now.py --execute --url {self.url}"
+            return f"STOP FAILED ({describe(e)}); use python -m robot.stop_now --execute --url {self.url}"
 
     async def _hold(self):
         async with Daemon(self.url, execute=True, min_timeout=SIMPLE_NET_TIMEOUT_S) as daemon:
@@ -1106,7 +1116,7 @@ class Controller:
             run.recovery = await guard.abort()
         except Exception as stop_error:
             run.recovery = (f"automatic stop reported errors ({describe(stop_error)}); "
-                            f"run python stop_now.py --execute --url {self.url}")
+                            f"run python -m robot.stop_now --execute --url {self.url}")
         self._log("abort", error=run.reason, recovery=run.recovery)
         self._log_hold(run, guard)
 
@@ -1144,7 +1154,7 @@ class Controller:
             held = await guard._cancel_hold()
             run.recovery = f"cancelled and hold stored at {clearance_mm(clearance, held.measured):.1f} mm"
         except Exception as stop_error:
-            run.recovery = f"stop reported errors ({describe(stop_error)}); run python stop_now.py --execute"
+            run.recovery = f"stop reported errors ({describe(stop_error)}); run python -m robot.stop_now --execute"
         self._log("abort", error=run.reason, recovery=run.recovery)
         self._log_hold(run, guard)
 
