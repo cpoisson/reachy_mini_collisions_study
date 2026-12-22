@@ -1,6 +1,6 @@
 ---
 type: Decision Record
-title: "DR-0011: SafeShell limits speed, motor control limits force"
+title: "DR-0012: SafeShell limits speed, motor control limits force"
 description: "A slow contact or a resting head is let through. A strong static press is handled first by motor control, as the safety net; SafeShell is best effort there, to keep moves expressive."
 area: architecture
 decision_status: accepted
@@ -11,7 +11,7 @@ sources:
   - { id: labels, resource: "../operator_session_2026-12-17.md", title: "Operator session of 2026-12-17" }
 ---
 
-# DR-0011: SafeShell limits speed, motor control limits force
+# DR-0012: SafeShell limits speed, motor control limits force
 
 **Decision (owner).** SafeShell prevents impacts and rubbing, so its rule depends on speed. A slow contact and a resting head are let through. A strong static press is handled first by motor control, as the safety net; SafeShell is best effort there and adds no limit on depth or force for it.
 
