@@ -21,6 +21,9 @@ README's "Versions" section. Every finding comes from one robot with one shell.
 
 ### Added
 
+- Experiment 12 and DR-0012: what a wrong `rate_hz` costs SafeShell's live filter, and a prototype on the time
+  elapsed between calls that failed its gate; `guard` defaults to 50 Hz and warns when the loop runs elsewhere
+  (cpoisson/reachy-mini-safeshell#33).
 - Experiment 10 judges the package's live filter (`SafePoseFilter`) on the 45 parity moves with the Python reference
   (cpoisson/reachy-mini-safeshell#20).
 - Experiment 11 and DR-0011: SafeShell uses Pollen's fine collision meshes instead of rim60 (#67).
