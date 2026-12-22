@@ -9,7 +9,7 @@ Community project, not affiliated with or endorsed by Pollen Robotics. Reachy Mi
 - **The deck:** <https://charlespoisson.com/reachy_mini_collisions_study/> (interactive slides, 3D views of the head and shell; online once Pages is enabled, or run it locally, see [The deck](#the-deck)).
 - **The package for apps:** `reachy-mini-safeshell` lives in its own repository, [cpoisson/reachy-mini-safeshell](https://github.com/cpoisson/reachy-mini-safeshell), which builds and releases it. This repository builds and publishes no package.
 - **The decisions and why:** [docs/decisions/](docs/decisions/index.md). All the docs: [docs/index.md](docs/index.md).
-- **Key docs:** [filter v2](docs/filter_v2.md), [Stewart rods](docs/stewart_rods.md), [daemon integration](docs/daemon_integration.md), [report on the coarse collision meshes](docs/upstream/collision_model_report.md) (draft, being shared with Pollen), [plan and safety rules](docs/plan.md), [lab notebook](docs/log.md).
+- **Key docs:** [Predictive clearance](docs/filter_v2.md), [Stewart rods](docs/stewart_rods.md), [daemon integration](docs/daemon_integration.md), [report on the coarse collision meshes](docs/upstream/collision_model_report.md) (draft, being shared with Pollen), [plan and safety rules](docs/plan.md), [lab notebook](docs/log.md).
 
 ## Who this is for
 
@@ -24,8 +24,8 @@ Community project, not affiliated with or endorsed by Pollen Robotics. Reachy Mi
 - **Contact is lateral, on the rim,** and depends on tilt, x/y shift and yaw together; the Stewart rods also hit the lip. No low-dimensional envelope (table, cone, plane) holds.
 - **The check:** the exact distance (GJK/EPA) between the convex head hull and convex shell pieces, about 1 % of a tick on the robot's CM4, estimated from the Mac ([DR-0001](docs/decisions/0001-gjk-on-convex-pieces.md)).
 - **The robot lags its targets** by 20–57 ms, so the filter checks the pose the robot will reach, not only the command ([DR-0003](docs/decisions/0003-predict-the-lag.md)). The rods get a cheap second test and may not approach the lip fast ([DR-0004](docs/decisions/0004-rods-as-a-second-step.md)).
-- **Filter v2, on the robot:** in Python, with the coupled tracking model (PR #45), it removed or reduced the contacts on the moves the operator retested, with light touches left that the operator accepted for now. What was validated where is in the table below.
-- **Filter v2, native (Rust) port:** offline only. On a standalone bench on the CM4 beside an idle daemon (motors on), it costs 6.1–6.8 ms p99 per tick against a 5 ms target ([filter v2](docs/filter_v2.md)).
+- **Predictive clearance, on the robot:** in Python, with the coupled tracking model (PR #45), it removed or reduced the contacts on the moves the operator retested, with light touches left that the operator accepted for now. What was validated where is in the table below.
+- **Predictive clearance, native (Rust) port:** offline only. On a standalone bench on the CM4 beside an idle daemon (motors on), it costs 6.1–6.8 ms p99 per tick against a 5 ms target ([study](docs/filter_v2.md)).
 - **Proposal to Pollen:** a hook in the daemon just before the IK, so that, once enabled, every app's pose commands are protected without changing the app; joint-space commands skip the IK and need a last check before the motors, not built yet ([daemon integration](docs/daemon_integration.md)).
 - Every finding comes from **one robot with one shell**, and nothing is held out: the margins are fitted on the labels they reproduce.
 
@@ -33,8 +33,8 @@ Community project, not affiliated with or endorsed by Pollen Robotics. Reachy Mi
 
 | | what | evidence |
 |---|---|---|
-| **Validated on the robot** | Python filter v2, full mode, with the coupled tracking model and the head approach-speed rule (PR #45) | Operator retests at 1×, 2026-12-18: side_to_side_sway perfect; side_peekaboo, dance2 and dance3 with light touches, accepted by the operator for now ([session](docs/operator_session_2026-12-17.md)). Earlier Python v2 versions were retested on fear1, headbanger_combo and lonely1 (OK), mini-deep-sleep (perfect), waiting (a slight tremor) and helpful1 (still touches a little). |
-| **Offline only** | the native (Rust) causal filter v2, which still uses the earlier lag models (#44); the app filter (`SafePoseFilter`, filter v1 on rim60 at 3 mm); the six limit sweeps, not yet played | [filter v2](docs/filter_v2.md), [live UI](docs/live_ui.md) |
+| **Validated on the robot** | Predictive clearance (Python, with preview), with the coupled tracking model and the head approach-speed rule (PR #45) | Operator retests at 1×, 2026-12-18: side_to_side_sway perfect; side_peekaboo, dance2 and dance3 with light touches, accepted by the operator for now ([session](docs/operator_session_2026-12-17.md)). Earlier Python v2 versions were retested on fear1, headbanger_combo and lonely1 (OK), mini-deep-sleep (perfect), waiting (a slight tremor) and helpful1 (still touches a little). |
+| **Offline only** | Predictive clearance (Rust, live mode), which still uses the earlier lag models (#44); the app filter (`SafePoseFilter`, Target clearance on rim60 at 3 mm); the six limit sweeps, not yet played | [Predictive clearance](docs/filter_v2.md), [live UI](docs/live_ui.md) |
 | **Never run on the robot** | the daemon hook | run in Pollen's mockup simulation only ([daemon integration](docs/daemon_integration.md)) |
 
 ## Prior work at Pollen and what this study adds
@@ -63,7 +63,7 @@ Added by this study:
 - The comparison of strategies, including the improved cone (`experiments/01_envelopes/tilt_cone_v2.py`).
 - The library-wide impact study (`presentation/build_assets.py`).
 - The reference filter: projection, safety slack, one acceptance gate, path check ([docs/filter_b2a.md](docs/filter_b2a.md)).
-- Filter v2: lag prediction, look-ahead, regional margins, the Stewart rods and their approach-speed rule, a gentle approach for retract poses ([docs/filter_v2.md](docs/filter_v2.md), [docs/stewart_rods.md](docs/stewart_rods.md)).
+- **Target clearance** checks the commanded head poses. **[Predictive clearance](docs/filter_v2.md)** also uses a tracking model to check the predicted head and [Stewart rod](docs/stewart_rods.md) motion. **[Whole-move optimisation](docs/trajectory_optimisation.md)** adjusts a known clip offline for head clearance.
 - The native (Rust) filter with its CM4 timings, and the first version of the `reachy-mini-safeshell` package (now in [its own repository](https://github.com/cpoisson/reachy-mini-safeshell)).
 - The margin calibration plan (`docs/plan.md`, `robot/record_limits.py`).
 - The animation checker ([docs/animation_checker.md](docs/animation_checker.md)).
@@ -201,7 +201,7 @@ The clearance is the signed distance between the head hull and the shell pieces:
 - Pollen's retract poses read about −4.5 mm on the coarse meshes and −0.8 to −1.8 mm on rim60. Without the allowlist hook, the filter holds them away (up to 14–25 mm with the coarse meshes, 6–12 mm with rim60 at 3 mm).
 - In Python on a Mac, a median ordinary tick costs about 140 µs (280 µs with rim60). Ticks spent near the boundary reach several milliseconds.
 
-Filter v2 and the native port are described in [docs/filter_v2.md](docs/filter_v2.md); the package's API in [its repository](https://github.com/cpoisson/reachy-mini-safeshell).
+Predictive clearance and its native port are described in [docs/filter_v2.md](docs/filter_v2.md); the package's API in [its repository](https://github.com/cpoisson/reachy-mini-safeshell).
 
 `demo/s0/` holds the prefiltered trajectories for the S0 robot demo (8 mm margin), with the requested versions for comparison.
 
@@ -265,7 +265,7 @@ Two-rate architecture: a validated-pose safety tier at ≤50 Hz and an interpola
 
 | path | what |
 |---|---|
-| `reachy_collision/`, `pyproject.toml`, `requirements.lock` | the library (clearance, geometry profiles, frames, kinematics, moves, the reference filter and filter v2, the daemon hook adapter); installed in development mode, never published |
+| `reachy_collision/`, `pyproject.toml`, `requirements.lock` | the library (clearance, geometry profiles, frames, kinematics, moves, the target and predictive clearance filters, the daemon hook adapter); installed in development mode, never published |
 | [`experiments/`](experiments/README.md) | one folder per study question: scripts, committed results, README; `python -m experiments.reproduce` |
 | `robot/` | operator and safety tooling, run by the operator only: `safety/`, `python -m robot.stop_now`, `robot.record_limits`, `robot.verify_slow`, `robot.record_shocks` |
 | [`assets/meshes/`](assets/meshes/README.md) | meshes derived from Pollen's design files: the rim60 and rim174 pieces, the lower-head pieces, the deep-sleep pose (CC BY-NC-SA, see its LICENSE.md) |

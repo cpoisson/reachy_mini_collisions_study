@@ -10,4 +10,5 @@ The reasoning behind each one is in the [lab notebook](../log.md).
 * [DR-0005](0005-integration-positions.md) - Integrate at three positions: in the app, in the daemon before IK, before the motors.
 * [DR-0006](0006-enforce-fail-safe-log-fail-open.md) - Enforce mode fails safe; log mode fails open.
 * [DR-0007](0007-cascade-and-pipelining-for-the-cm4.md) - Fit the CM4 with conservative cascades, then pipeline the filter one tick behind.
-* [DR-0008](0008-compute-in-rust-p99-first.md) - Optimise the shipped Rust filter, p99 first, by comparison until Pollen's requirements are known.
+* [DR-0008](0008-rust-first-for-the-core.md) - Write the core once, in Rust, in the package crate; Python for offline tooling.
+* [DR-0009](0009-compute-in-rust-p99-first.md) - Optimise the shipped Rust filter, p99 first, by comparison until Pollen's requirements are known.

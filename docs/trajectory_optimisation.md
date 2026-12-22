@@ -103,7 +103,7 @@ targets solid and predicted measured dotted, then rim60 clearance).
 
 ## Live UI
 
-The simple page shows **Optimized** and **Original then optimized** when `demo/s0/<move>.optimized.json`
+The simple page shows **Whole-move optimisation** and **Original → Whole-move optimisation** when `demo/s0/<move>.optimized.json`
 exists for the selected move. They behave like the other buttons: 1×, measured abort off (logged), checked
 entry, return to neutral, STOP. The file is checked before play with its own geometry and margin (rim60,
 3 mm), the library speed cap and the 1.25× bound; each streamed segment is also checked with pollen-coarse

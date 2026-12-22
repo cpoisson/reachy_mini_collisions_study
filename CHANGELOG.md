@@ -8,6 +8,8 @@ README's "Versions" section. Every finding comes from one robot with one shell.
 
 ### Changed
 
+- Use Target clearance, Predictive clearance and Whole-move optimisation in the operator UI and study presentation (#58).
+
 - The repository is organised by study question (#51): each experiment in `experiments/NN_<question>/` with its
   scripts, results and a README (question, command, runtime, inputs, conclusion, decision record); the operator and
   safety tooling in `robot/` (`python -m robot.stop_now`, ...); the meshes derived from Pollen's design files in

@@ -359,7 +359,7 @@ class SimplePageTests(LiveBase):
         np.testing.assert_allclose(self.fake.head, np.eye(4), atol=1e-9)
         self.assertIn("at_neutral", [e["event"] for e in on])
         line = self.c.simple_result
-        self.assertRegex(line, r"^original: min clearance [\d.]+ mm, 0 % .* · filtered \(v2\): min clearance [\d.]+ mm, "
+        self.assertRegex(line, r"^Original: min clearance [\d.]+ mm, 0 % .* · Predictive clearance: min clearance [\d.]+ mm, "
                                r"\d+ % of ticks modified by the filter$")
         # one connection check per sequence, no other preflight GET
         gets = [p for m, p, _ in self.fake.events if m == "GET" and not p.startswith("/api/state")]
@@ -373,7 +373,7 @@ class SimplePageTests(LiveBase):
         on = [json.loads(x) for x in self.logs()[1].read_text().splitlines()]
         self.assertFalse(on[0]["v2"])
         self.assertEqual((on[0]["geometry"], on[0]["margin_mm"]), ("pollen-coarse", 8.0))
-        self.assertRegex(self.c.simple_result, r"· filtered \(v1\): min clearance")
+        self.assertRegex(self.c.simple_result, r"· Target clearance: min clearance")
 
     def test_precompute_includes_v2(self):
         self.c.precompute(["yes1"]).join()
@@ -415,7 +415,7 @@ class SimplePageTests(LiveBase):
         self.assertAlmostEqual(sent[0], 0.0035)  # the optimized frames were streamed, not the original
         self.assertEqual(len(self.fake.goto_durations), 4)
         np.testing.assert_allclose(self.fake.head, np.eye(4), atol=1e-9)
-        self.assertRegex(self.c.simple_result, r"^original: .* · optimized: min clearance [\d.]+ mm, 100 % of ticks "
+        self.assertRegex(self.c.simple_result, r"^Original: .* · Whole-move optimisation: min clearance [\d.]+ mm, 100 % of ticks "
                                                r"modified by the offline optimiser$")
 
     def test_optimized_alone_and_refusals(self):
@@ -423,7 +423,7 @@ class SimplePageTests(LiveBase):
             self.c.simple_start("dying1", "optimized")
         self.write_optimized()
         self.simple("dying1", "optimized")
-        self.assertRegex(self.c.simple_result, r"^optimized: min clearance")
+        self.assertRegex(self.c.simple_result, r"^Whole-move optimisation: min clearance")
         self.assertNotIn("stopped", self.c.simple_result)
         # Faster than 1.25x the original (a jump on one frame): the plan check refuses it before any motion.
         doc = json.loads((self.tmp / "dying1.optimized.json").read_text())
@@ -438,7 +438,7 @@ class SimplePageTests(LiveBase):
     def test_measured_abort_is_off(self):
         self.clearance = lambda *_: 1.0  # far below the 5 mm abort and 8 mm margin, measured and planned
         self.simple("yes1", "original")
-        self.assertIn("original: min clearance 1.0 mm", self.c.simple_result)
+        self.assertIn("Original: min clearance 1.0 mm", self.c.simple_result)
         self.assertNotIn("stopped", self.c.simple_result)
 
     def test_filtered_refused_by_plan_check(self):
@@ -456,7 +456,7 @@ class SimplePageTests(LiveBase):
         self.c.stop()
         self.c.wait(10)
         self.assertIn("stopped: SafetyError: operator stop", self.c.simple_result)
-        self.assertNotIn("filtered:", self.c.simple_result)  # the second part never starts
+        self.assertNotIn("Predictive clearance:", self.c.simple_result)  # the second part never starts
         self.assertIn(("WS", "/ws/sdk", {"type": "stop_move"}), self.fake.events)
         self.assertEqual(len(self.fake.goto_durations), 2)  # entry, then neutral after the settled hold
         self.assertIn("back at neutral", self.c.last_play.recovery)
@@ -504,10 +504,14 @@ class SimplePageTests(LiveBase):
     def test_page_builds(self):
         from demo.live_ui import build_simple, simple_status
 
-        self.assertIsNotNone(build_simple(self.c))
         self.assertTrue(simple_status(self.c).startswith("Ready"))
         self.use_test_sweep()
-        self.assertIsNotNone(build_simple(self.c, ["sweep_test"]))
+        page = build_simple(self.c, ["sweep_test"])
+        labels = {item["props"]["value"] for item in page.config["components"] if item["type"] == "button"}
+        self.assertTrue({"Original", "Target clearance", "Predictive clearance", "Whole-move optimisation",
+                         "Original → Target clearance", "Original → Predictive clearance",
+                         "Original → Whole-move optimisation", "Sweep: Target clearance",
+                         "Sweep: Predictive clearance"}.issubset(labels))
 
     def use_test_sweep(self, seconds=1.0):
         """A two-segment limit sweep built on the synthetic x move (the real ones last 11-25 s)."""
@@ -556,7 +560,7 @@ class SimplePageTests(LiveBase):
         self.assertEqual(sum(e["event"] == "tick" for e in ev), 101)
         np.testing.assert_allclose(self.fake.head, np.eye(4), atol=1e-9)  # back to idle
         res = self.c.simple_result
-        self.assertRegex(res, r"^filtered \(v2\) at 0.5×: min clearance [\d.]+ mm")
+        self.assertRegex(res, r"^Predictive clearance at 0\.5×: min clearance [\d.]+ mm")
         self.assertIn("| segment | head predicted | head measured | rod predicted | rod measured |", res)
         self.assertRegex(res, r"\| test: first half \| [\d.]+ mm [a-z-]+ \| [\d.]+ mm [a-z-]+ \| rod \d [\d.]+ mm \| "
                               r"rod \d [\d.]+ mm \|")
@@ -572,7 +576,7 @@ class SimplePageTests(LiveBase):
             self.c.simple_start("yes1", "filtered", 0.5)
         self.assertEqual(self.fake.events, [])
         self.simple("sweep_test", "filtered_v1")
-        self.assertRegex(self.c.simple_result, r"^filtered \(v1\): min clearance .*\n\n\*\*Test sweep\*\*")
+        self.assertRegex(self.c.simple_result, r"^Target clearance: min clearance .*\n\n\*\*Test sweep\*\*")
         self.assertEqual([p.name.split("_", 1)[1] for p in self.logs()], ["sweep_test_on.jsonl"])
 
 

@@ -1,6 +1,6 @@
 ---
 type: Decision Record
-title: "DR-0008: Optimise the shipped Rust filter, p99 first, by comparison until Pollen's requirements are known"
+title: "DR-0009: Optimise the shipped Rust filter, p99 first, by comparison until Pollen's requirements are known"
 description: "In the context of filter v2's cost on the CM4, facing a 5 ms target with no measured source and Pollen's requirements unknown, the operator decided to measure and optimise the Rust filter of reachy-mini-safeshell (what ships), the contributors to the p99 per tick first and the rest second, to keep the faster option when it adds no predicted contact, and to accept a loss of motion on moves where the rods limit the head, accepting that no pass/fail threshold exists until Pollen states one."
 area: architecture
 decision_status: accepted
@@ -12,7 +12,10 @@ sources:
   - { id: dr7, resource: "/decisions/0007-cascade-and-pipelining-for-the-cm4.md", title: "DR-0007" }
 ---
 
-# DR-0008: Optimise the shipped Rust filter, p99 first, by comparison until Pollen's requirements are known
+# DR-0009: Optimise the shipped Rust filter, p99 first, by comparison until Pollen's requirements are known
+
+Since 2026-12-22, [DR-0008](0008-rust-first-for-the-core.md) makes the package's Rust crate the reference and freezes
+the Python filters: it replaces the part of point 1 about the study's Python.
 
 ## Context
 
