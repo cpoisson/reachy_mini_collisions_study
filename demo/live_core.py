@@ -60,7 +60,10 @@ SIMPLE = dict(geometry="pollen-coarse", margin_mm=8.0, speed=1.0, abort_mm=DEFAU
 # with the gentle approach. "filtered_v1" is the per-tick pollen-coarse 8 mm filter, kept for comparison.
 SIMPLE_MODES = {"original": ("original",), "filtered": ("filtered",), "both": ("original", "filtered"),
                 "filtered_v1": ("filtered_v1",), "both_v1": ("original", "filtered_v1"),
-                "optimized": ("optimized",), "both_optimized": ("original", "optimized")}
+                "optimized": ("optimized",), "both_optimized": ("original", "optimized"),
+                # --compare: SafeShell's Rust filter, as in an app, on each shell shape
+                "rim60": ("rim60",), "pollen-fine": ("pollen-fine",), "both_shapes": ("rim60", "pollen-fine")}
+SHAPES = {"rim60": "SafeShell shape (rim60)", "pollen-fine": "Pollen fine meshes"}
 TARGET_CLEARANCE = "Target clearance"
 PREDICTIVE_CLEARANCE = "Predictive clearance"
 WHOLE_MOVE_OPTIMISATION = "Whole-move optimisation"
@@ -101,11 +104,14 @@ class Settings:
     accept_contact: bool = False
     optimized: bool = False  # play demo/s0/<move>.optimized.json (filter_on must be True)
     v2: bool = False  # filter v2 (reachy_collision.filter_v2) instead of the per-tick filter (filter_on must be True)
+    shape: str = ""  # with v2: SafeShell's filter on this shell shape (SHAPES) instead of the study's filter
 
     @property
     def playback_label(self):
         if self.optimized:
             return WHOLE_MOVE_OPTIMISATION
+        if self.shape:
+            return SHAPES[self.shape]
         if self.v2:
             return PREDICTIVE_CLEARANCE
         return TARGET_CLEARANCE if self.filter_on else "Original"
@@ -329,6 +335,33 @@ def run_filter_v2(move, *, use_native=True):
             f"filter v2 (Python, head {f.head.backend})", time.perf_counter() - start, move.name in f.cfg.allow_tags)
 
 
+def run_safeshell(move, shape):
+    """The move through SafeShell's live filter, tick by tick, as an app does. Same outputs as run_filter_v2."""
+    import reachy_mini_safeshell as safeshell
+
+    t0 = time.perf_counter()
+    f = safeshell.SafePoseFilter(shape, rate_hz=1 / float(np.median(np.diff(move.t))))
+    poses, yaws, modified = [], [], []
+    for head, yaw in zip(move.head, move.body_yaw):
+        try:
+            pose, out_yaw = f.step(head, float(yaw), move.name)
+        except safeshell.NoSafeOutput as e:
+            if not poses:
+                raise SafetyError(f"SafeShell ({shape}): no safe first pose") from e
+            pose, out_yaw = poses[-1], yaws[-1]
+        poses.append(pose)
+        yaws.append(out_yaw)
+        modified.append(not np.allclose(pose, head, atol=1e-4))
+    allowed = move.name in safeshell_retract()
+    return poses, yaws, modified, f"SafeShell, {shape}", time.perf_counter() - t0, allowed
+
+
+def safeshell_retract():
+    from reachy_mini_safeshell._core.check import KNOWN_SAFE_RETRACT
+
+    return KNOWN_SAFE_RETRACT
+
+
 def prepare_v2(s: Settings, move, clearance, requested, *, use_native=True, clearance_factory=None) -> Plan:
     """Filter v2 plan, checked offline: rim60 (its own geometry) at its 3 mm target margin on every frame and
     segment (retract poses: never below their own deepest frame), the library speed cap and at most 1.25x
@@ -336,7 +369,8 @@ def prepare_v2(s: Settings, move, clearance, requested, *, use_native=True, clea
     geometry at the plan's own minimum minus 0.1 mm."""
     from reachy_collision.filter_v2 import V2Config
 
-    poses, yaws, modified, backend, seconds, allowed = run_filter_v2(move, use_native=use_native)
+    poses, yaws, modified, backend, seconds, allowed = (
+        run_safeshell(move, s.shape) if s.shape else run_filter_v2(move, use_native=use_native))
     traj = as_trajectory(move.name, "filtered", move.t, poses, yaws, move.antennas or [None] * len(move))
     own = (clearance_factory or default_clearance)(V2_GEOMETRY)
     own_mm = [clearance_mm(own, x) for x in traj.targets]
@@ -419,6 +453,7 @@ class Controller:
         self.loader, self.clearance_factory, self.contact_factory = loader, clearance_factory, contact_factory
         self.announce, self.use_native = announce, use_native
         self.optimized_dir = Path(optimized_dir)
+        self.refuse_app = False  # --compare: refuse to play while an app drives the robot
         self.sweep_source = sweep_source
         self._v2_model = None
         self._v2_lock = threading.Lock()
@@ -555,7 +590,8 @@ class Controller:
     # ------------------------------------------------------------------ plan cache and the simple page
     @staticmethod
     def _plan_key(s: Settings):
-        return (s.move, s.filter_on, s.optimized, s.v2, s.geometry, float(s.margin_mm), float(s.speed))
+        key = (s.move, s.filter_on, s.optimized, s.v2, s.geometry, float(s.margin_mm), float(s.speed))
+        return key + (s.shape,) if s.shape else key
 
     def has_optimized(self, move: str) -> bool:
         return bool(move) and (self.optimized_dir / f"{move}.optimized.json").exists()
@@ -649,7 +685,8 @@ class Controller:
                 raise ValueError(f"limit sweep speed must be one of {SWEEP_SPEEDS}")
         elif speed != 1.0:
             raise ValueError("library moves play at 1x on this page (0.5x is for limit sweeps)")
-        parts = [Settings(move, kind != "original", optimized=kind == "optimized", v2=kind == "filtered",
+        parts = [Settings(move, kind != "original", optimized=kind == "optimized",
+                          v2=kind == "filtered" or kind in SHAPES, shape=kind if kind in SHAPES else "",
                           **{**SIMPLE, "speed": speed})
                  for kind in SIMPLE_MODES[mode]]
         for p in parts:
@@ -666,7 +703,7 @@ class Controller:
     def _open_part(self, s: Settings, run=None):
         self.log_dir.mkdir(parents=True, exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-        suffix = f"{s.move}_{'opt' if s.optimized else 'v2' if s.v2 else 'on' if s.filter_on else 'off'}"
+        suffix = f"{s.move}_{s.shape if s.shape else 'opt' if s.optimized else 'v2' if s.v2 else 'on' if s.filter_on else 'off'}"
         path, n = self.log_dir / f"{stamp}_{suffix}.jsonl", 2
         while path.exists():
             path, n = self.log_dir / f"{stamp}-{n}_{suffix}.jsonl", n + 1
@@ -841,6 +878,10 @@ class Controller:
             self._log("connection", **status)
             if status.get("state") != "running":
                 raise SafetyError(f"daemon is {status.get('state')}")
+            if self.refuse_app:
+                app = await daemon.request("GET", "/api/apps/current-app-status")
+                if app and app.get("state") in ("starting", "running", "stopping"):
+                    raise SafetyError("an app is running on the robot: stop it in the dashboard first")
             monitor = Monitor(daemon, clearance, SIMPLE["abort_mm"], lambda e, **d: self._live_log(self.run)(e, **d),
                               first_sample_s=SIMPLE_FIRST_SAMPLE_S)
             monitor.threshold = -math.inf  # monitor and log only

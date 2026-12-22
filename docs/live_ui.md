@@ -67,6 +67,12 @@ before any write); start of the move itself 4.8–5.3 s before, 2.0 s after. Eac
 `logs/ui/<time>_<move>_<on|off>.jsonl` (settings with `page: simple`, plan, every measured state, ticks,
 summary).
 
+### Compare the shell shapes
+
+`python -m demo.live_ui --compare` plays the original, then SafeShell's Rust filter on its own shape (rim60) or on
+Pollen's fine collision meshes, or both one after the other. It needs `reachy-mini-safeshell` with the `pollen-fine`
+profile. It refuses to play while an app runs on the robot.
+
 ### Limit sweeps
 
 A third group on the default page: slow test moves (`demo/sweeps.py`) requested **beyond** the head-shell

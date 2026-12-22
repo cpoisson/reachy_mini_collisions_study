@@ -24,7 +24,7 @@ import gradio as gr
 import pandas as pd
 
 from demo.live_core import (BACK_OFF_MM, DEFAULT_ABORT_MM, DEFAULT_MARGIN, DEFAULT_URL, GEOMETRIES, LABELS,
-                            PREDICTIVE_CLEARANCE, RISKY, TARGET_CLEARANCE, TYPICAL, WHOLE_MOVE_OPTIMISATION,
+                            PREDICTIVE_CLEARANCE, RISKY, SHAPES, TARGET_CLEARANCE, TYPICAL, WHOLE_MOVE_OPTIMISATION,
                             Controller, Settings, checker_verdicts, say)
 
 CSS = """
@@ -353,6 +353,37 @@ def build_simple(c: Controller, sweep_names=()):
     return demo
 
 
+def build_compare(c: Controller):
+    """--compare: the original and SafeShell's filter on its own shape and on Pollen's fine meshes."""
+    with gr.Blocks(title="Reachy Mini: shell shapes") as demo:
+        gr.Markdown(f"### SafeShell shape or Pollen fine meshes\nRobot `{c.url}`. **The buttons move the robot.** "
+                    "STOP or Escape: cancel and hold.")
+        move = gr.Dropdown(RISKY + TYPICAL, value="helpful1", label="Move")
+        with gr.Row():
+            buttons = [(gr.Button(label, variant=v, elem_classes="big-btn"), mode) for label, mode, v in (
+                ("Original", "original", "secondary"), (SHAPES["rim60"], "rim60", "primary"),
+                (SHAPES["pollen-fine"], "pollen-fine", "primary"), ("One after the other", "both_shapes", "primary"))]
+        stop = gr.Button("STOP", variant="stop", elem_id="stop-btn")
+        status = gr.Markdown(simple_status(c))
+        result = gr.Markdown()
+
+        def go(mode):
+            def handler(name):
+                try:
+                    c.simple_start(name, mode)
+                    return simple_status(c)
+                except Exception as e:
+                    return f"Refused: {e}"
+            return handler
+
+        for button, mode in buttons:
+            button.click(go(mode), move, status, queue=False)
+        stop.click(lambda: f"**{c.stop()}**", None, status, queue=False)
+        gr.Timer(0.5).tick(lambda: (simple_status(c), c.simple_result), None, [status, result],
+                           show_progress="hidden", queue=False)
+    return demo
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--url", default=DEFAULT_URL, help=f"daemon origin (default {DEFAULT_URL})")
@@ -361,6 +392,8 @@ def main():
     ap.add_argument("--say", action="store_true", help="announce runs aloud on the Mac (off by default)")
     ap.add_argument("--advanced", action="store_true",
                     help="full page: geometry, margin, thresholds, speed, plot, labels, recovery")
+    ap.add_argument("--compare", action="store_true",
+                    help="SafeShell's filter on its own shell shape and on Pollen's fine meshes")
     args = ap.parse_args()
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
     c = Controller(args.url, use_native=not args.python_filter, announce=say if args.say else (lambda _: None))
@@ -368,6 +401,9 @@ def main():
         print("Computing offline checker verdicts...", flush=True)
         verdicts = {g: checker_verdicts(RISKY + TYPICAL, g) for g in GEOMETRIES}
         page = build(c, verdicts)
+    elif args.compare:
+        c.refuse_app = True
+        page = build_compare(c)
     else:
         from demo.sweeps import NAMES as SWEEPS
 
