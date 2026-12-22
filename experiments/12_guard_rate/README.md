@@ -6,7 +6,7 @@ tick of `1/rate_hz` seconds. Apps rarely know their real loop rate. How much doe
 
 **Conclusion.** A wrong rate costs some clearance, and using the elapsed time did not do better overall. `guard` keeps
 a fixed rate, 50 Hz by default, and warns when the app's loop runs elsewhere. Record:
-[DR-0012](../../docs/decisions/0012-guard-defaults-to-50-hz.md).
+[DR-0013](../../docs/decisions/0013-guard-defaults-to-50-hz.md).
 
 - **A wrong rate costs clearance** (`results/summary.md`). Given too low, it costs mainly the head; too high, mainly
   the rods. On a steady 50 Hz loop, a rate 10 % low makes the head miss its rule in every realisation on curious1,

@@ -9,6 +9,12 @@ tags: [notebook, journal, history, log]
 
 The study's lab notebook, newest entry first: what was done, measured and decided, and what was open. Each day ends with the changes made to the docs. This file merges the former `dev_notes.md` (the notebook) and `log.md` (the docs changes). The roadmap and ticket states live in [plan.md](plan.md); decisions taken here are also recorded in [decisions/](decisions/index.md).
 
+## 2026-12-23: speed for SafeShell, force for the motors (#71)
+
+- The owner decided that SafeShell limits speed only; a strong static press is handled first by motor control. Recorded in [DR-0012](decisions/0012-speed-not-force.md).
+- Speeds computed from the recorded runs: the contacts he called gentle close in at 18 mm/s at most within 3 mm of the shell; the slowest original move he labelled a contact, `lonely1`, at 37 mm/s or more.
+- Open: whether the daemon or the motors limit a sustained press.
+
 ## 2026-12-22: the rate `guard` assumes (cpoisson/reachy-mini-safeshell#33)
 
 - A wrong `rate_hz` costs clearance in SafeShell's live filter: too low mainly the head, too high mainly the rods.
@@ -18,13 +24,13 @@ The study's lab notebook, newest entry first: what was done, measured and decide
   resolved against a filter given the correct rate. Better on loops that change speed, pause or burst, worse at a steady
   30 and 100 Hz. Not adopted.
 - **Decided by the owner.** `guard` defaults to 50 Hz and warns when the measured rate is more than about 10 % off;
-  more precision was judged over-optimisation for an alpha ([DR-0012](decisions/0012-guard-defaults-to-50-hz.md)). This
+  more precision was judged over-optimisation for an alpha ([DR-0013](decisions/0013-guard-defaults-to-50-hz.md)). This
   relaxes the rule set before the runs, which asked that a rate wrong by a factor of two be harmless.
 - Offline only, predicted by the tracking model.
 
 ### Docs changes
 
-- Experiment 12 and DR-0012 added and indexed; `experiments/README.md` and `reproduce.py` (the two report steps).
+- Experiment 12 and DR-0013 added and indexed; `experiments/README.md` and `reproduce.py` (the two report steps).
 
 ## 2026-12-22: the live filter judged by the Python reference (cpoisson/reachy-mini-safeshell#20)
 

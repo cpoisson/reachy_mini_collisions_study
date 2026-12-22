@@ -1,6 +1,6 @@
 ---
 type: Decision Record
-title: "DR-0012: SafeShell's guard assumes 50 Hz by default and warns when the loop runs elsewhere"
+title: "DR-0013: SafeShell's guard assumes 50 Hz by default and warns when the loop runs elsewhere"
 description: "In the context of apps that call SafeShell's guard without knowing their loop rate, facing a live filter that loses clearance when its rate is wrong and an elapsed-time variant that failed its gate, the owner decided that guard defaults to a fixed 50 Hz and warns when the measured rate is more than about 10 % off, to keep the rate the filter was calibrated at for an alpha, accepting predicted contacts on loops far from 50 Hz."
 area: architecture
 decision_status: accepted
@@ -10,7 +10,7 @@ sources:
   - { id: exp, resource: "/../experiments/12_guard_rate/README.md", title: "Experiment 12, guard rate" }
 ---
 
-# DR-0012: SafeShell's guard assumes 50 Hz by default and warns when the loop runs elsewhere
+# DR-0013: SafeShell's guard assumes 50 Hz by default and warns when the loop runs elsewhere
 
 ## Context
 

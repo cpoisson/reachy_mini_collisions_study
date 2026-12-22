@@ -17,7 +17,7 @@ the conclusion and the decision record. The rejected experiments are kept: they 
 | [09 daemon hook](09_daemon_hook/README.md) | Can the daemon filter every pose command? | Pollen's daemon in simulation | [DR-0005](../docs/decisions/0005-integration-positions.md), [DR-0006](../docs/decisions/0006-enforce-fail-safe-log-fail-open.md) |
 | [10 parity with the package](10_parity_safeshell/README.md) | Does reachy-mini-safeshell's Rust filter match the study's Python filter? | the package installed | – |
 | [11 stock meshes](11_stock_meshes/README.md) | Can SafeShell use Pollen's collision meshes instead of rim60? | SafeShell `4bbbf0b` and rim60 built | – |
-| [12 guard rate](12_guard_rate/README.md) | What rate should SafeShell's `guard` assume when the app's loop rate is unknown? | SafeShell `afbe52a`, and `a7ddffe` for the elapsed-time prototype | [DR-0012](../docs/decisions/0012-guard-defaults-to-50-hz.md) |
+| [12 guard rate](12_guard_rate/README.md) | What rate should SafeShell's `guard` assume when the app's loop rate is unknown? | SafeShell `afbe52a`, and `a7ddffe` for the elapsed-time prototype | [DR-0013](../docs/decisions/0013-guard-defaults-to-50-hz.md) |
 
 `shared/` holds the ground-truth and motion helpers (`common.py`, `motions.py`) that 01, 02, 08 and `robot/` import.
 The library the experiments converged on is `reachy_collision/` at the root; the meshes derived from Pollen's design
