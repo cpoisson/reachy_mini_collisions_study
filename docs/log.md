@@ -9,6 +9,15 @@ tags: [notebook, journal, history, log]
 
 The study's lab notebook, newest entry first: what was done, measured and decided, and what was open. Each day ends with the changes made to the docs. This file merges the former `dev_notes.md` (the notebook) and `log.md` (the docs changes). The roadmap and ticket states live in [plan.md](plan.md); decisions taken here are also recorded in [decisions/](decisions/index.md).
 
+## 2026-12-22: the live filter judged by the Python reference (cpoisson/reachy-mini-safeshell#20)
+
+- What `SafePoseFilter` sends for the 45 parity moves, judged with `predict_move` and coal: predicted contacts go from
+  28/45 to 4/45 (three retract moves and `sweep_tilt_circle`), the same four on rim60
+  ([experiment 10](../experiments/10_parity_safeshell/README.md)).
+- Two faults found and fixed in the package's live filter: a tracking memory too short (0.6 s) and one slack floor shared by
+  the head and the rods. The frozen Python filter has both.
+- **Decided by the owner.** The four remaining contacts are accepted; the calibrated head rule is unchanged.
+
 ## 2026-12-22: SafeShell on Pollen's fine meshes (#67)
 
 - **Decided by the owner** after comparing both shapes on the robot ("same behavior overall"): SafeShell uses the fine

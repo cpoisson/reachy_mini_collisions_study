@@ -1,0 +1,2915 @@
+[
+ {
+  "move": "dying1",
+  "n": 284,
+  "cls": {
+   "ordinary": 28,
+   "shaped": 181,
+   "projected": 30,
+   "bisected": 20,
+   "held": 25
+  },
+  "flags": {
+   "modified": 256
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -50.81639704705688,
+    "rod": 3.3308597114504583,
+    "head_mm": -46.706573947988794,
+    "rod_mm": 5.229672376342285,
+    "first_head": 38,
+    "first_rod": null,
+    "contact_ticks": 220,
+    "unjudged": 4
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.2921223429771178,
+    "rod": 1.1111346744615598,
+    "head_mm": 2.1095963867295104,
+    "rod_mm": 2.8128976612322436,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -48.571565629658274,
+    "rod": 3.3308597114504583,
+    "head_mm": -44.95307771440767,
+    "rod_mm": 5.229672376342285,
+    "first_head": 39,
+    "first_rod": null,
+    "contact_ticks": 218,
+    "unjudged": 4
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.4454470091066627,
+    "rod": 1.1111346744615598,
+    "head_mm": 2.953840723341879,
+    "rod_mm": 2.8128976612322436,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "dance2",
+  "n": 864,
+  "cls": {
+   "ordinary": 357,
+   "shaped": 419,
+   "projected": 50,
+   "held": 17,
+   "bisected": 21
+  },
+  "flags": {
+   "modified": 507,
+   "limit_clamped": 12,
+   "unreachable": 51
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": true,
+    "head_rule": -13.482086136805762,
+    "rod": -6.990310767590242,
+    "head_mm": -11.519199446633491,
+    "rod_mm": 0.2339423868561645,
+    "first_head": 249,
+    "first_rod": 135,
+    "contact_ticks": 160,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.3009713424378857,
+    "rod": 2.296534517771252,
+    "head_mm": 2.020532774492824,
+    "rod_mm": 3.208938168903762,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": true,
+    "head_rule": -9.87830876869947,
+    "rod": -6.990310767590242,
+    "head_mm": -8.778308768699471,
+    "rod_mm": 0.2339423868561645,
+    "first_head": 249,
+    "first_rod": 135,
+    "contact_ticks": 123,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 1.1170744450541088,
+    "rod": 2.296534517771252,
+    "head_mm": 4.639757621432044,
+    "rod_mm": 3.208938168903762,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "dance3",
+  "n": 918,
+  "cls": {
+   "ordinary": 443,
+   "shaped": 436,
+   "projected": 30,
+   "bisected": 5,
+   "held": 4
+  },
+  "flags": {
+   "modified": 475
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": true,
+    "head_rule": -14.799111827428705,
+    "rod": -7.858243705264223,
+    "head_mm": -11.462369042764058,
+    "rod_mm": 0.10676057775617244,
+    "first_head": 29,
+    "first_rod": 57,
+    "contact_ticks": 96,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.2983102168249312,
+    "rod": 2.0567715895296264,
+    "head_mm": 2.060728325973147,
+    "rod_mm": 4.776752648781264,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": true,
+    "head_rule": -13.921469691393636,
+    "rod": -7.858243705264223,
+    "head_mm": -10.395152186445628,
+    "rod_mm": 0.10676057775617244,
+    "first_head": 30,
+    "first_rod": 57,
+    "contact_ticks": 77,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 1.7247280098714852,
+    "rod": 2.0567715895296264,
+    "head_mm": 3.1356547371290904,
+    "rod_mm": 4.776752648781264,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "side_peekaboo",
+  "n": 1053,
+  "cls": {
+   "ordinary": 360,
+   "shaped": 682,
+   "projected": 11
+  },
+  "flags": {
+   "modified": 693
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -11.351481439578592,
+    "rod": 7.113231206056509,
+    "head_mm": -9.962012228863742,
+    "rod_mm": 7.113231206056509,
+    "first_head": 22,
+    "first_rod": null,
+    "contact_ticks": 488,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.5496983442879961,
+    "rod": 7.12021373363987,
+    "head_mm": 2.4431588952625622,
+    "rod_mm": 7.12021373363987,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -10.963145463655161,
+    "rod": 7.113231206056509,
+    "head_mm": -8.114014121606154,
+    "rod_mm": 7.113231206056509,
+    "first_head": 25,
+    "first_rod": null,
+    "contact_ticks": 400,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 1.20828678392096,
+    "rod": 7.12021373363987,
+    "head_mm": 3.8128032992397127,
+    "rod_mm": 7.12021373363987,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "fear1",
+  "n": 174,
+  "cls": {
+   "ordinary": 89,
+   "shaped": 38,
+   "projected": 45,
+   "bisected": 2
+  },
+  "flags": {
+   "modified": 85,
+   "limit_clamped": 19,
+   "unreachable": 39
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -8.74354333913672,
+    "rod": 4.5806173832621,
+    "head_mm": -0.7233359644786682,
+    "rod_mm": 5.637869678829862,
+    "first_head": 24,
+    "first_rod": null,
+    "contact_ticks": 49,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.3003726249158989,
+    "rod": 4.6969580200678624,
+    "head_mm": 4.51738523250663,
+    "rod_mm": 5.637819551924366,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -7.790492815178159,
+    "rod": 4.5806173832621,
+    "head_mm": 0.3625192313670799,
+    "rod_mm": 5.637869678829862,
+    "first_head": 24,
+    "first_rod": null,
+    "contact_ticks": 48,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 1.231408699644847,
+    "rod": 4.6969580200678624,
+    "head_mm": 5.441408699644847,
+    "rod_mm": 5.637819551924366,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "lonely1",
+  "n": 511,
+  "cls": {
+   "ordinary": 296,
+   "shaped": 65,
+   "projected": 144,
+   "bisected": 2,
+   "held": 4
+  },
+  "flags": {
+   "modified": 215
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -14.870520945408067,
+    "rod": 10.420232781501403,
+    "head_mm": -12.520520945408068,
+    "rod_mm": 10.420232781501403,
+    "first_head": 191,
+    "first_rod": null,
+    "contact_ticks": 186,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.3010197997138784,
+    "rod": 8.21245983951509,
+    "head_mm": 2.6510197997138785,
+    "rod_mm": 8.21245983951509,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -12.669757268093838,
+    "rod": 10.420232781501403,
+    "head_mm": -10.319757268093838,
+    "rod_mm": 10.420232781501403,
+    "first_head": 193,
+    "first_rod": null,
+    "contact_ticks": 179,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 1.0905180553839484,
+    "rod": 8.21245983951509,
+    "head_mm": 3.4405180553839485,
+    "rod_mm": 8.21245983951509,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "irritated2",
+  "n": 263,
+  "cls": {
+   "ordinary": 111,
+   "shaped": 132,
+   "bisected": 2,
+   "held": 4,
+   "projected": 14
+  },
+  "flags": {
+   "limit_clamped": 19,
+   "modified": 152
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -30.684183413577045,
+    "rod": 4.185564095808336,
+    "head_mm": -26.334183413577044,
+    "rod_mm": 7.495003868832413,
+    "first_head": 67,
+    "first_rod": null,
+    "contact_ticks": 114,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.3067497215402768,
+    "rod": 4.986383338517159,
+    "head_mm": 2.6403012743140297,
+    "rod_mm": 7.968346808172348,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -29.758692132896737,
+    "rod": 4.185564095808336,
+    "head_mm": -25.440740231675168,
+    "rod_mm": 7.495003868832413,
+    "first_head": 67,
+    "first_rod": null,
+    "contact_ticks": 112,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 1.008850671495909,
+    "rod": 4.986383338517159,
+    "head_mm": 3.358850671495909,
+    "rod_mm": 7.968346808172348,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "scared1",
+  "n": 360,
+  "cls": {
+   "ordinary": 168,
+   "shaped": 190,
+   "projected": 2
+  },
+  "flags": {
+   "modified": 192,
+   "limit_clamped": 3,
+   "unreachable": 35
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -9.109417704802805,
+    "rod": 6.282852115916756,
+    "head_mm": -6.809684986535503,
+    "rod_mm": 6.664752554543848,
+    "first_head": 110,
+    "first_rod": null,
+    "contact_ticks": 53,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 1.7012810706902477,
+    "rod": 6.402680010018866,
+    "head_mm": 3.1363313204657257,
+    "rod_mm": 6.667479242674824,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -8.512149639128374,
+    "rod": 6.282852115916756,
+    "head_mm": -6.072141353177749,
+    "rod_mm": 6.664752554543848,
+    "first_head": 111,
+    "first_rod": null,
+    "contact_ticks": 49,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 2.5177339870477256,
+    "rod": 6.402680010018866,
+    "head_mm": 3.863388242436057,
+    "rod_mm": 6.667479242674824,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "headbanger_combo",
+  "n": 422,
+  "cls": {
+   "ordinary": 11,
+   "shaped": 254,
+   "projected": 58,
+   "held": 75,
+   "bisected": 24
+  },
+  "flags": {
+   "unreachable": 75,
+   "modified": 411,
+   "limit_clamped": 10
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": true,
+    "head_rule": -8.864060772302526,
+    "rod": -0.3511685479454467,
+    "head_mm": -0.6696478722207092,
+    "rod_mm": 7.648831452054553,
+    "first_head": 22,
+    "first_rod": 47,
+    "contact_ticks": 136,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 3.4507976050864393,
+    "rod": 3.9934030580296866,
+    "head_mm": 7.7322513456221795,
+    "rod_mm": 8.695631374723632,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": true,
+    "head_rule": -7.804913163138719,
+    "rod": -0.3511685479454467,
+    "head_mm": 0.2150868368612802,
+    "rod_mm": 7.648831452054553,
+    "first_head": 22,
+    "first_rod": 47,
+    "contact_ticks": 125,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 3.7171676283531703,
+    "rod": 3.9934030580296866,
+    "head_mm": 8.558021234306413,
+    "rod_mm": 8.695631374723632,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "helpful1",
+  "n": 218,
+  "cls": {
+   "ordinary": 134,
+   "shaped": 54,
+   "projected": 19,
+   "bisected": 3,
+   "held": 8
+  },
+  "flags": {
+   "modified": 84
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -16.774780283782324,
+    "rod": 6.690722975055222,
+    "head_mm": -11.772895771564245,
+    "rod_mm": 6.690722975055222,
+    "first_head": 49,
+    "first_rod": null,
+    "contact_ticks": 40,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.2877983573601748,
+    "rod": 6.690753576610258,
+    "head_mm": 3.0839554431290024,
+    "rod_mm": 6.690753576610258,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -16.01603326276821,
+    "rod": 6.690722975055222,
+    "head_mm": -11.017212716499987,
+    "rod_mm": 6.690722975055222,
+    "first_head": 49,
+    "first_rod": null,
+    "contact_ticks": 39,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.6658767429478996,
+    "rod": 6.690753576610258,
+    "head_mm": 3.7757916222850234,
+    "rod_mm": 6.690753576610258,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "amazed1",
+  "n": 171,
+  "cls": {
+   "ordinary": 171
+  },
+  "flags": {},
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 8.261882478763276,
+    "rod": 11.280848653209661,
+    "head_mm": 9.361882478763276,
+    "rod_mm": 11.280848653209661,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 8.261880792555878,
+    "rod": 11.280860888108014,
+    "head_mm": 9.361880792555878,
+    "rod_mm": 11.280860888108014,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 11.690316244388148,
+    "rod": 11.280848653209661,
+    "head_mm": 12.790316244388148,
+    "rod_mm": 11.280848653209661,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 11.690305814078876,
+    "rod": 11.280860888108014,
+    "head_mm": 12.790305814078875,
+    "rod_mm": 11.280860888108014,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "downcast1",
+  "n": 294,
+  "cls": {
+   "ordinary": 294
+  },
+  "flags": {},
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 1.8166939812702618,
+    "rod": 4.473599252337164,
+    "head_mm": 4.166693981270262,
+    "rod_mm": 4.473599252337164,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 1.816681452460299,
+    "rod": 4.4735826954509985,
+    "head_mm": 4.166681452460299,
+    "rod_mm": 4.4735826954509985,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 4.357980208018041,
+    "rod": 4.473599252337164,
+    "head_mm": 6.707980208018042,
+    "rod_mm": 4.473599252337164,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 4.357973845475991,
+    "rod": 4.4735826954509985,
+    "head_mm": 6.707973845475991,
+    "rod_mm": 4.4735826954509985,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "waiting",
+  "n": 498,
+  "cls": {
+   "ordinary": 1,
+   "allowed": 497
+  },
+  "flags": {
+   "allowed": 498,
+   "modified": 85
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -8.375491969292327,
+    "rod": 9.677441514288109,
+    "head_mm": -6.178288568097749,
+    "rod_mm": 9.677441514288109,
+    "first_head": 0,
+    "first_rod": null,
+    "contact_ticks": 498,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -8.250742502614447,
+    "rod": 9.762840733580772,
+    "head_mm": -5.900742502614447,
+    "rod_mm": 9.762840733580772,
+    "first_head": 0,
+    "first_rod": null,
+    "contact_ticks": 498,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -3.9416725598362126,
+    "rod": 9.677441514288109,
+    "head_mm": -2.635594602103851,
+    "rod_mm": 9.677441514288109,
+    "first_head": 0,
+    "first_rod": null,
+    "contact_ticks": 498,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -3.8366339574379635,
+    "rod": 9.762840733580772,
+    "head_mm": -2.298900126985154,
+    "rod_mm": 9.762840733580772,
+    "first_head": 0,
+    "first_rod": null,
+    "contact_ticks": 498,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "mini-deep-sleep",
+  "n": 800,
+  "cls": {
+   "ordinary": 1,
+   "allowed": 799
+  },
+  "flags": {
+   "allowed": 800,
+   "modified": 206
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -9.233937212534476,
+    "rod": 9.828012155836767,
+    "head_mm": -6.635518394397681,
+    "rod_mm": 9.828012155836767,
+    "first_head": 0,
+    "first_rod": null,
+    "contact_ticks": 800,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -9.212407459515063,
+    "rod": 9.959325295269004,
+    "head_mm": -6.319085355951262,
+    "rod_mm": 9.959325295269004,
+    "first_head": 0,
+    "first_rod": null,
+    "contact_ticks": 800,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -4.656698025632804,
+    "rod": 9.828012155836767,
+    "head_mm": -2.5993980542713673,
+    "rod_mm": 9.828012155836767,
+    "first_head": 0,
+    "first_rod": null,
+    "contact_ticks": 800,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -4.2525318741773805,
+    "rod": 9.959325295269004,
+    "head_mm": -2.2254942209683564,
+    "rod_mm": 9.959325295269004,
+    "first_head": 0,
+    "first_rod": null,
+    "contact_ticks": 800,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "yes1",
+  "n": 170,
+  "cls": {
+   "ordinary": 164,
+   "shaped": 6
+  },
+  "flags": {
+   "limit_clamped": 42,
+   "modified": 6,
+   "unreachable": 70
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 26.59107011662978,
+    "rod": 13.380547664461687,
+    "head_mm": 27.11517087296155,
+    "rod_mm": 13.380547664461687,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 26.61470160352501,
+    "rod": 13.380508394194262,
+    "head_mm": 27.13896835840502,
+    "rod_mm": 13.380508394194262,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 27.188038233165578,
+    "rod": 13.380547664461687,
+    "head_mm": 27.927278843550138,
+    "rod_mm": 13.380547664461687,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 27.20341487548032,
+    "rod": 13.380508394194262,
+    "head_mm": 27.9517746151562,
+    "rod_mm": 13.380508394194262,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "no1",
+  "n": 134,
+  "cls": {
+   "ordinary": 134
+  },
+  "flags": {},
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 10.775062438497745,
+    "rod": 10.637815626882947,
+    "head_mm": 13.105637182783468,
+    "rod_mm": 10.637815626882947,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 10.775096795219763,
+    "rod": 10.637789726996413,
+    "head_mm": 13.105675364914843,
+    "rod_mm": 10.637789726996413,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 12.440369202929643,
+    "rod": 10.637815626882947,
+    "head_mm": 14.012224584826834,
+    "rod_mm": 10.637815626882947,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 12.440403535932822,
+    "rod": 10.637789726996413,
+    "head_mm": 14.012261753416889,
+    "rod_mm": 10.637789726996413,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "curious1",
+  "n": 589,
+  "cls": {
+   "ordinary": 532,
+   "shaped": 47,
+   "projected": 6,
+   "bisected": 2,
+   "held": 2
+  },
+  "flags": {
+   "limit_clamped": 62,
+   "modified": 57
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -0.5565832052120654,
+    "rod": 0.3063131764046876,
+    "head_mm": 1.3551596180240966,
+    "rod_mm": 0.3063131764046876,
+    "first_head": 472,
+    "first_rod": null,
+    "contact_ticks": 5,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.5680469547687754,
+    "rod": 0.5026205606485113,
+    "head_mm": 2.1997968829588186,
+    "rod_mm": 0.5026205606485113,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.34604023513214965,
+    "rod": 0.3063131764046876,
+    "head_mm": 2.281690267186723,
+    "rod_mm": 0.3063131764046876,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 1.439486640201487,
+    "rod": 0.5026205606485113,
+    "head_mm": 3.123755654833452,
+    "rod_mm": 0.5026205606485113,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "cheerful1",
+  "n": 140,
+  "cls": {
+   "ordinary": 102,
+   "shaped": 38
+  },
+  "flags": {
+   "limit_clamped": 44,
+   "modified": 37,
+   "unreachable": 87
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 29.651776256756627,
+    "rod": 6.211276061812675,
+    "head_mm": 33.86177625675663,
+    "rod_mm": 6.596133291898714,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 29.6568616003049,
+    "rod": 6.18884545284346,
+    "head_mm": 33.8668616003049,
+    "rod_mm": 6.534644853803828,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 30.642262046957214,
+    "rod": 6.211276061812675,
+    "head_mm": 34.852262046957215,
+    "rod_mm": 6.596133291898714,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 30.647719937764926,
+    "rod": 6.18884545284346,
+    "head_mm": 34.85771993776493,
+    "rod_mm": 6.534644853803828,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "welcoming2",
+  "n": 216,
+  "cls": {
+   "ordinary": 176,
+   "shaped": 40
+  },
+  "flags": {
+   "modified": 40,
+   "limit_clamped": 10,
+   "unreachable": 59
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 1.2423491581589725,
+    "rod": 12.703249704678068,
+    "head_mm": 5.2004847109453465,
+    "rod_mm": 12.703249704678068,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 2.212017995060123,
+    "rod": 12.716443190577056,
+    "head_mm": 5.856450216856889,
+    "rod_mm": 12.716443190577056,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 3.6507447197929834,
+    "rod": 12.703249704678068,
+    "head_mm": 7.008558069961194,
+    "rod_mm": 12.703249704678068,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 4.6627026093576855,
+    "rod": 12.716443190577056,
+    "head_mm": 7.656500642649082,
+    "rod_mm": 12.716443190577056,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "laughing2",
+  "n": 146,
+  "cls": {
+   "ordinary": 140,
+   "shaped": 6
+  },
+  "flags": {
+   "modified": 6
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 11.7720487268186,
+    "rod": 6.740887408047942,
+    "head_mm": 14.208952193350386,
+    "rod_mm": 6.740887408047942,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 11.764535223559557,
+    "rod": 6.740831304410227,
+    "head_mm": 14.204394341261834,
+    "rod_mm": 6.740831304410227,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 13.026018216827854,
+    "rod": 6.740887408047942,
+    "head_mm": 15.376018216827854,
+    "rod_mm": 6.740887408047942,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 13.02126513797761,
+    "rod": 6.740831304410227,
+    "head_mm": 15.371265137977609,
+    "rod_mm": 6.740831304410227,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "understanding2",
+  "n": 131,
+  "cls": {
+   "ordinary": 102,
+   "shaped": 29
+  },
+  "flags": {
+   "modified": 29,
+   "limit_clamped": 14,
+   "unreachable": 12
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 20.80106511774988,
+    "rod": 3.9289047304936036,
+    "head_mm": 23.15106511774988,
+    "rod_mm": 4.604931388243205,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 20.79186096569201,
+    "rod": 4.362523226219889,
+    "head_mm": 23.14186096569201,
+    "rod_mm": 4.645003647628127,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 21.582206859108688,
+    "rod": 3.9289047304936036,
+    "head_mm": 23.93220685910869,
+    "rod_mm": 4.604931388243205,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 21.572454566786885,
+    "rod": 4.362523226219889,
+    "head_mm": 23.922454566786886,
+    "rod_mm": 4.645003647628127,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "thoughtful2",
+  "n": 273,
+  "cls": {
+   "ordinary": 273
+  },
+  "flags": {},
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 3.8947451309902403,
+    "rod": 8.656236794475033,
+    "head_mm": 5.998115691971007,
+    "rod_mm": 8.656236794475033,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 3.8947499350609736,
+    "rod": 8.656199123126221,
+    "head_mm": 5.998109511897046,
+    "rod_mm": 8.656199123126221,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 4.94791117500054,
+    "rod": 8.656236794475033,
+    "head_mm": 6.80577308498842,
+    "rod_mm": 8.656236794475033,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 4.947919535924509,
+    "rod": 8.656199123126221,
+    "head_mm": 6.805766275781267,
+    "rod_mm": 8.656199123126221,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "simple_nod",
+  "n": 422,
+  "cls": {
+   "ordinary": 234,
+   "shaped": 188
+  },
+  "flags": {
+   "modified": 188
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 3.08529082095262,
+    "rod": 6.580106810329793,
+    "head_mm": 8.100957427162667,
+    "rod_mm": 10.027430028809796,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 3.5566980801067984,
+    "rod": 7.063674270036779,
+    "head_mm": 8.320148171016147,
+    "rod_mm": 10.20378467526062,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 4.128961839290713,
+    "rod": 6.580106810329793,
+    "head_mm": 9.076295329609518,
+    "rod_mm": 10.027430028809796,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 4.517268601772694,
+    "rod": 7.063674270036779,
+    "head_mm": 9.29523174405239,
+    "rod_mm": 10.20378467526062,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "yeah_nod",
+  "n": 422,
+  "cls": {
+   "ordinary": 390,
+   "shaped": 32
+  },
+  "flags": {
+   "modified": 32
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 11.555877625753844,
+    "rod": 15.378553461159285,
+    "head_mm": 13.231086316011712,
+    "rod_mm": 15.378553461159285,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 10.501523901122084,
+    "rod": 15.219163437066214,
+    "head_mm": 12.52525890228453,
+    "rod_mm": 15.219163437066214,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 12.349698176996753,
+    "rod": 15.378553461159285,
+    "head_mm": 14.502965045494294,
+    "rod_mm": 15.378553461159285,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 11.415849950798405,
+    "rod": 15.219163437066214,
+    "head_mm": 13.783667077394705,
+    "rod_mm": 15.219163437066214,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "side_to_side_sway",
+  "n": 422,
+  "cls": {
+   "ordinary": 115,
+   "shaped": 155,
+   "projected": 58,
+   "bisected": 16,
+   "held": 78
+  },
+  "flags": {
+   "modified": 307
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": true,
+    "head_rule": 14.85350552868316,
+    "rod": -7.188821600921502,
+    "head_mm": 16.82926740802647,
+    "rod_mm": 0.6704205065477646,
+    "first_head": null,
+    "first_rod": 14,
+    "contact_ticks": 137,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 15.829580123957292,
+    "rod": 0.1092136659670837,
+    "head_mm": 15.829580123957292,
+    "rod_mm": 6.413489511671661,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": true,
+    "head_rule": 15.785421535141639,
+    "rod": -7.188821600921502,
+    "head_mm": 18.13542153514164,
+    "rod_mm": 0.6704205065477646,
+    "first_head": null,
+    "first_rod": 14,
+    "contact_ticks": 137,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 16.121104217950645,
+    "rod": 0.1092136659670837,
+    "head_mm": 16.97862997934385,
+    "rod_mm": 6.413489511671661,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "proud3",
+  "n": 168,
+  "cls": {
+   "ordinary": 154,
+   "shaped": 14
+  },
+  "flags": {
+   "modified": 14,
+   "limit_clamped": 3,
+   "unreachable": 34
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 4.818238930802156,
+    "rod": 3.7415372181547264,
+    "head_mm": 7.979939515620765,
+    "rod_mm": 7.551586612883052,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 4.818563255111693,
+    "rod": 4.062342450613273,
+    "head_mm": 7.9803454058329,
+    "rod_mm": 7.794077969105238,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 5.584251900397323,
+    "rod": 3.7415372181547264,
+    "head_mm": 8.930719115364157,
+    "rod_mm": 7.551586612883052,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 5.5845350734396835,
+    "rod": 4.062342450613273,
+    "head_mm": 8.931128760060298,
+    "rod_mm": 7.794077969105238,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "relief1",
+  "n": 250,
+  "cls": {
+   "ordinary": 245,
+   "shaped": 5
+  },
+  "flags": {
+   "modified": 5
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 1.4829160881343446,
+    "rod": 7.316340792933563,
+    "head_mm": 3.8329160881343447,
+    "rod_mm": 7.316340792933563,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 1.4953886325444006,
+    "rod": 7.31629500948499,
+    "head_mm": 3.8453886325444007,
+    "rod_mm": 7.31629500948499,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 4.682839684544383,
+    "rod": 7.316340792933563,
+    "head_mm": 7.032839684544383,
+    "rod_mm": 7.316340792933563,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 4.693115185122473,
+    "rod": 7.31629500948499,
+    "head_mm": 7.043115185122472,
+    "rod_mm": 7.31629500948499,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "irritated1",
+  "n": 124,
+  "cls": {
+   "ordinary": 99,
+   "shaped": 25
+  },
+  "flags": {
+   "modified": 25
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -1.8557265213533998,
+    "rod": 13.2934025124006,
+    "head_mm": 2.460956446617213,
+    "rod_mm": 13.2934025124006,
+    "first_head": 45,
+    "first_rod": null,
+    "contact_ticks": 6,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 1.8262948959849568,
+    "rod": 13.22251856953502,
+    "head_mm": 5.302211427464556,
+    "rod_mm": 13.22251856953502,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -1.1143336061635072,
+    "rod": 13.2934025124006,
+    "head_mm": 3.2343620267400466,
+    "rod_mm": 13.2934025124006,
+    "first_head": 46,
+    "first_rod": null,
+    "contact_ticks": 5,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 2.5365685145915053,
+    "rod": 13.22251856953502,
+    "head_mm": 6.2491798479949034,
+    "rod_mm": 13.22251856953502,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "sad2",
+  "n": 367,
+  "cls": {
+   "ordinary": 345,
+   "shaped": 22
+  },
+  "flags": {
+   "modified": 22,
+   "limit_clamped": 22
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.35543832136969744,
+    "rod": 4.081323101875117,
+    "head_mm": 2.7054383213696975,
+    "rod_mm": 4.081323101875117,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.5322520999668026,
+    "rod": 4.083135484529159,
+    "head_mm": 2.8822520999668026,
+    "rod_mm": 4.083135484529159,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 2.809395707704112,
+    "rod": 4.081323101875117,
+    "head_mm": 4.7735096123231,
+    "rod_mm": 4.081323101875117,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 3.0017391989389988,
+    "rod": 4.083135484529159,
+    "head_mm": 4.80479473041985,
+    "rod_mm": 4.083135484529159,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "furious1",
+  "n": 286,
+  "cls": {
+   "ordinary": 189,
+   "shaped": 91,
+   "bisected": 3,
+   "held": 3
+  },
+  "flags": {
+   "modified": 97,
+   "limit_clamped": 11
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -0.0742298975652631,
+    "rod": 2.216600191705201,
+    "head_mm": 0.9603748727428932,
+    "rod_mm": 2.216600191705201,
+    "first_head": 83,
+    "first_rod": null,
+    "contact_ticks": 2,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.34612351625021165,
+    "rod": 2.210338828882547,
+    "head_mm": 1.2224484568685903,
+    "rod_mm": 2.210338828882547,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.6916159185334372,
+    "rod": 2.216600191705201,
+    "head_mm": 1.7559953864453643,
+    "rod_mm": 2.216600191705201,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 1.0915804355393268,
+    "rod": 2.210338828882547,
+    "head_mm": 2.0135576988890898,
+    "rod_mm": 2.210338828882547,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "enthusiastic2",
+  "n": 171,
+  "cls": {
+   "ordinary": 111,
+   "shaped": 44,
+   "projected": 9,
+   "held": 7
+  },
+  "flags": {
+   "modified": 60
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -8.565299983290442,
+    "rod": 5.7824458583447536,
+    "head_mm": -5.961961305356542,
+    "rod_mm": 5.858640646987722,
+    "first_head": 63,
+    "first_rod": null,
+    "contact_ticks": 36,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.13572759852859617,
+    "rod": 5.781355099403239,
+    "head_mm": 3.651697213491261,
+    "rod_mm": 5.858549193553835,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -5.560756433989239,
+    "rod": 5.7824458583447536,
+    "head_mm": -2.815332818091622,
+    "rod_mm": 5.858640646987722,
+    "first_head": 64,
+    "first_rod": null,
+    "contact_ticks": 31,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 2.2061897714733365,
+    "rod": 5.781355099403239,
+    "head_mm": 5.318167817725403,
+    "rod_mm": 5.858549193553835,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "calming1",
+  "n": 303,
+  "cls": {
+   "ordinary": 85,
+   "projected": 85,
+   "bisected": 38,
+   "held": 91,
+   "shaped": 4
+  },
+  "flags": {
+   "modified": 218,
+   "limit_clamped": 6
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 11.481483832901928,
+    "rod": 0.031051783681233444,
+    "head_mm": 12.933754285804126,
+    "rod_mm": 0.031051783681233444,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 13.824539232895551,
+    "rod": 0.20903196960677053,
+    "head_mm": 13.844539232895551,
+    "rod_mm": 0.20903196960677053,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 13.24775804483492,
+    "rod": 0.031051783681233444,
+    "head_mm": 13.770562818271786,
+    "rod_mm": 0.031051783681233444,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 14.75790154159126,
+    "rod": 0.20903196960677053,
+    "head_mm": 14.777901541591259,
+    "rod_mm": 0.20903196960677053,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "jackson_square",
+  "n": 1053,
+  "cls": {
+   "ordinary": 363,
+   "shaped": 452,
+   "projected": 166,
+   "bisected": 43,
+   "held": 29
+  },
+  "flags": {
+   "modified": 690,
+   "limit_clamped": 105,
+   "unreachable": 70
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": true,
+    "head_rule": -11.35973809921114,
+    "rod": -2.419835247751495,
+    "head_mm": -7.528317743264152,
+    "rod_mm": 0.23782443564479427,
+    "first_head": 147,
+    "first_rod": 210,
+    "contact_ticks": 352,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.2993382334168926,
+    "rod": 2.3865951255252575,
+    "head_mm": 2.112104055550516,
+    "rod_mm": 2.77697798070048,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": true,
+    "head_rule": -8.774770729203185,
+    "rod": -2.419835247751495,
+    "head_mm": -4.369554293426876,
+    "rod_mm": 0.23782443564479427,
+    "first_head": 153,
+    "first_rod": 210,
+    "contact_ticks": 284,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 2.066360748089934,
+    "rod": 2.3865951255252575,
+    "head_mm": 5.041552680842525,
+    "rod_mm": 2.77697798070048,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "grid_snap",
+  "n": 422,
+  "cls": {
+   "shaped": 170,
+   "projected": 84,
+   "ordinary": 141,
+   "bisected": 17,
+   "held": 10
+  },
+  "flags": {
+   "modified": 281
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -8.593057601631166,
+    "rod": 5.106971278026284,
+    "head_mm": -4.243057601631166,
+    "rod_mm": 9.555102781576256,
+    "first_head": 0,
+    "first_rod": null,
+    "contact_ticks": 146,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.2895161652369902,
+    "rod": 4.199671816319474,
+    "head_mm": 2.9891221491231073,
+    "rod_mm": 8.751371436603232,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -7.931719903366977,
+    "rod": 5.106971278026284,
+    "head_mm": -3.531685126555748,
+    "rod_mm": 9.555102781576256,
+    "first_head": 0,
+    "first_rod": null,
+    "contact_ticks": 138,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.9058005541696561,
+    "rod": 4.199671816319474,
+    "head_mm": 3.697922549166323,
+    "rod_mm": 8.751371436603232,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "neck_recoil",
+  "n": 422,
+  "cls": {
+   "ordinary": 353,
+   "shaped": 69
+  },
+  "flags": {
+   "modified": 69
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 17.886043646474832,
+    "rod": 4.196256391303033,
+    "head_mm": 18.94626604661206,
+    "rod_mm": 7.582757140973142,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 17.462859948140853,
+    "rod": 3.835846370004902,
+    "head_mm": 18.508420752068748,
+    "rod_mm": 7.223236327036843,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 18.00170820084311,
+    "rod": 4.196256391303033,
+    "head_mm": 20.235554407918613,
+    "rod_mm": 7.582757140973142,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 17.55338757249461,
+    "rod": 3.835846370004902,
+    "head_mm": 19.76966870145898,
+    "rod_mm": 7.223236327036843,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "dizzy_spin",
+  "n": 422,
+  "cls": {
+   "ordinary": 422
+  },
+  "flags": {},
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 8.06253306371511,
+    "rod": 16.352500172378228,
+    "head_mm": 10.41253306371511,
+    "rod_mm": 16.352500172378228,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 8.06253306371497,
+    "rod": 16.352500172378296,
+    "head_mm": 10.41253306371497,
+    "rod_mm": 16.352500172378296,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 8.854821336059972,
+    "rod": 16.352500172378228,
+    "head_mm": 11.204821336059972,
+    "rod_mm": 16.352500172378228,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 8.854686395095378,
+    "rod": 16.352500172378296,
+    "head_mm": 11.204686395095377,
+    "rod_mm": 16.352500172378296,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "chicken_peck",
+  "n": 422,
+  "cls": {
+   "ordinary": 58,
+   "shaped": 364
+  },
+  "flags": {
+   "modified": 364
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -0.7003939833661368,
+    "rod": 17.253066394001284,
+    "head_mm": 1.88203678871537,
+    "rod_mm": 17.253066394001284,
+    "first_head": 23,
+    "first_rod": null,
+    "contact_ticks": 28,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 1.8030317776590543,
+    "rod": 16.81434807960656,
+    "head_mm": 4.058504488866713,
+    "rod_mm": 16.81434807960656,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -0.46566374146197775,
+    "rod": 17.253066394001284,
+    "head_mm": 2.614479457311511,
+    "rod_mm": 17.253066394001284,
+    "first_head": 23,
+    "first_rod": null,
+    "contact_ticks": 18,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 1.9068626355308806,
+    "rod": 16.81434807960656,
+    "head_mm": 4.7890238907042875,
+    "rod_mm": 16.81434807960656,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "toc-toc-toc",
+  "n": 669,
+  "cls": {
+   "ordinary": 1,
+   "allowed": 668
+  },
+  "flags": {
+   "allowed": 669,
+   "modified": 53
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -9.007702215402077,
+    "rod": 9.76600031994777,
+    "head_mm": -6.657702215402076,
+    "rod_mm": 9.76600031994777,
+    "first_head": 0,
+    "first_rod": null,
+    "contact_ticks": 669,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -8.607347500924469,
+    "rod": 9.92971372185383,
+    "head_mm": -6.257347500924468,
+    "rod_mm": 9.92971372185383,
+    "first_head": 0,
+    "first_rod": null,
+    "contact_ticks": 669,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -4.615884434729258,
+    "rod": 9.76600031994777,
+    "head_mm": -2.8451856058275853,
+    "rod_mm": 9.76600031994777,
+    "first_head": 0,
+    "first_rod": null,
+    "contact_ticks": 669,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -4.169481571257292,
+    "rod": 9.92971372185383,
+    "head_mm": -2.414513967665477,
+    "rod_mm": 9.92971372185383,
+    "first_head": 0,
+    "first_rod": null,
+    "contact_ticks": 669,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "wake-mini-up",
+  "n": 784,
+  "cls": {
+   "shaped": 125,
+   "bisected": 8,
+   "projected": 55,
+   "held": 3,
+   "ordinary": 593
+  },
+  "flags": {
+   "modified": 191
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -12.401013174110409,
+    "rod": 5.329371493790885,
+    "head_mm": -8.421013174110408,
+    "rod_mm": 5.329371493790885,
+    "first_head": 0,
+    "first_rod": null,
+    "contact_ticks": 145,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.29927186706263376,
+    "rod": 5.342270641980127,
+    "head_mm": 1.7711098538474985,
+    "rod_mm": 5.342270641980127,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -9.033288200351693,
+    "rod": 5.329371493790885,
+    "head_mm": -5.053288200351694,
+    "rod_mm": 5.329371493790885,
+    "first_head": 0,
+    "first_rod": null,
+    "contact_ticks": 124,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 1.2270969526873876,
+    "rod": 5.342270641980127,
+    "head_mm": 4.284073146486668,
+    "rod_mm": 5.342270641980127,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "sweep_tilt_circle",
+  "n": 1251,
+  "cls": {
+   "ordinary": 185,
+   "shaped": 660,
+   "projected": 380,
+   "bisected": 20,
+   "held": 6
+  },
+  "flags": {
+   "modified": 1066
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -19.59525670036107,
+    "rod": 14.757714555668045,
+    "head_mm": -16.237734826071197,
+    "rod_mm": 14.757714555668045,
+    "first_head": 52,
+    "first_rod": null,
+    "contact_ticks": 1038,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -0.39849806117729614,
+    "rod": 8.543481842465484,
+    "head_mm": 0.454674137384723,
+    "rod_mm": 8.543481842465484,
+    "first_head": 353,
+    "first_rod": null,
+    "contact_ticks": 3,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -17.60626741268986,
+    "rod": 14.757714555668045,
+    "head_mm": -14.64955066300236,
+    "rod_mm": 14.757714555668045,
+    "first_head": 54,
+    "first_rod": null,
+    "contact_ticks": 1013,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -1.0666901037563226,
+    "rod": 8.543481842465484,
+    "head_mm": 1.2532290699477528,
+    "rod_mm": 8.543481842465484,
+    "first_head": 343,
+    "first_rod": null,
+    "contact_ticks": 20,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "sweep_yaw_tilt",
+  "n": 1251,
+  "cls": {
+   "ordinary": 231,
+   "shaped": 606,
+   "bisected": 12,
+   "held": 176,
+   "projected": 226
+  },
+  "flags": {
+   "modified": 1020
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -29.773881349165226,
+    "rod": 13.790966365140077,
+    "head_mm": -28.388281600770096,
+    "rod_mm": 13.790966365140077,
+    "first_head": 75,
+    "first_rod": null,
+    "contact_ticks": 965,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.27196943480524194,
+    "rod": 6.653421476101924,
+    "head_mm": 0.4967469853281863,
+    "rod_mm": 6.653421476101924,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -28.994414387033242,
+    "rod": 13.790966365140077,
+    "head_mm": -27.695205382794374,
+    "rod_mm": 13.790966365140077,
+    "first_head": 76,
+    "first_rod": null,
+    "contact_ticks": 951,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.5714744470114685,
+    "rod": 6.653421476101924,
+    "head_mm": 1.1499375630462365,
+    "rod_mm": 6.653421476101924,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "sweep_lateral_y",
+  "n": 1151,
+  "cls": {
+   "ordinary": 657,
+   "shaped": 213,
+   "projected": 95,
+   "held": 167,
+   "bisected": 19
+  },
+  "flags": {
+   "modified": 494,
+   "limit_clamped": 161,
+   "unreachable": 84
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": true,
+    "head_rule": -0.05831704120958159,
+    "rod": -0.052169727031488033,
+    "head_mm": 0.7107986110353299,
+    "rod_mm": 0.006840813026658628,
+    "first_head": 740,
+    "first_rod": 955,
+    "contact_ticks": 4,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 3.2757265962525475,
+    "rod": 0.22694635419053266,
+    "head_mm": 3.2957265962525475,
+    "rod_mm": 0.22694635419053266,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": true,
+    "head_rule": 1.2611878604775693,
+    "rod": -0.052169727031488033,
+    "head_mm": 1.907929103343674,
+    "rod_mm": 0.006840813026658628,
+    "first_head": null,
+    "first_rod": 955,
+    "contact_ticks": 2,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 4.415285775666381,
+    "rod": 0.22694635419053266,
+    "head_mm": 4.43528577566638,
+    "rod_mm": 0.22694635419053266,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "sweep_back_x",
+  "n": 626,
+  "cls": {
+   "ordinary": 58,
+   "shaped": 32,
+   "projected": 177,
+   "bisected": 28,
+   "held": 331
+  },
+  "flags": {
+   "modified": 568,
+   "limit_clamped": 128
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": true,
+    "head_rule": 13.319436655510446,
+    "rod": -1.3199204669893403,
+    "head_mm": 14.249740730724854,
+    "rod_mm": 0.01509792974157568,
+    "first_head": null,
+    "first_rod": 71,
+    "contact_ticks": 72,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 17.824693940177177,
+    "rod": 0.27565009713582506,
+    "head_mm": 17.844693940177176,
+    "rod_mm": 0.27565009713582506,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": false,
+    "rod_contact": true,
+    "head_rule": 14.24852327882351,
+    "rod": -1.3199204669893403,
+    "head_mm": 15.12225344299935,
+    "rod_mm": 0.01509792974157568,
+    "first_head": null,
+    "first_rod": 71,
+    "contact_ticks": 72,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 18.51748696799898,
+    "rod": 0.27565009713582506,
+    "head_mm": 18.878182898648337,
+    "rod_mm": 0.27565009713582506,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "sweep_low_z",
+  "n": 801,
+  "cls": {
+   "ordinary": 182,
+   "shaped": 519,
+   "projected": 99,
+   "bisected": 1
+  },
+  "flags": {
+   "modified": 619
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -14.522622244337072,
+    "rod": 17.39680175636795,
+    "head_mm": -10.613631189142799,
+    "rod_mm": 17.39680175636795,
+    "first_head": 104,
+    "first_rod": null,
+    "contact_ticks": 604,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.3142556563015786,
+    "rod": 16.71007311008363,
+    "head_mm": 2.2552912492448614,
+    "rod_mm": 16.71007311008363,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -10.299691900961033,
+    "rod": 17.39680175636795,
+    "head_mm": -6.350385510691191,
+    "rod_mm": 17.39680175636795,
+    "first_head": 118,
+    "first_rod": null,
+    "contact_ticks": 575,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 2.14809765070204,
+    "rod": 16.71007311008363,
+    "head_mm": 4.459849237269584,
+    "rod_mm": 16.71007311008363,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ },
+ {
+  "move": "sweep_body_yaw",
+  "n": 601,
+  "cls": {
+   "ordinary": 207,
+   "shaped": 392,
+   "projected": 2
+  },
+  "flags": {
+   "modified": 394
+  },
+  "pollen-fine": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -10.048774844438416,
+    "rod": 17.1139291576904,
+    "head_mm": -10.048774844438416,
+    "rod_mm": 17.1139291576904,
+    "first_head": 124,
+    "first_rod": null,
+    "contact_ticks": 357,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 0.640993703490671,
+    "rod": 17.117975537421223,
+    "head_mm": 2.153143189030953,
+    "rod_mm": 17.117975537421223,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  },
+  "rim60": {
+   "unfiltered": {
+    "head_contact": true,
+    "rod_contact": false,
+    "head_rule": -9.353615646724892,
+    "rod": 17.1139291576904,
+    "head_mm": -9.353615646724892,
+    "rod_mm": 17.1139291576904,
+    "first_head": 126,
+    "first_rod": null,
+    "contact_ticks": 349,
+    "unjudged": 0
+   },
+   "causal": {
+    "head_contact": false,
+    "rod_contact": false,
+    "head_rule": 1.3345174818826284,
+    "rod": 17.117975537421223,
+    "head_mm": 2.9641422031694264,
+    "rod_mm": 17.117975537421223,
+    "first_head": null,
+    "first_rod": null,
+    "contact_ticks": 0,
+    "unjudged": 0
+   }
+  }
+ }
+]

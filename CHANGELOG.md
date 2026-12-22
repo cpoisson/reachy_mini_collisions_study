@@ -21,6 +21,8 @@ README's "Versions" section. Every finding comes from one robot with one shell.
 
 ### Added
 
+- Experiment 10 judges the package's live filter (`SafePoseFilter`) on the 45 parity moves with the Python reference
+  (cpoisson/reachy-mini-safeshell#20).
 - Experiment 11 and DR-0011: SafeShell uses Pollen's fine collision meshes instead of rim60 (#67).
 - The upper-lip check of the shell mesh (`experiments/06_rods/lip_check.py`, #56): the point closest to the axis is
   on the top edge at every azimuth, the lip must be a profile and the wall needs 2 segments; the cuts at true scale
