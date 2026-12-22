@@ -28,7 +28,7 @@ scripts, the committed results and how to reproduce each of them.
 * [07 trajectory optimisation](../experiments/07_trajectory_optimisation/README.md) - Whole-move correction of known moves.
 * [08 native cost](../experiments/08_native_cost/README.md) - The Rust port: parity, cascade, cost on the Mac and the CM4.
 * [09 daemon hook](../experiments/09_daemon_hook/README.md) - The hook in Pollen's daemon, run in its mockup simulation; the patches.
-* [10 parity with the package](../experiments/10_parity_safeshell/README.md) - reachy-mini-safeshell's Rust filter v2 against this study's Python filter v2.
+* [10 parity with the package](../experiments/10_parity_safeshell/README.md) - reachy-mini-safeshell's Rust Predictive clearance against this study's Python version.
 
 # Methods
 
@@ -44,13 +44,13 @@ scripts, the committed results and how to reproduce each of them.
 * [SafeShell daemon adapter](safeshell-daemon-adapter.md) - Rust adapter, proposed Pollen patches, fail-safe modes and CM4 timings.
 * [SafeShell app test protocol](safeshell-app-e2e.md) - Operator checklist for validating the released package on a robot.
 * [Python/Rust parity report](../experiments/10_parity_safeshell/results/parity_safeshell.txt) - Offline comparison on 45 moves ([experiment 10](../experiments/10_parity_safeshell/README.md)).
-* [daemon integration](daemon_integration.md) - Where the hook goes in Pollen's daemon, the v2-causal and pipelined modes, simulation results.
+* [daemon integration](daemon_integration.md) - Where the hook goes in Pollen's daemon, live Predictive clearance (`v2-causal`), pipelined or not, simulation results.
 * [review of integration options](review_integration_options.md) - App hook vs daemon, hold vs projection, path checks, and the plane-filter evaluation.
 * [geometry diff](geometry_diff.md) - reachy_mini 1.15.1 and 1.16.0 have identical geometry and kinematics.
 
 # Robot sessions
 
-* [operator session 2026-12-17](operator_session_2026-12-17.md) - Manual inspections and before/after contact labels with filter v1.
+* [operator session 2026-12-17](operator_session_2026-12-17.md) - Manual inspections and before/after contact labels with Target clearance (v1).
 * [live operator console](live_ui.md) - Play moves with or without the filter, limit sweeps, contact labelling.
 
 # Upstream

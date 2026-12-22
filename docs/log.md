@@ -9,6 +9,11 @@ tags: [notebook, journal, history, log]
 
 The study's lab notebook, newest entry first: what was done, measured and decided, and what was open. Each day ends with the changes made to the docs. This file merges the former `dev_notes.md` (the notebook) and `log.md` (the docs changes). The roadmap and ticket states live in [plan.md](plan.md); decisions taken here are also recorded in [decisions/](decisions/index.md).
 
+## 2026-12-22: filter names, the rest of the docs (#60)
+
+- The two modes of Predictive clearance are named **whole move known** (full) and **live** (causal) in
+  `filter_v2.md`. The indexes, plan, integration docs, live UI guide and rods page use the filter names.
+
 ## 2026-12-21: filter names (#58)
 
 - The operator UI, guide and presentation use **Target clearance**, **Predictive clearance** and
