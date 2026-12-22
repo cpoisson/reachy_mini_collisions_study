@@ -49,8 +49,8 @@ reachy-mini-daemon --pose-filter reachy_mini_safeshell.daemon_hook:make_filter_v
 
 | Factory | Filter | Needs |
 |---|---|---|
-| `make_filter_v2_causal` | Filter v2, causal: the coupled tracking model predicts the measured pose from the outputs already sent, the request is extrapolated, the head rule (per region, from the approach speed) on rim60 and the rod rules (per rod), a query cap. Rust (`safeshell::hook`), with the pipelined mode | rim60 built |
-| `make_filter` | Filter v1: targets only, IK with automatic body yaw, joint limits, clearance, projection | a geometry profile |
+| `make_filter_v2_causal` | Predictive clearance, live: the coupled tracking model predicts the measured pose from the outputs already sent, the request is extrapolated, the head rule (per region, from the approach speed) on rim60 and the rod rules (per rod), a query cap. Rust (`safeshell::hook`), with the pipelined mode | rim60 built |
+| `make_filter` | Target clearance: commanded poses only, IK with automatic body yaw, joint limits, clearance, projection | a geometry profile |
 
 Environment variables, read once when the backend starts: `SAFESHELL_PIPELINE` (1: pipelined),
 `SAFESHELL_MAX_QUERIES` (GJK calls per tick: 600 for v2, 256 for v1), `SAFESHELL_DEADLINE_MS` (off by default),
@@ -91,4 +91,4 @@ loop:
   instead of being allowed to rest on it.
 * The proposed hook passes no measured pose: after a gap the filter carries on from its last output.
 
-See the [integration experiments](daemon_integration.md) and [filter v2 study](filter_v2.md) for the Python reference and simulation results.
+See the [integration experiments](daemon_integration.md) and [Predictive clearance study](filter_v2.md) for the Python reference and simulation results.

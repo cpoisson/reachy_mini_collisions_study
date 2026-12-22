@@ -97,7 +97,7 @@ During playback the status line names the segment playing ("tilt circle z=0: lea
 head (rim60 clearance and shell region: front, front-left, …, from the head witness point) and rod
 (centre-line distance to the rim band, rod 1–6) on the planned targets, on the poses predicted by the
 filter's tracking models, and on the measured states (measured Stewart joints for the rods). The result
-shows a table per segment: head predicted / measured, rod predicted / measured. When slow, filter v2 lets
+shows a table per segment: head predicted / measured, rod predicted / measured. When slow, Predictive clearance lets
 a rod centre-line come to about 0.3 mm of the rim band on predicted poses (its calibrated rule), so the
 lateral and backward sweeps are the ones to watch for rods. `python -m demo.sweeps --write` regenerates
 `demo/sweeps/<name>.requested.json` (schema reachy-collision-trajectory/1, source `sweep`).

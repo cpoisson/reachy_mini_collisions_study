@@ -9,13 +9,11 @@ tags: [notebook, journal, history, log]
 
 The study's lab notebook, newest entry first: what was done, measured and decided, and what was open. Each day ends with the changes made to the docs. This file merges the former `dev_notes.md` (the notebook) and `log.md` (the docs changes). The roadmap and ticket states live in [plan.md](plan.md); decisions taken here are also recorded in [decisions/](decisions/index.md).
 
-* Pre-publication review fixes (#49): `plan.md` (filter v2 played on the robot, ticket V3 "validation before claims", E5 and D1b/D1d wording), `daemon_integration.md` and DR-0007 (CM4 figures from a standalone bench beside an idle daemon), `filter_v2.md` and `operator_session_2026-12-17.md` (neutral wording on the coarse meshes, no agent voice), `dev_notes.md` (CM4 wording).
-* docs/ becomes an OKF v0.2 bundle (#35): `index.md`, this log, and decision records DR-0001 to DR-0007 in `decisions/`, drawn from the lab notebook and the plan. The README is rewritten for public readers; `AGENTS.md`, `CHANGELOG.md` (study 1.0.0) and `CITATION.cff` are added.
-* `vision.md`: the study's vision.
-* `stewart_rods.md`, `dev_notes.md`: sway retest after the rod 5 rule, per-side margins (#30).
-* `filter_v2.md`, `dev_notes.md`: CM4 timings after the rod cascade with the daemon running, pipelined hook (#29, #37).
-* `dev_notes.md`, `plan.md`, `daemon_integration.md`: integration of native v2, the daemon hook and the package merged (#34, #36).
-* `live_ui.md`: limit sweeps. `plan.md`: tickets A3c, B4, C4, E1b, M1, I1. Operator retests of the rod approach-speed rule.
+## 2026-12-22: filter names, the rest of the docs (#60)
+
+- The two modes of Predictive clearance are named **whole move known** (full) and **live** (causal) in
+  `filter_v2.md`. The indexes, plan, integration docs, live UI guide and rods page use the filter names.
+
 ## 2026-12-22: Rust-first for the core (#62)
 
 - **Decided by the owner.** Code that runs at playback or decides a safety verdict (clearance, tracking-model prediction, filters, checker, daemon hook) is written once, in Rust, in the `reachy-mini-safeshell` crate; the study calls it through the bindings. Python stays for fitting, the geometry build, plots, the live UI and the experiment scripts. Reason: filter v2 exists three times, and each change costs a port (#41, #44), a parity run and an explanation of the mismatches ([DR-0008](decisions/0008-rust-first-for-the-core.md)).
