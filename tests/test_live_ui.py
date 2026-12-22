@@ -7,6 +7,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 from scipy.spatial.transform import Rotation
@@ -524,9 +525,20 @@ class SimplePageTests(LiveBase):
         self.c.sweep_source = lambda name: sweep if name == "sweep_test" else None
         return sweep
 
+    def tolerate_stalls(self):
+        """A busy CI machine can stall this process for longer than the 100 ms telemetry watchdog, which then aborts
+        the run, as it should on the robot. For tests about something else; test_safety covers the watchdog."""
+        for name, value in (("robot.safety.monitor.STALE_S", 10.0), ("robot.safety.monitor.MIN_TELEMETRY_HZ", 0),
+                            ("demo.live_core.SIMPLE_NET_TIMEOUT_S", 10.0),
+                            ("demo.live_core.SIMPLE_FIRST_SAMPLE_S", 10.0)):
+            p = patch(name, value)
+            p.start()
+            self.addCleanup(p.stop)
+
     def test_limit_sweep_v2_at_half_speed(self):
         from demo.live_ui import simple_status
 
+        self.tolerate_stalls()
         self.use_test_sweep()
         self.c.precompute(["yes1"], sweeps=["sweep_test"]).join()
         keys = set(self.c._plans)
@@ -534,14 +546,20 @@ class SimplePageTests(LiveBase):
             for speed in (1.0, 0.5):
                 self.assertIn(("sweep_test", True, False, v2, "pollen-coarse", 8.0, speed), keys)
         self.assertNotIn(("sweep_test", False, False, False, "pollen-coarse", 8.0, 1.0), keys)  # no original
+        lines, write_log = [], self.c._log
+
+        def log(event, **details):  # read the status line as each segment starts, not by polling
+            write_log(event, **details)
+            if event == "segment":
+                lines.append(simple_status(self.c))
+
+        self.c._log = log
         run = self.c.simple_start("sweep_test", "filtered", 0.5)
-        seen = set()
-        while not run.done:  # the status line names the segment playing
-            line = simple_status(self.c)
-            seen.update(x for x in ("test: first half", "test: second half") if x in line)
-            time.sleep(0.02)
         self.c.wait(40)
-        self.assertEqual(seen, {"test: first half", "test: second half"})
+        self.assertFalse(run.aborted, run.reason)
+        self.assertEqual(len(lines), 2, lines)
+        self.assertIn("test: first half", lines[0])
+        self.assertIn("test: second half", lines[1])
         self.assertEqual([p.name.split("_", 1)[1] for p in self.logs()], ["sweep_test_v2.jsonl"])
         ev = [json.loads(x) for x in self.logs()[0].read_text().splitlines()]
         self.assertEqual((ev[0]["speed"], ev[0]["v2"]), (0.5, True))
@@ -555,9 +573,12 @@ class SimplePageTests(LiveBase):
                 self.assertIn(r[kind]["head_region"], ("front", "front-left", "left", "back-left", "back",
                                                        "back-right", "right", "front-right"))
                 self.assertIn(r[kind]["rod"], range(1, 7))
-            self.assertGreater(r["measured"]["samples"], 10)
-        # streamed at half speed: twice the ticks of the 1 s move
-        self.assertEqual(sum(e["event"] == "tick" for e in ev), 101)
+            self.assertGreater(r["measured"]["samples"], 0)
+        # streamed at half speed: twice the ticks of the 1 s move; a late player skips ticks and logs how many
+        ticks = [e for e in ev if e["event"] == "tick"]
+        self.assertEqual(sum(1 + e["skipped"] for e in ticks), 101)
+        self.assertEqual(ticks[-1]["tick"], 100)
+        np.testing.assert_allclose([e["trajectory_s"] for e in ticks], [e["tick"] * 0.01 for e in ticks], atol=1e-9)
         np.testing.assert_allclose(self.fake.head, np.eye(4), atol=1e-9)  # back to idle
         res = self.c.simple_result
         self.assertRegex(res, r"^Predictive clearance at 0\.5×: min clearance [\d.]+ mm")

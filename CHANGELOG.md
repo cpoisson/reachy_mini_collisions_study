@@ -10,6 +10,7 @@ README's "Versions" section. Every finding comes from one robot with one shell.
 
 - Use Target clearance, Predictive clearance and Whole-move optimisation in the operator UI and study presentation (#58),
   and in the rest of the docs, with names for the two modes of Predictive clearance (#60).
+- The limit-sweep test no longer depends on the speed of the machine running it (#65).
 
 - The repository is organised by study question (#51): each experiment in `experiments/NN_<question>/` with its
   scripts, results and a README (question, command, runtime, inputs, conclusion, decision record); the operator and
