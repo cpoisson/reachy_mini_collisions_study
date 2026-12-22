@@ -68,6 +68,17 @@ The study runs on a real robot with a person, the operator, in front of it.
   font: OFL. Add no third-party file without its licence, and no mesh to the package.
 - Every finding comes from one robot and one shell; say so when it matters.
 
+## Where code goes
+
+- **The core is written once, in Rust, in the `reachy-mini-safeshell` crate**
+  ([DR-0008](docs/decisions/0008-rust-first-for-the-core.md)): clearance, tracking-model prediction, filters,
+  checker, daemon hook. Add no feature to `reachy_collision/filter*.py` or to the crate in
+  `experiments/08_native_cost`; the study calls the package through its bindings.
+- Python is for offline tooling: fitting, the geometry build, plots, the live UI, experiment scripts. A Python
+  sketch of a core idea is rewritten in Rust before it produces a result the study cites.
+- Until the Rust filter has been played on the robot, the Python filter remains the reference for claims about
+  the robot.
+
 ## Docs and versions
 
 - [docs/log.md](docs/log.md) is the lab notebook and the docs log: dated entries, newest first,
