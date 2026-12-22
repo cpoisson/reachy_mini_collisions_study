@@ -12,7 +12,7 @@ The study's lab notebook, newest entry first: what was done, measured and decide
 ## 2026-12-22: Rust-first for the core (#62)
 
 - **Decided by the owner.** Code that runs at playback or decides a safety verdict (clearance, tracking-model prediction, filters, checker, daemon hook) is written once, in Rust, in the `reachy-mini-safeshell` crate; the study calls it through the bindings. Python stays for fitting, the geometry build, plots, the live UI and the experiment scripts. Reason: filter v2 exists three times, and each change costs a port (#41, #44), a parity run and an explanation of the mismatches ([DR-0008](decisions/0008-rust-first-for-the-core.md)).
-- **Open.** The Python filter is the only one played on the robot, so it stays the reference until an operator session with the Rust filter. Then: freeze the Python filters, and make `experiments/08_native_cost` depend on the package crate.
+- **Reference.** The crate is the reference from now on and the Python filters are frozen: the robot sessions validated the trajectories played, not the language, and experiment 10 shows the same filter on both sides (verdicts identical on 45/45). A first version of DR-0008 kept Python as the reference until a robot session with the Rust filter; corrected the same day. Open: make `experiments/08_native_cost` depend on the package crate; the causal mode on the robot and the blind validation session (V3) remain, whichever implementation computes the moves.
 
 ### Docs changes
 
