@@ -9,6 +9,14 @@ tags: [notebook, journal, history, log]
 
 The study's lab notebook, newest entry first: what was done, measured and decided, and what was open. Each day ends with the changes made to the docs. This file merges the former `dev_notes.md` (the notebook) and `log.md` (the docs changes). The roadmap and ticket states live in [plan.md](plan.md); decisions taken here are also recorded in [decisions/](decisions/index.md).
 
+## 2026-12-22: SafeShell on Pollen's fine meshes (#67)
+
+- **Decided by the owner** after comparing both shapes on the robot ("same behavior overall"): SafeShell uses the fine
+  collision meshes shipped with `reachy_mini`, and rim60 stays the study's reference
+  ([DR-0011](decisions/0011-pollen-fine-meshes-in-safeshell.md), [experiment 11](../experiments/11_stock_meshes/README.md)).
+- Slight touches remain with both, accepted to keep the moves expressive (cpoisson/reachy-mini-safeshell#31).
+- `pollen-fine` is added to the Python geometry profiles; the package's golden vectors are now computed on it.
+
 ## 2026-12-22: filter names, the rest of the docs (#60)
 
 - The two modes of Predictive clearance are named **whole move known** (full) and **live** (causal) in

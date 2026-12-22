@@ -422,7 +422,8 @@ class _Eval:
 
 
 class FilterV2:
-    def __init__(self, config: V2Config | None = None, *, use_native=True, model_path=None, rod_model_path=None):
+    def __init__(self, config: V2Config | None = None, *, use_native=True, model_path=None, rod_model_path=None,
+                 geometry="rim60"):
         self.cfg = config or V2Config()
         model_path = self.cfg.track_model if model_path is None else model_path
         rod_model_path = self.cfg.track_model_rods if rod_model_path is None else rod_model_path
@@ -430,7 +431,7 @@ class FilterV2:
                                                          "rod_margin_mm")}
         self.kin = Kinematics(automatic_body_yaw=True)
         self.kin0 = Kinematics(automatic_body_yaw=False)
-        self.head = HeadShell("rim60", use_native)
+        self.head = HeadShell(geometry, use_native)
         self.lip = RodLip(LipRadii(), self.kin0, geometry=self.cfg.rod_lip_geometry)
         dt = 1.0 / self.cfg.rate_hz
         H = max(1, int(round(self.cfg.horizon_s * self.cfg.rate_hz)))

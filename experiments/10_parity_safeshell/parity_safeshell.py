@@ -7,7 +7,7 @@ filter, as experiments/08_native_cost/v2_parity.py) and the package from the bra
     pip install "reachy-mini-safeshell @ git+https://github.com/cpoisson/reachy-mini-safeshell@feat/3-rust-first"
     (cd native && maturin develop --release)
     HF_HUB_OFFLINE=1 python experiments/10_parity_safeshell/parity_safeshell.py               # -> experiments/10_parity_safeshell/results/parity_safeshell.{txt,json}
-    HF_HUB_OFFLINE=1 python experiments/10_parity_safeshell/parity_safeshell.py --golden OUT  # also the golden vectors the package pins
+    HF_HUB_OFFLINE=1 python experiments/10_parity_safeshell/parity_safeshell.py --golden OUT  # only the golden vectors the package pins
 
 Both sides use the same rim60 pieces (assets/meshes/shell_rim_60), the same parameter file
 (reachy_collision/filter_v2_config.json) and the same coupled tracking model (experiments/03_lag_tracking/results/tracking_model.json, passed
@@ -224,13 +224,13 @@ def synthetic():
     }
 
 
-def golden(path):
+def golden(path, geometry):
     """Golden vectors for the package's tests: per synthetic move, the Python predict_move of the request (per tick:
     head clearance, head approach speed, head rule, rod distances, rod criterion) and the safety metrics of the
     Python filter's output; and the coupled step responses of the shipped model."""
     from reachy_collision.filter_v2 import FilterV2, V2Config, coupled_step_response, load_track_model, predict_move
 
-    f = FilterV2(V2Config())
+    f = FilterV2(V2Config(), use_native=False, geometry=geometry)
     moves = {}
     for name, poses in synthetic().items():
         p = predict_move(f, poses)
@@ -243,7 +243,8 @@ def golden(path):
     c = load_track_model(V2Config().track_model)["coupled"]
     G = coupled_step_response(c["A"], c["B"], c["d"], 0.02, 40)
     doc = dict(_doc="Golden vectors of the study's Python filter v2 (reachy_collision/filter_v2.py), written by the "
-                    "study's experiments/10_parity_safeshell/parity_safeshell.py --golden; see crates/safeshell/tests/golden.rs.",
+                    "study's experiments/10_parity_safeshell/parity_safeshell.py --golden; see crates/safeshell/tests/filter_v2.rs.",
+               geometry=geometry,
                study_commit=os.popen(f"git -C {ROOT} rev-parse --short HEAD").read().strip(),
                step_response=dict(dt=0.02, n=40, G=G.transpose(2, 0, 1).tolist()), moves=moves)
     Path(path).write_text(json.dumps(doc, indent=0))
@@ -252,13 +253,15 @@ def golden(path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--golden", help="write the golden vectors (JSON) to this file")
+    ap.add_argument("--geometry", default="pollen-fine", help="shell shape of the golden vectors (--golden)")
     ap.add_argument("--moves", nargs="*")
     a = ap.parse_args()
     from demo.live_core import RISKY, TYPICAL
     from demo.sweeps import NAMES
 
     if a.golden:
-        golden(a.golden)
+        golden(a.golden, a.geometry)
+        return
     b = blocks()
     names = a.moves or list(dict.fromkeys(RISKY + TYPICAL + LIBRARY + list(NAMES)))
     with ProcessPoolExecutor(min(10, os.cpu_count() or 1)) as ex:

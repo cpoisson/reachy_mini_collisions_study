@@ -29,6 +29,7 @@ scripts, the committed results and how to reproduce each of them.
 * [08 native cost](../experiments/08_native_cost/README.md) - The Rust port: parity, cascade, cost on the Mac and the CM4.
 * [09 daemon hook](../experiments/09_daemon_hook/README.md) - The hook in Pollen's daemon, run in its mockup simulation; the patches.
 * [10 parity with the package](../experiments/10_parity_safeshell/README.md) - reachy-mini-safeshell's Rust Predictive clearance against this study's Python version.
+* [11 stock meshes](../experiments/11_stock_meshes/README.md) - Pollen's fine collision meshes against rim60, offline and on the robot.
 
 # Methods
 

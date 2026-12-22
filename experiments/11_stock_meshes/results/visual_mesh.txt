@@ -1,0 +1,16 @@
+move             visual   coarse     fine    rim60   [mm]
+helpful1           -1.4      1.2     -6.2     -5.5
+lonely1            -1.0     -3.3     -7.5     -6.1
+irritated2         -1.4     -2.3     -9.8     -9.0
+dying1             -1.5    -36.5    -43.0    -42.8
+fear1               6.3      7.2      5.4      6.2
+dance2             -1.4     -5.1     -9.7     -8.0
+enthusiastic2      -1.0      1.4     -5.3     -2.3
+oops1              -1.1     -1.4     -3.2     -1.5
+relief2            -0.6      1.7     -3.1     -1.0
+curious1            9.6     11.8      8.7      9.5
+yes1               13.2     16.1     12.5     13.2
+downcast1           8.1     10.5      6.1      8.1
+mini-deep-sleep    -0.4     -3.9     -5.8     -1.4
+waiting             0.2     -4.4     -5.7     -1.3
+toc-toc-toc         0.1     -4.0     -5.9     -1.5

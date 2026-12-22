@@ -67,13 +67,6 @@ before any write); start of the move itself 4.8–5.3 s before, 2.0 s after. Eac
 `logs/ui/<time>_<move>_<on|off>.jsonl` (settings with `page: simple`, plan, every measured state, ticks,
 summary).
 
-### Compare the shell shapes
-
-`demo/shape_player.py` plays the original, SafeShell on its own shape (rim60) or on Pollen's fine meshes, or both one
-after the other. It runs on the robot, sends the targets as an app does and has its own page (see its docstring).
-`python -m demo.live_ui --compare` does the same from a computer, with this page's checks: it needs a network
-without 100 ms gaps.
-
 ### Limit sweeps
 
 A third group on the default page: slow test moves (`demo/sweeps.py`) requested **beyond** the head-shell

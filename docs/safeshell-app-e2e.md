@@ -19,8 +19,7 @@ installed from PyPI, as any user would install it. Commands are run on the robot
    ```sh
    python3.12 -m venv /tmp/safeshell-smoke && . /tmp/safeshell-smoke/bin/activate
    pip install --index-url https://pypi.org/simple/ --extra-index-url https://test.pypi.org/simple/ \
-       "reachy-mini-safeshell[geometry]==0.1.0a1" "reachy_mini==1.15.1"
-   safeshell-build-geometry                            # "verified": true, exit code 0 (not yet timed on the CM4)
+       "reachy-mini-safeshell==0.1.0a1" "reachy_mini==1.15.1"
    safeshell-check dying1; echo $?                     # "Verdict: hits the model (plain move)", then 1
    python -c "import reachy_mini_safeshell as s; f = s.SafePoseFilter(); print(f.filter, f.backend)"   # v2 native
    safeshell-bench                                     # causal cost per tick on the CM4
@@ -29,10 +28,7 @@ installed from PyPI, as any user would install it. Commands are run on the robot
 
    The [previous CM4 run](../experiments/08_native_cost/results/cm4_bench_0.1.0a1.txt) measured 2.0 / 8.1 / 20.7 ms (p50 / p99 / max).
    PyPI is the main index (the dependencies), TestPyPI the extra one. Pin the version: `--extra-index-url` lets
-   pip take a same-named package from either index. Run it as the
-   user the apps run as. The shell model is stored in that user's cache (`~/.cache/reachy-mini-safeshell`),
-   so the apps venv reuses it and needs no `[geometry]` extra (the throw-away venv stands in for the `uvx`
-   command of the README here, because the package comes from TestPyPI). Delete `/tmp/safeshell-smoke`
+   pip take a same-named package from either index. Delete `/tmp/safeshell-smoke`
    afterwards.
 5. **PyPI publish.** Set the repository variable `PYPI_PUBLISH_ENABLED=true` and run `wheels.yml` with
    `publish-pypi`.
@@ -50,13 +46,12 @@ $P/pip list --format=freeze | diff ~/apps_venv_before.txt -     # only ">" lines
 
 `-c` pins every package already in the venv to its current version. pip installs the package and only the
 dependencies that are missing, and it refuses rather than changing anything already there. numpy is left alone.
-The `[geometry]` extra does not go into the apps venv.
 
 ```sh
 $P/python -c "import reachy_mini_safeshell as s; f = s.SafePoseFilter(); print(s.__version__, f.filter, f.backend)"
 # 0.1.0a1 v2 native
 $P/python -c "import reachy_mini_safeshell as s; t = s.protect('dying1'); print(t.meta['filter'], t.meta['geometry'])"
-# v2 rim60               (GeometryNotBuilt: the shell model is not in this user's cache, see step 4)
+# v2 pollen-fine
 ```
 
 To roll back, uninstall the package and the `>` lines of the diff.

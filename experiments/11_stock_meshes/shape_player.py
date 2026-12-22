@@ -4,6 +4,7 @@ Runs on the robot, so that Wi-Fi delays don't reach the motion; standard library
     ssh -L 7861:127.0.0.1:7861 pollen@<robot> /venvs/apps_venv/bin/python shape_player.py
 
 Targets go out as in an app: SafeShell's guard, live, at 60 Hz. "original" goes out unfiltered.
+Needs the SafeShell commit named in README.md, which has both shapes, and rim60 built for the user.
 """
 
 import json
