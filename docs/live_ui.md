@@ -69,9 +69,10 @@ summary).
 
 ### Compare the shell shapes
 
-`python -m demo.live_ui --compare` plays the original, then SafeShell's Rust filter on its own shape (rim60) or on
-Pollen's fine collision meshes, or both one after the other. It needs `reachy-mini-safeshell` with the `pollen-fine`
-profile. It refuses to play while an app runs on the robot.
+`demo/shape_player.py` plays the original, SafeShell on its own shape (rim60) or on Pollen's fine meshes, or both one
+after the other. It runs on the robot, sends the targets as an app does and has its own page (see its docstring).
+`python -m demo.live_ui --compare` does the same from a computer, with this page's checks: it needs a network
+without 100 ms gaps.
 
 ### Limit sweeps
 
