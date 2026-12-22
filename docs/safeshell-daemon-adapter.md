@@ -68,8 +68,8 @@ p50 2.0 ms, p99 8.1 ms, max 20.7 ms on the labelled and typical moves (8,807 tic
 Near-contact ticks that held or bisected reached about 17–21 ms, around the 20 ms control period.
 Separately, SafeShell's full-mode `protect` took about 1 s on a Mac for `dying1` (a 5.7 s move); it caches the result.
 
-**Inline enforce on the CM4 is not recommended.** Use the pipelined mode (`SAFESHELL_PIPELINE=1`), which gives the
-filter the whole tick period; bounding the inline cost is tracked in [SafeShell issue #6](https://github.com/cpoisson/reachy-mini-safeshell/issues/6).
+**Neither mode is recommended in `enforce` on a robot** ([DR-0010](decisions/0010-defer-daemon-integration.md)):
+inline is over the CM4 budget, and in the pipelined mode injected delays or gaps predict new rod contacts.
 
 Pipelined (`SAFESHELL_PIPELINE=1`, opt-in), the filter runs on a Rust worker thread, one tick behind the control
 loop:

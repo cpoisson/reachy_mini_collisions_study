@@ -11,3 +11,4 @@ The reasoning behind each one is in the [lab notebook](../log.md).
 * [DR-0006](0006-enforce-fail-safe-log-fail-open.md) - Enforce mode fails safe; log mode fails open.
 * [DR-0007](0007-cascade-and-pipelining-for-the-cm4.md) - Fit the CM4 with conservative cascades, then pipeline the filter one tick behind.
 * [DR-0008](0008-rust-first-for-the-core.md) - Write the core once, in Rust, in the package crate; Python for offline tooling.
+* [DR-0010](0010-defer-daemon-integration.md) - Defer daemon deployment; keep the hook as a prototype and integrate in apps for now.

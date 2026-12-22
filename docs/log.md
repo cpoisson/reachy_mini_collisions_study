@@ -38,6 +38,7 @@ The study's lab notebook, newest entry first: what was done, measured and decide
 
 - `log.md` merges `dev_notes.md` (the notebook) and the former `log.md`; `index.md` lists the experiments; the README, the deck and every doc point to the new paths (#51).
 - `safeshell-daemon-adapter.md` and `safeshell-app-e2e.md` from #52 kept in `docs/`, with their links to the daemon patches and the parity report moved to the new paths (#51).
+- DR-0010 (#20): defer daemon deployment after the CM4 timing and offline late/gap replay; keep app-side integration as the current path.
 
 ## 2026-12-18: integration merged, native v2 measured on the CM4
 
