@@ -25,5 +25,33 @@ pip install "reachy-mini-safeshell @ git+https://github.com/cpoisson/reachy-mini
 HF_HUB_OFFLINE=1 python experiments/10_parity_safeshell/parity_safeshell.py
 ```
 
-The script asserts that it imports the installed package, not a copy in the checkout. It is not in the runner: the
+## Causal mode: is what SafePoseFilter sends safe?
+
+`causal_check.py` (cpoisson/reachy-mini-safeshell#20) feeds the same 45 moves to the package's live filter, one target
+at a time, and judges what it sends with this study's Python and coal, on Pollen's fine meshes (the package's shell)
+and on rim60. Record: `results/causal_check.txt`.
+
+| | Fine meshes | rim60 |
+|---|---|---|
+| Unfiltered moves with a predicted contact | 28/45 | 26/45 |
+| Filtered moves with a predicted contact | 4/45 | 4/45 |
+
+The four are the same on both shells:
+
+- `waiting`, `mini-deep-sleep`, `toc-toc-toc`: Pollen's retract moves, which rest on the shell; their tag allows it.
+- `sweep_tilt_circle`, a synthetic limit sweep. On the fine meshes the head rule is missed by 0.40 mm (3 ticks): the
+  point of the head closest to the shell jumps from azimuth 195 to 202 degrees, where the rule asks for more clearance.
+  The head is then 1.4 mm from the shell and moving away. On rim60 it is missed by 1.07 mm (20 ticks), 1.3 mm from the
+  shell: the package filters with the fine meshes, and rim60 has its closest point at 213 degrees, where the rule asks
+  for more still.
+
+The first run also found a contact on `dying1` (0.04 mm), from two faults in the package's live filter, fixed with that
+issue: the tracking model forgot targets older than 0.6 s, and a rod inside its margin also relaxed the head's.
+
+```sh
+pip install <checkout of reachy-mini-safeshell>
+HF_HUB_OFFLINE=1 python experiments/10_parity_safeshell/causal_check.py    # about 30 s
+```
+
+Both scripts assert that they import the installed package, not a copy in the checkout. They are not in the runner: the
 package is not part of the locked environment.
