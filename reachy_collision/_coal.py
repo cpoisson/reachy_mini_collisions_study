@@ -6,7 +6,7 @@ coal API this package uses (``MeshLoader``, ``Convex``, ``Sphere``, ``Capsule``,
 ``DistanceRequest``, ``DistanceResult``, ``distance``), implemented with GJK for separated shapes and EPA
 for overlapping ones, on convex hulls from scipy's Qhull. It returns the same signed distance, witness points
 and normal convention as coal (the normal points from the first shape to the second). It is slower than
-coal (about 10x per query); the native wheel (``reachy-mini-safeshell-native``) avoids it on the hot path.
+coal (about 10x per query); the native extension (``experiments/08_native_cost``) avoids it on the hot path.
 
 Set ``REACHY_SAFESHELL_BACKEND=numpy`` to force the stand-in (used by the tests).
 """

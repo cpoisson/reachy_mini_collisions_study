@@ -9,7 +9,7 @@ the shell is made watertight, cut 65 mm above the shell origin, decomposed with 
 seed 0) and every piece is replaced by its convex hull. The pieces go to the user cache directory. The exact
 head hull needs no build: it is computed from the head meshes at load time.
 
-The build needs the ``geometry`` extra (``pip install "reachy-mini-safeshell[geometry]"``: coacd, trimesh,
+The build needs the ``geometry`` extra (``pip install -e ".[geometry]"`` from the study's root: coacd, trimesh,
 mapbox-earcut) and takes 5-10 s. CoACD has no wheel for macOS x86_64; there, copy a cache directory built
 on another machine, or use ``geometry="pollen-coarse"``.
 
@@ -148,7 +148,7 @@ def build(force: bool = False, quiet: bool = False) -> Path:
         import trimesh
     except ImportError as e:
         raise GeometryNotBuilt(
-            "building the rim60 geometry needs the 'geometry' extra: pip install \"reachy-mini-safeshell[geometry]\" "
+            "building the rim60 geometry needs the 'geometry' extra: pip install -e \".[geometry]\" from the study's root "
             f"({e}). CoACD has no wheel for macOS x86_64; there, copy a cache built elsewhere or use "
             "geometry='pollen-coarse'.") from e
     say = (lambda *a: None) if quiet else (lambda *a: print(*a, file=sys.stderr))

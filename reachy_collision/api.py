@@ -1,6 +1,7 @@
-"""Public API for app developers: ``protect``, ``check``, ``SafePoseFilter``, ``play``, ``to_dataset``.
+"""The study's version of the app API: ``protect``, ``check``, ``SafePoseFilter``, ``play``, ``to_dataset``. Apps use
+the package instead (``import reachy_mini_safeshell``), where ``protect`` is ``adjust`` and ``guard`` sends live targets.
 
-    import reachy_mini_safeshell as safeshell
+    from reachy_collision import api as safeshell
 
     traj = safeshell.protect("dying1")          # filtered copy of a library move, cached on disk
     print(safeshell.check("curious1"))          # verdict of the A5 checker
@@ -256,7 +257,7 @@ def check(move, *, geometry: str = "rim60", margin: float | None = None, anchor:
 class SafePoseFilter:
     """Per-tick filter (v1, ticket B2a) for live targets: call ``step`` with each target before ``set_target``.
 
-    Uses the native wheel (``reachy-mini-safeshell-native``, Rust) when it is installed, else the Python
+    Uses the native extension (``experiments/08_native_cost``, Rust) when it is installed, else the Python
     reference with the same semantics. Cost per tick on an M2 Pro Mac, rim60 at 3 mm:
 
     * native: about 27 µs median; with the default ``max_queries=256`` budget the worst tick measured was

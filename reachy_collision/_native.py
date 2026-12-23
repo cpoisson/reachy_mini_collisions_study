@@ -1,4 +1,4 @@
-"""Bridge to the native extension (``reachy_collision_native``, distribution ``reachy-mini-safeshell-native``).
+"""Bridge to the native extension (``reachy_collision_native``, built from ``experiments/08_native_cost``).
 
 Builds the native objects from the Python geometry profiles and the daemon's kinematics data:
 

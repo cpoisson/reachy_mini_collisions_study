@@ -5,7 +5,7 @@ cost per tick by tick class (p50 / p99 / max), the GJK/EPA queries per tick, and
 (share of head requests settled without narrow phase), and the rod stage 1 (share of rod values settled without
 the exact rod search). Nothing is sent anywhere: no robot motion, no daemon
 call, no network (the moves come from the local Hugging Face cache; set HF_HUB_OFFLINE=1). Needs the native
-wheel (reachy-mini-safeshell-native) and the rim60 geometry (``python -m reachy_collision.build_geometry``).
+extension (experiments/08_native_cost) and the rim60 geometry (``python -m reachy_collision.build_geometry``).
 
     python -m reachy_collision.bench                         # labelled + typical moves
     python -m reachy_collision.bench --library               # every emotion and dance
@@ -125,7 +125,7 @@ def main(argv=None) -> int:
     try:
         from . import _native  # noqa: F401
     except ImportError:
-        print("the native wheel is not installed (pip install 'reachy-mini-safeshell[native]')", file=sys.stderr)
+        print("the native extension is not installed (pip install ./experiments/08_native_cost)", file=sys.stderr)
         return 2
     overrides = {k: ast.literal_eval(v) for k, v in (s.split("=", 1) for s in a.set)}
     if a.library:

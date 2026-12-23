@@ -1,15 +1,16 @@
 """Head/shell collision protection for Reachy Mini apps (community project, not affiliated with or endorsed
-by Pollen Robotics). User-facing import: ``import reachy_mini_safeshell``.
+by Pollen Robotics). This is the study's library; an app uses the package, ``reachy_mini_safeshell``:
 
     import reachy_mini_safeshell as safeshell
 
-    traj = safeshell.protect("dying1")        # filtered library move (cached on disk)
-    verdict = safeshell.check("curious1")     # OK / near the margin / hits the model (reachy_collision.api.check)
-    f = safeshell.SafePoseFilter()            # per-tick filter for live targets
-    pose, body_yaw = f.step(head_pose, body_yaw)
+    verdict = safeshell.check("curious1")     # OK / near the margin / hits the model
+    traj = safeshell.adjust("dying1")         # filtered library move (cached on disk)
     safeshell.play(traj, mini)                # set_target loop through the reachy_mini SDK
+    safe = safeshell.guard(mini)              # live targets: once, before the control loop
+    sent = safe.set_target(head_pose, antennas, body_yaw)
 
-Lower level (study API): ``Envelope`` (signed head/shell clearance), geometry profiles, frames.
+Study API: ``reachy_collision.api`` (the package's first version, where ``adjust`` is ``protect``), ``Envelope``
+(signed head/shell clearance), geometry profiles, frames.
 """
 
 __version__ = "0.1.0"
