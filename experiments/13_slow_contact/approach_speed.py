@@ -3,7 +3,7 @@
 Gap: signed head-shell clearance of the reachy-mini-safeshell package (pollen-fine). Speed: decrease of the gap over
 60 ms. The recorded runs are in logs/ui, which is not published: without them only the library table is written.
 
-    HF_HUB_OFFLINE=1 python experiments/12_slow_contact/approach_speed.py [--logs logs/ui]
+    HF_HUB_OFFLINE=1 python experiments/13_slow_contact/approach_speed.py [--logs logs/ui]
 """
 import argparse
 import json

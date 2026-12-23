@@ -30,7 +30,7 @@ scripts, the committed results and how to reproduce each of them.
 * [09 daemon hook](../experiments/09_daemon_hook/README.md) - The hook in Pollen's daemon, run in its mockup simulation; the patches.
 * [10 parity with the package](../experiments/10_parity_safeshell/README.md) - reachy-mini-safeshell's Rust Predictive clearance against this study's Python version.
 * [11 stock meshes](../experiments/11_stock_meshes/README.md) - Pollen's fine collision meshes against rim60, offline and on the robot.
-* [12 slow contact](../experiments/12_slow_contact/README.md) - How slow a contact must be to be accepted, from the owner's labels, and the rule chosen (in progress).
+* [13 slow contact](../experiments/13_slow_contact/README.md) - How slow a contact must be to be accepted, from the owner's labels, and the rule chosen (in progress).
 
 # Methods
 

@@ -17,7 +17,8 @@ the conclusion and the decision record. The rejected experiments are kept: they 
 | [09 daemon hook](09_daemon_hook/README.md) | Can the daemon filter every pose command? | Pollen's daemon in simulation | [DR-0005](../docs/decisions/0005-integration-positions.md), [DR-0006](../docs/decisions/0006-enforce-fail-safe-log-fail-open.md) |
 | [10 parity with the package](10_parity_safeshell/README.md) | Does reachy-mini-safeshell's Rust filter match the study's Python filter? | the package installed | – |
 | [11 stock meshes](11_stock_meshes/README.md) | Can SafeShell use Pollen's collision meshes instead of rim60? | SafeShell `4bbbf0b` and rim60 built | – |
-| [12 slow contact](12_slow_contact/README.md) | Can approach speed replace SafeShell's list of resting moves? | the package installed; robot logs (not published) | [DR-0012](../docs/decisions/0012-speed-not-force.md) |
+| [12 guard rate](12_guard_rate/README.md) | What rate should SafeShell's `guard` assume when the app's loop rate is unknown? | SafeShell `afbe52a`, and `a7ddffe` for the elapsed-time prototype | [DR-0013](../docs/decisions/0013-guard-defaults-to-50-hz.md) |
+| [13 slow contact](13_slow_contact/README.md) | Can approach speed replace SafeShell's list of resting moves? | the package installed; robot logs (not published) | [DR-0012](../docs/decisions/0012-speed-not-force.md) |
 
 `shared/` holds the ground-truth and motion helpers (`common.py`, `motions.py`) that 01, 02, 08 and `robot/` import.
 The library the experiments converged on is `reachy_collision/` at the root; the meshes derived from Pollen's design
@@ -55,7 +56,8 @@ out, and the few outputs of iterative optimisers are compared with a stated tole
 Figures and timing-only files are not compared. The results were made on a Mac: on Linux (CI) a few floats differ in the last digits, hence the small tolerances, and `export_s0` and `filter_parity` take a different decision on a handful of ticks near the shell, so CI runs them without comparing their outputs. Nothing in the checkout is overwritten.
 
 Not in the runner: the tables of 01 (`build_all.sh`, about 10 min, not in git), the CoACD decompositions of 02, the
-daemon simulation of 09 (timings of a live process) and the parity run of 10 (needs the package), plus everything
+daemon simulation of 09 (timings of a live process), the parity run of 10 and the grids of 12 (they need the package; 12's
+reports are in the runner), plus everything
 measured on the robot.
 
 ## Reproduction status

@@ -1,11 +1,11 @@
-# 12 Slow contact: can approach speed replace the list of resting moves?
+# 13 Slow contact: can approach speed replace the list of resting moves?
 
 **Question.** SafeShell lets four moves rest on the shell because of their names. Can it let any slow approach touch
 instead, and how slow is slow, from what the owner judged on the robot?
 
 **Answer so far: yes, offline.** With the rule below, the three library moves on the list come out as they did with it,
 and one more move, `wake-mini-up`, starts at rest on the shell. The code is in cpoisson/reachy-mini-safeshell#44 (draft
-pull request). The CM4 timing and the owner's verdict on the robot are missing.
+pull request). The owner's verdict on the robot is missing.
 
 ## How slow is slow
 
@@ -47,18 +47,33 @@ text. Its compute counts are read from the code, not timed.
 
 SafeShell `25a00d3` against the branch, offline (`results/library_before_after.md`):
 
-- `protect`: only `wake-mini-up` changes. It starts at rest, and its rise lags by up to 17 mm around 1.6 s (15 mm before).
+- `protect`: only `wake-mini-up` changes. It starts at rest and stays within 3 mm of the
+  original (15 mm before).
 - Live, without names: the three resting moves match what `main` sent with their names; `wake-mini-up` rests, and
   `grid_snap` for 0.4 s at its start. No predicted rod contact, before or after.
-- Cost per live tick on a Mac, 14 moves: p99 643 µs against 1433, max 1318 against 1872. This says nothing about the CM4.
+- Cost per live tick on the CM4, motors off, 14 moves: p50 1.2 ms (1.8 before), p99 4.4 (9.4), max 8.8 (12.1), for a
+  20 ms loop (`results/cm4_before_after.txt`, `results/timing_cm4_final_*.json`).
 
-These figures were taken before the 2 s rule; the replay after it gave the same contacts, gaps and shifts on all moves.
+The table in `results/library_before_after.md` was taken before two later changes: the 2 s rule, which changes no library
+move, and the lift-off below.
+
+## Leaving the shell
+
+A rehearsal on Pollen's simulated daemon showed the head still at -38 mm at the end of the return to neutral after
+`waiting`. The margins' gate refuses any step that lowers the clearance, and the sliding limit held the head back. Now
+the sliding limit applies only while the head is not lifting off, and the gentle rule stays until the head itself is
+clear. The return follows its target within 5 mm (`release.py`). Holds not linked to slow contact remain, fewer than
+before (`stuck_scan.py`, cpoisson/reachy-mini-safeshell#49).
+
+## Session on the robot
+
+`session_player.py` serves a page on the robot to play the moves live, protected or original, and to note what is seen.
 
 ## Reproduce
 
 ```sh
 pip install reachy-mini-safeshell     # or from its repository
-HF_HUB_OFFLINE=1 python experiments/12_slow_contact/approach_speed.py
+HF_HUB_OFFLINE=1 python experiments/13_slow_contact/approach_speed.py
 ```
 
 The library table needs only the package. The table of recorded runs needs `logs/ui`, which is not published.

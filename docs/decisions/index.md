@@ -15,3 +15,4 @@ The reasoning behind each one is in the [lab notebook](../log.md).
 * [DR-0010](0010-defer-daemon-integration.md) - Defer daemon deployment; keep the hook as a prototype and integrate in apps for now.
 * [DR-0011](0011-pollen-fine-meshes-in-safeshell.md) - Ship SafeShell on Pollen's fine collision meshes; keep rim60 as the study's reference.
 * [DR-0012](0012-speed-not-force.md) - SafeShell limits speed and lets slow contact through; a strong static press belongs to motor control.
+* [DR-0013](0013-guard-defaults-to-50-hz.md) - SafeShell's guard assumes 50 Hz by default and warns when the loop runs elsewhere.

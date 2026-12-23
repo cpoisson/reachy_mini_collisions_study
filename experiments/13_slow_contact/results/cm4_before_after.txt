@@ -1,0 +1,96 @@
+== timing old 1 temp=42.8'C 0.39
+Fetching 87 files:   0%|          | 0/87 [00:00<?, ?it/s]Fetching 87 files: 100%|██████████| 87/87 [00:00<00:00, 1226.10it/s]
+live [1842.859, 9294.278999999997, 11956.226] [24.0, 316.72999999999956, 378.0]
+protect [4319.852000000001, 47479.879209999985, 228314.295] [37.0, 700.9199999999983, 2056.0]
+== timing new 1 temp=43.8'C 0.94
+Fetching 87 files:   0%|          | 0/87 [00:00<?, ?it/s]Fetching 87 files: 100%|██████████| 87/87 [00:00<00:00, 1221.59it/s]
+live [1245.3805, 4414.978069999999, 8805.145] [8.0, 79.0, 156.0]
+protect [4269.584000000001, 47420.88406, 229907.772] [33.0, 651.7299999999996, 2055.0]
+== timing old 2 temp=45.2'C 1.06
+Fetching 87 files:   0%|          | 0/87 [00:00<?, ?it/s]Fetching 87 files: 100%|██████████| 87/87 [00:00<00:00, 1222.72it/s]
+live [1851.645, 9377.740819999999, 12063.555999999999] [24.0, 316.72999999999956, 378.0]
+protect [4313.0365, 47328.88822999998, 228112.913] [37.0, 700.9199999999983, 2056.0]
+== timing new 2 temp=43.8'C 1.03
+Fetching 87 files:   0%|          | 0/87 [00:00<?, ?it/s]Fetching 87 files: 100%|██████████| 87/87 [00:00<00:00, 1240.38it/s]
+live [1243.501, 4427.500099999998, 8863.402] [8.0, 79.0, 156.0]
+protect [4261.2325, 47440.82314999999, 228176.33200000002] [33.0, 651.7299999999996, 2055.0]
+== bench old 1 temp=44.3'C
+Fetching 87 files:   0%|          | 0/87 [00:00<?, ?it/s]Fetching 87 files: 100%|██████████| 87/87 [00:00<00:00, 1241.10it/s]
+safeshell Predictive clearance (Rust), live, 21 moves, overrides {'max_queries': 600}
+host: aarch64 Linux 6.12.62+rpt-rpi-v8, Python 3.12.12, 4 CPUs
+cost per tick in the filter, us p50 / p99 / max, by tick class:
+  ordinary     4082 ticks     1202 /    1891 /    2826
+  shaped       2670 ticks     1696 /    3361 /    5138
+  allowed      1296 ticks      131 /     573 /     634
+  projected     451 ticks     2588 /    4178 /    6717
+  held          213 ticks     4242 /    6088 /    6456
+  bisected       95 ticks     4256 /    8749 /    8821
+  all          8807 ticks     1321 /    4583 /    8821
+with the Python call: 1338 / 4609 / 8856 us
+GJK/EPA queries per tick: p50 4, p99 78, max 157
+cascade: 202826 stage-1 bounds, 49 % settled without narrow phase, 51 % sent to GJK/EPA; exact head requests in all: 114385
+rod stage 1: 949830 rod values bounded, 64 % settled without the exact rod search
+fail-safe flags: none
+== bench new 1 temp=45.7'C
+Fetching 87 files:   0%|          | 0/87 [00:00<?, ?it/s]Fetching 87 files: 100%|██████████| 87/87 [00:00<00:00, 1228.30it/s]
+safeshell Predictive clearance (Rust), live, 21 moves, overrides {'max_queries': 600}
+host: aarch64 Linux 6.12.62+rpt-rpi-v8, Python 3.12.12, 4 CPUs
+cost per tick in the filter, us p50 / p99 / max, by tick class:
+  ordinary     4080 ticks     1196 /    1867 /    3777
+  shaped       2676 ticks     1678 /    3358 /    5111
+  allowed      1292 ticks      140 /     551 /     606
+  projected     451 ticks     2558 /    4160 /    6687
+  held          213 ticks     4223 /    6087 /    6425
+  bisected       95 ticks     4238 /    8639 /    8870
+  all          8807 ticks     1313 /    4550 /    8870
+with the Python call: 1329 / 4577 / 8903 us
+GJK/EPA queries per tick: p50 5, p99 77, max 156
+cascade: 202139 stage-1 bounds, 49 % settled without narrow phase, 51 % sent to GJK/EPA; exact head requests in all: 112596
+rod stage 1: 954018 rod values bounded, 64 % settled without the exact rod search
+fail-safe flags: none
+== bench old 2 temp=44.3'C
+Fetching 87 files:   0%|          | 0/87 [00:00<?, ?it/s]Fetching 87 files: 100%|██████████| 87/87 [00:00<00:00, 1218.55it/s]
+safeshell Predictive clearance (Rust), live, 21 moves, overrides {'max_queries': 600}
+host: aarch64 Linux 6.12.62+rpt-rpi-v8, Python 3.12.12, 4 CPUs
+cost per tick in the filter, us p50 / p99 / max, by tick class:
+  ordinary     4082 ticks     1200 /    1874 /    2826
+  shaped       2670 ticks     1691 /    3350 /    5091
+  allowed      1296 ticks      131 /     574 /     630
+  projected     451 ticks     2578 /    4198 /    6711
+  held          213 ticks     4245 /    6105 /    6397
+  bisected       95 ticks     4241 /    8743 /    8776
+  all          8807 ticks     1320 /    4560 /    8776
+with the Python call: 1335 / 4584 / 8807 us
+GJK/EPA queries per tick: p50 4, p99 78, max 157
+cascade: 202826 stage-1 bounds, 49 % settled without narrow phase, 51 % sent to GJK/EPA; exact head requests in all: 114385
+rod stage 1: 949830 rod values bounded, 64 % settled without the exact rod search
+fail-safe flags: none
+== bench new 2 temp=44.3'C
+Fetching 87 files:   0%|          | 0/87 [00:00<?, ?it/s]Fetching 87 files: 100%|██████████| 87/87 [00:00<00:00, 1235.36it/s]
+safeshell Predictive clearance (Rust), live, 21 moves, overrides {'max_queries': 600}
+host: aarch64 Linux 6.12.62+rpt-rpi-v8, Python 3.12.12, 4 CPUs
+cost per tick in the filter, us p50 / p99 / max, by tick class:
+  ordinary     4080 ticks     1197 /    1869 /    3840
+  shaped       2676 ticks     1682 /    3393 /    5154
+  allowed      1292 ticks      141 /     552 /     631
+  projected     451 ticks     2573 /    4139 /    6835
+  held          213 ticks     4250 /    6084 /    6413
+  bisected       95 ticks     4254 /    8758 /    8815
+  all          8807 ticks     1313 /    4573 /    8815
+with the Python call: 1329 / 4592 / 8842 us
+GJK/EPA queries per tick: p50 5, p99 77, max 156
+cascade: 202139 stage-1 bounds, 49 % settled without narrow phase, 51 % sent to GJK/EPA; exact head requests in all: 112596
+rod stage 1: 954018 rod values bounded, 64 % settled without the exact rod search
+fail-safe flags: none
+== three old
+Fetching 87 files:   0%|          | 0/87 [00:00<?, ?it/s]Fetching 87 files: 100%|██████████| 87/87 [00:00<00:00, 1233.38it/s]
+1/3 mini-deep-sleep protect allowed=False shift=1.0 live shift=9.5 toggles=0
+2/3 toc-toc-toc protect allowed=False shift=1.2 live shift=8.6 toggles=0
+3/3 waiting protect allowed=False shift=1.1 live shift=14.7 toggles=0
+== three new
+Fetching 87 files:   0%|          | 0/87 [00:00<?, ?it/s]Fetching 87 files: 100%|██████████| 87/87 [00:00<00:00, 1223.96it/s]
+1/3 mini-deep-sleep protect allowed=True shift=1.0 live shift=1.0 toggles=0
+2/3 toc-toc-toc protect allowed=True shift=1.2 live shift=1.2 toggles=0
+3/3 waiting protect allowed=True shift=1.1 live shift=1.1 toggles=0
+throttled=0x0
+DONE
