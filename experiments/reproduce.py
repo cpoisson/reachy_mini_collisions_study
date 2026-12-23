@@ -36,11 +36,11 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-E1, E2, E3, E4, E5, E6, E7, E8, E9, E10 = (
+E1, E2, E3, E4, E5, E6, E7, E8, E9, E10, E12 = (
     "experiments/01_envelopes", "experiments/02_convex_geometry", "experiments/03_lag_tracking",
     "experiments/04_filter_v1", "experiments/05_filter_v2", "experiments/06_rods",
     "experiments/07_trajectory_optimisation", "experiments/08_native_cost", "experiments/09_daemon_hook",
-    "experiments/10_parity_safeshell")
+    "experiments/10_parity_safeshell", "experiments/12_guard_rate")
 TABLES = f"{E1}/results/table_*.npz"
 TRAJ = f"{E1}/results/trajectories.npz"
 # inputs that are not in git, linked into the copy when present
@@ -200,6 +200,11 @@ STEPS = [
     step("08", "v2_eval native", PY + [f"{E8}/v2_eval.py"],
          [j(f"{E8}/results/v2_native_eval.json", ignore=TIMING + ["cost", "us"]),
           skip(f"{E8}/results/v2_native_eval.txt", "cost tables (timings)")]),
+    # 12 guard rate: the tables from the committed runs (the runs themselves need SafeShell, see its README) ------
+    step("12", "rate report", PY + [f"{E12}/report.py"],
+         [t(f"{E12}/results/summary.md"), j(f"{E12}/results/summary.json")]),
+    step("12", "elapsed report", PY + [f"{E12}/elapsed_report.py"],
+         [t(f"{E12}/results/elapsed/summary.md"), j(f"{E12}/results/elapsed/summary.json")]),
 ]
 
 

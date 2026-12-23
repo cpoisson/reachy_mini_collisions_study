@@ -15,6 +15,23 @@ The study's lab notebook, newest entry first: what was done, measured and decide
 - Speeds computed from the recorded runs: the contacts he called gentle close in at 18 mm/s at most within 3 mm of the shell; the slowest original move he labelled a contact, `lonely1`, at 37 mm/s or more.
 - Open: whether the daemon or the motors limit a sustained press.
 
+## 2026-12-22: the rate `guard` assumes (cpoisson/reachy-mini-safeshell#33)
+
+- A wrong `rate_hz` costs clearance in SafeShell's live filter: too low mainly the head, too high mainly the rods.
+  50 Hz on a simulated 46 to 52 Hz loop is close to its correct rate, not perfect; given to steady 30 and 60 Hz loops
+  it adds some predicted contacts, to a 100 Hz loop clearly more ([experiment 12](../experiments/12_guard_rate/README.md)).
+- The filter on the time elapsed between calls failed the gate set before the runs: 30 new predicted contacts and 52
+  resolved against a filter given the correct rate. Better on loops that change speed, pause or burst, worse at a steady
+  30 and 100 Hz. Not adopted.
+- **Decided by the owner.** `guard` defaults to 50 Hz and warns when the measured rate is more than about 10 % off;
+  more precision was judged over-optimisation for an alpha ([DR-0013](decisions/0013-guard-defaults-to-50-hz.md)). This
+  relaxes the rule set before the runs, which asked that a rate wrong by a factor of two be harmless.
+- Offline only, predicted by the tracking model.
+
+### Docs changes
+
+- Experiment 12 and DR-0013 added and indexed; `experiments/README.md` and `reproduce.py` (the two report steps).
+
 ## 2026-12-22: the live filter judged by the Python reference (cpoisson/reachy-mini-safeshell#20)
 
 - What `SafePoseFilter` sends for the 45 parity moves, judged with `predict_move` and coal: predicted contacts go from
