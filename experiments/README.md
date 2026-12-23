@@ -18,6 +18,7 @@ the conclusion and the decision record. The rejected experiments are kept: they 
 | [10 parity with the package](10_parity_safeshell/README.md) | Does reachy-mini-safeshell's Rust filter match the study's Python filter? | the package installed | – |
 | [11 stock meshes](11_stock_meshes/README.md) | Can SafeShell use Pollen's collision meshes instead of rim60? | SafeShell `4bbbf0b` and rim60 built | – |
 | [12 guard rate](12_guard_rate/README.md) | What rate should SafeShell's `guard` assume when the app's loop rate is unknown? | SafeShell `afbe52a`, and `a7ddffe` for the elapsed-time prototype | [DR-0013](../docs/decisions/0013-guard-defaults-to-50-hz.md) |
+| [13 slow contact](13_slow_contact/README.md) | Can approach speed replace SafeShell's list of resting moves? | the package installed; robot logs (not published) | [DR-0012](../docs/decisions/0012-speed-not-force.md) |
 
 `shared/` holds the ground-truth and motion helpers (`common.py`, `motions.py`) that 01, 02, 08 and `robot/` import.
 The library the experiments converged on is `reachy_collision/` at the root; the meshes derived from Pollen's design

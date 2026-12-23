@@ -9,6 +9,16 @@ tags: [notebook, journal, history, log]
 
 The study's lab notebook, newest entry first: what was done, measured and decided, and what was open. Each day ends with the changes made to the docs. This file merges the former `dev_notes.md` (the notebook) and `log.md` (the docs changes). The roadmap and ticket states live in [plan.md](plan.md); decisions taken here are also recorded in [decisions/](decisions/index.md).
 
+## 2026-12-23: a speed rule instead of the list of resting moves (#73)
+
+- [Experiment 13](../experiments/13_slow_contact/README.md): approach speeds of 44 library moves and 169 recorded runs. The
+  rule chosen is a step at 20 mm/s, for `protect` and live. A smooth ramp was set aside for its live cost.
+- Offline, the 107 library moves: the resting moves come out as with the list, `wake-mini-up` now starts at rest, the
+  others are unchanged in `protect`. Live, 2 s of slow targets end a fast approach, so `waiting` can follow another move.
+- On the CM4, a live tick costs 8.8 ms at most (12.1 before). A head at rest now lifts off without delay.
+- On the robot, the owner found the resting moves "perfect". Other moves still touch or jerk live
+  (cpoisson/reachy-mini-safeshell#50).
+
 ## 2026-12-23: speed for SafeShell, force for the motors (#71)
 
 - The owner decided that SafeShell limits speed only; a strong static press is handled first by motor control. Recorded in [DR-0012](decisions/0012-speed-not-force.md).

@@ -1,0 +1,6913 @@
+{
+ "meta": {
+  "machine": "Darwin arm64 arm",
+  "python": "3.12.12",
+  "note": "per-tick cost measured in Rust (cost_s) on this machine, not on the CM4"
+ },
+ "moves": {
+  "amazed1": {
+   "protect": {
+    "frames": 171,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 10.610634607658222,
+    "out_gap_min": 10.610634607658238,
+    "shift_max": 8.741117365843378e-16,
+    "z_out_min": 2.6189999999999998,
+    "head_contacts": 0,
+    "head_rule_min": 8.261880792555727,
+    "pred_head_min": 9.361880792555727,
+    "rod_contacts": 0,
+    "rod_min": 11.280860888108139,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     657.4159999999999,
+     704.4412000000001,
+     716.75
+    ],
+    "queries": [
+     46.0,
+     68.0,
+     68.0
+    ],
+    "shaping_s": 0.013251834,
+    "wall_s": 0.12533020786941051
+   },
+   "live": {
+    "frames": 171,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 10.610634607658222,
+    "out_gap_min": 10.610634607658238,
+    "shift_max": 8.741117365843378e-16,
+    "z_out_min": 2.6189999999999998,
+    "head_contacts": 0,
+    "head_rule_min": 8.261880792555727,
+    "pred_head_min": 9.361880792555727,
+    "rod_contacts": 0,
+    "rod_min": 11.280860888108139,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     136.167,
+     177.4626,
+     177.958
+    ],
+    "queries": [
+     0.0,
+     19.0,
+     19.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "anxiety1": {
+   "protect": {
+    "frames": 406,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 152,
+    "req_gap_min": -1.957354581210995,
+    "out_gap_min": 3.2945503957191202,
+    "shift_max": 3.67850768355892,
+    "z_out_min": -12.519818120270573,
+    "head_contacts": 0,
+    "head_rule_min": 0.7163223709585784,
+    "pred_head_min": 1.8661900725691196,
+    "rod_contacts": 0,
+    "rod_min": 8.692815589341064,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     635.75,
+     6235.30625,
+     6397.042
+    ],
+    "queries": [
+     35.0,
+     312.0,
+     344.0
+    ],
+    "shaping_s": 0.058821416,
+    "wall_s": 0.36832687514834106
+   },
+   "live": {
+    "frames": 406,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 152,
+    "req_gap_min": -1.957354581210995,
+    "out_gap_min": 3.1600402602643234,
+    "shift_max": 4.546529010161556,
+    "z_out_min": -12.509486609744096,
+    "head_contacts": 0,
+    "head_rule_min": 0.7266369441092659,
+    "pred_head_min": 1.6971135250323897,
+    "rod_contacts": 0,
+    "rod_min": 8.692815589341064,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     186.042,
+     355.01664999999997,
+     416.75
+    ],
+    "queries": [
+     23.0,
+     45.0,
+     51.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "attentive1": {
+   "protect": {
+    "frames": 214,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 16.619411821523393,
+    "out_gap_min": 16.61941182152338,
+    "shift_max": 1.939479807224432e-15,
+    "z_out_min": 4.301,
+    "head_contacts": 0,
+    "head_rule_min": 13.176236316831908,
+    "pred_head_min": 14.219352081269397,
+    "rod_contacts": 0,
+    "rod_min": 11.564988594846552,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     622.4165,
+     682.8253400000001,
+     715.5840000000001
+    ],
+    "queries": [
+     35.0,
+     53.870000000000005,
+     56.0
+    ],
+    "shaping_s": 0.015707042,
+    "wall_s": 0.14919024985283613
+   },
+   "live": {
+    "frames": 214,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 1.939479807224432e-15,
+    "z_out_min": 4.301,
+    "head_contacts": 0,
+    "head_rule_min": 13.176236316831908,
+    "pred_head_min": 14.219352081269397,
+    "rod_contacts": 0,
+    "rod_min": 11.564988594846552,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     129.042,
+     180.71621000000002,
+     185.5
+    ],
+    "queries": [
+     0.0,
+     14.740000000000009,
+     17.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "attentive2": {
+   "protect": {
+    "frames": 323,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 18.68979196788241,
+    "out_gap_min": 18.689791967882364,
+    "shift_max": 1.788112030672749e-15,
+    "z_out_min": 1.717,
+    "head_contacts": 0,
+    "head_rule_min": 11.935148719998171,
+    "pred_head_min": 16.145148719998172,
+    "rod_contacts": 0,
+    "rod_min": 11.408957846037755,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     657.333,
+     741.27674,
+     782.041
+    ],
+    "queries": [
+     55.0,
+     68.0,
+     70.0
+    ],
+    "shaping_s": 0.024719666,
+    "wall_s": 0.23735924996435642
+   },
+   "live": {
+    "frames": 323,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 1.788112030672749e-15,
+    "z_out_min": 1.717,
+    "head_contacts": 0,
+    "head_rule_min": 11.935148719998171,
+    "pred_head_min": 16.145148719998172,
+    "rod_contacts": 0,
+    "rod_min": 11.408957846037755,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     122.5,
+     153.82,
+     155.167
+    ],
+    "queries": [
+     0.0,
+     0.0,
+     3.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "boredom1": {
+   "protect": {
+    "frames": 785,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.815176597410074,
+    "out_gap_min": 13.815176597410106,
+    "shift_max": 1.7381083054899886e-15,
+    "z_out_min": -10.704,
+    "head_contacts": 0,
+    "head_rule_min": 9.499277911748848,
+    "pred_head_min": 11.849277911748848,
+    "rod_contacts": 0,
+    "rod_min": 5.788408803079345,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     650.7919999999999,
+     715.95328,
+     829.292
+    ],
+    "queries": [
+     57.0,
+     69.0,
+     69.0
+    ],
+    "shaping_s": 0.062919792,
+    "wall_s": 0.573152625001967
+   },
+   "live": {
+    "frames": 785,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 1.7381083054899886e-15,
+    "z_out_min": -10.704,
+    "head_contacts": 0,
+    "head_rule_min": 9.499277911748848,
+    "pred_head_min": 11.849277911748848,
+    "rod_contacts": 0,
+    "rod_min": 5.788408803079345,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     117.5,
+     159.45028,
+     172.292
+    ],
+    "queries": [
+     0.0,
+     17.0,
+     18.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "boredom2": {
+   "protect": {
+    "frames": 709,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 9.711356343157489,
+    "out_gap_min": 9.711356343157494,
+    "shift_max": 34.47508920550821,
+    "z_out_min": -13.697000000000001,
+    "head_contacts": 0,
+    "head_rule_min": 6.65151330972739,
+    "pred_head_min": 8.252507015065877,
+    "rod_contacts": 0,
+    "rod_min": 2.003966820081556,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     647.125,
+     6176.342999999998,
+     21672.334000000003
+    ],
+    "queries": [
+     46.0,
+     359.5999999999998,
+     1637.0
+    ],
+    "shaping_s": 0.174896084,
+    "wall_s": 0.792895375052467
+   },
+   "live": {
+    "frames": 709,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 9.711356343157489,
+    "out_gap_min": 9.711356343157494,
+    "shift_max": 9.056029684207573,
+    "z_out_min": -13.697000000000001,
+    "head_contacts": 0,
+    "head_rule_min": 6.651513310015613,
+    "pred_head_min": 8.252507015312984,
+    "rod_contacts": 0,
+    "rod_min": 0.14139502998356998,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     131.209,
+     545.8872799999998,
+     634.875
+    ],
+    "queries": [
+     0.0,
+     19.0,
+     22.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "calming1": {
+   "protect": {
+    "frames": 303,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.698027928918307,
+    "out_gap_min": 16.402837973407635,
+    "shift_max": 13.42115347786577,
+    "z_out_min": -2.346522356702393,
+    "head_contacts": 0,
+    "head_rule_min": 16.05443595911543,
+    "pred_head_min": 16.07443595911543,
+    "rod_contacts": 0,
+    "rod_min": 0.37735717593327,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     725.458,
+     39595.31966,
+     40394.208
+    ],
+    "queries": [
+     38.0,
+     2273.660000000001,
+     2454.0
+    ],
+    "shaping_s": 0.236194583,
+    "wall_s": 2.885991832939908
+   },
+   "live": {
+    "frames": 303,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 12.24610148811089,
+    "z_out_min": -5.564307599059199,
+    "head_contacts": 0,
+    "head_rule_min": 13.827871718078706,
+    "pred_head_min": 13.847871718078705,
+    "rod_contacts": 0,
+    "rod_min": 0.2090319696068217,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     241.875,
+     511.98768,
+     585.917
+    ],
+    "queries": [
+     1.0,
+     28.0,
+     28.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "cheerful1": {
+   "protect": {
+    "frames": 140,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 34.283583675676674,
+    "out_gap_min": 34.283583675676674,
+    "shift_max": 10.801997083480076,
+    "z_out_min": 20.0,
+    "head_contacts": 0,
+    "head_rule_min": 29.67973684171018,
+    "pred_head_min": 33.88973684171018,
+    "rod_contacts": 0,
+    "rod_min": 6.2456979090576885,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     633.4585,
+     768.4186199999999,
+     786.917
+    ],
+    "queries": [
+     56.0,
+     68.0,
+     70.0
+    ],
+    "shaping_s": 0.0113795,
+    "wall_s": 0.09982679202221334
+   },
+   "live": {
+    "frames": 140,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 10.771389596274448,
+    "z_out_min": 20.0,
+    "head_contacts": 0,
+    "head_rule_min": 29.657328146234846,
+    "pred_head_min": 33.86732814623485,
+    "rod_contacts": 0,
+    "rod_min": 6.186851647323235,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     143.833,
+     427.66874999999993,
+     490.208
+    ],
+    "queries": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "come1": {
+   "protect": {
+    "frames": 158,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 20.719390908330663,
+    "out_gap_min": 20.71939090833068,
+    "shift_max": 6.007259922364767,
+    "z_out_min": 3.915,
+    "head_contacts": 0,
+    "head_rule_min": 15.546076267119016,
+    "pred_head_min": 18.433445750961575,
+    "rod_contacts": 0,
+    "rod_min": 4.617433843686191,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     631.4370000000001,
+     713.6717500000001,
+     721.666
+    ],
+    "queries": [
+     35.0,
+     57.0,
+     57.0
+    ],
+    "shaping_s": 0.012014208,
+    "wall_s": 0.11161579214967787
+   },
+   "live": {
+    "frames": 158,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 6.007259922364767,
+    "z_out_min": 3.915,
+    "head_contacts": 0,
+    "head_rule_min": 15.546076267119016,
+    "pred_head_min": 18.433445750961575,
+    "rod_contacts": 0,
+    "rod_min": 4.971884437429043,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     122.3125,
+     243.72612000000032,
+     330.958
+    ],
+    "queries": [
+     0.0,
+     2.0,
+     5.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "confused1": {
+   "protect": {
+    "frames": 394,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 27.606481731194734,
+    "out_gap_min": 27.606481731194734,
+    "shift_max": 11.268335530362013,
+    "z_out_min": 13.082204015505472,
+    "head_contacts": 0,
+    "head_rule_min": 21.090368935193545,
+    "pred_head_min": 25.300368935193546,
+    "rod_contacts": 0,
+    "rod_min": 2.3615637789127373,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     613.5625,
+     695.21,
+     751.875
+    ],
+    "queries": [
+     47.0,
+     67.0,
+     67.0
+    ],
+    "shaping_s": 0.033620125,
+    "wall_s": 0.261353500187397
+   },
+   "live": {
+    "frames": 394,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 11.268335530362013,
+    "z_out_min": 13.082204015505472,
+    "head_contacts": 0,
+    "head_rule_min": 21.090292985663705,
+    "pred_head_min": 25.300292985663706,
+    "rod_contacts": 0,
+    "rod_min": 2.381331763985367,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     153.89600000000002,
+     200.77786999999995,
+     247.458
+    ],
+    "queries": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "contempt1": {
+   "protect": {
+    "frames": 178,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 23.833924273758647,
+    "out_gap_min": 23.83392427375867,
+    "shift_max": 15.752240370837136,
+    "z_out_min": 6.195,
+    "head_contacts": 0,
+    "head_rule_min": 20.183026024697952,
+    "pred_head_min": 21.481528188608216,
+    "rod_contacts": 0,
+    "rod_min": 9.21671485662747,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     602.646,
+     715.5560899999999,
+     728.667
+    ],
+    "queries": [
+     46.0,
+     57.22999999999999,
+     59.0
+    ],
+    "shaping_s": 0.010701083,
+    "wall_s": 0.09973020805045962
+   },
+   "live": {
+    "frames": 178,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 15.752240370837136,
+    "z_out_min": 6.195,
+    "head_contacts": 0,
+    "head_rule_min": 20.192762461243777,
+    "pred_head_min": 21.486310520807848,
+    "rod_contacts": 0,
+    "rod_min": 9.21671485662747,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     116.3335,
+     182.98640999999986,
+     232.0
+    ],
+    "queries": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "curious1": {
+   "protect": {
+    "frames": 589,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 10.153395813743558,
+    "out_gap_min": 10.153395813743517,
+    "shift_max": 11.55332736148337,
+    "z_out_min": -1.342,
+    "head_contacts": 0,
+    "head_rule_min": 0.8475852995278501,
+    "pred_head_min": 2.6582987615797076,
+    "rod_contacts": 0,
+    "rod_min": 0.3927398720100438,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     633.375,
+     781.9189600000024,
+     6074.5419999999995
+    ],
+    "queries": [
+     38.0,
+     68.0,
+     240.0
+    ],
+    "shaping_s": 0.125481,
+    "wall_s": 0.5230951658450067
+   },
+   "live": {
+    "frames": 589,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 10.153395813743558,
+    "out_gap_min": 10.153395813743517,
+    "shift_max": 9.623413431994079,
+    "z_out_min": -1.342,
+    "head_contacts": 0,
+    "head_rule_min": 0.5680469547698386,
+    "pred_head_min": 2.199796882960004,
+    "rod_contacts": 0,
+    "rod_min": 0.500537712774794,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     139.5,
+     291.47608000000014,
+     349.041
+    ],
+    "queries": [
+     0.0,
+     29.360000000000014,
+     34.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "dance1": {
+   "protect": {
+    "frames": 162,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 17.398995905583714,
+    "out_gap_min": 17.398995905583714,
+    "shift_max": 1.9425078805862133e-15,
+    "z_out_min": 0.059,
+    "head_contacts": 0,
+    "head_rule_min": 16.04022685042483,
+    "pred_head_min": 18.27608187208257,
+    "rod_contacts": 0,
+    "rod_min": 11.23988888293345,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     645.9375,
+     706.5017399999999,
+     714.25
+    ],
+    "queries": [
+     45.0,
+     67.0,
+     68.0
+    ],
+    "shaping_s": 0.011853291,
+    "wall_s": 0.11669987509958446
+   },
+   "live": {
+    "frames": 162,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 1.9425078805862133e-15,
+    "z_out_min": 0.059,
+    "head_contacts": 0,
+    "head_rule_min": 16.04022685042483,
+    "pred_head_min": 18.27608187208257,
+    "rod_contacts": 0,
+    "rod_min": 11.23988888293345,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     133.0625,
+     180.64298999999997,
+     186.209
+    ],
+    "queries": [
+     0.0,
+     2.3899999999999864,
+     4.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "dance2": {
+   "protect": {
+    "frames": 864,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 150,
+    "req_gap_min": -9.731478673270336,
+    "out_gap_min": 3.6595580588353926,
+    "shift_max": 39.24820514005839,
+    "z_out_min": -2.4482670745090496,
+    "head_contacts": 0,
+    "head_rule_min": 0.32359090056934736,
+    "pred_head_min": 2.2263183752924656,
+    "rod_contacts": 0,
+    "rod_min": 2.8529059018126963,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     645.3545,
+     6579.4969599999995,
+     16968.125
+    ],
+    "queries": [
+     43.0,
+     580.74,
+     782.0
+    ],
+    "shaping_s": 0.208869167,
+    "wall_s": 1.114426292013377
+   },
+   "live": {
+    "frames": 864,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 150,
+    "req_gap_min": -9.731478673270336,
+    "out_gap_min": 3.1788690587086434,
+    "shift_max": 41.03739441572029,
+    "z_out_min": -1.617277982008697,
+    "head_contacts": 0,
+    "head_rule_min": 0.30097134240160495,
+    "pred_head_min": 2.0205327754231504,
+    "rod_contacts": 0,
+    "rod_min": 2.2968530542174035,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     184.77050000000003,
+     604.07108,
+     1067.458
+    ],
+    "queries": [
+     3.0,
+     60.74000000000001,
+     115.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "dance3": {
+   "protect": {
+    "frames": 918,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 100,
+    "req_gap_min": -10.189847716393414,
+    "out_gap_min": 4.561676944710459,
+    "shift_max": 29.376048021943078,
+    "z_out_min": -13.095,
+    "head_contacts": 0,
+    "head_rule_min": 0.7263634188998149,
+    "pred_head_min": 2.622006977632851,
+    "rod_contacts": 0,
+    "rod_min": 2.0936836025153234,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     661.9585000000001,
+     6506.5693599999995,
+     10204.917000000001
+    ],
+    "queries": [
+     46.0,
+     453.4900000000001,
+     570.0
+    ],
+    "shaping_s": 0.222257459,
+    "wall_s": 1.2074416659306735
+   },
+   "live": {
+    "frames": 918,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 100,
+    "req_gap_min": -10.189847716393414,
+    "out_gap_min": 4.157114016349874,
+    "shift_max": 12.81244735649056,
+    "z_out_min": -13.095,
+    "head_contacts": 0,
+    "head_rule_min": 0.29831021682506287,
+    "pred_head_min": 2.060728325973566,
+    "rod_contacts": 0,
+    "rod_min": 2.056770874335979,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     184.375,
+     429.4705300000003,
+     744.875
+    ],
+    "queries": [
+     12.0,
+     42.0,
+     84.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "disgusted1": {
+   "protect": {
+    "frames": 347,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 19,
+    "req_gap_min": 4.703038848315938,
+    "out_gap_min": 6.899939096678156,
+    "shift_max": 2.5345573319825516,
+    "z_out_min": -8.366999999999999,
+    "head_contacts": 0,
+    "head_rule_min": 0.5252876428114122,
+    "pred_head_min": 3.4351742721989016,
+    "rod_contacts": 0,
+    "rod_min": 2.2372009098063894,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     607.292,
+     672.5410000000002,
+     6013.625
+    ],
+    "queries": [
+     23.0,
+     44.54000000000002,
+     230.0
+    ],
+    "shaping_s": 0.069419292,
+    "wall_s": 0.2870544579345733
+   },
+   "live": {
+    "frames": 347,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 19,
+    "req_gap_min": 4.703038848315938,
+    "out_gap_min": 6.9878231785638745,
+    "shift_max": 2.5402122713342057,
+    "z_out_min": -8.366999999999999,
+    "head_contacts": 0,
+    "head_rule_min": 0.3991364778741411,
+    "pred_head_min": 3.57465173989712,
+    "rod_contacts": 0,
+    "rod_min": 3.381418173623791,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     181.58399999999997,
+     362.63414,
+     370.875
+    ],
+    "queries": [
+     20.0,
+     41.0,
+     42.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "displeased1": {
+   "protect": {
+    "frames": 168,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 3,
+    "req_gap_min": 5.36593210091091,
+    "out_gap_min": 6.550571874304765,
+    "shift_max": 1.2517647493772093,
+    "z_out_min": -1.1360000000000001,
+    "head_contacts": 0,
+    "head_rule_min": 2.7380792465480157,
+    "pred_head_min": 7.088079246548015,
+    "rod_contacts": 0,
+    "rod_min": 6.1281987127154975,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     637.1455,
+     6142.338360000002,
+     6351.834
+    ],
+    "queries": [
+     34.0,
+     243.30000000000013,
+     260.0
+    ],
+    "shaping_s": 0.012105917,
+    "wall_s": 0.14143316680565476
+   },
+   "live": {
+    "frames": 168,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 3,
+    "req_gap_min": 5.36593210091091,
+    "out_gap_min": 6.909509743552064,
+    "shift_max": 2.06144043226294,
+    "z_out_min": -0.6146283642188303,
+    "head_contacts": 0,
+    "head_rule_min": 3.425447883096531,
+    "pred_head_min": 7.701226781671316,
+    "rod_contacts": 0,
+    "rod_min": 6.1169447430787525,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     153.16649999999998,
+     402.4393900000002,
+     435.625
+    ],
+    "queries": [
+     0.0,
+     50.32000000000005,
+     65.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "displeased2": {
+   "protect": {
+    "frames": 147,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 18.82044902822593,
+    "out_gap_min": 18.82044902822593,
+    "shift_max": 1.0622968402425924e-15,
+    "z_out_min": -0.358,
+    "head_contacts": 0,
+    "head_rule_min": 12.203976773998448,
+    "pred_head_min": 15.590350858728574,
+    "rod_contacts": 0,
+    "rod_min": 14.558911948770536,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     641.042,
+     707.11964,
+     762.4580000000001
+    ],
+    "queries": [
+     57.0,
+     62.0,
+     63.0
+    ],
+    "shaping_s": 0.010977833,
+    "wall_s": 0.10388620803132653
+   },
+   "live": {
+    "frames": 147,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 1.0622968402425924e-15,
+    "z_out_min": -0.358,
+    "head_contacts": 0,
+    "head_rule_min": 12.203976773998448,
+    "pred_head_min": 15.590350858728574,
+    "rod_contacts": 0,
+    "rod_min": 14.558911948770536,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     130.292,
+     199.8475,
+     203.708
+    ],
+    "queries": [
+     0.0,
+     4.079999999999984,
+     5.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "downcast1": {
+   "protect": {
+    "frames": 294,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 6.060705022661623,
+    "out_gap_min": 6.060705022661609,
+    "shift_max": 6.992893892674702e-15,
+    "z_out_min": -15.705,
+    "head_contacts": 0,
+    "head_rule_min": 1.816681452460251,
+    "pred_head_min": 4.166681452460251,
+    "rod_contacts": 0,
+    "rod_min": 4.47358269545171,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     654.979,
+     738.28063,
+     767.625
+    ],
+    "queries": [
+     57.0,
+     68.0,
+     70.0
+    ],
+    "shaping_s": 0.022654792,
+    "wall_s": 0.21518158284015954
+   },
+   "live": {
+    "frames": 294,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 6.060705022661623,
+    "out_gap_min": 6.060705022661609,
+    "shift_max": 6.992893892674702e-15,
+    "z_out_min": -15.705,
+    "head_contacts": 0,
+    "head_rule_min": 1.816681452460251,
+    "pred_head_min": 4.166681452460251,
+    "rod_contacts": 0,
+    "rod_min": 4.47358269545171,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     151.125,
+     184.75644,
+     226.25
+    ],
+    "queries": [
+     17.0,
+     21.0,
+     21.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "dying1": {
+   "protect": {
+    "frames": 284,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 229,
+    "req_gap_min": -45.44168364401357,
+    "out_gap_min": 3.601175570952345,
+    "shift_max": 47.14220578157492,
+    "z_out_min": -12.79411817176625,
+    "head_contacts": 0,
+    "head_rule_min": 0.9583402089149353,
+    "pred_head_min": 3.594841874322247,
+    "rod_contacts": 0,
+    "rod_min": 1.3638565614848728,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     662.2085,
+     15519.033360000007,
+     20105.791
+    ],
+    "queries": [
+     46.0,
+     770.3200000000047,
+     1162.0
+    ],
+    "shaping_s": 0.104428167,
+    "wall_s": 0.674375707982108
+   },
+   "live": {
+    "frames": 284,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 229,
+    "req_gap_min": -45.44168364401357,
+    "out_gap_min": 3.5440255011640187,
+    "shift_max": 41.84220551922842,
+    "z_out_min": -14.005913559378698,
+    "head_contacts": 0,
+    "head_rule_min": 0.29212234299877204,
+    "pred_head_min": 2.1095963867267864,
+    "rod_contacts": 0,
+    "rod_min": 1.1105825473962403,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     284.604,
+     898.6919700000003,
+     1008.9999999999999
+    ],
+    "queries": [
+     31.0,
+     126.70000000000016,
+     155.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "electric1": {
+   "protect": {
+    "frames": 175,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 15.355572239215686,
+    "out_gap_min": 15.355572239215725,
+    "shift_max": 3.878959614448864e-15,
+    "z_out_min": -0.741,
+    "head_contacts": 0,
+    "head_rule_min": 10.045706769192206,
+    "pred_head_min": 13.562717778302552,
+    "rod_contacts": 0,
+    "rod_min": 4.568320063110637,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     661.4169999999999,
+     701.30434,
+     701.875
+    ],
+    "queries": [
+     55.0,
+     57.25999999999999,
+     59.0
+    ],
+    "shaping_s": 0.013323084,
+    "wall_s": 0.1289205839857459
+   },
+   "live": {
+    "frames": 175,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 2.9426149140797677,
+    "z_out_min": -0.7070037369925612,
+    "head_contacts": 0,
+    "head_rule_min": 10.045706769192206,
+    "pred_head_min": 13.562717778302552,
+    "rod_contacts": 0,
+    "rod_min": 4.568320063110637,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     135.25,
+     212.58357999999996,
+     218.375
+    ],
+    "queries": [
+     0.0,
+     18.0,
+     21.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "enthusiastic1": {
+   "protect": {
+    "frames": 136,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 16.92848296475523,
+    "out_gap_min": 16.928482964755204,
+    "shift_max": 3.8171189196619775,
+    "z_out_min": -3.37,
+    "head_contacts": 0,
+    "head_rule_min": 11.755855915154385,
+    "pred_head_min": 15.614519883578385,
+    "rod_contacts": 0,
+    "rod_min": 2.3474866432941432,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     646.063,
+     792.7374000000001,
+     805.0
+    ],
+    "queries": [
+     46.5,
+     68.0,
+     68.0
+    ],
+    "shaping_s": 0.01033925,
+    "wall_s": 0.0990164999384433
+   },
+   "live": {
+    "frames": 136,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 4.2314741769227,
+    "z_out_min": -3.37,
+    "head_contacts": 0,
+    "head_rule_min": 11.794580034494587,
+    "pred_head_min": 15.658576586396993,
+    "rod_contacts": 0,
+    "rod_min": 3.808858002180124,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     139.45850000000002,
+     461.41710000000006,
+     468.91700000000003
+    ],
+    "queries": [
+     0.0,
+     7.0,
+     9.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "enthusiastic2": {
+   "protect": {
+    "frames": 171,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 25,
+    "req_gap_min": -5.378957479357225,
+    "out_gap_min": 5.597779970298422,
+    "shift_max": 7.072578354286718,
+    "z_out_min": -9.993670884020164,
+    "head_contacts": 0,
+    "head_rule_min": 0.785172626631208,
+    "pred_head_min": 3.885172626631208,
+    "rod_contacts": 0,
+    "rod_min": 5.782783389820994,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     640.7919999999999,
+     6674.7537,
+     7095.625
+    ],
+    "queries": [
+     46.0,
+     491.20000000000005,
+     498.0
+    ],
+    "shaping_s": 0.038382125,
+    "wall_s": 0.199518958106637
+   },
+   "live": {
+    "frames": 171,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 25,
+    "req_gap_min": -5.378957479357225,
+    "out_gap_min": 4.3055513929302025,
+    "shift_max": 6.221992044451365,
+    "z_out_min": -9.839114085553105,
+    "head_contacts": 0,
+    "head_rule_min": 0.135727598528669,
+    "pred_head_min": 3.651697213491196,
+    "rod_contacts": 0,
+    "rod_min": 5.781355099403517,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     183.5,
+     648.7087000000012,
+     870.416
+    ],
+    "queries": [
+     19.0,
+     100.30000000000024,
+     135.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "exhausted1": {
+   "protect": {
+    "frames": 914,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 35,
+    "req_gap_min": 4.744302833248339,
+    "out_gap_min": 5.133906631368171,
+    "shift_max": 0.34252165143275143,
+    "z_out_min": -21.901,
+    "head_contacts": 0,
+    "head_rule_min": 0.4831034504088705,
+    "pred_head_min": 2.8331034504088706,
+    "rod_contacts": 0,
+    "rod_min": 0.8998310448290596,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     661.3539999999999,
+     737.11421,
+     841.417
+    ],
+    "queries": [
+     57.0,
+     79.0,
+     80.0
+    ],
+    "shaping_s": 0.140789542,
+    "wall_s": 0.7447397499345243
+   },
+   "live": {
+    "frames": 914,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 35,
+    "req_gap_min": 4.744302833248339,
+    "out_gap_min": 5.077367477856496,
+    "shift_max": 0.2472036627499727,
+    "z_out_min": -21.901,
+    "head_contacts": 0,
+    "head_rule_min": 0.4143308664238896,
+    "pred_head_min": 2.7643308664238897,
+    "rod_contacts": 0,
+    "rod_min": 0.8998310448290596,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     149.8545,
+     196.708,
+     260.08299999999997
+    ],
+    "queries": [
+     17.0,
+     22.0,
+     23.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "fear1": {
+   "protect": {
+    "frames": 174,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 6,
+    "req_gap_min": 5.406728908256447,
+    "out_gap_min": 11.633799282042695,
+    "shift_max": 12.557820663506842,
+    "z_out_min": 0.048,
+    "head_contacts": 0,
+    "head_rule_min": 0.5926448322582019,
+    "pred_head_min": 4.802644832258202,
+    "rod_contacts": 0,
+    "rod_min": 4.517263247414854,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     639.3125,
+     6466.954820000001,
+     6526.458
+    ],
+    "queries": [
+     46.0,
+     468.27,
+     470.0
+    ],
+    "shaping_s": 0.029383875,
+    "wall_s": 0.1697268330026418
+   },
+   "live": {
+    "frames": 174,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 6,
+    "req_gap_min": 5.406728908256447,
+    "out_gap_min": 11.30254468692293,
+    "shift_max": 12.56595805580274,
+    "z_out_min": 0.048,
+    "head_contacts": 0,
+    "head_rule_min": 0.30037262491579764,
+    "pred_head_min": 4.517385232506573,
+    "rod_contacts": 0,
+    "rod_min": 4.696958020068161,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     156.3745,
+     488.69364000000115,
+     849.375
+    ],
+    "queries": [
+     3.0,
+     65.16000000000008,
+     95.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "frustrated1": {
+   "protect": {
+    "frames": 298,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 38,
+    "req_gap_min": -4.690157323780763,
+    "out_gap_min": 3.7422593052578255,
+    "shift_max": 5.915692763441653,
+    "z_out_min": -8.937000000000001,
+    "head_contacts": 0,
+    "head_rule_min": 0.6257292319767238,
+    "pred_head_min": 2.1351119594045502,
+    "rod_contacts": 0,
+    "rod_min": 5.869944573279515,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     652.1875,
+     702.4194699999999,
+     752.917
+    ],
+    "queries": [
+     45.0,
+     64.11999999999989,
+     68.0
+    ],
+    "shaping_s": 0.044352083,
+    "wall_s": 0.2383362501859665
+   },
+   "live": {
+    "frames": 298,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 38,
+    "req_gap_min": -4.690157323780763,
+    "out_gap_min": 4.080198328470468,
+    "shift_max": 6.706730422981711,
+    "z_out_min": -8.937000000000001,
+    "head_contacts": 0,
+    "head_rule_min": 0.9379715473289938,
+    "pred_head_min": 2.5509379612782146,
+    "rod_contacts": 0,
+    "rod_min": 6.359354379130096,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     185.125,
+     275.74999999999966,
+     302.542
+    ],
+    "queries": [
+     20.0,
+     45.0,
+     47.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "furious1": {
+   "protect": {
+    "frames": 286,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 11,
+    "req_gap_min": 5.411334627681664,
+    "out_gap_min": 5.641796401105759,
+    "shift_max": 1.9130210692568017,
+    "z_out_min": -6.579,
+    "head_contacts": 0,
+    "head_rule_min": 0.40138288654588195,
+    "pred_head_min": 1.3081151673089917,
+    "rod_contacts": 0,
+    "rod_min": 2.216609923596981,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     639.6875,
+     787.2705499999895,
+     2842.708
+    ],
+    "queries": [
+     35.0,
+     68.0,
+     68.0
+    ],
+    "shaping_s": 0.041258584,
+    "wall_s": 0.22731950017623603
+   },
+   "live": {
+    "frames": 286,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 11,
+    "req_gap_min": 5.411334627681664,
+    "out_gap_min": 5.483185541737047,
+    "shift_max": 2.5291049214491,
+    "z_out_min": -6.579,
+    "head_contacts": 0,
+    "head_rule_min": 0.3492048118373292,
+    "pred_head_min": 1.2228473939473656,
+    "rod_contacts": 0,
+    "rod_min": 2.210338828882376,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     179.375,
+     304.2062499999998,
+     482.459
+    ],
+    "queries": [
+     17.0,
+     30.59999999999991,
+     58.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "go_away1": {
+   "protect": {
+    "frames": 242,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 12.88858312563875,
+    "out_gap_min": 15.741546232373075,
+    "shift_max": 28.008565563172787,
+    "z_out_min": -7.470037339363949,
+    "head_contacts": 0,
+    "head_rule_min": 14.10934223206903,
+    "pred_head_min": 14.12934223206903,
+    "rod_contacts": 0,
+    "rod_min": 0.12817898403531966,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     18465.9165,
+     42051.939719999995,
+     42637.208000000006
+    ],
+    "queries": [
+     1012.0,
+     3435.59,
+     3705.0
+    ],
+    "shaping_s": 0.256669,
+    "wall_s": 5.023780875140801
+   },
+   "live": {
+    "frames": 242,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 12.88858312563875,
+    "out_gap_min": 13.0,
+    "shift_max": 14.004000141135156,
+    "z_out_min": -1.0366846806453882,
+    "head_contacts": 0,
+    "head_rule_min": 16.28210716977627,
+    "pred_head_min": 16.30210716977627,
+    "rod_contacts": 0,
+    "rod_min": 0.038199797292601895,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     500.813,
+     610.4576199999999,
+     620.292
+    ],
+    "queries": [
+     2.0,
+     12.590000000000003,
+     15.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "grateful1": {
+   "protect": {
+    "frames": 125,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 7,
+    "req_gap_min": 2.3639198794702203,
+    "out_gap_min": 6.00529102705372,
+    "shift_max": 2.5644168113262396,
+    "z_out_min": -7.821445720272342,
+    "head_contacts": 0,
+    "head_rule_min": 1.3663609333352564,
+    "pred_head_min": 5.716360933335256,
+    "rod_contacts": 0,
+    "rod_min": 6.626336470388771,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     658.8330000000001,
+     6088.527,
+     6133.6669999999995
+    ],
+    "queries": [
+     55.0,
+     240.0,
+     250.0
+    ],
+    "shaping_s": 0.026887459,
+    "wall_s": 0.13091091602109373
+   },
+   "live": {
+    "frames": 125,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 7,
+    "req_gap_min": 2.3639198794702203,
+    "out_gap_min": 6.0945094806262725,
+    "shift_max": 5.62500434552412,
+    "z_out_min": -7.531000000000001,
+    "head_contacts": 0,
+    "head_rule_min": 1.8503992483623923,
+    "pred_head_min": 6.200399248362392,
+    "rod_contacts": 0,
+    "rod_min": 6.626336470388771,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     130.25,
+     272.274,
+     386.875
+    ],
+    "queries": [
+     0.0,
+     42.52000000000001,
+     61.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "helpful1": {
+   "protect": {
+    "frames": 218,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 41,
+    "req_gap_min": -6.181246847339306,
+    "out_gap_min": 7.393288249726061,
+    "shift_max": 4.41120236796945,
+    "z_out_min": 0.519,
+    "head_contacts": 0,
+    "head_rule_min": 0.5033280513292686,
+    "pred_head_min": 4.466978254880387,
+    "rod_contacts": 0,
+    "rod_min": 6.690753576610264,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     658.2919999999999,
+     6006.699859999996,
+     6107.6669999999995
+    ],
+    "queries": [
+     56.0,
+     254.10999999999973,
+     280.0
+    ],
+    "shaping_s": 0.048402458,
+    "wall_s": 0.2169421250000596
+   },
+   "live": {
+    "frames": 218,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 41,
+    "req_gap_min": -6.181246847339306,
+    "out_gap_min": 4.919455348368564,
+    "shift_max": 3.0387826830441513,
+    "z_out_min": 0.578,
+    "head_contacts": 0,
+    "head_rule_min": 0.2877983573602343,
+    "pred_head_min": 3.0839554431290606,
+    "rod_contacts": 0,
+    "rod_min": 6.690753576610264,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     139.2295,
+     529.0471099999997,
+     749.667
+    ],
+    "queries": [
+     0.0,
+     70.48999999999995,
+     90.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "helpful2": {
+   "protect": {
+    "frames": 192,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 16.669391980058922,
+    "out_gap_min": 16.669391980058915,
+    "shift_max": 1.734723475976807e-15,
+    "z_out_min": -1.797,
+    "head_contacts": 0,
+    "head_rule_min": 12.592811524291063,
+    "pred_head_min": 14.942811524291063,
+    "rod_contacts": 0,
+    "rod_min": 5.415868458227745,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     641.8544999999999,
+     715.00806,
+     746.833
+    ],
+    "queries": [
+     37.0,
+     57.0,
+     60.0
+    ],
+    "shaping_s": 0.014177625,
+    "wall_s": 0.13770024990662932
+   },
+   "live": {
+    "frames": 192,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 1.734723475976807e-15,
+    "z_out_min": -1.797,
+    "head_contacts": 0,
+    "head_rule_min": 12.592811524291063,
+    "pred_head_min": 14.942811524291063,
+    "rod_contacts": 0,
+    "rod_min": 5.415868458227745,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     126.2295,
+     160.2125,
+     164.875
+    ],
+    "queries": [
+     0.0,
+     9.0,
+     11.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "impatient1": {
+   "protect": {
+    "frames": 201,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 19.16643707105702,
+    "out_gap_min": 19.16643707105701,
+    "shift_max": 2.1245936804851848e-15,
+    "z_out_min": 9.572000000000001,
+    "head_contacts": 0,
+    "head_rule_min": 15.472520060387174,
+    "pred_head_min": 17.822520060387173,
+    "rod_contacts": 0,
+    "rod_min": 11.151214410581902,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     597.25,
+     661.5409999999999,
+     680.666
+    ],
+    "queries": [
+     23.0,
+     34.0,
+     35.0
+    ],
+    "shaping_s": 0.013463583,
+    "wall_s": 0.13164483290165663
+   },
+   "live": {
+    "frames": 201,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 2.1245936804851848e-15,
+    "z_out_min": 9.572000000000001,
+    "head_contacts": 0,
+    "head_rule_min": 15.472520060387174,
+    "pred_head_min": 17.822520060387173,
+    "rod_contacts": 0,
+    "rod_min": 11.151214410581902,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     130.291,
+     173.959,
+     179.125
+    ],
+    "queries": [
+     0.0,
+     3.0,
+     7.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "impatient2": {
+   "protect": {
+    "frames": 195,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 11.177164994515092,
+    "out_gap_min": 11.177164994515085,
+    "shift_max": 3.496446946337351e-15,
+    "z_out_min": 3.626,
+    "head_contacts": 0,
+    "head_rule_min": 6.255847863863291,
+    "pred_head_min": 10.605847863863291,
+    "rod_contacts": 0,
+    "rod_min": 9.372205913509427,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     630.417,
+     689.9925000000001,
+     744.0
+    ],
+    "queries": [
+     43.0,
+     55.06,
+     59.0
+    ],
+    "shaping_s": 0.013961792,
+    "wall_s": 0.1367986670229584
+   },
+   "live": {
+    "frames": 195,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 11.177164994515092,
+    "out_gap_min": 11.177164994515085,
+    "shift_max": 0.04809605201435198,
+    "z_out_min": 3.626,
+    "head_contacts": 0,
+    "head_rule_min": 6.255984818684825,
+    "pred_head_min": 10.605984818684824,
+    "rod_contacts": 0,
+    "rod_min": 9.372205913509427,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     147.625,
+     215.75004,
+     256.292
+    ],
+    "queries": [
+     0.0,
+     20.060000000000002,
+     24.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "incomprehensible2": {
+   "protect": {
+    "frames": 172,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 15.013405575362897,
+    "out_gap_min": 15.055309223725777,
+    "shift_max": 2.6887654361231332,
+    "z_out_min": 3.85,
+    "head_contacts": 0,
+    "head_rule_min": 3.0734059751479172,
+    "pred_head_min": 8.868618054150485,
+    "rod_contacts": 0,
+    "rod_min": 7.578056708402816,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     643.4375,
+     710.25907,
+     728.0
+    ],
+    "queries": [
+     55.0,
+     62.28999999999999,
+     64.0
+    ],
+    "shaping_s": 0.024953625,
+    "wall_s": 0.13458266691304743
+   },
+   "live": {
+    "frames": 172,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 1.8812684901612173,
+    "z_out_min": 3.85,
+    "head_contacts": 0,
+    "head_rule_min": 0.2961834664599614,
+    "pred_head_min": 8.321822942315746,
+    "rod_contacts": 0,
+    "rod_min": 7.164209554792543,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     139.75,
+     464.9837499999998,
+     604.208
+    ],
+    "queries": [
+     0.0,
+     76.44999999999996,
+     88.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "indifferent1": {
+   "protect": {
+    "frames": 128,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 8,
+    "req_gap_min": 3.685478974562391,
+    "out_gap_min": 3.685478974562402,
+    "shift_max": 1.2266347333466993e-15,
+    "z_out_min": -3.003,
+    "head_contacts": 0,
+    "head_rule_min": 1.0370068253843834,
+    "pred_head_min": 3.5737044193220244,
+    "rod_contacts": 0,
+    "rod_min": 12.494365822902918,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     639.792,
+     697.6744100000001,
+     705.041
+    ],
+    "queries": [
+     56.0,
+     68.0,
+     68.0
+    ],
+    "shaping_s": 0.00953175,
+    "wall_s": 0.09094412508420646
+   },
+   "live": {
+    "frames": 128,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 8,
+    "req_gap_min": 3.685478974562391,
+    "out_gap_min": 4.280488344572554,
+    "shift_max": 1.7666809243288273,
+    "z_out_min": -3.003,
+    "head_contacts": 0,
+    "head_rule_min": 1.0451109559289073,
+    "pred_head_min": 3.80922450840869,
+    "rod_contacts": 0,
+    "rod_min": 12.494365822902918,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     135.458,
+     235.89193000000003,
+     262.25
+    ],
+    "queries": [
+     0.0,
+     42.46000000000001,
+     43.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "inquiring1": {
+   "protect": {
+    "frames": 107,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 17.464457908433914,
+    "out_gap_min": 17.464457908433864,
+    "shift_max": 1.7757431109484236e-15,
+    "z_out_min": 4.473999999999999,
+    "head_contacts": 0,
+    "head_rule_min": 8.931524692183814,
+    "pred_head_min": 12.652608025935201,
+    "rod_contacts": 0,
+    "rod_min": 8.134192639699267,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     636.5840000000001,
+     707.5054799999999,
+     717.3340000000001
+    ],
+    "queries": [
+     56.0,
+     67.0,
+     67.0
+    ],
+    "shaping_s": 0.007971,
+    "wall_s": 0.07638216693885624
+   },
+   "live": {
+    "frames": 107,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 1.7757431109484236e-15,
+    "z_out_min": 4.473999999999999,
+    "head_contacts": 0,
+    "head_rule_min": 8.931524692183814,
+    "pred_head_min": 12.652608025935201,
+    "rod_contacts": 0,
+    "rod_min": 8.134192639699267,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     128.166,
+     208.33447999999999,
+     215.334
+    ],
+    "queries": [
+     0.0,
+     13.0,
+     14.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "inquiring2": {
+   "protect": {
+    "frames": 129,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 17.111143632585797,
+    "out_gap_min": 17.111143632585797,
+    "shift_max": 3.469446951953614e-15,
+    "z_out_min": 1.17,
+    "head_contacts": 0,
+    "head_rule_min": 16.71845005959836,
+    "pred_head_min": 17.818450059598362,
+    "rod_contacts": 0,
+    "rod_min": 7.541040806698277,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     636.542,
+     695.71,
+     698.208
+    ],
+    "queries": [
+     38.0,
+     62.44,
+     64.0
+    ],
+    "shaping_s": 0.009540208,
+    "wall_s": 0.09174208296462893
+   },
+   "live": {
+    "frames": 129,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 3.469446951953614e-15,
+    "z_out_min": 1.17,
+    "head_contacts": 0,
+    "head_rule_min": 16.71845005959836,
+    "pred_head_min": 17.818450059598362,
+    "rod_contacts": 0,
+    "rod_min": 7.541040806698277,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     128.625,
+     188.49,
+     196.208
+    ],
+    "queries": [
+     0.0,
+     1.0,
+     1.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "inquiring3": {
+   "protect": {
+    "frames": 146,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 21.28830621220252,
+    "out_gap_min": 21.28830621220256,
+    "shift_max": 1.939479807224432e-15,
+    "z_out_min": 6.191000000000001,
+    "head_contacts": 0,
+    "head_rule_min": 10.458281789400802,
+    "pred_head_min": 14.438281789400802,
+    "rod_contacts": 0,
+    "rod_min": 10.119767096468115,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     644.2705,
+     705.2644000000001,
+     750.459
+    ],
+    "queries": [
+     49.0,
+     66.0,
+     67.0
+    ],
+    "shaping_s": 0.010656,
+    "wall_s": 0.10484920884482563
+   },
+   "live": {
+    "frames": 146,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 1.939479807224432e-15,
+    "z_out_min": 6.191000000000001,
+    "head_contacts": 0,
+    "head_rule_min": 10.458281789400802,
+    "pred_head_min": 14.438281789400802,
+    "rod_contacts": 0,
+    "rod_min": 10.119767096468115,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     136.77100000000002,
+     162.23545000000001,
+     163.458
+    ],
+    "queries": [
+     0.0,
+     17.0,
+     17.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "irritated1": {
+   "protect": {
+    "frames": 124,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 12,
+    "req_gap_min": 3.531288584347022,
+    "out_gap_min": 5.4798820374423105,
+    "shift_max": 0.531128226036168,
+    "z_out_min": 4.015773272855945,
+    "head_contacts": 0,
+    "head_rule_min": 0.3525297219929211,
+    "pred_head_min": 4.635326270064263,
+    "rod_contacts": 0,
+    "rod_min": 13.16421353269543,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     621.6875,
+     672.8029099999999,
+     696.916
+    ],
+    "queries": [
+     34.0,
+     55.769999999999996,
+     56.0
+    ],
+    "shaping_s": 0.016956292,
+    "wall_s": 0.0936570418998599
+   },
+   "live": {
+    "frames": 124,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 12,
+    "req_gap_min": 3.531288584347022,
+    "out_gap_min": 5.659648278079973,
+    "shift_max": 1.6162212728737306,
+    "z_out_min": 4.086447524046066,
+    "head_contacts": 0,
+    "head_rule_min": 1.826134605678499,
+    "pred_head_min": 5.302211427464431,
+    "rod_contacts": 0,
+    "rod_min": 13.22251856953523,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     149.9375,
+     303.20791,
+     310.25
+    ],
+    "queries": [
+     0.0,
+     43.84999999999998,
+     45.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "irritated2": {
+   "protect": {
+    "frames": 263,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 126,
+    "req_gap_min": -24.50658720128142,
+    "out_gap_min": 4.1012946200453575,
+    "shift_max": 22.395801813723292,
+    "z_out_min": 2.0211898336085317,
+    "head_contacts": 0,
+    "head_rule_min": 0.3527106910736082,
+    "pred_head_min": 2.874378599593337,
+    "rod_contacts": 0,
+    "rod_min": 4.642792613470929,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     638.5,
+     6179.94604,
+     7260.792
+    ],
+    "queries": [
+     39.0,
+     240.0,
+     276.0
+    ],
+    "shaping_s": 0.045399375,
+    "wall_s": 0.30597408302128315
+   },
+   "live": {
+    "frames": 263,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 126,
+    "req_gap_min": -24.50658720128142,
+    "out_gap_min": 4.131111857166152,
+    "shift_max": 23.857427349358026,
+    "z_out_min": 1.7883992006272864,
+    "head_contacts": 0,
+    "head_rule_min": 0.3067502425143096,
+    "pred_head_min": 2.64030218337983,
+    "rod_contacts": 0,
+    "rod_min": 4.986404391172476,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     225.125,
+     420.09692,
+     857.3330000000001
+    ],
+    "queries": [
+     19.0,
+     61.039999999999964,
+     135.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "laughing1": {
+   "protect": {
+    "frames": 232,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 12.59994499640562,
+    "out_gap_min": 12.599944996405606,
+    "shift_max": 3.878959614448864e-15,
+    "z_out_min": -2.846,
+    "head_contacts": 0,
+    "head_rule_min": 9.805350449930954,
+    "pred_head_min": 12.155350449930953,
+    "rod_contacts": 0,
+    "rod_min": 10.43038621429213,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     663.3125,
+     743.0280799999999,
+     828.7919999999999
+    ],
+    "queries": [
+     53.0,
+     68.0,
+     69.0
+    ],
+    "shaping_s": 0.017766709,
+    "wall_s": 0.17047941708005965
+   },
+   "live": {
+    "frames": 232,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 12.59994499640562,
+    "out_gap_min": 12.599944996405606,
+    "shift_max": 1.420775849965928,
+    "z_out_min": -2.846,
+    "head_contacts": 0,
+    "head_rule_min": 9.80531635678576,
+    "pred_head_min": 12.15531635678576,
+    "rod_contacts": 0,
+    "rod_min": 10.43038621429213,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     165.79149999999998,
+     231.58697999999998,
+     259.083
+    ],
+    "queries": [
+     0.0,
+     20.0,
+     22.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "laughing2": {
+   "protect": {
+    "frames": 146,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 14.063719669805113,
+    "out_gap_min": 14.063719669805078,
+    "shift_max": 2.4532694666933986e-15,
+    "z_out_min": 3.494,
+    "head_contacts": 0,
+    "head_rule_min": 11.772089320406758,
+    "pred_head_min": 14.208990632635729,
+    "rod_contacts": 0,
+    "rod_min": 6.7408313044102215,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     644.5625,
+     697.7125,
+     706.542
+    ],
+    "queries": [
+     32.5,
+     69.0,
+     70.0
+    ],
+    "shaping_s": 0.010820375,
+    "wall_s": 0.104802040848881
+   },
+   "live": {
+    "frames": 146,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 1.3795574583188506,
+    "z_out_min": 3.494,
+    "head_contacts": 0,
+    "head_rule_min": 11.764535223559527,
+    "pred_head_min": 14.204394341261807,
+    "rod_contacts": 0,
+    "rod_min": 6.7408313044102215,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     129.167,
+     168.53110000000004,
+     185.0
+    ],
+    "queries": [
+     0.0,
+     14.0,
+     15.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "lonely1": {
+   "protect": {
+    "frames": 511,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 191,
+    "req_gap_min": -7.869456976206947,
+    "out_gap_min": 4.250497174130392,
+    "shift_max": 10.497018512523413,
+    "z_out_min": -4.574739019513791,
+    "head_contacts": 0,
+    "head_rule_min": 0.5012565905089907,
+    "pred_head_min": 2.851256590508991,
+    "rod_contacts": 0,
+    "rod_min": 8.212521770117215,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     633.375,
+     5988.375599999999,
+     6301.290999999999
+    ],
+    "queries": [
+     33.0,
+     240.0,
+     240.0
+    ],
+    "shaping_s": 0.126423667,
+    "wall_s": 0.5212678338866681
+   },
+   "live": {
+    "frames": 511,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 191,
+    "req_gap_min": -7.869456976206947,
+    "out_gap_min": 4.027156796584332,
+    "shift_max": 10.412100779185474,
+    "z_out_min": -4.7077832872340935,
+    "head_contacts": 0,
+    "head_rule_min": 0.30101979971403425,
+    "pred_head_min": 2.6510197997140343,
+    "rod_contacts": 0,
+    "rod_min": 8.2124598395151,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     195.625,
+     459.20769999999845,
+     712.083
+    ],
+    "queries": [
+     19.0,
+     49.399999999999864,
+     64.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "lost1": {
+   "protect": {
+    "frames": 406,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 35,
+    "req_gap_min": -5.289409569224908,
+    "out_gap_min": 8.39054190558306,
+    "shift_max": 9.168784425566013,
+    "z_out_min": -10.158477224911417,
+    "head_contacts": 0,
+    "head_rule_min": 0.35232186776669216,
+    "pred_head_min": 2.7023218677666923,
+    "rod_contacts": 0,
+    "rod_min": 7.870812744475736,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     655.4585,
+     6187.27115,
+     6259.625
+    ],
+    "queries": [
+     47.0,
+     350.0,
+     350.0
+    ],
+    "shaping_s": 0.093288584,
+    "wall_s": 0.392875500023365
+   },
+   "live": {
+    "frames": 406,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 35,
+    "req_gap_min": -5.289409569224908,
+    "out_gap_min": 8.363539385020056,
+    "shift_max": 8.054844405353371,
+    "z_out_min": -10.178168678164326,
+    "head_contacts": 0,
+    "head_rule_min": 0.26386802597750325,
+    "pred_head_min": 2.836016800720375,
+    "rod_contacts": 0,
+    "rod_min": 7.870660892366996,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     140.3125,
+     561.1208499999998,
+     914.5
+    ],
+    "queries": [
+     0.0,
+     63.849999999999966,
+     81.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "loving1": {
+   "protect": {
+    "frames": 280,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 21,
+    "req_gap_min": 2.444207288012824,
+    "out_gap_min": 3.301538339910885,
+    "shift_max": 0.19153806556036573,
+    "z_out_min": 0.116,
+    "head_contacts": 0,
+    "head_rule_min": 0.309090523975287,
+    "pred_head_min": 2.171753026044711,
+    "rod_contacts": 0,
+    "rod_min": 8.616343555895241,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     625.354,
+     671.12957,
+     719.8340000000001
+    ],
+    "queries": [
+     27.0,
+     50.0,
+     57.0
+    ],
+    "shaping_s": 0.020325,
+    "wall_s": 0.19533350015990436
+   },
+   "live": {
+    "frames": 280,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 21,
+    "req_gap_min": 2.444207288012824,
+    "out_gap_min": 3.9054498960914716,
+    "shift_max": 0.8593652076458091,
+    "z_out_min": 0.116,
+    "head_contacts": 0,
+    "head_rule_min": 1.9954789308598144,
+    "pred_head_min": 3.0954789308598145,
+    "rod_contacts": 0,
+    "rod_min": 8.61637728791498,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     163.1455,
+     240.8488199999999,
+     260.70899999999995
+    ],
+    "queries": [
+     19.0,
+     29.0,
+     31.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "mini-deep-sleep": {
+   "protect": {
+    "frames": 800,
+    "any_allowed": true,
+    "allowed_frames": 800,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": -6.096769731845703,
+    "out_gap_min": -5.96055024086669,
+    "shift_max": 1.0194425706839678,
+    "z_out_min": -46.247,
+    "head_contacts": 800,
+    "head_rule_min": -9.210157297819128,
+    "pred_head_min": -6.334874754742666,
+    "rod_contacts": 0,
+    "rod_min": 9.957479700913082,
+    "vclose_out_allowed": 3.3672251206354975,
+    "vclose_pred_allowed": 8.157880755175977,
+    "cost_us": [
+     34.9375,
+     267.58675,
+     300.459
+    ],
+    "queries": [
+     3.0,
+     36.0,
+     36.0
+    ],
+    "shaping_s": 0.010351917,
+    "wall_s": 0.07773100002668798
+   },
+   "live": {
+    "frames": 800,
+    "any_allowed": true,
+    "allowed_frames": 800,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": -6.096769731845703,
+    "out_gap_min": -5.959848566176321,
+    "shift_max": 1.0319322532522384,
+    "z_out_min": -46.247,
+    "head_contacts": 800,
+    "head_rule_min": -9.21240745951447,
+    "pred_head_min": -6.319085355951227,
+    "rod_contacts": 0,
+    "rod_min": 9.95932529526903,
+    "vclose_out_allowed": 3.224174270727017,
+    "vclose_pred_allowed": 7.826924937918338,
+    "cost_us": [
+     14.917,
+     69.17058999999999,
+     77.41699999999999
+    ],
+    "queries": [
+     2.0,
+     9.0,
+     11.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   },
+   "live_tagged": {
+    "frames": 800,
+    "any_allowed": true,
+    "allowed_frames": 800,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": -6.096769731845703,
+    "out_gap_min": -5.959848566176321,
+    "shift_max": 1.0319322532522384,
+    "z_out_min": -46.247,
+    "head_contacts": 800,
+    "head_rule_min": -9.21240745951447,
+    "pred_head_min": -6.319085355951227,
+    "rod_contacts": 0,
+    "rod_min": 9.95932529526903,
+    "vclose_out_allowed": 3.224174270727017,
+    "vclose_pred_allowed": 7.826924937918338,
+    "cost_us": [
+     14.833,
+     68.00292,
+     87.208
+    ],
+    "queries": [
+     2.0,
+     9.0,
+     11.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   },
+   "live_unseeded": {
+    "frames": 800,
+    "any_allowed": true,
+    "allowed_frames": 797,
+    "toggles": 1,
+    "band_not_allowed": 3,
+    "req_gap_min": -6.096769731845703,
+    "out_gap_min": -5.702865159572847,
+    "shift_max": 12.323446760275685,
+    "z_out_min": -46.247,
+    "head_contacts": 790,
+    "head_rule_min": -9.212407459514914,
+    "pred_head_min": -5.96329146571549,
+    "rod_contacts": 0,
+    "rod_min": 9.039884478543529,
+    "vclose_out_allowed": 20.876551949878763,
+    "vclose_pred_allowed": 11.244465300264476,
+    "cost_us": [
+     14.958,
+     78.17325,
+     401.292
+    ],
+    "queries": [
+     2.0,
+     10.0,
+     72.0
+    ],
+    "no_output": 0,
+    "seeded": false
+   },
+   "live_tagged_unseeded": {
+    "frames": 800,
+    "any_allowed": true,
+    "allowed_frames": 797,
+    "toggles": 1,
+    "band_not_allowed": 3,
+    "req_gap_min": -6.096769731845703,
+    "out_gap_min": -5.702865159572847,
+    "shift_max": 12.323446760275685,
+    "z_out_min": -46.247,
+    "head_contacts": 790,
+    "head_rule_min": -9.212407459514914,
+    "pred_head_min": -5.96329146571549,
+    "rod_contacts": 0,
+    "rod_min": 9.039884478543529,
+    "vclose_out_allowed": 20.876551949878763,
+    "vclose_pred_allowed": 11.244465300264476,
+    "cost_us": [
+     15.334,
+     71.38749999999999,
+     338.5
+    ],
+    "queries": [
+     2.0,
+     10.0,
+     72.0
+    ],
+    "no_output": 0,
+    "seeded": false
+   }
+  },
+  "no1": {
+   "protect": {
+    "frames": 134,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.63383210007894,
+    "out_gap_min": 13.633832100078966,
+    "shift_max": 1.939479807224432e-15,
+    "z_out_min": 0.853,
+    "head_contacts": 0,
+    "head_rule_min": 10.775019707910342,
+    "pred_head_min": 13.105675364914857,
+    "rod_contacts": 0,
+    "rod_min": 10.637789726996358,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     632.1665,
+     696.97822,
+     703.541
+    ],
+    "queries": [
+     34.0,
+     45.0,
+     46.0
+    ],
+    "shaping_s": 0.009938917,
+    "wall_s": 0.09440820896998048
+   },
+   "live": {
+    "frames": 134,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 1.939479807224432e-15,
+    "z_out_min": 0.853,
+    "head_contacts": 0,
+    "head_rule_min": 10.775019707910342,
+    "pred_head_min": 13.105675364914857,
+    "rod_contacts": 0,
+    "rod_min": 10.637789726996358,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     141.35399999999998,
+     196.34928,
+     196.75
+    ],
+    "queries": [
+     0.0,
+     17.0,
+     18.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "no_excited1": {
+   "protect": {
+    "frames": 225,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 10,
+    "req_gap_min": -0.6737620957807963,
+    "out_gap_min": 5.535226361359697,
+    "shift_max": 3.329448038401616,
+    "z_out_min": -8.411,
+    "head_contacts": 0,
+    "head_rule_min": 0.7577450170872222,
+    "pred_head_min": 4.532841311902772,
+    "rod_contacts": 0,
+    "rod_min": 6.938285870508139,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     639.875,
+     766.5480799999997,
+     6046.1669999999995
+    ],
+    "queries": [
+     46.0,
+     57.0,
+     263.0
+    ],
+    "shaping_s": 0.032075333,
+    "wall_s": 0.18575658393092453
+   },
+   "live": {
+    "frames": 225,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 10,
+    "req_gap_min": -0.6737620957807963,
+    "out_gap_min": 6.023926278072765,
+    "shift_max": 4.0810213525893335,
+    "z_out_min": -8.411,
+    "head_contacts": 0,
+    "head_rule_min": 0.6152706692995729,
+    "pred_head_min": 3.9803673900576584,
+    "rod_contacts": 0,
+    "rod_min": 7.126273331399477,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     159.042,
+     249.51507999999998,
+     352.958
+    ],
+    "queries": [
+     17.0,
+     31.75999999999999,
+     46.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "no_sad1": {
+   "protect": {
+    "frames": 352,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 75,
+    "req_gap_min": -0.9699852996133912,
+    "out_gap_min": 3.1793901078316003,
+    "shift_max": 3.6348622746201813,
+    "z_out_min": -7.0489999999999995,
+    "head_contacts": 0,
+    "head_rule_min": 0.5604132266676944,
+    "pred_head_min": 3.0908145625411056,
+    "rod_contacts": 0,
+    "rod_min": 2.882123562925486,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     648.0205000000001,
+     6500.81134,
+     6665.333
+    ],
+    "queries": [
+     45.0,
+     450.98,
+     462.0
+    ],
+    "shaping_s": 0.077635459,
+    "wall_s": 0.3428150420077145
+   },
+   "live": {
+    "frames": 352,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 75,
+    "req_gap_min": -0.9699852996133912,
+    "out_gap_min": 3.2831600578499742,
+    "shift_max": 3.1542383424812823,
+    "z_out_min": -7.0489999999999995,
+    "head_contacts": 0,
+    "head_rule_min": 0.35969090582200414,
+    "pred_head_min": 2.963248720688885,
+    "rod_contacts": 0,
+    "rod_min": 2.882123562925486,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     181.6045,
+     386.6722500000001,
+     415.875
+    ],
+    "queries": [
+     19.0,
+     61.49000000000001,
+     70.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "oops1": {
+   "protect": {
+    "frames": 123,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 8,
+    "req_gap_min": -3.2430606582854216,
+    "out_gap_min": 5.059276633598291,
+    "shift_max": 6.730183659887601,
+    "z_out_min": -17.2852572318609,
+    "head_contacts": 0,
+    "head_rule_min": 1.700910869758606,
+    "pred_head_min": 6.050562601160529,
+    "rod_contacts": 0,
+    "rod_min": 6.935497429163982,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     623.75,
+     10252.464000000005,
+     12032.667
+    ],
+    "queries": [
+     35.0,
+     724.7000000000004,
+     849.0
+    ],
+    "shaping_s": 0.017277416,
+    "wall_s": 0.14016841701231897
+   },
+   "live": {
+    "frames": 123,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 8,
+    "req_gap_min": -3.2430606582854216,
+    "out_gap_min": 7.97831175366094,
+    "shift_max": 9.542536416035356,
+    "z_out_min": -15.680871608545171,
+    "head_contacts": 0,
+    "head_rule_min": 5.489696759404991,
+    "pred_head_min": 8.58969675940499,
+    "rod_contacts": 0,
+    "rod_min": 6.936361952287922,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     123.75,
+     324.98526000000004,
+     330.792
+    ],
+    "queries": [
+     0.0,
+     58.56,
+     63.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "oops2": {
+   "protect": {
+    "frames": 135,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.874206489752977,
+    "out_gap_min": 13.874206489752975,
+    "shift_max": 3.7918643637216025,
+    "z_out_min": 1.1789999999999998,
+    "head_contacts": 0,
+    "head_rule_min": 10.14177460629468,
+    "pred_head_min": 12.865745726273063,
+    "rod_contacts": 0,
+    "rod_min": 13.204629217884648,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     584.9590000000001,
+     727.5872800000001,
+     770.958
+    ],
+    "queries": [
+     34.0,
+     53.0,
+     53.0
+    ],
+    "shaping_s": 0.00931225,
+    "wall_s": 0.08938487502746284
+   },
+   "live": {
+    "frames": 135,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 4.8739866632895055,
+    "z_out_min": 1.1789999999999998,
+    "head_contacts": 0,
+    "head_rule_min": 11.273144760696333,
+    "pred_head_min": 12.934031691602174,
+    "rod_contacts": 0,
+    "rod_min": 13.204629217884648,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     137.583,
+     455.12937999999997,
+     498.792
+    ],
+    "queries": [
+     0.0,
+     16.0,
+     17.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "proud1": {
+   "protect": {
+    "frames": 188,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 19.90956547780512,
+    "out_gap_min": 19.909565477805156,
+    "shift_max": 3.705370968959021e-15,
+    "z_out_min": -0.662,
+    "head_contacts": 0,
+    "head_rule_min": 17.13503967271241,
+    "pred_head_min": 19.099835542759898,
+    "rod_contacts": 0,
+    "rod_min": 10.088726485479318,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     658.9375,
+     716.40471,
+     726.834
+    ],
+    "queries": [
+     61.0,
+     68.0,
+     68.0
+    ],
+    "shaping_s": 0.014335125,
+    "wall_s": 0.1383799579925835
+   },
+   "live": {
+    "frames": 188,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 3.705370968959021e-15,
+    "z_out_min": -0.662,
+    "head_contacts": 0,
+    "head_rule_min": 17.13503967271241,
+    "pred_head_min": 19.099835542759898,
+    "rod_contacts": 0,
+    "rod_min": 10.088726485479318,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     117.7915,
+     141.24738,
+     165.292
+    ],
+    "queries": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "proud2": {
+   "protect": {
+    "frames": 159,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.706436951798842,
+    "out_gap_min": 13.706436951798889,
+    "shift_max": 9.922310399104359e-16,
+    "z_out_min": 3.19,
+    "head_contacts": 0,
+    "head_rule_min": 8.05179605746843,
+    "pred_head_min": 10.700619744121507,
+    "rod_contacts": 0,
+    "rod_min": 15.164745911068957,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     618.7080000000001,
+     682.1438599999997,
+     704.75
+    ],
+    "queries": [
+     57.0,
+     57.0,
+     59.0
+    ],
+    "shaping_s": 0.011417958,
+    "wall_s": 0.10953374998643994
+   },
+   "live": {
+    "frames": 159,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 9.922310399104359e-16,
+    "z_out_min": 3.19,
+    "head_contacts": 0,
+    "head_rule_min": 8.05179605746843,
+    "pred_head_min": 10.700619744121507,
+    "rod_contacts": 0,
+    "rod_min": 15.164745911068957,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     142.0,
+     236.5,
+     243.75
+    ],
+    "queries": [
+     0.0,
+     19.0,
+     21.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "proud3": {
+   "protect": {
+    "frames": 168,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 9.994586624330267,
+    "out_gap_min": 9.994586624330267,
+    "shift_max": 7.294758828577255,
+    "z_out_min": -9.602,
+    "head_contacts": 0,
+    "head_rule_min": 4.818002963164096,
+    "pred_head_min": 7.979687980117578,
+    "rod_contacts": 0,
+    "rod_min": 3.7415058501247547,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     617.1659999999999,
+     722.5217800000001,
+     758.625
+    ],
+    "queries": [
+     35.0,
+     55.0,
+     56.0
+    ],
+    "shaping_s": 0.012250791,
+    "wall_s": 0.1140794581733644
+   },
+   "live": {
+    "frames": 168,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 9.994586624330267,
+    "out_gap_min": 9.994586624330267,
+    "shift_max": 7.6527752257399335,
+    "z_out_min": -9.602,
+    "head_contacts": 0,
+    "head_rule_min": 4.818563025831915,
+    "pred_head_min": 7.980345160596463,
+    "rod_contacts": 0,
+    "rod_min": 4.0623424506131665,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     160.9375,
+     242.8895000000001,
+     403.83299999999997
+    ],
+    "queries": [
+     17.0,
+     20.330000000000013,
+     21.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "rage1": {
+   "protect": {
+    "frames": 254,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 16.409120619836965,
+    "out_gap_min": 16.409120619836944,
+    "shift_max": 9.939296576304507,
+    "z_out_min": 7.837000000000001,
+    "head_contacts": 0,
+    "head_rule_min": 14.19267391762684,
+    "pred_head_min": 15.920694220654205,
+    "rod_contacts": 0,
+    "rod_min": 9.640998495983851,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     618.0415,
+     747.0864999999999,
+     765.541
+    ],
+    "queries": [
+     34.0,
+     45.0,
+     47.0
+    ],
+    "shaping_s": 0.020655292,
+    "wall_s": 0.17792754084803164
+   },
+   "live": {
+    "frames": 254,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 9.386389043816623,
+    "z_out_min": 7.837000000000001,
+    "head_contacts": 0,
+    "head_rule_min": 14.192673907505467,
+    "pred_head_min": 15.920756473312629,
+    "rod_contacts": 0,
+    "rod_min": 9.640998495983851,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     151.89600000000002,
+     246.69174999999996,
+     325.209
+    ],
+    "queries": [
+     0.0,
+     4.0,
+     8.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "relief1": {
+   "protect": {
+    "frames": 250,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 23,
+    "req_gap_min": 4.9753656186526936,
+    "out_gap_min": 4.975365618652688,
+    "shift_max": 3.469446951953614e-15,
+    "z_out_min": -20.59,
+    "head_contacts": 0,
+    "head_rule_min": 1.4829494992442869,
+    "pred_head_min": 3.832949499244287,
+    "rod_contacts": 0,
+    "rod_min": 7.3162950094850725,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     643.0,
+     756.7113400000001,
+     781.5
+    ],
+    "queries": [
+     46.0,
+     68.0,
+     69.0
+    ],
+    "shaping_s": 0.019097833,
+    "wall_s": 0.17981845908798277
+   },
+   "live": {
+    "frames": 250,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 23,
+    "req_gap_min": 4.9753656186526936,
+    "out_gap_min": 4.975365618652688,
+    "shift_max": 0.5715418384835141,
+    "z_out_min": -20.59,
+    "head_contacts": 0,
+    "head_rule_min": 1.4953886325443544,
+    "pred_head_min": 3.8453886325443545,
+    "rod_contacts": 0,
+    "rod_min": 7.3162950094850725,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     124.1455,
+     195.18616999999995,
+     202.459
+    ],
+    "queries": [
+     0.0,
+     22.50999999999999,
+     25.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "relief2": {
+   "protect": {
+    "frames": 345,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 91,
+    "req_gap_min": -3.1232922733148376,
+    "out_gap_min": 4.570690750332567,
+    "shift_max": 4.859796808496889,
+    "z_out_min": -16.39862209183928,
+    "head_contacts": 0,
+    "head_rule_min": 0.42519920346411544,
+    "pred_head_min": 2.7751992034641155,
+    "rod_contacts": 0,
+    "rod_min": 5.511392793814815,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     638.625,
+     705.8300399999999,
+     6036.375
+    ],
+    "queries": [
+     44.0,
+     68.0,
+     280.0
+    ],
+    "shaping_s": 0.058248667,
+    "wall_s": 0.28428400005213916
+   },
+   "live": {
+    "frames": 345,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 91,
+    "req_gap_min": -3.1232922733148376,
+    "out_gap_min": 4.644539707006842,
+    "shift_max": 4.901704853330443,
+    "z_out_min": -16.366149997435773,
+    "head_contacts": 0,
+    "head_rule_min": 0.35067330255784457,
+    "pred_head_min": 2.7006733025578447,
+    "rod_contacts": 0,
+    "rod_min": 5.511392793814815,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     149.833,
+     338.61348000000004,
+     381.834
+    ],
+    "queries": [
+     9.0,
+     42.0,
+     42.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "reprimand1": {
+   "protect": {
+    "frames": 235,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 12,
+    "req_gap_min": 3.0624119806596974,
+    "out_gap_min": 4.591465706092712,
+    "shift_max": 30.729489527986185,
+    "z_out_min": 1.395203734318621,
+    "head_contacts": 0,
+    "head_rule_min": 0.5365944280712975,
+    "pred_head_min": 4.274395665845719,
+    "rod_contacts": 0,
+    "rod_min": 4.849497186030733,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     610.042,
+     870.5462799999999,
+     939.5840000000001
+    ],
+    "queries": [
+     29.0,
+     49.0,
+     50.0
+    ],
+    "shaping_s": 0.032933792,
+    "wall_s": 0.1786870420910418
+   },
+   "live": {
+    "frames": 235,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 12,
+    "req_gap_min": 3.0624119806596974,
+    "out_gap_min": 4.898107383727096,
+    "shift_max": 30.729489527986185,
+    "z_out_min": 1.3886511763656968,
+    "head_contacts": 0,
+    "head_rule_min": 2.860923685306158,
+    "pred_head_min": 5.729300249583903,
+    "rod_contacts": 0,
+    "rod_min": 10.6760152225844,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     154.792,
+     334.2195,
+     640.791
+    ],
+    "queries": [
+     0.0,
+     28.0,
+     29.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "reprimand2": {
+   "protect": {
+    "frames": 557,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 10.730222207108145,
+    "out_gap_min": 6.729229983980192,
+    "shift_max": 45.74436683136396,
+    "z_out_min": -23.089115086710684,
+    "head_contacts": 0,
+    "head_rule_min": 1.4708422060955577,
+    "pred_head_min": 6.081375576574682,
+    "rod_contacts": 0,
+    "rod_min": 0.7034863991080007,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     657.8340000000001,
+     25779.293479999913,
+     39718.875
+    ],
+    "queries": [
+     48.0,
+     1407.9999999999986,
+     2233.0
+    ],
+    "shaping_s": 0.192577917,
+    "wall_s": 1.3744232079479843
+   },
+   "live": {
+    "frames": 557,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 10.730222207108145,
+    "out_gap_min": 10.73022220710814,
+    "shift_max": 15.51672442396288,
+    "z_out_min": -9.927600269746637,
+    "head_contacts": 0,
+    "head_rule_min": 11.278307571503781,
+    "pred_head_min": 12.69569009450159,
+    "rod_contacts": 0,
+    "rod_min": 0.16480241780910918,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     156.417,
+     576.6269599999999,
+     634.459
+    ],
+    "queries": [
+     1.0,
+     19.0,
+     27.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "reprimand3": {
+   "protect": {
+    "frames": 214,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.641825014743421,
+    "out_gap_min": 13.641825014743388,
+    "shift_max": 20.529903046282882,
+    "z_out_min": 3.503,
+    "head_contacts": 0,
+    "head_rule_min": 3.1223897600061528,
+    "pred_head_min": 6.315969553158466,
+    "rod_contacts": 0,
+    "rod_min": 3.2059565091714743,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     611.208,
+     721.9625,
+     778.333
+    ],
+    "queries": [
+     24.0,
+     52.870000000000005,
+     55.0
+    ],
+    "shaping_s": 0.014876708,
+    "wall_s": 0.13729079090990126
+   },
+   "live": {
+    "frames": 214,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 20.529903046282882,
+    "z_out_min": 3.503,
+    "head_contacts": 0,
+    "head_rule_min": 4.929511731644588,
+    "pred_head_min": 7.182168555427482,
+    "rod_contacts": 0,
+    "rod_min": 3.426758567814132,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     139.9795,
+     478.3506700000001,
+     504.666
+    ],
+    "queries": [
+     0.0,
+     21.870000000000005,
+     24.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "resigned1": {
+   "protect": {
+    "frames": 237,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 10.696705601357571,
+    "out_gap_min": 10.696705601357518,
+    "shift_max": 4.906538933386797e-15,
+    "z_out_min": -2.2030000000000003,
+    "head_contacts": 0,
+    "head_rule_min": 6.969351823859045,
+    "pred_head_min": 9.319351823859044,
+    "rod_contacts": 0,
+    "rod_min": 5.449015684787244,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     629.042,
+     783.1579999999999,
+     818.2909999999999
+    ],
+    "queries": [
+     35.0,
+     62.559999999999945,
+     65.0
+    ],
+    "shaping_s": 0.017707541,
+    "wall_s": 0.16905512497760355
+   },
+   "live": {
+    "frames": 237,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 10.696705601357571,
+    "out_gap_min": 10.696705601357518,
+    "shift_max": 1.0649976914232488,
+    "z_out_min": -2.2030000000000003,
+    "head_contacts": 0,
+    "head_rule_min": 6.970009033017181,
+    "pred_head_min": 9.32000903301718,
+    "rod_contacts": 0,
+    "rod_min": 5.449015684787244,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     121.08399999999999,
+     172.15636,
+     183.417
+    ],
+    "queries": [
+     0.0,
+     19.0,
+     20.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "sad1": {
+   "protect": {
+    "frames": 451,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 119,
+    "req_gap_min": -0.5700896010034437,
+    "out_gap_min": 3.1454813582848016,
+    "shift_max": 5.395781178399472,
+    "z_out_min": -22.69506572667461,
+    "head_contacts": 0,
+    "head_rule_min": 0.46856279315085514,
+    "pred_head_min": 2.19849738955191,
+    "rod_contacts": 0,
+    "rod_min": 5.35019178648985,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     649.959,
+     6665.0830000000005,
+     6749.583
+    ],
+    "queries": [
+     52.0,
+     570.0,
+     600.0
+    ],
+    "shaping_s": 0.110594208,
+    "wall_s": 0.5224668749142438
+   },
+   "live": {
+    "frames": 451,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 119,
+    "req_gap_min": -0.5700896010034437,
+    "out_gap_min": 3.00301909408229,
+    "shift_max": 5.288306958037492,
+    "z_out_min": -22.493993319926496,
+    "head_contacts": 0,
+    "head_rule_min": 0.29822755055236305,
+    "pred_head_min": 1.8024217393878814,
+    "rod_contacts": 0,
+    "rod_min": 5.260618450982736,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     147.792,
+     605.75,
+     969.0
+    ],
+    "queries": [
+     17.0,
+     132.5,
+     207.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "sad2": {
+   "protect": {
+    "frames": 367,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 51,
+    "req_gap_min": 4.754246666636681,
+    "out_gap_min": 4.754246666636685,
+    "shift_max": 3.1160174413638244,
+    "z_out_min": -18.422,
+    "head_contacts": 0,
+    "head_rule_min": 0.3555039328796554,
+    "pred_head_min": 2.7055039328796555,
+    "rod_contacts": 0,
+    "rod_min": 4.0812950978591305,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     658.4590000000001,
+     732.2109399999996,
+     806.1659999999999
+    ],
+    "queries": [
+     57.0,
+     69.0,
+     70.0
+    ],
+    "shaping_s": 0.029408333,
+    "wall_s": 0.27111070789396763
+   },
+   "live": {
+    "frames": 367,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 51,
+    "req_gap_min": 4.754246666636681,
+    "out_gap_min": 4.996555968689459,
+    "shift_max": 3.1160174413638244,
+    "z_out_min": -18.422,
+    "head_contacts": 0,
+    "head_rule_min": 0.5322520999670086,
+    "pred_head_min": 2.8822520999670087,
+    "rod_contacts": 0,
+    "rod_min": 4.082867465273994,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     152.209,
+     224.34728,
+     245.70800000000003
+    ],
+    "queries": [
+     0.0,
+     38.339999999999975,
+     42.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "scared1": {
+   "protect": {
+    "frames": 360,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 88,
+    "req_gap_min": -8.975674992596993,
+    "out_gap_min": 3.3005005538634458,
+    "shift_max": 9.272336239751134,
+    "z_out_min": -11.563219606340807,
+    "head_contacts": 0,
+    "head_rule_min": 0.8385431787897035,
+    "pred_head_min": 2.7646688670899193,
+    "rod_contacts": 0,
+    "rod_min": 6.223806095710742,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     647.125,
+     6190.8884100000005,
+     6475.583
+    ],
+    "queries": [
+     38.0,
+     312.9200000000003,
+     442.0
+    ],
+    "shaping_s": 0.029554625,
+    "wall_s": 0.3315619579516351
+   },
+   "live": {
+    "frames": 360,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 88,
+    "req_gap_min": -8.975674992596993,
+    "out_gap_min": 3.3912050481699687,
+    "shift_max": 10.937022748761475,
+    "z_out_min": -11.474616632254197,
+    "head_contacts": 0,
+    "head_rule_min": 1.7012810706904635,
+    "pred_head_min": 3.1363313204659167,
+    "rod_contacts": 0,
+    "rod_min": 6.402680010018844,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     199.66649999999998,
+     305.7605300000002,
+     422.667
+    ],
+    "queries": [
+     23.0,
+     39.82000000000005,
+     57.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "serenity1": {
+   "protect": {
+    "frames": 229,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 18.57695071162301,
+    "out_gap_min": 18.576950711623006,
+    "shift_max": 8.940560153363745e-16,
+    "z_out_min": -3.892,
+    "head_contacts": 0,
+    "head_rule_min": 16.68798028076456,
+    "pred_head_min": 18.27154041602998,
+    "rod_contacts": 0,
+    "rod_min": 15.89869521548181,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     628.708,
+     708.205,
+     738.542
+    ],
+    "queries": [
+     56.0,
+     56.0,
+     57.0
+    ],
+    "shaping_s": 0.016031959,
+    "wall_s": 0.15840266598388553
+   },
+   "live": {
+    "frames": 229,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 8.940560153363745e-16,
+    "z_out_min": -3.892,
+    "head_contacts": 0,
+    "head_rule_min": 16.68798028076456,
+    "pred_head_min": 18.27154041602998,
+    "rod_contacts": 0,
+    "rod_min": 15.89869521548181,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     124.87500000000001,
+     146.98328,
+     148.917
+    ],
+    "queries": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "shy1": {
+   "protect": {
+    "frames": 390,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 32,
+    "req_gap_min": 2.1971062605090474,
+    "out_gap_min": 3.2970029671919634,
+    "shift_max": 2.6510004008733183,
+    "z_out_min": -13.499,
+    "head_contacts": 0,
+    "head_rule_min": 0.8536908525081457,
+    "pred_head_min": 3.721735771705475,
+    "rod_contacts": 0,
+    "rod_min": 5.778289109072768,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     656.25,
+     798.4121200000001,
+     6270.083
+    ],
+    "queries": [
+     45.0,
+     72.73000000000059,
+     290.0
+    ],
+    "shaping_s": 0.083274208,
+    "wall_s": 0.35515412501990795
+   },
+   "live": {
+    "frames": 390,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 32,
+    "req_gap_min": 2.1971062605090474,
+    "out_gap_min": 3.5263676004781734,
+    "shift_max": 4.549785020376019,
+    "z_out_min": -13.499,
+    "head_contacts": 0,
+    "head_rule_min": 2.0683531679622003,
+    "pred_head_min": 3.710225759901634,
+    "rod_contacts": 0,
+    "rod_min": 5.7908229595412894,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     146.10399999999998,
+     275.93799,
+     303.25
+    ],
+    "queries": [
+     0.0,
+     43.110000000000014,
+     52.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "sleep1": {
+   "protect": {
+    "frames": 989,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 11.074152876727005,
+    "out_gap_min": 11.074152876727002,
+    "shift_max": 12.36903007681993,
+    "z_out_min": -9.016,
+    "head_contacts": 0,
+    "head_rule_min": 8.44820428420128,
+    "pred_head_min": 9.54820428420128,
+    "rod_contacts": 0,
+    "rod_min": 3.8017648108783906,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     624.5,
+     731.8520400000001,
+     1321.667
+    ],
+    "queries": [
+     35.0,
+     67.0,
+     110.0
+    ],
+    "shaping_s": 0.145069958,
+    "wall_s": 0.7521972910035402
+   },
+   "live": {
+    "frames": 989,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 11.074152876727005,
+    "out_gap_min": 11.074152876727002,
+    "shift_max": 12.779859543515602,
+    "z_out_min": -9.016,
+    "head_contacts": 0,
+    "head_rule_min": 8.448204284203046,
+    "pred_head_min": 9.548204284203045,
+    "rod_contacts": 0,
+    "rod_min": 3.801764810757824,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     135.333,
+     199.10892,
+     1005.625
+    ],
+    "queries": [
+     0.0,
+     19.0,
+     19.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "success1": {
+   "protect": {
+    "frames": 113,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 8.338910163623218,
+    "out_gap_min": 8.33891016362322,
+    "shift_max": 10.569690835363073,
+    "z_out_min": -16.058,
+    "head_contacts": 0,
+    "head_rule_min": 5.896562987679994,
+    "pred_head_min": 8.81961028229751,
+    "rod_contacts": 0,
+    "rod_min": 3.7463894722885724,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     622.667,
+     739.1649199999999,
+     800.75
+    ],
+    "queries": [
+     35.0,
+     57.0,
+     57.0
+    ],
+    "shaping_s": 0.008869292,
+    "wall_s": 0.0797564999666065
+   },
+   "live": {
+    "frames": 113,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 8.338910163623218,
+    "out_gap_min": 11.987052919906962,
+    "shift_max": 10.569690835363073,
+    "z_out_min": -13.936395343012798,
+    "head_contacts": 0,
+    "head_rule_min": 10.116222048766243,
+    "pred_head_min": 12.330696290863548,
+    "rod_contacts": 0,
+    "rod_min": 3.8225281759574483,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     128.834,
+     243.14396,
+     247.66700000000003
+    ],
+    "queries": [
+     0.0,
+     23.639999999999986,
+     25.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "success2": {
+   "protect": {
+    "frames": 121,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 20.191369231781874,
+    "out_gap_min": 20.1913692317819,
+    "shift_max": 0.3979379888242416,
+    "z_out_min": 5.709,
+    "head_contacts": 0,
+    "head_rule_min": 19.68012325597547,
+    "pred_head_min": 20.78012325597547,
+    "rod_contacts": 0,
+    "rod_min": 9.922787516033699,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     644.333,
+     748.5998,
+     813.417
+    ],
+    "queries": [
+     57.0,
+     67.0,
+     67.0
+    ],
+    "shaping_s": 0.008958,
+    "wall_s": 0.08589083305560052
+   },
+   "live": {
+    "frames": 121,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 3.6594564974455395,
+    "z_out_min": 5.709,
+    "head_contacts": 0,
+    "head_rule_min": 19.703538064139025,
+    "pred_head_min": 20.803538064139026,
+    "rod_contacts": 0,
+    "rod_min": 9.922787516033699,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     140.0,
+     180.725,
+     205.542
+    ],
+    "queries": [
+     0.0,
+     7.799999999999997,
+     8.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "surprised1": {
+   "protect": {
+    "frames": 124,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 10.071500619983754,
+    "out_gap_min": 10.071500619983691,
+    "shift_max": 1.9332068488037648,
+    "z_out_min": 7.082,
+    "head_contacts": 0,
+    "head_rule_min": 4.3257808308463375,
+    "pred_head_min": 7.314340500573458,
+    "rod_contacts": 0,
+    "rod_min": 5.093465427163476,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     616.4994999999999,
+     713.78927,
+     725.4159999999999
+    ],
+    "queries": [
+     35.0,
+     57.0,
+     57.0
+    ],
+    "shaping_s": 0.008880291,
+    "wall_s": 0.0850742079783231
+   },
+   "live": {
+    "frames": 124,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 10.071500619983754,
+    "out_gap_min": 10.071500619983691,
+    "shift_max": 1.9332068488037648,
+    "z_out_min": 7.082,
+    "head_contacts": 0,
+    "head_rule_min": 4.3257808308463375,
+    "pred_head_min": 7.314340500573458,
+    "rod_contacts": 0,
+    "rod_min": 5.093465427163476,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     131.625,
+     208.08181999999996,
+     223.79100000000003
+    ],
+    "queries": [
+     0.0,
+     20.0,
+     20.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "surprised2": {
+   "protect": {
+    "frames": 151,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.710588849844227,
+    "out_gap_min": 13.710588849844267,
+    "shift_max": 7.334646179765018,
+    "z_out_min": -5.834,
+    "head_contacts": 0,
+    "head_rule_min": 8.730255252005765,
+    "pred_head_min": 10.58226338277114,
+    "rod_contacts": 0,
+    "rod_min": 2.982357581684922,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     628.917,
+     693.854,
+     704.9159999999999
+    ],
+    "queries": [
+     46.0,
+     57.0,
+     60.0
+    ],
+    "shaping_s": 0.030778458,
+    "wall_s": 0.12492829095572233
+   },
+   "live": {
+    "frames": 151,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 6.717936057919871,
+    "z_out_min": -5.834,
+    "head_contacts": 0,
+    "head_rule_min": 8.788975411738893,
+    "pred_head_min": 10.556151607605274,
+    "rod_contacts": 0,
+    "rod_min": 2.8081003022085795,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     125.79099999999998,
+     296.3955,
+     668.084
+    ],
+    "queries": [
+     0.0,
+     20.0,
+     24.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "switch-personality": {
+   "protect": {
+    "frames": 149,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 95,
+    "req_gap_min": -8.373675072425545,
+    "out_gap_min": 3.0332970526185092,
+    "shift_max": 18.195980839779725,
+    "z_out_min": -33.44526653144984,
+    "head_contacts": 0,
+    "head_rule_min": 0.5360406109598275,
+    "pred_head_min": 1.8915447518725559,
+    "rod_contacts": 0,
+    "rod_min": 12.475377399380374,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     701.375,
+     7494.052000000001,
+     7573.542
+    ],
+    "queries": [
+     79.0,
+     819.1600000000001,
+     833.0
+    ],
+    "shaping_s": 0.075074333,
+    "wall_s": 0.27738558291457593
+   },
+   "live": {
+    "frames": 149,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 95,
+    "req_gap_min": -8.373675072425545,
+    "out_gap_min": 3.005416415519924,
+    "shift_max": 24.809128491938928,
+    "z_out_min": -32.764576380409,
+    "head_contacts": 0,
+    "head_rule_min": 0.34132694037905686,
+    "pred_head_min": 1.9740229541425225,
+    "rod_contacts": 0,
+    "rod_min": 12.351044742492908,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     295.5,
+     412.0188400000001,
+     496.208
+    ],
+    "queries": [
+     53.0,
+     96.04000000000002,
+     105.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "thoughtful1": {
+   "protect": {
+    "frames": 295,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 16.71020774618207,
+    "out_gap_min": 16.71020774618209,
+    "shift_max": 1.734723475976807e-15,
+    "z_out_min": 0.32899999999999996,
+    "head_contacts": 0,
+    "head_rule_min": 10.316147435623098,
+    "pred_head_min": 14.526147435623097,
+    "rod_contacts": 0,
+    "rod_min": 10.576156203745928,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     654.75,
+     701.83748,
+     733.458
+    ],
+    "queries": [
+     57.0,
+     67.0,
+     68.0
+    ],
+    "shaping_s": 0.022185458,
+    "wall_s": 0.2141412920318544
+   },
+   "live": {
+    "frames": 295,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 1.734723475976807e-15,
+    "z_out_min": 0.32899999999999996,
+    "head_contacts": 0,
+    "head_rule_min": 10.316147435623098,
+    "pred_head_min": 14.526147435623097,
+    "rod_contacts": 0,
+    "rod_min": 10.576156203745928,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     154.792,
+     208.108,
+     270.583
+    ],
+    "queries": [
+     0.0,
+     12.120000000000005,
+     15.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "thoughtful2": {
+   "protect": {
+    "frames": 273,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 8.334552580357672,
+    "out_gap_min": 8.334552580357688,
+    "shift_max": 1.734723475976807e-15,
+    "z_out_min": -1.605,
+    "head_contacts": 0,
+    "head_rule_min": 3.894749935060849,
+    "pred_head_min": 5.998109511896981,
+    "rod_contacts": 0,
+    "rod_min": 8.656199123126274,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     620.5,
+     689.8984799999994,
+     740.083
+    ],
+    "queries": [
+     34.0,
+     63.27999999999997,
+     65.0
+    ],
+    "shaping_s": 0.019965,
+    "wall_s": 0.1905457079410553
+   },
+   "live": {
+    "frames": 273,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 8.334552580357672,
+    "out_gap_min": 8.334552580357688,
+    "shift_max": 1.734723475976807e-15,
+    "z_out_min": -1.605,
+    "head_contacts": 0,
+    "head_rule_min": 3.894749935060849,
+    "pred_head_min": 5.998109511896981,
+    "rod_contacts": 0,
+    "rod_min": 8.656199123126274,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     175.917,
+     222.01671999999996,
+     251.75000000000003
+    ],
+    "queries": [
+     17.0,
+     20.0,
+     21.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "tired1": {
+   "protect": {
+    "frames": 372,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 14.221773530497362,
+    "out_gap_min": 14.22177353049732,
+    "shift_max": 2.737114227738617,
+    "z_out_min": -9.373,
+    "head_contacts": 0,
+    "head_rule_min": 10.661708069781273,
+    "pred_head_min": 13.011708069781273,
+    "rod_contacts": 0,
+    "rod_min": 8.243938062979359,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     631.5205,
+     704.6844300000005,
+     734.083
+    ],
+    "queries": [
+     46.0,
+     69.0,
+     69.0
+    ],
+    "shaping_s": 0.028468833,
+    "wall_s": 0.264617457985878
+   },
+   "live": {
+    "frames": 372,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 2.737114227738617,
+    "z_out_min": -9.373,
+    "head_contacts": 0,
+    "head_rule_min": 10.661763817844005,
+    "pred_head_min": 13.011763817844004,
+    "rod_contacts": 0,
+    "rod_min": 8.243938062985285,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     124.0,
+     191.5820400000001,
+     216.125
+    ],
+    "queries": [
+     0.0,
+     17.0,
+     17.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "toc-toc-toc": {
+   "protect": {
+    "frames": 669,
+    "any_allowed": true,
+    "allowed_frames": 669,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": -6.006395491563843,
+    "out_gap_min": -5.944738968982496,
+    "shift_max": 1.2151391436558858,
+    "z_out_min": -45.547999999999995,
+    "head_contacts": 669,
+    "head_rule_min": -8.620315679650757,
+    "pred_head_min": -6.270315679650756,
+    "rod_contacts": 0,
+    "rod_min": 9.93104653121014,
+    "vclose_out_allowed": 3.0063655179218016,
+    "vclose_pred_allowed": 7.32257005485959,
+    "cost_us": [
+     34.167,
+     258.78200000000004,
+     274.417
+    ],
+    "queries": [
+     3.0,
+     36.0,
+     36.0
+    ],
+    "shaping_s": 0.008386959,
+    "wall_s": 0.04233608301728964
+   },
+   "live": {
+    "frames": 669,
+    "any_allowed": true,
+    "allowed_frames": 669,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": -6.006395491563843,
+    "out_gap_min": -5.943788668309788,
+    "shift_max": 1.2192277977532908,
+    "z_out_min": -45.547999999999995,
+    "head_contacts": 669,
+    "head_rule_min": -8.607565996437524,
+    "pred_head_min": -6.257565996437523,
+    "rod_contacts": 0,
+    "rod_min": 9.929713721853872,
+    "vclose_out_allowed": 2.965932298536241,
+    "vclose_pred_allowed": 7.234297753702709,
+    "cost_us": [
+     8.833,
+     64.92312000000003,
+     78.458
+    ],
+    "queries": [
+     0.0,
+     8.0,
+     10.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   },
+   "live_tagged": {
+    "frames": 669,
+    "any_allowed": true,
+    "allowed_frames": 669,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": -6.006395491563843,
+    "out_gap_min": -5.943788668309788,
+    "shift_max": 1.2192277977532908,
+    "z_out_min": -45.547999999999995,
+    "head_contacts": 669,
+    "head_rule_min": -8.607565996437524,
+    "pred_head_min": -6.257565996437523,
+    "rod_contacts": 0,
+    "rod_min": 9.929713721853872,
+    "vclose_out_allowed": 2.965932298536241,
+    "vclose_pred_allowed": 7.234297753702709,
+    "cost_us": [
+     10.125,
+     66.84476000000001,
+     81.91600000000001
+    ],
+    "queries": [
+     0.0,
+     8.0,
+     10.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   },
+   "live_unseeded": {
+    "frames": 669,
+    "any_allowed": true,
+    "allowed_frames": 666,
+    "toggles": 1,
+    "band_not_allowed": 3,
+    "req_gap_min": -6.006395491563843,
+    "out_gap_min": -5.884567976359666,
+    "shift_max": 11.9311342399414,
+    "z_out_min": -45.547999999999995,
+    "head_contacts": 659,
+    "head_rule_min": -8.485426085528111,
+    "pred_head_min": -6.1354260855281115,
+    "rod_contacts": 0,
+    "rod_min": 9.27994532996231,
+    "vclose_out_allowed": 19.8715356866636,
+    "vclose_pred_allowed": 9.522284355211694,
+    "cost_us": [
+     15.708,
+     71.12788000000009,
+     353.58299999999997
+    ],
+    "queries": [
+     2.0,
+     10.32000000000005,
+     79.0
+    ],
+    "no_output": 0,
+    "seeded": false
+   },
+   "live_tagged_unseeded": {
+    "frames": 669,
+    "any_allowed": true,
+    "allowed_frames": 666,
+    "toggles": 1,
+    "band_not_allowed": 3,
+    "req_gap_min": -6.006395491563843,
+    "out_gap_min": -5.884567976359666,
+    "shift_max": 11.9311342399414,
+    "z_out_min": -45.547999999999995,
+    "head_contacts": 659,
+    "head_rule_min": -8.485426085528111,
+    "pred_head_min": -6.1354260855281115,
+    "rod_contacts": 0,
+    "rod_min": 9.27994532996231,
+    "vclose_out_allowed": 19.8715356866636,
+    "vclose_pred_allowed": 9.522284355211694,
+    "cost_us": [
+     15.708,
+     69.0455600000001,
+     353.70799999999997
+    ],
+    "queries": [
+     2.0,
+     10.32000000000005,
+     79.0
+    ],
+    "no_output": 0,
+    "seeded": false
+   }
+  },
+  "uncertain1": {
+   "protect": {
+    "frames": 307,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 18.04490267802961,
+    "out_gap_min": 18.044902678029583,
+    "shift_max": 8.673617379884035e-16,
+    "z_out_min": 3.9709999999999996,
+    "head_contacts": 0,
+    "head_rule_min": 16.314102144018964,
+    "pred_head_min": 18.58117600510731,
+    "rod_contacts": 0,
+    "rod_min": 12.936892500672943,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     643.2919999999999,
+     734.52054,
+     778.625
+    ],
+    "queries": [
+     45.0,
+     56.0,
+     57.0
+    ],
+    "shaping_s": 0.022321375,
+    "wall_s": 0.22045879205688834
+   },
+   "live": {
+    "frames": 307,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 8.673617379884035e-16,
+    "z_out_min": 3.9709999999999996,
+    "head_contacts": 0,
+    "head_rule_min": 16.314102144018964,
+    "pred_head_min": 18.58117600510731,
+    "rod_contacts": 0,
+    "rod_min": 12.936892500672943,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     145.416,
+     179.91248,
+     245.083
+    ],
+    "queries": [
+     0.0,
+     3.9399999999999977,
+     5.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "uncomfortable1": {
+   "protect": {
+    "frames": 301,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 12.665760098214172,
+    "out_gap_min": 12.665760098214156,
+    "shift_max": 3.469870442581002e-15,
+    "z_out_min": -1.2229999999999999,
+    "head_contacts": 0,
+    "head_rule_min": 9.405512247066836,
+    "pred_head_min": 11.755512247066836,
+    "rod_contacts": 0,
+    "rod_min": 10.413702313537131,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     637.75,
+     702.125,
+     737.667
+    ],
+    "queries": [
+     34.0,
+     56.0,
+     57.0
+    ],
+    "shaping_s": 0.021697,
+    "wall_s": 0.21368458308279514
+   },
+   "live": {
+    "frames": 301,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 12.665760098214172,
+    "out_gap_min": 12.665760098214156,
+    "shift_max": 3.469870442581002e-15,
+    "z_out_min": -1.2229999999999999,
+    "head_contacts": 0,
+    "head_rule_min": 9.405512247066836,
+    "pred_head_min": 11.755512247066836,
+    "rod_contacts": 0,
+    "rod_min": 10.413702313537131,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     135.042,
+     194.333,
+     204.75
+    ],
+    "queries": [
+     0.0,
+     19.0,
+     20.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "understanding1": {
+   "protect": {
+    "frames": 197,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 19.938647349709182,
+    "out_gap_min": 31.901154315048323,
+    "shift_max": 12.813262058783883,
+    "z_out_min": 16.9140625,
+    "head_contacts": 0,
+    "head_rule_min": 29.732647054892844,
+    "pred_head_min": 32.082647054892846,
+    "rod_contacts": 0,
+    "rod_min": 13.305201138386291,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     305.83299999999997,
+     356.72331999999994,
+     1931.75
+    ],
+    "queries": [
+     34.0,
+     34.0,
+     242.0
+    ],
+    "shaping_s": 0.000976042,
+    "wall_s": 0.06367162498645484
+   },
+   "live": {
+    "frames": 197,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": NaN,
+    "out_gap_min": NaN,
+    "shift_max": 9.828566782598571,
+    "z_out_min": 20.0,
+    "head_contacts": 0,
+    "head_rule_min": 18.540130531793093,
+    "pred_head_min": 19.622084718209216,
+    "rod_contacts": 0,
+    "rod_min": 17.39680175636793,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     4.417,
+     7.879679999999965,
+     14.042
+    ],
+    "queries": [
+     1.0,
+     1.039999999999992,
+     2.0
+    ],
+    "no_output": 197,
+    "seeded": false
+   }
+  },
+  "understanding2": {
+   "protect": {
+    "frames": 131,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 22.982967559071678,
+    "out_gap_min": 22.982967559071643,
+    "shift_max": 9.613517513627993,
+    "z_out_min": 9.497,
+    "head_contacts": 0,
+    "head_rule_min": 20.801087319185765,
+    "pred_head_min": 23.151087319185766,
+    "rod_contacts": 0,
+    "rod_min": 3.915987052642607,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     638.75,
+     695.6911999999999,
+     702.375
+    ],
+    "queries": [
+     56.0,
+     67.0,
+     68.0
+    ],
+    "shaping_s": 0.009917667,
+    "wall_s": 0.09385979198850691
+   },
+   "live": {
+    "frames": 131,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 9.613517513627993,
+    "z_out_min": 9.497,
+    "head_contacts": 0,
+    "head_rule_min": 20.791860965692084,
+    "pred_head_min": 23.141860965692086,
+    "rod_contacts": 0,
+    "rod_min": 4.362683630002132,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     136.375,
+     246.83319999999975,
+     299.167
+    ],
+    "queries": [
+     0.0,
+     2.0,
+     2.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "waiting": {
+   "protect": {
+    "frames": 498,
+    "any_allowed": true,
+    "allowed_frames": 498,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": -6.203606791935378,
+    "out_gap_min": -6.203606791935395,
+    "shift_max": 1.0760087424311802,
+    "z_out_min": -45.42100000000001,
+    "head_contacts": 498,
+    "head_rule_min": -8.250042007793427,
+    "pred_head_min": -5.900042007793427,
+    "rod_contacts": 0,
+    "rod_min": 9.762215081242623,
+    "vclose_out_allowed": 3.7349654312151577,
+    "vclose_pred_allowed": 4.419773263242055,
+    "cost_us": [
+     37.958,
+     271.67498999999987,
+     293.542
+    ],
+    "queries": [
+     4.0,
+     36.0,
+     36.0
+    ],
+    "shaping_s": 0.00809325,
+    "wall_s": 0.04589683306403458
+   },
+   "live": {
+    "frames": 498,
+    "any_allowed": true,
+    "allowed_frames": 498,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": -6.203606791935378,
+    "out_gap_min": -6.203606791935395,
+    "shift_max": 1.0931155469633878,
+    "z_out_min": -45.42100000000001,
+    "head_contacts": 498,
+    "head_rule_min": -8.250742502614456,
+    "pred_head_min": -5.900742502614455,
+    "rod_contacts": 0,
+    "rod_min": 9.76284073358083,
+    "vclose_out_allowed": 3.637856166361416,
+    "vclose_pred_allowed": 4.241439750456596,
+    "cost_us": [
+     17.083,
+     69.89522999999993,
+     78.25
+    ],
+    "queries": [
+     2.0,
+     8.0,
+     8.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   },
+   "live_tagged": {
+    "frames": 498,
+    "any_allowed": true,
+    "allowed_frames": 498,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": -6.203606791935378,
+    "out_gap_min": -6.203606791935395,
+    "shift_max": 1.0931155469633878,
+    "z_out_min": -45.42100000000001,
+    "head_contacts": 498,
+    "head_rule_min": -8.250742502614456,
+    "pred_head_min": -5.900742502614455,
+    "rod_contacts": 0,
+    "rod_min": 9.76284073358083,
+    "vclose_out_allowed": 3.637856166361416,
+    "vclose_pred_allowed": 4.241439750456596,
+    "cost_us": [
+     16.583000000000002,
+     65.14248999999998,
+     91.208
+    ],
+    "queries": [
+     2.0,
+     8.0,
+     8.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   },
+   "live_unseeded": {
+    "frames": 498,
+    "any_allowed": true,
+    "allowed_frames": 495,
+    "toggles": 1,
+    "band_not_allowed": 3,
+    "req_gap_min": -6.203606791935378,
+    "out_gap_min": -6.203606791935395,
+    "shift_max": 12.37266824560461,
+    "z_out_min": -45.42100000000001,
+    "head_contacts": 488,
+    "head_rule_min": -8.235297765188347,
+    "pred_head_min": -5.885297765188348,
+    "rod_contacts": 0,
+    "rod_min": 9.357936658865635,
+    "vclose_out_allowed": 19.746872574666792,
+    "vclose_pred_allowed": 10.916494828754697,
+    "cost_us": [
+     17.167,
+     73.52798999999993,
+     365.583
+    ],
+    "queries": [
+     2.0,
+     9.0,
+     73.0
+    ],
+    "no_output": 0,
+    "seeded": false
+   },
+   "live_tagged_unseeded": {
+    "frames": 498,
+    "any_allowed": true,
+    "allowed_frames": 495,
+    "toggles": 1,
+    "band_not_allowed": 3,
+    "req_gap_min": -6.203606791935378,
+    "out_gap_min": -6.203606791935395,
+    "shift_max": 12.37266824560461,
+    "z_out_min": -45.42100000000001,
+    "head_contacts": 488,
+    "head_rule_min": -8.235297765188347,
+    "pred_head_min": -5.885297765188348,
+    "rod_contacts": 0,
+    "rod_min": 9.357936658865635,
+    "vclose_out_allowed": 19.746872574666792,
+    "vclose_pred_allowed": 10.916494828754697,
+    "cost_us": [
+     17.209,
+     70.58552,
+     352.54200000000003
+    ],
+    "queries": [
+     2.0,
+     9.0,
+     73.0
+    ],
+    "no_output": 0,
+    "seeded": false
+   }
+  },
+  "wake-mini-up": {
+   "protect": {
+    "frames": 784,
+    "any_allowed": true,
+    "allowed_frames": 784,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": -6.194755099770287,
+    "out_gap_min": -6.121248553423432,
+    "shift_max": 17.431843566824323,
+    "z_out_min": -46.117,
+    "head_contacts": 166,
+    "head_rule_min": -11.698795109503575,
+    "pred_head_min": -7.718795109503574,
+    "rod_contacts": 0,
+    "rod_min": 5.343842308318864,
+    "vclose_out_allowed": 61.47400669330363,
+    "vclose_pred_allowed": 30.047169190422498,
+    "cost_us": [
+     28.3335,
+     296.2967499999997,
+     374.25
+    ],
+    "queries": [
+     2.0,
+     36.0,
+     47.0
+    ],
+    "shaping_s": 0.00537425,
+    "wall_s": 0.05992308282293379
+   },
+   "live": {
+    "frames": 784,
+    "any_allowed": true,
+    "allowed_frames": 122,
+    "toggles": 1,
+    "band_not_allowed": 3,
+    "req_gap_min": -6.194755099770287,
+    "out_gap_min": -6.1147686237152215,
+    "shift_max": 17.69585485351161,
+    "z_out_min": -46.117,
+    "head_contacts": 133,
+    "head_rule_min": -11.714469720407484,
+    "pred_head_min": -7.734469720407485,
+    "rod_contacts": 0,
+    "rod_min": 5.3422706419146015,
+    "vclose_out_allowed": 3.829070434116607,
+    "vclose_pred_allowed": 10.34542954075192,
+    "cost_us": [
+     155.0,
+     298.7702799999999,
+     995.9590000000001
+    ],
+    "queries": [
+     19.0,
+     35.16999999999996,
+     99.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "welcoming1": {
+   "protect": {
+    "frames": 173,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 16.02790787599623,
+    "out_gap_min": 16.02790787599624,
+    "shift_max": 1.939479807224432e-15,
+    "z_out_min": 5.9430000000000005,
+    "head_contacts": 0,
+    "head_rule_min": 14.220408473036983,
+    "pred_head_min": 15.320408473036982,
+    "rod_contacts": 0,
+    "rod_min": 11.188318548844082,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     645.875,
+     726.30152,
+     735.5830000000001
+    ],
+    "queries": [
+     49.0,
+     68.0,
+     68.0
+    ],
+    "shaping_s": 0.012994334,
+    "wall_s": 0.1254800830502063
+   },
+   "live": {
+    "frames": 173,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 1.939479807224432e-15,
+    "z_out_min": 5.9430000000000005,
+    "head_contacts": 0,
+    "head_rule_min": 14.220408473036983,
+    "pred_head_min": 15.320408473036982,
+    "rod_contacts": 0,
+    "rod_min": 11.188318548844082,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     127.0,
+     177.605,
+     184.25
+    ],
+    "queries": [
+     0.0,
+     3.5600000000000023,
+     6.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "welcoming2": {
+   "protect": {
+    "frames": 216,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 4,
+    "req_gap_min": 4.8527809425092565,
+    "out_gap_min": 5.26712291628511,
+    "shift_max": 4.9624013033411805,
+    "z_out_min": -19.696,
+    "head_contacts": 0,
+    "head_rule_min": 1.5584144140979266,
+    "pred_head_min": 5.372763014842108,
+    "rod_contacts": 0,
+    "rod_min": 12.704881580478004,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     639.9169999999999,
+     726.2079999999999,
+     6444.709
+    ],
+    "queries": [
+     56.0,
+     66.85,
+     500.0
+    ],
+    "shaping_s": 0.015849083,
+    "wall_s": 0.15669687511399388
+   },
+   "live": {
+    "frames": 216,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 4,
+    "req_gap_min": 4.8527809425092565,
+    "out_gap_min": 5.222276804925258,
+    "shift_max": 4.9624013033411805,
+    "z_out_min": -19.4929322792487,
+    "head_contacts": 0,
+    "head_rule_min": 2.212017995060608,
+    "pred_head_min": 5.856450216857014,
+    "rod_contacts": 0,
+    "rod_min": 12.716443190576946,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     134.02100000000002,
+     234.3036,
+     239.625
+    ],
+    "queries": [
+     0.0,
+     28.0,
+     33.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "write-tag": {
+   "protect": {
+    "frames": 250,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 88,
+    "req_gap_min": -6.030445321930876,
+    "out_gap_min": 3.07145282290468,
+    "shift_max": 15.59335661782937,
+    "z_out_min": -32.13053282385411,
+    "head_contacts": 0,
+    "head_rule_min": 0.5470283255515254,
+    "pred_head_min": 2.3091995995398302,
+    "rod_contacts": 0,
+    "rod_min": 10.636757817220612,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     681.8544999999999,
+     12012.348839999997,
+     17145.0
+    ],
+    "queries": [
+     57.0,
+     1303.7699999999988,
+     1915.0
+    ],
+    "shaping_s": 0.07439675,
+    "wall_s": 0.38678704109042883
+   },
+   "live": {
+    "frames": 250,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 88,
+    "req_gap_min": -6.030445321930876,
+    "out_gap_min": 3.018375989733124,
+    "shift_max": 17.056156836440312,
+    "z_out_min": -32.30626910575376,
+    "head_contacts": 0,
+    "head_rule_min": 0.6399499949406184,
+    "pred_head_min": 2.2349034088779494,
+    "rod_contacts": 0,
+    "rod_min": 10.636698601136425,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     153.333,
+     458.1177399999994,
+     518.166
+    ],
+    "queries": [
+     0.0,
+     92.50999999999999,
+     116.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "yes1": {
+   "protect": {
+    "frames": 170,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 25.85540542698182,
+    "out_gap_min": 25.903693351583993,
+    "shift_max": 11.938410101324447,
+    "z_out_min": 19.775728425883027,
+    "head_contacts": 0,
+    "head_rule_min": 26.591156876089453,
+    "pred_head_min": 27.115254950152636,
+    "rod_contacts": 0,
+    "rod_min": 13.380508394194344,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     594.4165,
+     666.6422699999999,
+     689.334
+    ],
+    "queries": [
+     34.0,
+     39.620000000000005,
+     41.0
+    ],
+    "shaping_s": 0.011270208,
+    "wall_s": 0.10029029101133347
+   },
+   "live": {
+    "frames": 170,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 11.938410101324447,
+    "z_out_min": 19.802940573937352,
+    "head_contacts": 0,
+    "head_rule_min": 26.614701603525127,
+    "pred_head_min": 27.13896835840513,
+    "rod_contacts": 0,
+    "rod_min": 13.380508394194344,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     123.4375,
+     203.24925000000002,
+     218.625
+    ],
+    "queries": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "yes_sad1": {
+   "protect": {
+    "frames": 254,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 27.05563146055647,
+    "out_gap_min": 27.05563146055649,
+    "shift_max": 12.914091132498717,
+    "z_out_min": 19.789358627202954,
+    "head_contacts": 0,
+    "head_rule_min": 27.154912875038903,
+    "pred_head_min": 27.855388138963328,
+    "rod_contacts": 0,
+    "rod_min": 12.251844218785436,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     323.9375,
+     654.3645,
+     695.541
+    ],
+    "queries": [
+     34.0,
+     34.0,
+     35.0
+    ],
+    "shaping_s": 0.013381667,
+    "wall_s": 0.12230679183267057
+   },
+   "live": {
+    "frames": 254,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 12.914091132498717,
+    "z_out_min": 19.81611405773827,
+    "head_contacts": 0,
+    "head_rule_min": 27.154741032223434,
+    "pred_head_min": 27.855210493843977,
+    "rod_contacts": 0,
+    "rod_min": 12.251844218785436,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     111.6045,
+     166.34278,
+     171.417
+    ],
+    "queries": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "simple_nod": {
+   "protect": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 8.582587876374875,
+    "out_gap_min": 8.582587876374875,
+    "shift_max": 0.0,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 3.085290820952462,
+    "pred_head_min": 8.100957427162554,
+    "rod_contacts": 0,
+    "rod_min": 6.580106810329779,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     649.8955000000001,
+     825.746180000001,
+     873.0
+    ],
+    "queries": [
+     38.0,
+     50.0,
+     57.0
+    ],
+    "shaping_s": 0.031360125,
+    "wall_s": 0.31475733290426433
+   },
+   "live": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 8.582587876374875,
+    "out_gap_min": 8.582587876374875,
+    "shift_max": 1.2869834982324198,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 3.556203828508054,
+    "pred_head_min": 8.320148171016085,
+    "rod_contacts": 0,
+    "rod_min": 7.063674270037152,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     212.021,
+     270.35746,
+     280.625
+    ],
+    "queries": [
+     12.0,
+     25.0,
+     30.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "head_tilt_roll": {
+   "protect": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.888071024892621,
+    "out_gap_min": 13.888071024892616,
+    "shift_max": 0.0,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 9.71499388702132,
+    "pred_head_min": 12.42272318350867,
+    "rod_contacts": 0,
+    "rod_min": 16.451475487628276,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     668.396,
+     745.16936,
+     794.625
+    ],
+    "queries": [
+     51.0,
+     57.0,
+     57.0
+    ],
+    "shaping_s": 0.032446333,
+    "wall_s": 0.3158085828181356
+   },
+   "live": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 0.0,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 9.71499388702132,
+    "pred_head_min": 12.42272318350867,
+    "rod_contacts": 0,
+    "rod_min": 16.451475487628276,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     162.583,
+     191.93868,
+     197.458
+    ],
+    "queries": [
+     8.0,
+     17.0,
+     17.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "side_to_side_sway": {
+   "protect": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 19.841152180669326,
+    "out_gap_min": 15.10976907313095,
+    "shift_max": 24.04452015576785,
+    "z_out_min": -0.0007843469260714026,
+    "head_contacts": 0,
+    "head_rule_min": 14.72898816678,
+    "pred_head_min": 14.72898816678,
+    "rod_contacts": 0,
+    "rod_min": 2.7180446731337033,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     661.5835,
+     6688.10868,
+     6815.959
+    ],
+    "queries": [
+     36.5,
+     351.79,
+     374.0
+    ],
+    "shaping_s": 0.1243905,
+    "wall_s": 0.6859992500394583
+   },
+   "live": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 14.795329198539852,
+    "z_out_min": -0.00476090776067321,
+    "head_contacts": 0,
+    "head_rule_min": 15.829561677952723,
+    "pred_head_min": 15.829561677952723,
+    "rod_contacts": 0,
+    "rod_min": 0.10921366596699844,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     171.4375,
+     607.1924700000003,
+     623.7080000000001
+    ],
+    "queries": [
+     1.0,
+     2.7900000000000205,
+     5.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "dizzy_spin": {
+   "protect": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 11.39935729145742,
+    "out_gap_min": 11.399357291457413,
+    "shift_max": 0.0,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 8.062533063714755,
+    "pred_head_min": 10.412533063714754,
+    "rod_contacts": 0,
+    "rod_min": 16.352500172378306,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     652.792,
+     717.8536100000001,
+     776.042
+    ],
+    "queries": [
+     36.5,
+     57.0,
+     58.0
+    ],
+    "shaping_s": 0.033028833,
+    "wall_s": 0.30847554095089436
+   },
+   "live": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 11.39935729145742,
+    "out_gap_min": 11.399357291457413,
+    "shift_max": 0.0,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 8.062533063714755,
+    "pred_head_min": 10.412533063714754,
+    "rod_contacts": 0,
+    "rod_min": 16.352500172378306,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     181.85399999999998,
+     215.47879,
+     260.16700000000003
+    ],
+    "queries": [
+     17.0,
+     23.0,
+     24.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "stumble_and_recover": {
+   "protect": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 6.875370950338808,
+    "out_gap_min": 6.875370950338817,
+    "shift_max": 1.734723475976807e-15,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 2.224980463395111,
+    "pred_head_min": 5.451731479913307,
+    "rod_contacts": 0,
+    "rod_min": 12.44536066530255,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     643.25,
+     757.02457,
+     775.958
+    ],
+    "queries": [
+     39.0,
+     56.0,
+     57.0
+    ],
+    "shaping_s": 0.031174041,
+    "wall_s": 0.30513029103167355
+   },
+   "live": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 6.875370950338808,
+    "out_gap_min": 6.875370950338817,
+    "shift_max": 1.734723475976807e-15,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 2.224980463395111,
+    "pred_head_min": 5.451731479913307,
+    "rod_contacts": 0,
+    "rod_min": 12.44536066530255,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     178.14550000000003,
+     249.94571,
+     260.75
+    ],
+    "queries": [
+     16.0,
+     31.0,
+     32.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "headbanger_combo": {
+   "protect": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 113,
+    "req_gap_min": -5.776484874163911,
+    "out_gap_min": 8.66116959433623,
+    "shift_max": 14.090836673285684,
+    "z_out_min": -9.920167276578818,
+    "head_contacts": 0,
+    "head_rule_min": 1.4288876624526043,
+    "pred_head_min": 6.844460656182517,
+    "rod_contacts": 0,
+    "rod_min": 4.570631606764115,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     728.9375,
+     17534.128750000007,
+     36752.375
+    ],
+    "queries": [
+     43.0,
+     832.9700000000009,
+     1499.0
+    ],
+    "shaping_s": 0.097568542,
+    "wall_s": 1.3902555829845369
+   },
+   "live": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 113,
+    "req_gap_min": -5.776484874163911,
+    "out_gap_min": 6.899507673260013,
+    "shift_max": 35.99562936382871,
+    "z_out_min": -11.12062185972725,
+    "head_contacts": 0,
+    "head_rule_min": 3.444403849288184,
+    "pred_head_min": 7.727721106136274,
+    "rod_contacts": 0,
+    "rod_min": 3.9898718839927287,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     319.8125,
+     1025.5280700000017,
+     1315.917
+    ],
+    "queries": [
+     11.0,
+     51.0,
+     56.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "interwoven_spirals": {
+   "protect": {
+    "frames": 843,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 319,
+    "req_gap_min": -2.104736443024805,
+    "out_gap_min": 3.300055681336949,
+    "shift_max": 4.03411458395745,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 0.47504162452750975,
+    "pred_head_min": 2.6742992179670235,
+    "rod_contacts": 0,
+    "rod_min": 14.715591276016452,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     652.0,
+     6199.7325,
+     7268.416
+    ],
+    "queries": [
+     29.0,
+     241.16000000000008,
+     260.0
+    ],
+    "shaping_s": 0.206783667,
+    "wall_s": 0.9413754171691835
+   },
+   "live": {
+    "frames": 843,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 319,
+    "req_gap_min": -2.104736443024805,
+    "out_gap_min": 3.2969099343218358,
+    "shift_max": 4.655323127743016,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 0.25338321542561015,
+    "pred_head_min": 2.570910900642068,
+    "rod_contacts": 0,
+    "rod_min": 14.287930586810518,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     254.458,
+     736.3131400000001,
+     1052.083
+    ],
+    "queries": [
+     26.0,
+     104.0,
+     130.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "sharp_side_tilt": {
+   "protect": {
+    "frames": 632,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 9.819504435526774,
+    "out_gap_min": 9.819504435526774,
+    "shift_max": 0.0,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 7.510982497424031,
+    "pred_head_min": 11.838761557688205,
+    "rod_contacts": 0,
+    "rod_min": 16.417877942542994,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     682.2915,
+     761.5379399999999,
+     861.5419999999999
+    ],
+    "queries": [
+     51.0,
+     56.0,
+     58.0
+    ],
+    "shaping_s": 0.050288083,
+    "wall_s": 0.4839348748791963
+   },
+   "live": {
+    "frames": 632,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 9.819504435526774,
+    "out_gap_min": 10.354544018020439,
+    "shift_max": 1.0482473313473777,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 7.806231229495266,
+    "pred_head_min": 12.005215326937828,
+    "rod_contacts": 0,
+    "rod_min": 16.192928587464138,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     203.375,
+     264.06895999999995,
+     350.875
+    ],
+    "queries": [
+     14.0,
+     28.0,
+     32.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "side_peekaboo": {
+   "protect": {
+    "frames": 1053,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 559,
+    "req_gap_min": -9.109688496582612,
+    "out_gap_min": 3.0266458521997333,
+    "shift_max": 10.723091885285177,
+    "z_out_min": -31.223740875542628,
+    "head_contacts": 0,
+    "head_rule_min": 0.46984313075387085,
+    "pred_head_min": 2.137989304872661,
+    "rod_contacts": 0,
+    "rod_min": 7.1130284136650195,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     695.833,
+     7264.94516,
+     20959.958000000002
+    ],
+    "queries": [
+     61.0,
+     798.96,
+     2055.0
+    ],
+    "shaping_s": 0.345897708,
+    "wall_s": 1.515716082882136
+   },
+   "live": {
+    "frames": 1053,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 559,
+    "req_gap_min": -9.109688496582612,
+    "out_gap_min": 3.0344051770837432,
+    "shift_max": 14.019558932720548,
+    "z_out_min": -30.858491240453922,
+    "head_contacts": 0,
+    "head_rule_min": 0.5496983442879935,
+    "pred_head_min": 2.443158895262462,
+    "rod_contacts": 0,
+    "rod_min": 7.120213733639931,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     222.5,
+     430.23600000000016,
+     481.709
+    ],
+    "queries": [
+     27.0,
+     91.0,
+     102.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "yeah_nod": {
+   "protect": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 11.456365426019518,
+    "out_gap_min": 11.456365426019518,
+    "shift_max": 0.0,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 11.555857288166633,
+    "pred_head_min": 13.231077277084141,
+    "rod_contacts": 0,
+    "rod_min": 15.378553461159255,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     638.3335,
+     756.1424300000002,
+     858.9580000000001
+    ],
+    "queries": [
+     40.0,
+     72.0,
+     72.0
+    ],
+    "shaping_s": 0.031011583,
+    "wall_s": 0.30329800001345575
+   },
+   "live": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 11.456365426019518,
+    "out_gap_min": 11.456365426019518,
+    "shift_max": 0.49997460811645705,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 10.50150297924372,
+    "pred_head_min": 12.525258902284556,
+    "rod_contacts": 0,
+    "rod_min": 15.21916343706621,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     151.35399999999998,
+     235.2569600000001,
+     248.16600000000003
+    ],
+    "queries": [
+     4.0,
+     18.0,
+     18.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "uh_huh_tilt": {
+   "protect": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 8.117866214237452,
+    "out_gap_min": 8.117866214237438,
+    "shift_max": 0.0,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 2.538457227853054,
+    "pred_head_min": 6.4221864052125435,
+    "rod_contacts": 0,
+    "rod_min": 14.839162165671807,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     674.4585,
+     731.64736,
+     779.084
+    ],
+    "queries": [
+     49.0,
+     62.0,
+     63.0
+    ],
+    "shaping_s": 0.032605625,
+    "wall_s": 0.31438600015826523
+   },
+   "live": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 8.117866214237452,
+    "out_gap_min": 8.117866214237438,
+    "shift_max": 0.0,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 2.538457227853054,
+    "pred_head_min": 6.4221864052125435,
+    "rod_contacts": 0,
+    "rod_min": 14.839162165671807,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     186.04149999999998,
+     227.39332000000002,
+     239.084
+    ],
+    "queries": [
+     14.0,
+     24.79000000000002,
+     28.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "neck_recoil": {
+   "protect": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 19.842029289140406,
+    "out_gap_min": 19.842029289140406,
+    "shift_max": 1.734723475976807e-15,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 17.886043646474796,
+    "pred_head_min": 18.946266046612077,
+    "rod_contacts": 0,
+    "rod_min": 4.196256391303,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     647.417,
+     724.64957,
+     759.083
+    ],
+    "queries": [
+     56.0,
+     57.0,
+     57.0
+    ],
+    "shaping_s": 0.030202958,
+    "wall_s": 0.28767079184763134
+   },
+   "live": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 10.066202860274835,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 17.462859948141322,
+    "pred_head_min": 18.50842075206902,
+    "rod_contacts": 0,
+    "rod_min": 3.8358463700047336,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     125.417,
+     223.5594600000001,
+     264.375
+    ],
+    "queries": [
+     0.0,
+     10.79000000000002,
+     11.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "chin_lead": {
+   "protect": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 94,
+    "req_gap_min": 1.6764368985879146,
+    "out_gap_min": 4.1198095597691164,
+    "shift_max": 24.087019707017802,
+    "z_out_min": -7.2703352240696075,
+    "head_contacts": 0,
+    "head_rule_min": 0.3697249780295131,
+    "pred_head_min": 3.1381659296403206,
+    "rod_contacts": 0,
+    "rod_min": 2.4551402103804163,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     649.6455000000001,
+     6202.85332,
+     13361.209
+    ],
+    "queries": [
+     41.0,
+     340.0,
+     652.0
+    ],
+    "shaping_s": 0.124195875,
+    "wall_s": 0.4767437500413507
+   },
+   "live": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 94,
+    "req_gap_min": 1.6764368985879146,
+    "out_gap_min": 4.771066627311083,
+    "shift_max": 9.15514633558845,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 0.6606349866756087,
+    "pred_head_min": 3.717757435639863,
+    "rod_contacts": 0,
+    "rod_min": 2.4545775049827645,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     223.72899999999998,
+     515.3418600000001,
+     587.75
+    ],
+    "queries": [
+     8.0,
+     29.79000000000002,
+     32.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "groovy_sway_and_roll": {
+   "protect": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.880886143828484,
+    "out_gap_min": 13.880886143828524,
+    "shift_max": 6.742264822260389,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 10.357672800161989,
+    "pred_head_min": 12.707672800161989,
+    "rod_contacts": 0,
+    "rod_min": 2.6947651559759693,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     665.979,
+     6489.949250000001,
+     20213.958000000002
+    ],
+    "queries": [
+     42.0,
+     508.0200000000008,
+     1167.0
+    ],
+    "shaping_s": 0.102430625,
+    "wall_s": 0.5467240840662271
+   },
+   "live": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 9.457710673062175,
+    "z_out_min": -0.018182484518645153,
+    "head_contacts": 0,
+    "head_rule_min": 10.357672800161989,
+    "pred_head_min": 12.707672800161989,
+    "rod_contacts": 0,
+    "rod_min": 2.564646072629876,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     183.89600000000002,
+     578.8014999999999,
+     633.2090000000001
+    ],
+    "queries": [
+     7.0,
+     18.0,
+     20.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "chicken_peck": {
+   "protect": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 120,
+    "req_gap_min": 0.810567305774628,
+    "out_gap_min": 3.3011203019387554,
+    "shift_max": 1.924609983760123,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 2.20187051419263,
+    "pred_head_min": 4.137714134540638,
+    "rod_contacts": 0,
+    "rod_min": 16.918822424285313,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     640.021,
+     744.228,
+     808.2080000000001
+    ],
+    "queries": [
+     37.0,
+     75.0,
+     76.0
+    ],
+    "shaping_s": 0.034333125,
+    "wall_s": 0.30657362495549023
+   },
+   "live": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 120,
+    "req_gap_min": 0.810567305774628,
+    "out_gap_min": 3.660868865122548,
+    "shift_max": 2.5773749043530154,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 1.803016659968582,
+    "pred_head_min": 4.058504488866586,
+    "rod_contacts": 0,
+    "rod_min": 16.814348079606685,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     213.89600000000002,
+     294.5187800000001,
+     371.29200000000003
+    ],
+    "queries": [
+     14.0,
+     24.0,
+     26.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "side_glance_flick": {
+   "protect": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 212,
+    "req_gap_min": 2.8169040049644094,
+    "out_gap_min": 3.299866124985558,
+    "shift_max": 3.4764658992923034,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 0.890313647947758,
+    "pred_head_min": 1.6617253271605916,
+    "rod_contacts": 0,
+    "rod_min": 16.56056996592528,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     594.5005,
+     5907.70011,
+     6260.2919999999995
+    ],
+    "queries": [
+     23.0,
+     214.11000000000018,
+     230.0
+    ],
+    "shaping_s": 0.059450583,
+    "wall_s": 0.37177416682243347
+   },
+   "live": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 212,
+    "req_gap_min": 2.8169040049644094,
+    "out_gap_min": 3.25228125566393,
+    "shift_max": 2.2612498285405254,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 0.31623400679018987,
+    "pred_head_min": 1.6732189788945568,
+    "rod_contacts": 0,
+    "rod_min": 16.562474559241206,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     217.20850000000002,
+     473.45443,
+     491.125
+    ],
+    "queries": [
+     23.0,
+     42.79000000000002,
+     46.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "polyrhythm_combo": {
+   "protect": {
+    "frames": 632,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 14.239808041820115,
+    "out_gap_min": 14.239808041820115,
+    "shift_max": 3.469446951953614e-15,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 11.260868888888776,
+    "pred_head_min": 13.086668784681928,
+    "rod_contacts": 0,
+    "rod_min": 10.738905009467668,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     660.9165,
+     737.6725199999998,
+     816.292
+    ],
+    "queries": [
+     50.0,
+     68.0,
+     68.0
+    ],
+    "shaping_s": 0.048668625,
+    "wall_s": 0.46732858405448496
+   },
+   "live": {
+    "frames": 632,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 13.0,
+    "out_gap_min": 13.0,
+    "shift_max": 3.469446951953614e-15,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 11.260868888888776,
+    "pred_head_min": 13.086668784681928,
+    "rod_contacts": 0,
+    "rod_min": 10.738905009467668,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     156.208,
+     212.62520999999992,
+     222.958
+    ],
+    "queries": [
+     0.0,
+     17.0,
+     17.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "grid_snap": {
+   "protect": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 170,
+    "req_gap_min": 0.11254256640795066,
+    "out_gap_min": 4.610438037056592,
+    "shift_max": 6.474806667790648,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 0.8039060425013336,
+    "pred_head_min": 3.1539060425013337,
+    "rod_contacts": 0,
+    "rod_min": 3.5494757473425906,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     635.9784999999999,
+     7017.8448600000065,
+     11078.125
+    ],
+    "queries": [
+     33.0,
+     357.0,
+     442.0
+    ],
+    "shaping_s": 0.094958291,
+    "wall_s": 0.6346147919539362
+   },
+   "live": {
+    "frames": 422,
+    "any_allowed": true,
+    "allowed_frames": 22,
+    "toggles": 1,
+    "band_not_allowed": 148,
+    "req_gap_min": 0.11254256640795066,
+    "out_gap_min": 0.1264804433685757,
+    "shift_max": 3.69401032879179,
+    "z_out_min": 0.0,
+    "head_contacts": 49,
+    "head_rule_min": -4.257114580505533,
+    "pred_head_min": -1.9071145805055332,
+    "rod_contacts": 0,
+    "rod_min": 4.113588117794388,
+    "vclose_out_allowed": 0.0,
+    "vclose_pred_allowed": 0.22289885962167116,
+    "cost_us": [
+     234.58350000000002,
+     644.7368600000001,
+     790.0
+    ],
+    "queries": [
+     20.5,
+     73.0,
+     78.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "pendulum_swing": {
+   "protect": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 7.988834179541281,
+    "out_gap_min": 7.988834179541281,
+    "shift_max": 0.0,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 3.471636799783646,
+    "pred_head_min": 5.821636799783646,
+    "rod_contacts": 0,
+    "rod_min": 15.958798292848073,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     666.8335,
+     728.13061,
+     774.875
+    ],
+    "queries": [
+     46.0,
+     57.0,
+     57.0
+    ],
+    "shaping_s": 0.03326325,
+    "wall_s": 0.3164322499651462
+   },
+   "live": {
+    "frames": 422,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 0,
+    "req_gap_min": 7.988834179541281,
+    "out_gap_min": 7.988834179541281,
+    "shift_max": 0.0,
+    "z_out_min": 0.0,
+    "head_contacts": 0,
+    "head_rule_min": 3.471636799783646,
+    "pred_head_min": 5.821636799783646,
+    "rod_contacts": 0,
+    "rod_min": 15.958798292848073,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     170.27100000000002,
+     203.08993,
+     210.625
+    ],
+    "queries": [
+     19.0,
+     20.0,
+     21.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  },
+  "jackson_square": {
+   "protect": {
+    "frames": 1053,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 393,
+    "req_gap_min": -8.099454074890419,
+    "out_gap_min": 3.0046013746778657,
+    "shift_max": 19.23379186557612,
+    "z_out_min": -30.254372934398422,
+    "head_contacts": 0,
+    "head_rule_min": 0.4420074556583038,
+    "pred_head_min": 1.712423846077944,
+    "rod_contacts": 0,
+    "rod_min": 1.9510680005135828,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     672.25,
+     11203.62132,
+     11735.334
+    ],
+    "queries": [
+     56.0,
+     862.960000000001,
+     1026.0
+    ],
+    "shaping_s": 0.354116,
+    "wall_s": 1.864260083064437
+   },
+   "live": {
+    "frames": 1053,
+    "any_allowed": false,
+    "allowed_frames": 0,
+    "toggles": 0,
+    "band_not_allowed": 393,
+    "req_gap_min": -8.099454074890419,
+    "out_gap_min": 3.0063987877644816,
+    "shift_max": 16.255687876067913,
+    "z_out_min": -30.19743486814638,
+    "head_contacts": 0,
+    "head_rule_min": 0.2993382334169956,
+    "pred_head_min": 2.1121040555503376,
+    "rod_contacts": 0,
+    "rod_min": 2.3865951255267337,
+    "vclose_out_allowed": null,
+    "vclose_pred_allowed": null,
+    "cost_us": [
+     189.833,
+     768.6396800000001,
+     1003.3340000000001
+    ],
+    "queries": [
+     17.0,
+     139.0,
+     210.0
+    ],
+    "no_output": 0,
+    "seeded": true
+   }
+  }
+ }
+}
