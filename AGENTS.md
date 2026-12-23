@@ -3,7 +3,7 @@
 The goal and the trade-offs are in [docs/vision.md](docs/vision.md): read it before deciding scope.
 The docs start at [docs/index.md](docs/index.md); decisions are in [docs/decisions/](docs/decisions/index.md).
 
-CI is paid by the minute while this repository is private: only the link check runs on its own. Run the tests on your
+Keep CI light: only the link check runs on its own. Run the tests on your
 machine (`python -m pytest -q`), keep the pull request a draft while you work, and push once, not after each fix.
 Start the `tests` or `pages` workflow only with the owner's word.
 

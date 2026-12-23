@@ -9,6 +9,23 @@ tags: [notebook, journal, history, log]
 
 The study's lab notebook, newest entry first: what was done, measured and decided, and what was open. Each day ends with the changes made to the docs. This file merges the former `dev_notes.md` (the notebook) and `log.md` (the docs changes). The roadmap and ticket states live in [plan.md](plan.md); decisions taken here are also recorded in [decisions/](decisions/index.md).
 
+## 2026-12-23: the deck finished, its facts brought up to date (#77)
+
+- The deck has no placeholder left. The box for animated clips is gone: the study has no published footage. The
+  conclusion is a draft from the study's evidence, for the owner to edit. The kinetic-primitives slide becomes the next
+  step, after "Available now".
+- Facts the deck stated as current: SafeShell is public and on PyPI as 0.1.0a3, a pre-release, with `check`, `adjust`
+  and `guard`, and a browser demo; a slow touch is decided by speed for every move (experiment 13); the daemon hook is
+  on hold (DR-0010); the live filter still stutters slightly on `headbanger_combo`. Dated results are unchanged.
+
+### Docs changes
+
+- upstream/: the collision-mesh report (E5) is not planned any more: the coarse meshes affect only the MuJoCo simulation (#77).
+- `presentation/index.html`, `presentation/README.md`; `AGENTS.md`, `pages.yml` and `tests.yml` no longer say CI is
+  paid because the repository is private; the rule stays (#77).
+- `presentation/`: the visible text of the deck in short, plain sentences, with one term for each thing (gap, touch,
+  hit, move, before and live), in a separate commit; no fact or number changed (#77).
+
 ## 2026-12-23: a speed rule instead of the list of resting moves (#73)
 
 - [Experiment 13](../experiments/13_slow_contact/README.md): approach speeds of 44 library moves and 169 recorded runs. The

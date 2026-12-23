@@ -1,6 +1,6 @@
 # Draft issue for pollen-robotics/reachy_mini: coarse collision meshes vs the 1.15.1 visual meshes
 
-> Draft, not yet filed. Suggested title: **Coarse collision meshes: observations on one unit, and an offer of a finer rim decomposition**
+> Draft, never sent. **Not planned** (2026-12-23): only the MuJoCo simulation uses the coarse meshes. The robot does not, and Placo's optional check uses boxes and cylinders. Kept for its measurements. Suggested title: **Coarse collision meshes: observations on one unit, and an offer of a finer rim decomposition**
 > Tracked as E5 in [`docs/plan.md`](../plan.md).
 
 Hello, and thank you for Reachy Mini and for publishing the URDF, the MuJoCo model and the collision meshes. That work is what made this comparison possible. We are studying head/shell contact on one Reachy Mini and used your coarse collision meshes as the starting point of a per-tick clearance check. While doing so we compared them with your visual meshes of the same release. Below are our observations, each with a command that reproduces it, and an offer to contribute what we built. Everything is offline geometry work on the released assets, run against `reachy_mini==1.15.1`.
