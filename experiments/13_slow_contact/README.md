@@ -75,6 +75,9 @@ The owner played 77 runs (`results/robot_session.md`). `mini-deep-sleep` and `to
 ask. `waiting` alone has no note. Live, other moves still show rod contacts or lose fluidity, with or without this rule
 (cpoisson/reachy-mini-safeshell#50).
 
+A second run with cpoisson/reachy-mini-safeshell#51 took the frozen ticks of `headbanger_combo` live from 80 to 5
+(`stutter.py`). The owner finds it better, with a slight stutter left (cpoisson/reachy-mini-safeshell#52).
+
 ## Reproduce
 
 ```sh
