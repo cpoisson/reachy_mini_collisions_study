@@ -13,7 +13,9 @@ The study's lab notebook, newest entry first: what was done, measured and decide
 
 - [Experiment 12](../experiments/12_slow_contact/README.md): approach speeds of 44 library moves and 169 recorded runs. The
   rule chosen is a step at 20 mm/s, for `protect` and live. A smooth ramp was set aside for its live cost.
-- Open: the before/after on the 107 moves, the CM4 timing, the owner's verdict on the robot.
+- Offline, the 107 library moves: the resting moves come out as with the list, `wake-mini-up` now starts at rest, the
+  others are unchanged in `protect`. Live, 2 s of slow targets end a fast approach, so `waiting` can follow another move.
+- Open: the CM4 timing, the owner's verdict on the robot.
 
 ## 2026-12-23: speed for SafeShell, force for the motors (#71)
 

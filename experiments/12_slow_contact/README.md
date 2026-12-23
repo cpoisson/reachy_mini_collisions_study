@@ -3,8 +3,9 @@
 **Question.** SafeShell lets four moves rest on the shell because of their names. Can it let any slow approach touch
 instead, and how slow is slow, from what the owner judged on the robot?
 
-**Status: in progress.** The speeds are measured and the rule is chosen. The code is being written
-(cpoisson/reachy-mini-safeshell#44); the before/after comparison, the CM4 timing and the robot session are missing.
+**Answer so far: yes, offline.** With the rule below, the three library moves on the list come out as they did with it,
+and one more move, `wake-mini-up`, starts at rest on the shell. The code is in cpoisson/reachy-mini-safeshell#44 (draft
+pull request). The CM4 timing and the owner's verdict on the robot are missing.
 
 ## How slow is slow
 
@@ -31,11 +32,27 @@ limit on depth or force ([DR-0012](../../docs/decisions/0012-speed-not-force.md)
 | Fixed minimums set to zero | At rest the model already reads 6 mm of overlap: the head would still be held up |
 | Speed at each instant | It is near zero at every turning point of a fast move |
 | 25 mm/s | It adds only `relief2`, which nobody judged |
-| Live: margins back for 0.5 s after a fast sample | A fast move that stops low (`dying1`) could then sink onto the shell. The approach stays fast until the head moves away instead |
+| Live: margins back for 0.5 s after a fast sample | `lonely1` and others come back down to the shell, with predicted contacts on release |
 | Margin growing smoothly from 18 to 30 mm/s | In that range every live tick would take the filter's dearest path, already 20.7 ms at worst on the CM4 for a 20 ms loop |
+
+Live, a fast approach keeps its margins until the head is 6 mm away again, **or its target has been slow for 2 s**. The
+reviews had left the second part out; the replay showed it was needed. Without it, `waiting` played right after another
+move stayed off the shell to its end. With 2 s it is at rest within 4 s, and none of the 107 moves changes. With 1 s,
+five moves change (`results/rearm_delay.txt`).
 
 Two independent model reviews (Fable, then Astra, then Fable) led to this: `results/strategy_review.md` is their final
 text. Its compute counts are read from the code, not timed.
+
+## Before and after on the 107 library moves
+
+SafeShell `25a00d3` against the branch, offline (`results/library_before_after.md`):
+
+- `protect`: only `wake-mini-up` changes. It starts at rest, and its rise lags by up to 17 mm around 1.6 s (15 mm before).
+- Live, without names: the three resting moves match what `main` sent with their names; `wake-mini-up` rests, and
+  `grid_snap` for 0.4 s at its start. No predicted rod contact, before or after.
+- Cost per live tick on a Mac, 14 moves: p99 643 µs against 1433, max 1318 against 1872. This says nothing about the CM4.
+
+These figures were taken before the 2 s rule; the replay after it gave the same contacts, gaps and shifts on all moves.
 
 ## Reproduce
 
@@ -45,3 +62,6 @@ HF_HUB_OFFLINE=1 python experiments/12_slow_contact/approach_speed.py
 ```
 
 The library table needs only the package. The table of recorded runs needs `logs/ui`, which is not published.
+
+`replay.py OUT.json` replays the library with the installed package: run it on each version, then `compare.py`.
+`timing.py`, `sequence.py`, `speeds.py` and `rearm.py` use it too; the last one needs a version with `slow_rearm_s`.
