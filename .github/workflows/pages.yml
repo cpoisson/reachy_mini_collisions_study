@@ -1,24 +1,13 @@
 # Publishes the deck in presentation/ to GitHub Pages, at
 # https://charlespoisson.com/reachy_mini_collisions_study/ (the owner's user site has a custom domain).
 #
-# On a pull request it only checks the deck (relative URLs, every referenced file present).
-# On a push to main, or a manual run on main, it also deploys, if Pages is enabled with "GitHub Actions"
+# Started by hand only: minutes are paid for while the repository is private. On a branch it only checks the deck
+# (relative URLs, every referenced file present). On main it also deploys, if Pages is enabled with "GitHub Actions"
 # as its source (Settings > Pages). When Pages is not enabled (404) or builds from a branch, the deploy is
 # skipped with a warning; any other answer from the Pages API fails the run, so a skip is never silent.
 name: pages
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "presentation/**"
-      - ".github/workflows/pages.yml"
-      - ".github/scripts/check_deck.py"
-  pull_request:
-    paths:
-      - "presentation/**"
-      - ".github/workflows/pages.yml"
-      - ".github/scripts/check_deck.py"
   workflow_dispatch:
 
 permissions:

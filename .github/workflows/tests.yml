@@ -5,36 +5,13 @@
 # model is ported to Rust (#44). The slow experiments and the ones whose inputs are not in git are documented in
 # experiments/README.md.
 #
+# Started by hand only (Actions, tests, Run workflow): minutes are paid for while the repository is private.
+#
 # This repository builds and publishes no package. The `reachy-mini-safeshell` package and its native wheels are
 # built, tested and released from https://github.com/cpoisson/reachy-mini-safeshell.
 name: tests
 
 on:
-  pull_request:
-    paths:
-      - "reachy_collision/**"
-      - "experiments/**"
-      - "robot/**"
-      - "assets/**"
-      - "data/**"
-      - "tests/**"
-      - "demo/**"
-      - "pyproject.toml"
-      - "requirements.lock"
-      - ".github/workflows/tests.yml"
-  push:
-    branches: [main]
-    paths:
-      - "reachy_collision/**"
-      - "experiments/**"
-      - "robot/**"
-      - "assets/**"
-      - "data/**"
-      - "tests/**"
-      - "demo/**"
-      - "pyproject.toml"
-      - "requirements.lock"
-      - ".github/workflows/tests.yml"
   workflow_dispatch:
 
 permissions:

@@ -43,7 +43,7 @@ The emotions dataset is downloaded from Hugging Face at a pinned revision on fir
 ## Reproduce and compare
 
 ```sh
-python -m experiments.reproduce              # the fast set (CI runs it)
+python -m experiments.reproduce              # the fast set (the `tests` workflow runs it)
 python -m experiments.reproduce --all        # every step whose inputs are present
 python -m experiments.reproduce 04 06        # the steps of some experiments
 python -m experiments.reproduce --list       # the steps, their inputs and how each output is compared
@@ -64,7 +64,7 @@ measured on the robot.
 
 Measured on a Mac M2 Pro on 2026-12-18 with `--all` (about 1 h).
 
-- **Fast set** (`python -m experiments.reproduce`, about 2.5 min, also in CI): 01 check_model, sensitivity, fit_plane,
+- **Fast set** (`python -m experiments.reproduce`, about 2.5 min, also in the `tests` workflow, by hand): 01 check_model, sensitivity, fit_plane,
   tilt_cone; 02 seams, rim60 probes; 04 export_s0; 08 filter_parity: all reproduce.
 - **01 and 02**: every compared result reproduces, once timings are left out. `real_eval_m3.txt` was made with
   `--mesh-delta 0.34` (the default is 0.59), and `evaluate_mesh_m5` needs `--table` with the 8-20-2.5 table: the

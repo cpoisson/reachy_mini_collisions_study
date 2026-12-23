@@ -281,7 +281,7 @@ The study follows [semantic versioning](https://semver.org): a minor version (1.
 
 ## The deck
 
-`presentation/` is published to GitHub Pages on every push to `main` that changes it, at <https://charlespoisson.com/reachy_mini_collisions_study/>, once Pages is enabled for the repository with GitHub Actions as its source (until then the deploy is skipped; after enabling it, run the `pages` workflow once from the Actions tab). To run it locally: `python3 -m http.server -d presentation 8000`, then open <http://localhost:8000/> ([presentation/README.md](presentation/README.md)).
+`presentation/` is published to GitHub Pages by hand (Actions, pages, Run workflow on `main`), at <https://charlespoisson.com/reachy_mini_collisions_study/>, once Pages is enabled for the repository with GitHub Actions as its source (until then the deploy is skipped; after enabling it, run the `pages` workflow once from the Actions tab). To run it locally: `python3 -m http.server -d presentation 8000`, then open <http://localhost:8000/> ([presentation/README.md](presentation/README.md)).
 
 ## Licence
 
