@@ -16,7 +16,8 @@ The study's lab notebook, newest entry first: what was done, measured and decide
 - Offline, the 107 library moves: the resting moves come out as with the list, `wake-mini-up` now starts at rest, the
   others are unchanged in `protect`. Live, 2 s of slow targets end a fast approach, so `waiting` can follow another move.
 - On the CM4, a live tick costs 8.8 ms at most (12.1 before). A head at rest now lifts off without delay.
-- Open: the owner's verdict on the robot.
+- On the robot, the owner found the resting moves "perfect". Other moves still touch or jerk live
+  (cpoisson/reachy-mini-safeshell#50).
 
 ## 2026-12-23: speed for SafeShell, force for the motors (#71)
 

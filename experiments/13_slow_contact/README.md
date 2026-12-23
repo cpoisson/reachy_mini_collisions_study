@@ -3,9 +3,10 @@
 **Question.** SafeShell lets four moves rest on the shell because of their names. Can it let any slow approach touch
 instead, and how slow is slow, from what the owner judged on the robot?
 
-**Answer so far: yes, offline.** With the rule below, the three library moves on the list come out as they did with it,
+**Answer: yes.** With the rule below, the three library moves on the list come out as they did with it,
 and one more move, `wake-mini-up`, starts at rest on the shell. The code is in cpoisson/reachy-mini-safeshell#44 (draft
-pull request). The owner's verdict on the robot is missing.
+pull request). On the robot, the owner found the resting moves
+"perfect", live and filtered ahead of time.
 
 ## How slow is slow
 
@@ -68,6 +69,11 @@ before (`stuck_scan.py`, cpoisson/reachy-mini-safeshell#49).
 ## Session on the robot
 
 `session_player.py` serves a page on the robot to play the moves live, protected or original, and to note what is seen.
+
+The owner played 77 runs (`results/robot_session.md`). `mini-deep-sleep` and `toc-toc-toc` are "perfect" live and with
+`protect`, and `waiting` right after `headbanger_combo` too. `wake-mini-up` is a "gentle contact", accepted or not: to
+ask. `waiting` alone has no note. Live, other moves still show rod contacts or lose fluidity, with or without this rule
+(cpoisson/reachy-mini-safeshell#50).
 
 ## Reproduce
 
