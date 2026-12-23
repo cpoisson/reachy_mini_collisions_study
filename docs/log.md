@@ -9,6 +9,14 @@ tags: [notebook, journal, history, log]
 
 The study's lab notebook, newest entry first: what was done, measured and decided, and what was open. Each day ends with the changes made to the docs. This file merges the former `dev_notes.md` (the notebook) and `log.md` (the docs changes). The roadmap and ticket states live in [plan.md](plan.md); decisions taken here are also recorded in [decisions/](decisions/index.md).
 
+## 2026-12-23: SafeShell's current names (#78)
+
+### Docs changes
+
+- The scripts of experiments 10, 12 and 13 and the docs about the `reachy-mini-safeshell` package use its current names
+  (`adjust`, Predictive and Target clearance, cpoisson/reachy-mini-safeshell#69); experiment 10 gives the package the
+  study's rim60 pieces, which it no longer ships. The committed results are not rerun.
+
 ## 2026-12-23: the deck finished, its facts brought up to date (#77)
 
 - The deck has no placeholder left. The box for animated clips is gone: the study has no published footage. The

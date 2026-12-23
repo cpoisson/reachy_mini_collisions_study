@@ -18,9 +18,9 @@ about 85 lines in three files, removes nothing, and is off by default:
   filter is installed again after a daemon restart.
 
 ```sh
-git apply /path/to/study/upstream/daemon_pose_filter_hook.patch && pip install -e .  # reachy_mini v1.16.0 checkout
+git apply /path/to/study/experiments/09_daemon_hook/upstream/daemon_pose_filter_hook.patch && pip install -e .  # reachy_mini v1.16.0 checkout
 pip install reachy-mini-safeshell
-reachy-mini-daemon --pose-filter reachy_mini_safeshell.daemon_hook:make_filter_v2_causal --pose-filter-mode log
+reachy-mini-daemon --pose-filter reachy_mini_safeshell.daemon_hook:make_predictive_filter --pose-filter-mode log
 ```
 
 ## Modes and fail-safe semantics
@@ -48,13 +48,16 @@ reachy-mini-daemon --pose-filter reachy_mini_safeshell.daemon_hook:make_filter_v
 
 | Factory | Filter | Needs |
 |---|---|---|
-| `make_filter_v2_causal` | Predictive clearance, live: the coupled tracking model predicts the measured pose from the outputs already sent, the request is extrapolated, the head rule (per region, from the approach speed) on Pollen's fine meshes and the rod rules (per rod), a query cap. Rust (`safeshell::hook`), with the pipelined mode | nothing to build |
-| `make_filter` | Target clearance: commanded poses only, IK with automatic body yaw, joint limits, clearance, projection | a geometry profile |
+| `make_predictive_filter` | Predictive clearance, live: the coupled tracking model predicts the measured pose from the outputs already sent, the request is extrapolated, the head rule (per region, from the approach speed) on Pollen's fine meshes and the rod rules (per rod), a query cap. Rust (`safeshell::hook`), with the pipelined mode | nothing to build |
+| `make_target_filter` | Target clearance: commanded poses only, IK with automatic body yaw, joint limits, clearance, projection | a geometry profile |
+
+The older names, `make_filter_v2_causal` and `make_filter`, still work.
 
 Environment variables, read once when the backend starts: `SAFESHELL_PIPELINE` (1: pipelined),
-`SAFESHELL_MAX_QUERIES` (GJK calls per tick: 600 for v2, 256 for v1), `SAFESHELL_DEADLINE_MS` (off by default),
-`SAFESHELL_EXTRAPOLATE` (`velocity`, `accel` or `hold`), `SAFESHELL_V2_CONFIG`, `SAFESHELL_SUMMARY_S` (period of
-the INFO summary line, 5 s by default). For v1 only: `SAFESHELL_PROFILE` (`pollen-coarse` or `pollen-fine`) and
+`SAFESHELL_MAX_QUERIES` (GJK calls per tick: 600 for Predictive clearance, 256 for Target clearance), `SAFESHELL_DEADLINE_MS` (off by default),
+`SAFESHELL_EXTRAPOLATE` (`velocity`, `accel` or `hold`), `SAFESHELL_PREDICTIVE_CONFIG` (another
+parameter file for Predictive clearance; up to 0.1.0a3 its name is `SAFESHELL_V2_CONFIG`, which is still read),
+`SAFESHELL_SUMMARY_S` (period of the INFO summary line, 5 s by default). For Target clearance only: `SAFESHELL_PROFILE` (`pollen-coarse` or `pollen-fine`) and
 `SAFESHELL_MARGIN_MM`.
 
 ## Cost and pipelining
@@ -65,7 +68,7 @@ standalone `safeshell-bench`,
 single process, with the daemon running at about 63 % CPU and a load average of 7 (not an idle machine), causal
 p50 2.0 ms, p99 8.1 ms, max 20.7 ms on the labelled and typical moves (8,807 ticks; library 1.9 / 8.2 / 19.9 ms).
 Near-contact ticks that held or bisected reached about 17–21 ms, around the 20 ms control period.
-Separately, SafeShell's full-mode `protect` took about 1 s on a Mac for `dying1` (a 5.7 s move); it caches the result.
+Separately, SafeShell's `adjust` (then named `protect`) took about 1 s on a Mac for `dying1` (a 5.7 s move); it caches the result.
 
 **Neither mode is recommended in `enforce` on a robot** ([DR-0010](decisions/0010-defer-daemon-integration.md)):
 inline is over the CM4 budget, and in the pipelined mode injected delays or gaps predict new rod contacts.
@@ -86,8 +89,9 @@ loop:
 
 * Joint-space paths (`set_head_joints`, `goto_joint_positions`, the torque-on pin, raw writes) skip IK and the
   hook. Covering them needs a second gate at the motor write.
-* The hook does not know which move is playing, so retract moves (sleep, wake-up) are slowed near the shell
-  instead of being allowed to rest on it.
+* The hook does not know which move is playing. With Predictive clearance, any move that approaches the shell slowly
+  (20 mm/s at most) may rest on it; a faster one, like the SDK's `goto_sleep` (27 mm/s), is held at the margins until
+  its target has been slow for 2 s.
 * The proposed hook passes no measured pose: after a gap the filter carries on from its last output.
 
 See the [integration experiments](daemon_integration.md) and [Predictive clearance study](filter_v2.md) for the Python reference and simulation results.

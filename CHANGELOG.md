@@ -19,6 +19,9 @@ README's "Versions" section. Every finding comes from one robot with one shell.
   `assets/meshes/` with their licence notice; the Rust crate in `experiments/08_native_cost/`, the daemon patches
   in `experiments/09_daemon_hook/upstream/`. `docs/log.md` now holds the lab notebook. Moves done with `git mv`.
 - The study's copy of the `reachy-mini-safeshell` package is removed; the package lives in its own repository.
+- The scripts of experiments 10, 12 and 13 and the docs follow the package's current names (`adjust`,
+  `PredictiveFilter`, `make_predictive_filter`, `SAFESHELL_PREDICTIVE_CONFIG`); experiment 11 stays on the version it
+  names (#78).
 
 ### Added
 

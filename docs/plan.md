@@ -115,10 +115,10 @@ All findings in this repo come from **one robot with one shell**. They do not im
 | **M1** | Contact detection from the motor tracking error (#33). | labels |
 | **I1** | Merge the d1-package and e1-daemon-hook branches into main (#34). | A3c |
 | **V2 🤖👤** | Retest Predictive clearance on the robot (#28). | Predictive clearance |
-| **D1a** | Python package `reachy-mini-safeshell` (import `reachy_mini_safeshell`, implementation still `reachy_collision`): `protect()`, `check()`, `SafePoseFilter`, `play()`, `to_dataset()`; code only (Apache 2.0), rim60 pieces rebuilt from the `reachy_mini` meshes with CoACD into the user cache and verified on 400 probe poses (`python -m reachy_mini_safeshell.build_geometry`), coarse fallback otherwise; pure-NumPy GJK/EPA where coal has no wheel (Windows). Branch `d1-package`, README_PYPI.md, CHANGELOG.md (#24). | V2 |
+| **D1a** | (moved to [cpoisson/reachy-mini-safeshell](https://github.com/cpoisson/reachy-mini-safeshell), now Rust only: `protect()` is `adjust()`, the shell is Pollen's fine meshes and nothing is built) Python package `reachy-mini-safeshell` (import `reachy_mini_safeshell`, implementation still `reachy_collision`): `protect()`, `check()`, `SafePoseFilter`, `play()`, `to_dataset()`; code only (Apache 2.0), rim60 pieces rebuilt from the `reachy_mini` meshes with CoACD into the user cache and verified on 400 probe poses (`python -m reachy_mini_safeshell.build_geometry`), coarse fallback otherwise; pure-NumPy GJK/EPA where coal has no wheel (Windows). Branch `d1-package`, README_PYPI.md, CHANGELOG.md (#24). | V2 |
 | **D1b** | (moved to [cpoisson/reachy-mini-safeshell](https://github.com/cpoisson/reachy-mini-safeshell); this repository builds no wheel and publishes nothing) Wheels via maturin + GitHub Actions: `reachy-mini-safeshell-native` abi3 for Linux aarch64/x86_64, macOS arm64/x86_64, Windows x86_64; smoke tests on each, pure Python and native; TestPyPI on manual trigger (trusted publishing), then PyPI (`.github/workflows/wheels.yml`, #25). | D1a |
 | **D1c 🤖👤** | Pilot in santa_factory on a branch (#26). | D1a |
-| **D1d** | From the package's own repository, publish on PyPI as `reachy-mini-safeshell`, community project, not affiliated with or endorsed by Pollen Robotics (#27). | D1b, D1c, meshes licence |
+| **D1d** | (first release: the pre-release 0.1.0a3, 2026-12-23) From the package's own repository, publish on PyPI as `reachy-mini-safeshell`, community project, not affiliated with or endorsed by Pollen Robotics (#27). | D1b, D1c, meshes licence |
 | **D1** | App package and API. The geometry-hash check is specified only once the daemon exposes the hash (else a version check). | B |
 | **D2** | Guide plus coding-agent prompt. | D1, A5 |
 | **E1** | Daemon patch (hook after tracking and wobble; joint-space paths via FK; off/log/enforce; geometry profiles, default log, enforce opt-in, unknown profile = no enforcement; per-tick timing; tests). | B, A3b |
@@ -143,7 +143,7 @@ All findings in this repo come from **one robot with one shell**. They do not im
  raw motor packets (/api/move/ws/raw/write) ----------------------------------------------------------------+
 ```
 
-- **(a) In the app, today:** the `reachy-mini-safeshell` package (D1a). `protect()` precomputes the library moves and `SafePoseFilter` covers live targets. It does not see face tracking, speech wobble or any other input, and it protects only the app that uses it.
+- **(a) In the app, today:** the `reachy-mini-safeshell` package (D1a). `adjust()` precomputes the library moves and `guard()` covers live targets. It does not see face tracking, speech wobble or any other input, and it protects only the app that uses it.
 - **(b) In the daemon, the proposal to Pollen (E1, E3):** between the daemon offsets and IK, the full filter (v2) runs on the final pose, so it covers every pose input, tracking and wobble included. Modes off, log and enforce, with a geometry profile.
 - **(c) A last gate between IK and the motors:** a cheap check on the joint targets (FK clearance, the Stewart rods, a joint margin before the horn stops, see A1c). It covers the joint-space commands, holds the last safe command when the check fails, and could live in Pollen's Rust motor controller.
 
