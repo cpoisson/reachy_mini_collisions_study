@@ -1,7 +1,7 @@
 # Publishes the deck in presentation/ to GitHub Pages, at
 # https://charlespoisson.com/reachy_mini_collisions_study/ (the owner's user site has a custom domain).
 #
-# Started by hand only: minutes are paid for while the repository is private. On a branch it only checks the deck
+# Started by hand only, to keep CI light. On a branch it only checks the deck
 # (relative URLs, every referenced file present). On main it also deploys, if Pages is enabled with "GitHub Actions"
 # as its source (Settings > Pages). When Pages is not enabled (404) or builds from a branch, the deploy is
 # skipped with a warning; any other answer from the Pages API fails the run, so a skip is never silent.

@@ -29,13 +29,13 @@
 
 <!-- ================================================================ 1 product -->
 
-<section class="slide" data-title="Problem as perceived">
+<section class="slide lead" data-title="Problem as perceived">
   <h2><span class="kicker">1 · product</span>Some animations hit the shell, bang the rods on its lip, or scrape it</h2>
-  <div class="row" style="gap:22px">
-    <div class="col" style="width:660px;flex:none;gap:10px">
+  <div class="two" style="gap:22px;margin-top:8px">
+    <div class="col" style="gap:10px">
       <div class="card">
         <h3 style="margin-top:0">The head hits the shell <span class="tag hit">impact</span></h3>
-        <ul class="small" style="margin:0">
+        <ul style="margin:0">
           <li><b>dying1</b>: a heavy hit as the head slumps.</li>
           <li><b>fear1</b>, <b>headbanger_combo</b>: the back of the head hits hard.</li>
           <li><b>dance3</b>: touches a lot.</li>
@@ -43,26 +43,22 @@
           <li><b>scared1</b>, <b>side_peekaboo</b>: lighter touches.</li>
         </ul>
       </div>
+    </div>
+    <div class="col" style="gap:10px">
       <div class="card">
         <h3 style="margin-top:0">The Stewart rods hit the lip of the opening <span class="tag hit">impact</span></h3>
-        <ul class="small" style="margin:0">
+        <ul style="margin:0">
           <li><b>side_to_side_sway</b>: a pure sideways move, and the rods hit both sides.</li>
           <li><b>dance2</b>: the shell, and a rod at the back.</li>
         </ul>
       </div>
       <div class="card">
         <h3 style="margin-top:0">The head scrapes in the retract poses <span class="tag proto">scraping</span></h3>
-        <ul class="small" style="margin:0">
+        <ul style="margin:0">
           <li><b>waiting</b>, <b>mini-deep-sleep</b>: Pollen designed them to rest the head inside the shell. They touch slowly, which is fine, but sliding along the rim can scratch it.</li>
         </ul>
       </div>
       <p class="tiny" style="margin-top:2px">First pass: the operator's eyes and ears, moves played at normal speed through the daemon, without any filter.</p>
-    </div>
-    <div class="col grow">
-      <div style="flex:1;border:1px dashed var(--rule-strong);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--dim);font-family:var(--mono);font-size:13px;text-align:center">
-        <span style="color:var(--soft)">[ OWNER PLACEHOLDER: animated GIFs ]</span>
-        <span class="tiny">one clip per group on the left, to be added by the owner (the GIF files stay out of git)</span>
-      </div>
     </div>
   </div>
   <div class="src">docs/operator_session_2026-12-17.md (first sessions, "Without filter" column), docs/plan.md (Context: known hits on this unit). One robot, one shell.</div>
@@ -133,13 +129,13 @@
         <li>Speed toward the shell is limited in proportion to the remaining clearance, so the head can only arrive slowly.</li>
         <li>Inside a thin contact band, sideways speed is limited too, so the head does not rub.</li>
         <li>Motor stiffness may be lowered in that band.</li>
-        <li>Contact is allowed only for the moves that need it: today an allowlist of Pollen's retract poses.</li>
+        <li>Speed decides, for every move. There is no list of move names. In SafeShell, a head within 6 mm of the shell may touch if it closes at 20 mm/s or less.</li>
       </ul>
-      <p class="small">Predictive clearance applies it in three places. Retract poses: below 5 mm, an approach speed of at most 4/s times the clearance left, never under 3 mm/s; within 2 mm, at most 10 mm/s sideways (mini-deep-sleep perfect on the robot, waiting a slight tremor). Head, per region, and rods at the lip: the closer it gets, the slower it must come. A slow approach may touch lightly; a fast one is held off.</p>
+      <p class="small">The study's Python version of Predictive clearance applies it in three places. Retract poses, chosen by name: below 5 mm, an approach speed of at most 4/s times the clearance left, never under 3 mm/s; within 2 mm, at most 10 mm/s sideways (mini-deep-sleep perfect on the robot, waiting a slight tremor). Head, per region, and rods at the lip: the closer it gets, the slower it must come. A slow approach may touch lightly; a fast one is held off.</p>
       <p class="tiny">The animation is an illustration with arbitrary units: a head pushed toward a wall at constant speed, then slid along it. The approach-speed limit is v ≤ k·d + v<sub>min</sub>, with d the remaining gap, so the head arrives at the small speed v<sub>min</sub>.</p>
     </div>
   </div>
-  <div class="src">docs/plan.md ("Intentional gentle contact", G6), docs/filter_v2.md (what it does, item 6; limits: prototype values).</div>
+  <div class="src">docs/plan.md ("Intentional gentle contact", G6), docs/filter_v2.md (what it does, item 6; limits: prototype values). Speed for every move: experiments/13_slow_contact/README.md, DR-0012, reachy-mini-safeshell CHANGELOG (0.1.0a3).</div>
 </section>
 
 <section class="slide lead" data-title="Scope">
@@ -314,12 +310,12 @@
   <h2><span class="kicker">2 · engineering</span>Where to filter: in the app, in the daemon before IK, or before the motors</h2>
   <div id="ss-diagram" style="height:250px"></div>
   <div class="three" style="margin-top:4px;gap:12px">
-    <div class="card" style="padding:8px 12px"><h3 style="margin-top:0">(a) In the app</h3><div class="pc"><div><h4>for</h4><ul><li>Works today, no daemon change</li><li>Can read the whole move ahead</li></ul></div><div><h4>against</h4><ul><li>Blind to tracking, wobble and other inputs</li><li>Protects one app only</li></ul></div></div></div>
-    <div class="card" style="padding:8px 12px;border-color:var(--sage)"><h3 style="margin-top:0">(b) In the daemon, before IK</h3><div class="pc"><div><h4>for</h4><ul><li>Sees the final pose of every input</li><li>One place for all apps</li></ul></div><div><h4>against</h4><ul><li>Needs Pollen to take a hook</li><li>No future: must fit the tick</li></ul></div></div></div>
+    <div class="card" style="padding:8px 12px"><h3 style="margin-top:0">(a) In the app <span class="tag ok">available</span></h3><div class="pc"><div><h4>for</h4><ul><li>Works today, no daemon change</li><li>Can read the whole move ahead</li></ul></div><div><h4>against</h4><ul><li>Blind to tracking, wobble and other inputs</li><li>Protects one app only</li></ul></div></div></div>
+    <div class="card" style="padding:8px 12px;border-color:var(--sage)"><h3 style="margin-top:0">(b) In the daemon, before IK <span class="tag proto">prototype, on hold</span></h3><div class="pc"><div><h4>for</h4><ul><li>Sees the final pose of every input</li><li>One place for all apps</li></ul></div><div><h4>against</h4><ul><li>Needs Pollen to take a hook</li><li>No future: must fit the tick</li><li>Too slow on the CM4 for now (DR-0010)</li></ul></div></div></div>
     <div class="card" style="padding:8px 12px"><h3 style="margin-top:0">(c) Before the motors</h3><div class="pc"><div><h4>for</h4><ul><li>Covers joint-space commands</li><li>Could live in the Rust controller</li></ul></div><div><h4>against</h4><ul><li>Joint space: FK every tick</li><li>Not built yet</li></ul></div></div></div>
   </div>
   <p class="small" style="margin-top:8px">Lite and Wireless run the same daemon code, so (b) and (c) serve both. On Lite the daemon, and so the check, runs on the host computer. Raw motor packets (<span class="mono">/api/move/ws/raw/write</span>) skip all three.</p>
-  <div class="src">docs/plan.md (D1a, E1, E3, A1c), docs/filter_v2.md, docs/stewart_rods.md; reachy_mini 1.15.1 code and the daemon's OpenAPI (daemon status reports wireless_version and desktop_app_daemon from the same daemon).</div>
+  <div class="src">docs/plan.md (D1a, E1, E3, A1c), docs/filter_v2.md, docs/stewart_rods.md, docs/decisions/0010-defer-daemon-integration.md; reachy_mini 1.15.1 code and the daemon's OpenAPI (daemon status reports wireless_version and desktop_app_daemon from the same daemon).</div>
 </section>
 
 <section class="slide lead" data-title="Compute budget">
@@ -338,7 +334,7 @@
         <li>The daemon runs on a Raspberry Pi CM4 (Cortex-A72), which also runs the apps.</li>
         <li>The control loop runs at about 48.8 Hz. The filter shares the tick with everything else.</li>
         <li>The CM4 is 7–9× slower than an M2 Pro Mac on the filter.</li>
-        <li>Target: filter p99 ≤ 5 ms per tick. Not met yet (see the study).</li>
+        <li>Target: filter p99 ≤ 5 ms per tick. Latest bench: SafeShell's live filter with the slow-contact rule, 14 moves, motors off: p99 4.4 ms, max 8.8 ms. Not measured inside the daemon loop.</li>
       </ul>
     </div>
     <div class="card">
@@ -352,7 +348,7 @@
   </div>
   <h3 style="margin-top:14px">Why it costs more than one distance check</h3>
   <p class="small">The robot lags its targets by 20–57 ms, so each tick predicts where the head and rods will really be over the next 140 ms (and checks the head up to 320 ms), and checks every predicted pose. Placing the rods takes an IK call each time.</p>
-  <div class="src">docs/filter_v2.md (native port: Mac and CM4 costs, tail checks), experiments/08_native_cost/results/v2_native_cm4_cascade.txt, docs/daemon_integration.md (50 Hz loop), docs/plan.md (lag model).</div>
+  <div class="src">docs/filter_v2.md (native port: Mac and CM4 costs, tail checks), experiments/08_native_cost/results/v2_native_cm4_cascade.txt, experiments/13_slow_contact/results/cm4_before_after.txt (latest bench), docs/daemon_integration.md (50 Hz loop), docs/plan.md (lag model).</div>
 </section>
 
 <!-- ================================================================ 3 the study -->
@@ -391,36 +387,6 @@
   <div class="src">docs/plan.md (status), docs/stewart_rods.md; reachy_mini 1.15.1 package (descriptions/reachy_mini/urdf, mjcf), reachy_mini_rust_kinematics, reachy_mini_dances_library 0.2.1, pollen-robotics/reachy-mini-emotions-library. Placo itself is a separate open-source library that Pollen integrates as an engine.</div>
 </section>
 
-<section class="slide lead" data-title="Kinetic primitives">
-  <h2><span class="kicker">3 · the study</span>To do: define kinetic primitives that cover the robot's whole range <span class="tag proto">TODO</span></h2>
-  <div class="two" style="gap:22px">
-    <div>
-      <h3 style="margin-top:0">Why</h3>
-      <p class="small">The study's moves come from Pollen's libraries. They cover what animators did, not everything the robot can do. A set of primitives, typical moves along each axis at chosen amplitudes and speeds, toward each region of the rim and each rod, would test safety and expressiveness everywhere, slow and fast.</p>
-      <h3>To define</h3>
-      <ul class="small">
-        <li>The primitive set: axes, directions, amplitudes, speeds.</li>
-        <li>What each one should do with the filter: untouched, slowed near the shell, or stopped short.</li>
-        <li>How to score them on the robot.</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3 style="margin-top:0">First step: six limit sweeps <span class="tag">live UI</span></h3>
-      <p class="small">Slow moves requested beyond the boundary and always played through the filter, never raw:</p>
-      <ul class="small">
-        <li>a 35° tilt circle at z = 0 and at −15 mm;</li>
-        <li>the same with head yaw ±30°;</li>
-        <li>sideways y ±50 mm, with and without a 15° roll;</li>
-        <li>backward x −40 mm, then y ±30 mm;</li>
-        <li>low, z −40 mm, with a 10° tilt circle;</li>
-        <li>body yaw ±60°, with the head holding its world yaw.</li>
-      </ul>
-      <p class="small">Offline with Predictive clearance, the head stays 5.7 mm or more from the shell; the rods ride about 0.3 mm from the lip on the sideways and backward sweeps. Waiting for the operator's visual check.</p>
-    </div>
-  </div>
-  <div class="src">docs/plan.md (live UI limit sweeps, C4), docs/live_ui.md (limit sweeps), docs/log.md (2026-12-17, night).</div>
-</section>
-
 <section class="slide" data-title="Detection strategies">
   <h2><span class="kicker">3 · the study</span>Detection: exact distances between convex pieces beat every cheaper check</h2>
   <table style="font-size:14px">
@@ -449,8 +415,8 @@
       <tr><td><b>Whole-move optimisation</b>: an offline optimiser adjusts the entire clip with one smooth correction</td><td>Keeps rhythm and peaks: dying1's velocity correlation is 0.92, against 0.65 per tick. But 196 s for dying1, no rods in the constraints, and the optimised dying1 still grazes slightly on the robot.</td><td><span class="tag proto">option for known moves</span></td></tr>
     </tbody>
   </table>
-  <div class="verdict kept" style="margin-top:12px">Choice: Predictive clearance, with the 60-piece rim. With preview, it reads ahead in recorded moves. In live (causal) mode it gets one call per tick, without future targets. That mode is meant for the daemon; it has not run there on the robot yet.</div>
-  <div class="src">docs/operator_session_2026-12-17.md, docs/filter_v2.md (what it does, evaluation, native port), docs/log.md (2026-12-17, end of day), docs/trajectory_optimisation.md via docs/plan.md (status).</div>
+  <div class="verdict kept" style="margin-top:12px">Choice: Predictive clearance, with the 60-piece rim. With preview, it reads ahead in recorded moves. In live (causal) mode it gets one call per tick, without future targets. Live mode runs in an app through SafeShell's <span class="mono">guard</span>, and the owner played it on the robot. In the daemon it is a prototype, on hold.</div>
+  <div class="src">docs/operator_session_2026-12-17.md, docs/filter_v2.md (what it does, evaluation, native port), docs/log.md (2026-12-17, end of day), docs/trajectory_optimisation.md via docs/plan.md (status). Live on the robot: experiments/13_slow_contact/results/robot_session.md. Daemon: DR-0010.</div>
 </section>
 
 <section class="slide lead" data-title="Rods at low cost">
@@ -478,7 +444,7 @@
 </section>
 
 <section class="slide lead" data-title="CM4 cost">
-  <h2><span class="kicker">3 · the study</span>CM4: p99 per tick 13.9 → 6.8 ms, maxima 10.6–13.6 ms; target 5 ms <span class="tag proto">work in progress</span></h2>
+  <h2><span class="kicker">3 · the study</span>CM4: p99 per tick 13.9 → 6.8 ms, maxima 10.6–13.6 ms; target 5 ms</h2>
   <div class="row" style="gap:24px">
     <div class="col" style="width:560px;flex:none;gap:8px">
       <h3 style="margin-top:0">Predictive clearance, live mode, CM4, p99 per tick</h3>
@@ -501,24 +467,24 @@
       </ul>
       <h3>Where the time goes now</h3>
       <p class="small">The rod-lip search takes 33 %, the exact GJK 26 % and the forward kinematics of the predicted poses 23 % (about 270 IK per ordinary tick). Shares measured on the Mac.</p>
-      <h3>Next</h3>
-      <p class="small">The rod cascade is done: 61 % of rod checks settle without the exact search, and the decisions are identical. It barely moves p99, because the slowest ticks are head GJK during gate retries. Next: run the filter one tick ahead on another core (built, opt-in). That adds 20 ms of latency, leaves every decision unchanged, and still has to be measured inside the daemon on the CM4.</p>
+      <h3>Since then</h3>
+      <p class="small">The rod cascade is done: 61 % of rod checks settle without the exact search, and the decisions are identical. It barely moves p99, because the slowest ticks are head GJK during gate retries. With the slow-contact rule, SafeShell's live filter measured p99 4.4 ms and max 8.8 ms (14 moves, motors off). The daemon path, with the filter one tick ahead, is on hold (DR-0010).</p>
     </div>
   </div>
-  <div class="src">experiments/08_native_cost/results/v2_native_cm4_cascade.txt, experiments/08_native_cost/results/v2_native_cm4_rodcascade.txt, docs/filter_v2.md (native port: cascade, CM4 measured with the cascade, where the remaining time goes, deployment options), docs/log.md (2026-12-18).</div>
+  <div class="src">experiments/08_native_cost/results/v2_native_cm4_cascade.txt, experiments/08_native_cost/results/v2_native_cm4_rodcascade.txt, docs/filter_v2.md (native port: cascade, CM4 measured with the cascade, where the remaining time goes, deployment options), docs/log.md (2026-12-18), experiments/13_slow_contact/results/cm4_before_after.txt, DR-0010.</div>
 </section>
 
 <section class="slide lead" data-title="Distribution">
-  <h2><span class="kicker">3 · the study</span>Distribution: a package for apps now, a daemon hook for everyone</h2>
+  <h2><span class="kicker">3 · the study</span>Distribution: a package for apps now; a daemon hook on hold</h2>
   <div class="three" style="gap:16px">
     <div class="card">
       <h3 style="margin-top:0">reachy-mini-safeshell <span class="tag">app developers</span></h3>
       <ul class="small">
-        <li><span class="mono">check()</span> says whether a move is OK, near or hitting, and where. <span class="mono">protect()</span> returns a filtered copy (Predictive clearance, full mode). <span class="mono">SafePoseFilter</span> filters live targets.</li>
-        <li>No mesh shipped: the shell model is built on the user's machine from the meshes in their <span class="mono">reachy_mini</span> install, because Pollen's design files are CC BY-NC-SA (version not stated by Pollen; 4.0 assumed pending confirmation).</li>
+        <li><span class="mono">check</span> says whether a move is OK, near or hitting, and where. <span class="mono">adjust</span> returns a corrected copy of a whole move. <span class="mono">guard</span> filters live targets.</li>
+        <li>No mesh shipped: SafeShell reads Pollen's meshes from the user's <span class="mono">reachy_mini</span> install, because Pollen's design files are CC BY-NC-SA (version not stated by Pollen; 4.0 assumed pending confirmation).</li>
         <li>Wheels for Linux (robot and PC), macOS and Windows.</li>
       </ul>
-      <p class="small"><b>State:</b> in its own repository, <span class="mono">cpoisson/reachy-mini-safeshell</span>; not published on PyPI. Community project, not affiliated with or endorsed by Pollen Robotics.</p>
+      <p class="small"><b>State:</b> public, <a href="https://github.com/cpoisson/reachy-mini-safeshell">cpoisson/reachy-mini-safeshell</a>. On PyPI as <span class="mono">reachy-mini-safeshell</span> 0.1.0a3, a pre-release. A <a href="https://huggingface.co/spaces/cpoisson/reachy-mini-safeshell-explained">browser demo</a> shows four moves in 3D, simulated. Community project, not affiliated with or endorsed by Pollen Robotics.</p>
     </div>
     <div class="card">
       <h3 style="margin-top:0">A guide and a prompt <span class="tag">app developers</span></h3>
@@ -530,24 +496,24 @@
       <p class="small">An app only protects its own targets. That's why the next card matters.</p>
     </div>
     <div class="card" style="border-color:var(--sage)">
-      <h3 style="margin-top:0">A hook in the daemon <span class="tag pollen">proposal to Pollen</span></h3>
+      <h3 style="margin-top:0">A hook in the daemon <span class="tag proto">prototype, on hold</span></h3>
       <ul class="small">
         <li>85 added lines in 3 files, off by default, modes off, log and enforce. No safeshell code in the daemon.</li>
         <li>Predictive clearance in live mode plugs in behind it and sees the final pose of every input, tracking and wobble included.</li>
         <li>Two asks: pass the present pose and the playing move's name to the filter, and add the same hook at the motor write.</li>
       </ul>
-      <p class="small"><b>State:</b> patches for 1.15.1 and 1.16.0, run in Pollen's mockup simulation, not yet on the robot.</p>
+      <p class="small"><b>State:</b> patches for 1.15.1 and 1.16.0, run in Pollen's mockup simulation, not on the robot. On hold: too slow on the CM4 for now (DR-0010).</p>
     </div>
   </div>
-  <div class="src">cpoisson/reachy-mini-safeshell (README), docs/plan.md (D1a–D1d, D2, E1, E3), docs/daemon_integration.md, docs/log.md (2026-12-18: PR #36 merged).</div>
+  <div class="src">cpoisson/reachy-mini-safeshell (README, CHANGELOG 0.1.0a3), docs/plan.md (D1a–D1d, D2, E1, E3), docs/daemon_integration.md, docs/decisions/0010-defer-daemon-integration.md, docs/decisions/0011-pollen-fine-meshes-in-safeshell.md, docs/log.md (2026-12-18: PR #36 merged).</div>
 </section>
 
 <!-- ================================================================ 4 results -->
 
 <section class="slide" data-title="Visual assessment">
   <h2><span class="kicker">4 · results</span>On the robot, Predictive clearance removed the hard hits on the moves retested; light touches remain, and dying1 loses its expressiveness</h2>
-  <table style="font-size:13.5px">
-    <thead><tr><th style="width:150px">move</th><th>Original</th><th>Target clearance</th><th>Predictive clearance, latest retest</th><th style="width:80px">safe</th><th style="width:130px">expressive</th></tr></thead>
+  <table style="font-size:13px">
+    <thead><tr><th style="width:150px">move</th><th>Original</th><th>Target clearance</th><th>Predictive clearance, latest retest</th><th style="width:130px">safe</th><th style="width:100px">expressive</th></tr></thead>
     <tbody>
       <tr><td class="mono">fear1</td><td>hits hard at the back</td><td>still hits hard</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
       <tr><td class="mono">headbanger_combo</td><td>the back of the head hits hard</td><td>a small clack</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
@@ -563,9 +529,9 @@
       <tr><td class="small">12 moves with no contact (yes1, no1, curious1…)</td><td>no contact</td><td>no visible change</td><td>offline only: 8 untouched, the rest ≤ 1 mm except around frames the IK can't reach</td><td><span class="tag">offline</span></td><td><span class="tag">offline</span></td></tr>
     </tbody>
   </table>
-  <p class="small" style="margin-top:8px">The operator's eyes and ears, 1× speed, one robot and one shell. Safe: no strong impact or scraping; a light graze counts as safe. Expressive: the operator's judgement of the filtered move against the original. The Predictive clearance column is the last retest of each move; side_to_side_sway, side_peekaboo, dance2 and dance3 after the coupled tracking model and the head approach-speed rule (2026-12-18). The remaining light touches are accepted by the operator for now, to keep the expressiveness. Predictive clearance here is the Python version in full mode; the native causal version has not been played on the robot.</p>
-  <div class="note" style="margin-top:6px;font-size:14px"><b>One robot, one shell, nothing held out:</b> the margins are fitted on the labels of these same moves.</div>
-  <div class="src">docs/operator_session_2026-12-17.md (before/after at 1×, retests with v2), docs/filter_v2.md (unchanged moves, offline).</div>
+  <p class="small" style="margin-top:4px">The operator's eyes and ears, 1× speed, one robot and one shell. Safe: no strong impact or scraping; a light graze counts as safe. Expressive: the operator's judgement of the filtered move against the original. The Predictive clearance column is the last retest of each move; side_to_side_sway, side_peekaboo, dance2 and dance3 after the coupled tracking model and the head approach-speed rule (2026-12-18). The remaining light touches are accepted by the operator for now, to keep the expressiveness. Predictive clearance here is the Python version in full mode. SafeShell's Rust live mode was played later (experiment 13): some moves still touch or lose fluidity live.</p>
+  <div class="note" style="margin-top:2px;font-size:14px"><b>One robot, one shell, nothing held out:</b> the margins are fitted on the labels of these same moves.</div>
+  <div class="src">docs/operator_session_2026-12-17.md (before/after at 1×, retests with v2), docs/filter_v2.md (unchanged moves, offline), experiments/13_slow_contact/README.md (session on the robot).</div>
 </section>
 
 <section class="slide lead" data-title="Limitations">
@@ -576,22 +542,24 @@
       <ul class="small">
         <li><b>Light touches remain</b> on dance2 and dance3 (cheek) and side_peekaboo (back of the head and eyes; the eye lenses likely stick out of the head model). Accepted for now to keep the expressiveness; finer tuning or a better method later.</li>
         <li><b>helpful1</b> still touches at the corner of the right cheek while the base turns.</li>
-        <li><b>Rod 5</b> is still predicted 1.4–2 mm optimistic, so it keeps its own stricter rule. The new coupled tracking model is in Python only; the Rust port still uses the previous one.</li>
+        <li><b>Rod 5</b> is still predicted 1.4–2 mm optimistic, so it keeps its own stricter rule. SafeShell's Rust filter has the coupled tracking model; the study's own crate does not yet (#44).</li>
         <li><b>dying1</b> doesn't end resting down "as if dead": the filter holds it off the shell. Its final rest should be treated as a retract pose, with the gentle approach.</li>
-        <li>The gentle-approach limits are prototype values. waiting shows a slight tremor on the way down.</li>
+        <li>waiting showed a slight tremor on the way down (retests of 2026-12-17).</li>
+        <li>Live, the filter still stutters slightly on headbanger_combo (SafeShell #52).</li>
       </ul>
     </div>
     <div>
       <h3 style="margin-top:0">In the system</h3>
       <ul class="small">
-        <li><b>CM4 budget:</b> 6.8 ms p99 against a 5 ms target.</li>
+        <li><b>CM4 budget:</b> SafeShell's live filter, standalone bench, motors off: p99 4.4 ms, max 8.8 ms, for a 20 ms loop. Not measured inside the daemon.</li>
         <li><b>Bypasses:</b> joint-space commands skip the IK and the hook. Raw motor packets (<span class="mono">/api/move/ws/raw/write</span>) skip everything.</li>
-        <li><b>No move identity in the daemon:</b> the hook doesn't know which move plays, so it can't apply the retract-pose allowlist.</li>
+        <li><b>Daemon hook on hold</b> (DR-0010): an app filter does not see face tracking and speech wobble.</li>
+        <li><b>Speed, not force:</b> SafeShell does not limit how hard a slow move presses on the shell (DR-0012).</li>
         <li><b>One robot, one shell.</b> The margins are fitted on the very labels they reproduce. Nothing is held out yet, and other units may differ.</li>
       </ul>
     </div>
   </div>
-  <div class="src">docs/operator_session_2026-12-17.md, docs/stewart_rods.md (second retest), docs/log.md, docs/filter_v2.md (limits, CM4), docs/daemon_integration.md (what stays uncovered).</div>
+  <div class="src">docs/operator_session_2026-12-17.md, docs/stewart_rods.md (second retest), docs/log.md, docs/filter_v2.md (limits, CM4), docs/daemon_integration.md (what stays uncovered), experiments/13_slow_contact/README.md and results/cm4_before_after.txt, DR-0010, DR-0012, reachy-mini-safeshell CHANGELOG (0.1.0a1, 0.1.0a3).</div>
 </section>
 
 <section class="slide" data-title="Available now">
@@ -600,23 +568,81 @@
     <thead><tr><th style="width:240px">piece</th><th>what it does</th><th style="width:300px">state</th></tr></thead>
     <tbody>
       <tr><td>Predictive clearance, Python, coupled tracking model (PR #45)</td><td>Full mode for known moves: lag prediction, regional margins, the rods, a gentle approach for retract poses.</td><td><span class="tag ok">validated on the robot</span> operator retests at 1×: side_to_side_sway perfect; side_peekaboo, dance2, dance3 light touches, accepted by the operator for now.</td></tr>
-      <tr><td>Predictive clearance, native (Rust), live mode</td><td>One call per tick for the daemon; still the earlier lag models (#44). Shared config file for the margins and rod rules.</td><td><span class="tag">offline only</span> CM4 p99 6.1–6.8 ms on a standalone bench beside an idle daemon.</td></tr>
-      <tr><td><span class="mono">reachy-mini-safeshell</span></td><td><span class="mono">check</span>, <span class="mono">protect</span>, <span class="mono">SafePoseFilter</span>, <span class="mono">play</span>, <span class="mono">to_dataset</span> for app developers.</td><td>In its own repository (cpoisson/reachy-mini-safeshell); not published. <span class="mono">SafePoseFilter</span> (the app filter): <span class="tag">offline only</span></td></tr>
+      <tr><td>Predictive clearance, native (Rust), live mode</td><td>In SafeShell: one call per tick, the coupled tracking model, a slow touch decided by speed for every move.</td><td><span class="tag ok">played on the robot</span> by the owner, live, through <span class="mono">guard</span> at 50 Hz (experiment 13). Some moves still touch or lose fluidity live.</td></tr>
+      <tr><td><span class="mono">reachy-mini-safeshell</span></td><td><span class="mono">check</span>, <span class="mono">adjust</span>, <span class="mono">guard</span>, <span class="mono">play</span>, <span class="mono">to_dataset</span> for app developers.</td><td>Public. On PyPI as 0.1.0a3, a pre-release. A browser demo on Hugging Face Spaces, simulated.</td></tr>
       <tr><td>Animation checker</td><td><span class="mono">python -m reachy_collision.check</span>: risky frames, and a proposed fix.</td><td>Merged.</td></tr>
-      <tr><td>Daemon hook patch</td><td>A pose-filter hook before the IK, off / log / enforce, for 1.15.1 and 1.16.0.</td><td><span class="tag bad">never run on the robot</span> run in Pollen's mockup simulation only.</td></tr>
+      <tr><td>Daemon hook patch</td><td>A pose-filter hook before the IK, off / log / enforce, for 1.15.1 and 1.16.0.</td><td><span class="tag bad">never run on the robot</span> run in Pollen's mockup simulation only. A prototype, on hold (DR-0010).</td></tr>
       <tr><td><span class="mono">safeshell-bench</span></td><td>Measures the filter's cost per tick class on any machine, the CM4 included.</td><td>Merged.</td></tr>
       <tr><td>Live operator UI</td><td>Plays a move as Original, Target clearance, Predictive clearance or Whole-move optimisation, with STOP, logs and contact labels. Six limit sweeps.</td><td>In use on the robot. The six limit sweeps: <span class="tag">offline only</span>, not yet played.</td></tr>
       <tr><td>Report on the coarse collision meshes</td><td>The differences we measured between the coarse collision meshes (commented out in Pollen's URDF) and the visual meshes, with the refined pieces offered.</td><td>Draft, being shared with Pollen; the licence to confirm with Pollen.</td></tr>
     </tbody>
   </table>
-  <div class="src">docs/operator_session_2026-12-17.md (retest with PR #45), docs/filter_v2.md (native port, #44), experiments/08_native_cost/results/v2_native_cm4_rodcascade.txt, docs/log.md (2026-12-18), docs/plan.md (status: A5, E5, live UI, limit sweeps), docs/daemon_integration.md.</div>
+  <div class="src">docs/operator_session_2026-12-17.md (retest with PR #45), docs/filter_v2.md (native port, #44), experiments/08_native_cost/results/v2_native_cm4_rodcascade.txt, docs/log.md (2026-12-18), docs/plan.md (status: A5, E5, live UI, limit sweeps), docs/daemon_integration.md, experiments/13_slow_contact/README.md, DR-0010, reachy-mini-safeshell README and CHANGELOG (0.1.0a1, 0.1.0a3).</div>
+</section>
+
+<section class="slide lead" data-title="Next step: whole range">
+  <h2><span class="kicker">4 · next step</span>Next step: test moves that cover the robot's whole range, not only the library</h2>
+  <div class="two" style="gap:22px">
+    <div>
+      <h3 style="margin-top:0">Why</h3>
+      <p class="small">The study's moves come from Pollen's libraries. They cover what animators did, not everything the robot can do. A set of primitives, typical moves along each axis at chosen amplitudes and speeds, toward each region of the rim and each rod, would test safety and expressiveness everywhere, slow and fast.</p>
+      <h3>To define</h3>
+      <ul class="small">
+        <li>The primitive set: axes, directions, amplitudes, speeds.</li>
+        <li>What each one should do with the filter: untouched, slowed near the shell, or stopped short.</li>
+        <li>How to score them on the robot.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">First step: six limit sweeps <span class="tag">live UI</span></h3>
+      <p class="small">Slow moves requested beyond the boundary and always played through the filter, never raw:</p>
+      <ul class="small">
+        <li>a 35° tilt circle at z = 0 and at −15 mm;</li>
+        <li>the same with head yaw ±30°;</li>
+        <li>sideways y ±50 mm, with and without a 15° roll;</li>
+        <li>backward x −40 mm, then y ±30 mm;</li>
+        <li>low, z −40 mm, with a 10° tilt circle;</li>
+        <li>body yaw ±60°, with the head holding its world yaw.</li>
+      </ul>
+      <p class="small">Offline with Predictive clearance, the head stays 5.7 mm or more from the shell; the rods ride about 0.3 mm from the lip on the sideways and backward sweeps. Waiting for the operator's visual check.</p>
+    </div>
+  </div>
+  <div class="src">docs/plan.md (live UI limit sweeps, C4), docs/live_ui.md (limit sweeps), docs/log.md (2026-12-17, night).</div>
 </section>
 
 <!-- ================================================================ 5 conclusion -->
 
 <section class="slide" data-title="Conclusion">
-  <h2><span class="kicker">5 · conclusion</span>Conclusion <span class="tag proto">owner placeholder</span></h2>
-  <div style="flex:1;border:1px dashed var(--rule-strong);border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--dim);font-family:var(--mono);font-size:14px">[ OWNER PLACEHOLDER: conclusion to be written by the owner ]</div>
+  <h2><span class="kicker">5 · conclusion</span>Conclusion: what we learned, what works, what stays open</h2>
+  <div class="three" style="gap:16px">
+    <div class="card">
+      <h3 style="margin-top:0">What we learned</h3>
+      <ul class="small">
+        <li>The head touches the rim from the side. The rods also hit the lip, even with the head 14–30 mm from the shell.</li>
+        <li>The robot moves late, then goes past its targets. A check on the targets alone misses fear1. The filter must predict the real motion.</li>
+        <li>Speed separates a touch from a hit. The touches that the owner called gentle came at 18 mm/s or less. The slowest contact, lonely1, came at 37 mm/s or more.</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:var(--sage)">
+      <h3 style="margin-top:0">What works</h3>
+      <ul class="small">
+        <li>Before play, Predictive clearance removed the hard hits on the moves that we tested again on the robot. Slight touches remain.</li>
+        <li>A slow touch is permitted for every move. Speed decides, not a list of move names.</li>
+        <li>Live, the owner played it in an app on the robot. Some moves still touch, stutter or lose fluidity.</li>
+        <li>SafeShell 0.1.0a3 is on PyPI, a pre-release: <span class="mono">check</span>, <span class="mono">adjust</span>, <span class="mono">guard</span>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">What stays open</h3>
+      <ul class="small">
+        <li>One robot, one shell. The margins come from the same moves that test them. No blind test yet.</li>
+        <li>The daemon hook is on hold. An app filter does not see face tracking and speech wobble.</li>
+        <li>SafeShell does not limit force. We do not know if the motors stop a slow, strong press.</li>
+        <li>dying1 loses its expression. It has no safety verdict.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="src">docs/stewart_rods.md, docs/plan.md (A1: fear1 on targets), docs/operator_session_2026-12-17.md, docs/log.md (2026-12-23), DR-0010, DR-0012, experiments/13_slow_contact/README.md and results/robot_session.md, reachy-mini-safeshell CHANGELOG (0.1.0a3).</div>
 </section>
 
 <!-- ================================================================ appendix -->
@@ -645,20 +671,19 @@
   <table style="font-size:14px">
     <thead><tr><th style="width:110px">ticket</th><th>what</th><th style="width:330px">why</th></tr></thead>
     <tbody>
-      <tr><td class="mono">V3</td><td><b>Validation before claims.</b> One blind session with the config frozen at a commit: about 10 library moves never used in calibration plus the six limit sweeps, original and filtered in a random order, the operator blind to which; a confusion table; the shipped native causal hook in enforce on the robot. A second unit if possible.</td><td>Nothing is held out today; this comes before any "safe" claim.</td></tr>
+      <tr><td class="mono">V3</td><td><b>Validation before claims.</b> One blind session with the config frozen at a commit: about 10 library moves never used in calibration plus the six limit sweeps, original and filtered in a random order, the operator blind to which; a confusion table; SafeShell's live filter on the robot (the daemon hook is on hold, DR-0010). A second unit if possible.</td><td>Nothing is held out today; this comes before any "safe" claim.</td></tr>
       <tr><td class="mono">D3 #48</td><td>End-to-end test: integrate the package into the santa_factory app with the integration prompt and a coding agent, then play the risky moves before and after, on the robot.</td><td>Would prove the app integration path end to end, and test the README, the prompt and the wheels.</td></tr>
-      <tr><td class="mono">D1d</td><td>Publish reachy-mini-safeshell on TestPyPI, then PyPI, from its own repository.</td><td>So any app can install it.</td></tr>
-      <tr><td class="mono">S4</td><td>The daemon patch on the robot: log mode, then enforce, pipelined; loop rate and cost while moves and an app run.</td><td>The real CM4 budget, and the main proposal to Pollen.</td></tr>
+      <tr><td class="mono">S4</td><td>The daemon patch on the robot: log mode, then enforce, pipelined; loop rate and cost while moves and an app run.</td><td>The real CM4 budget. On hold (DR-0010).</td></tr>
       <tr><td class="mono">#44</td><td>Port the coupled tracking model and the head approach-speed rule to Rust.</td><td>Native and Python differ until then.</td></tr>
       <tr><td class="mono">#46, #47</td><td>The eye lenses in the head model; the light cheek touches on dance2 and dance3.</td><td>The remaining light touches.</td></tr>
       <tr><td class="mono">C4 #31</td><td>The operator plays the limit sweeps and compares with the predicted report.</td><td>First coverage beyond the library.</td></tr>
-      <tr><td class="mono">E1b #32</td><td>Full v2, with look-ahead, on the daemon's recorded-move path.</td><td>Better fidelity than causal mode for known moves.</td></tr>
+      <tr><td class="mono">E1b #32</td><td>Full v2, with look-ahead, on the daemon's recorded-move path.</td><td>Better fidelity than causal mode for known moves. On hold with the daemon hook (DR-0010).</td></tr>
       <tr><td class="mono">M1 #33</td><td>Contact detection from the motor tracking error.</td><td>IMU and microphone weren't conclusive.</td></tr>
       <tr><td class="mono">E3, E5</td><td>The daemon hook proposal and the collision-mesh report to Pollen.</td><td>CC BY-NC-SA (version not stated by Pollen; 4.0 assumed pending confirmation).</td></tr>
     </tbody>
   </table>
   <p class="small" style="margin-top:8px">The next three slides show plan v3, the plan as it stood before Predictive clearance.</p>
-  <div class="src">docs/plan.md (status, tickets), docs/log.md, docs/stewart_rods.md (manual rod check), GitHub issues of the repository.</div>
+  <div class="src">docs/plan.md (status, tickets), docs/log.md, docs/stewart_rods.md (manual rod check), GitHub issues of the repository, DR-0010. D1d is done: reachy-mini-safeshell 0.1.0a3 is on PyPI (its CHANGELOG).</div>
 </section>
 
 <section class="slide" data-title="Plan: goals">
