@@ -38,7 +38,7 @@
         <ul style="margin:0">
           <li><b>dying1</b>: the head falls and hits hard.</li>
           <li><b>fear1</b>, <b>headbanger_combo</b>: the back of the head hits hard.</li>
-          <li><b>dance3</b>: the head touches the shell many times.</li>
+          <li><b>dance3</b>: the head touches the shell a lot.</li>
           <li><b>helpful1</b>, <b>irritated2</b>, <b>lonely1</b>: the right cheek touches the front of the rim.</li>
           <li><b>scared1</b>, <b>side_peekaboo</b>: the head touches more lightly.</li>
         </ul>
@@ -375,7 +375,7 @@
       <ul class="small attr">
         <li>Contact labels on one robot: first 13 runs, then before/after sessions with each filter.</li>
         <li>The result that contact is lateral, on the rim, and that the rods also hit the lip.</li>
-        <li>A more accurate rim model (60 convex pieces) and the exact head hull. A report, which we are sharing with Pollen, on the differences that we measured between the coarse collision meshes and the visual meshes.</li>
+        <li>A more accurate rim model (60 convex pieces) and the exact head hull. A report on the differences that we measured between the coarse collision meshes and the visual meshes. The MuJoCo simulation uses the coarse meshes. The robot does not.</li>
         <li>A lag model of the motors, fitted on the robot's logs.</li>
         <li>Target clearance and Predictive clearance in Python and Rust; Whole-move optimisation, offline.</li>
         <li>The animation checker and the live operator UI, with the safety rules for physical tests.</li>
@@ -484,7 +484,7 @@
         <li>No mesh in the package: SafeShell reads Pollen's meshes from the user's <span class="mono">reachy_mini</span> installation, because Pollen's design files are CC BY-NC-SA (version not stated by Pollen; 4.0 assumed pending confirmation).</li>
         <li>Wheels for Linux (robot and PC), macOS and Windows.</li>
       </ul>
-      <p class="small"><b>State:</b> public, <a href="https://github.com/cpoisson/reachy-mini-safeshell">cpoisson/reachy-mini-safeshell</a>. On PyPI as <span class="mono">reachy-mini-safeshell</span> 0.1.0a3, a pre-release. A <a href="https://huggingface.co/spaces/cpoisson/reachy-mini-safeshell-explained">browser demo</a> shows four moves in 3D, simulated. Community project, not affiliated with or endorsed by Pollen Robotics.</p>
+      <p class="small"><b>State:</b> public, <a href="https://github.com/cpoisson/reachy-mini-safeshell">cpoisson/reachy-mini-safeshell</a>. On PyPI as <span class="mono">reachy-mini-safeshell</span> 0.1.0a3, a pre-release. A <a href="https://huggingface.co/spaces/cpoisson/reachy-mini-safeshell-explained">browser demo</a> shows four moves in 3D, recorded on the robot, and some simulated scenes. Community project, not affiliated with or endorsed by Pollen Robotics.</p>
     </div>
     <div class="card">
       <h3 style="margin-top:0">A guide and a prompt <span class="tag">app developers</span></h3>
@@ -574,7 +574,7 @@
       <tr><td>Daemon hook patch</td><td>A pose-filter hook before the IK, off / log / enforce, for 1.15.1 and 1.16.0.</td><td><span class="tag bad">never run on the robot</span> run in Pollen's mockup simulation only. A prototype, on hold (DR-0010).</td></tr>
       <tr><td><span class="mono">safeshell-bench</span></td><td>Measures the filter's cost per tick class on any machine, also on the CM4.</td><td>Merged.</td></tr>
       <tr><td>Live operator UI</td><td>Plays a move as Original, Target clearance, Predictive clearance or Whole-move optimisation, with STOP, logs and contact labels. Six limit sweeps.</td><td>In use on the robot. The six limit sweeps: <span class="tag">offline only</span>, not played yet.</td></tr>
-      <tr><td>Report on the coarse collision meshes</td><td>The differences that we measured between the coarse collision meshes (commented out in Pollen's URDF) and the visual meshes, and the refined pieces that we offer.</td><td>Draft, which we are sharing with Pollen. The licence is to be confirmed with Pollen.</td></tr>
+      <tr><td>Report on the coarse collision meshes</td><td>The differences that we measured between the coarse collision meshes (commented out in Pollen's URDF) and the visual meshes, and the refined pieces that we offer.</td><td>Draft. We do not plan to send it: the coarse meshes affect only the MuJoCo simulation, not the robot.</td></tr>
     </tbody>
   </table>
   <div class="src">docs/operator_session_2026-12-17.md (retest with PR #45), docs/filter_v2.md (native port, #44), experiments/08_native_cost/results/v2_native_cm4_rodcascade.txt, docs/log.md (2026-12-18), docs/plan.md (status: A5, E5, live UI, limit sweeps), docs/daemon_integration.md, experiments/13_slow_contact/README.md, DR-0010, reachy-mini-safeshell README and CHANGELOG (0.1.0a1, 0.1.0a3).</div>
@@ -617,15 +617,15 @@
   <div class="three" style="gap:16px">
     <div class="card">
       <h3 style="margin-top:0">What we learned</h3>
-      <ul class="small">
+      <ul>
         <li>The head touches the rim from the side. The rods also hit the lip, even with the head 14–30 mm from the shell.</li>
         <li>The robot moves late, then goes past its targets. A check on the targets alone misses fear1. The filter must predict the real motion.</li>
-        <li>Speed separates a touch from a hit. The touches that the owner called gentle came at 18 mm/s or less. The slowest contact, lonely1, came at 37 mm/s or more.</li>
+        <li>Speed separates a touch from a hit. The touches that the owner called gentle came at 18 mm/s or less. The slowest contact that was not gentle, lonely1, came at 37 mm/s or more.</li>
       </ul>
     </div>
     <div class="card" style="border-color:var(--sage)">
       <h3 style="margin-top:0">What works</h3>
-      <ul class="small">
+      <ul>
         <li>Before play, Predictive clearance removed the hard hits on the moves that we tested again on the robot. Slight touches remain.</li>
         <li>A slow touch is permitted for every move. Speed decides, not a list of move names.</li>
         <li>Live, the owner played it in an app on the robot. Some moves still touch, stutter or lose fluidity.</li>
@@ -634,7 +634,7 @@
     </div>
     <div class="card">
       <h3 style="margin-top:0">What stays open</h3>
-      <ul class="small">
+      <ul>
         <li>One robot, one shell. The margins come from the same moves that test them. No blind test yet.</li>
         <li>The daemon hook is on hold. An app filter does not see face tracking and speech wobble.</li>
         <li>SafeShell does not limit force. We do not know if the motors stop a slow, strong press.</li>
@@ -679,7 +679,7 @@
       <tr><td class="mono">C4 #31</td><td>The operator plays the limit sweeps and compares them with the predicted report.</td><td>First coverage outside the library.</td></tr>
       <tr><td class="mono">E1b #32</td><td>Full v2, with look-ahead, on the daemon's recorded-move path.</td><td>For known moves, nearer to the original move than live mode. On hold with the daemon hook (DR-0010).</td></tr>
       <tr><td class="mono">M1 #33</td><td>Contact detection from the motor tracking error.</td><td>IMU and microphone did not give a clear result.</td></tr>
-      <tr><td class="mono">E3, E5</td><td>The daemon hook proposal and the collision-mesh report to Pollen.</td><td>CC BY-NC-SA (version not stated by Pollen; 4.0 assumed pending confirmation).</td></tr>
+      <tr><td class="mono">E3</td><td>The daemon hook proposal to Pollen.</td><td>CC BY-NC-SA (version not stated by Pollen; 4.0 assumed pending confirmation).</td></tr>
     </tbody>
   </table>
   <p class="small" style="margin-top:8px">The next three slides show plan v3, the plan before Predictive clearance.</p>

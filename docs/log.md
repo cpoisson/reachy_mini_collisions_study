@@ -20,6 +20,7 @@ The study's lab notebook, newest entry first: what was done, measured and decide
 
 ### Docs changes
 
+- upstream/: the collision-mesh report (E5) is not planned any more: the coarse meshes affect only the MuJoCo simulation (#77).
 - `presentation/index.html`, `presentation/README.md`; `AGENTS.md`, `pages.yml` and `tests.yml` no longer say CI is
   paid because the repository is private; the rule stays (#77).
 - `presentation/`: the visible text of the deck in short, plain sentences, with one term for each thing (gap, touch,
