@@ -99,12 +99,12 @@ function player(slideEl, { range, playBtn, n, onFrame, fps = 15 }) {
   window.addEventListener("slidechange", (e) => { if (slides[e.detail] !== slideEl) stop(); });
   return { stop, set(nn, f) { stop(); n = nn; range.max = nn - 1; range.value = 0; if (f) fps = f; } };
 }
-function verdict(id, text, kept = false) { const e = $(id); e.innerHTML = (kept ? "Kept. " : "Ruled out: ") + text; }
+function verdict(id, text, kept = false) { const e = $(id); e.innerHTML = (kept ? "Kept. " : "Ruled out. ") + text; }
 function impact(id, key) {
   const r = ST[key];
   const w = Math.max(2, Math.round(160 * r.flag_share));
   $(id).innerHTML = `<span class="bar" style="width:${w}px"></span>Flags ${pct(r.flag_share)} of the library's frames at 5 mm (the mesh itself flags ${pct(ST.mesh.flag_share)}). False-unsafe: ${pct(r.false_unsafe, r.false_unsafe < 0.01 ? 2 : 1)}.` +
-    (r.missed_lib > 0.0005 ? ` Misses ${pct(r.missed_lib)} of the frames the mesh puts under 5 mm.` : "") + ` Labels: ${r.labels_ok}/13.`;
+    (r.missed_lib > 0.0005 ? ` Does not find ${pct(r.missed_lib)} of the frames that the mesh puts below 5 mm.` : "") + ` Labels: ${r.labels_ok}/13.`;
 }
 
 // ------------------------------------------------------------------ labels
@@ -118,24 +118,24 @@ const README_LABELS = [ // README.md, "Real-world labels"
 INIT["The 13 labelled runs"] = (el) => {
   const v = (flag, hit) => {
     const ok = flag === hit;
-    return `<span class="tag ${ok ? "ok" : "bad"}">${flag ? "flagged" : "passed"} ${ok ? "✔" : "✘"}</span>${ok ? "" : hit ? " <span class='tiny'>false-safe</span>" : " <span class='tiny'>false-unsafe</span>"}`;
+    return `<span class="tag ${ok ? "ok" : "bad"}">${flag ? "flagged" : "not flagged"} ${ok ? "✔" : "✘"}</span>${ok ? "" : hit ? " <span class='tiny'>false-safe</span>" : " <span class='tiny'>false-unsafe</span>"}`;
   };
   $("#labels-table tbody", el).innerHTML = README_LABELS.map(([n, lab, m, p, f3, f5]) => `<tr><td class="mono">${n}</td><td><span class="tag ${isHit(lab) ? "hit" : "nohit"}">${LABEL_EN[lab]}</span></td>
     <td class="num">${fr(m)}</td><td class="num">${fr(p)}</td><td>${v(f3, isHit(lab))}</td><td>${v(f5, isHit(lab))}</td></tr>`).join("") +
     `<tr><td colspan="4">correct</td><td><b>11/13</b></td><td><b>12/13</b> <span class="tiny">(Placo shapes: 10/13)</span></td></tr>`;
   const bars = MOVES.map((n) => ({ label: n, value: D.runs[n].worst_mm, color: isHit(D.runs[n].label) ? HIT : NOHIT })).sort((a, b) => a.value - b.value);
-  barChart($("#labels-bars", el), { bars, w: 540, h: 330, ylabel: "worst measured clearance [mm]", hlines: [{ y: 5, label: "5 mm", color: AMBER }, { y: 3, label: "3 mm", color: "#8a7440" }] });
+  barChart($("#labels-bars", el), { bars, w: 540, h: 330, ylabel: "smallest measured gap [mm]", hlines: [{ y: 5, label: "5 mm", color: AMBER }, { y: 3, label: "3 mm", color: "#8a7440" }] });
 };
 
 // ------------------------------------------------------------------ axes on the real robot
 const AXES = {
-  x: { amp: 15, text: "x moves the head forward (+) and back (−), in mm. Moving back leaves more room to pitch down." },
+  x: { amp: 15, text: "x moves the head forward (+) and back (−), in mm. When the head moves back, it has more space to pitch down." },
   y: { amp: 15, text: "y moves the head toward the robot's left (+) or right (−)." },
-  z: { amp: 15, off: -5, text: "z moves the head up (+) or down (−). The shell rim is below the head, so negative z brings the two closer." },
-  roll: { amp: 20, text: "roll turns the head about the forward axis. Positive roll tilts it toward the robot's right." },
-  pitch: { amp: 20, text: "pitch turns the head about the left axis. Positive pitch tilts it down, toward the front of the rim." },
-  yaw: { amp: 40, text: "yaw turns the head about the vertical axis. Positive yaw looks to the left." },
-  body_yaw: { amp: 45, text: "body_yaw turns the body and the shell under the head. The head pose stays in world coordinates, so turning the body changes the head's yaw relative to the shell." },
+  z: { amp: 15, off: -5, text: "z moves the head up (+) or down (−). The shell rim is below the head, so a negative z moves the two nearer." },
+  roll: { amp: 20, text: "roll turns the head about the forward axis. A positive roll tilts it toward the robot's right." },
+  pitch: { amp: 20, text: "pitch turns the head about the left axis. A positive pitch tilts it down, toward the front of the rim." },
+  yaw: { amp: 40, text: "yaw turns the head about the vertical axis. A positive yaw turns the head to the left." },
+  body_yaw: { amp: 45, text: "body_yaw turns the body and the shell under the head. The head pose stays in world coordinates. Thus a body turn changes the head yaw relative to the shell." },
 };
 INIT["Head axes"] = (el) => {
   const view = new RobotView($("#axes-view", el), ctx, { full: true, collision: false, clearance: false, witness: false, camera: [520, -470, 330], targetZ: 120 });
@@ -208,15 +208,15 @@ INIT["Collision model"] = (el) => {
   const TINTS = [0x6ea37c, 0xc96a45, 0xd9a441, 0x7a9cc6, 0xb49ad8, 0x5fb3a8, 0xd77fa1];
   view.pieces.forEach((m, i) => { m.userData.base = TINTS[i]; m.material.color.setHex(TINTS[i]); });
   const MODES = {
-    real: { body: 1, head: 1, hull: false, pieces: false, text: "The real parts, from the visual meshes in robot.urdf. These are not used for the collision check." },
-    collision: { body: 0, head: 0, hull: true, pieces: true, text: "The collision model: one convex hull for the head and 7 convex blocks for the shell rim, each in its own colour. The white line joins the closest points." },
-    both: { body: 0.3, head: 0.3, hull: true, pieces: true, text: "Both at once. The convex shapes follow the real parts only roughly: outside them in places, inside them in others." },
-    "head hull": { body: 1, head: 0.3, hull: true, pieces: false, text: "The head's convex hull, 70 vertices. It spans the hollows of the head, but the 1.15.1 head pokes out of it by up to 7 mm in places." },
-    "7 shell pieces": { body: 0.25, head: 1, hull: false, pieces: true, text: "The shell rim split into 7 convex blocks. The gaps between them are part of the model: nothing is checked there." },
+    real: { body: 1, head: 1, hull: false, pieces: false, text: "The real parts, from the visual meshes in robot.urdf. The collision check does not use them." },
+    collision: { body: 0, head: 0, hull: true, pieces: true, text: "The collision model: one convex hull for the head and 7 convex blocks for the shell rim, each in its own colour. The white line connects the nearest points." },
+    both: { body: 0.3, head: 0.3, hull: true, pieces: true, text: "The two together. The convex shapes follow the real parts only approximately: outside them at some points, inside them at others." },
+    "head hull": { body: 1, head: 0.3, hull: true, pieces: false, text: "The convex hull of the head, 70 vertices. It goes across the hollows of the head, but the 1.15.1 head comes out of it by up to 7 mm at some points." },
+    "7 shell pieces": { body: 0.25, head: 1, hull: false, pieces: true, text: "The shell rim in 7 convex blocks. The spaces between them are part of the model: there is no check there." },
   };
   let mode = "both";
   const r = view.setPose([0, 0, 0, 0, 0, 0]);
-  $("#cm-overlay", el).innerHTML = `<b>neutral pose</b> · clearance ${fr(r.d, 1)} mm, closest piece ${D.geometry.shell[r.piece].name}`;
+  $("#cm-overlay", el).innerHTML = `<b>neutral pose</b> · gap ${fr(r.d, 1)} mm, nearest piece ${D.geometry.shell[r.piece].name}`;
   $("#cm-sleep", el).textContent = fr(model.clearance(D.meta.sleep_q).d, 1);
   const mats = (groups) => { const s = new Set(); groups.forEach((g) => g.traverse((o) => { if (o.isMesh) s.add(o); })); return [...s]; };
   const setOpacity = (meshes, op) => meshes.forEach((o) => {
@@ -265,7 +265,7 @@ INIT["What drives contact"] = (el) => {
   };
   const PAIRS = {
     pos: () => { show(0, worstQ("amazed1"), "amazed1", "no hit"); show(1, worstQ("dance2"), "dance2", "hit"); return ["amazed1", "dance2"]; },
-    yaw: () => { const q = worstQ("fear1"); show(0, q, "fear1", `hit, real yaw ${deg(q[5])}`); show(1, [...q.slice(0, 5), 0], "fear1", "same pose, yaw set to 0"); return ["fear1"]; },
+    yaw: () => { const q = worstQ("fear1"); show(0, q, "fear1", `hit, real yaw ${deg(q[5])}`); show(1, [...q.slice(0, 5), 0], "fear1", "same pose, yaw 0"); return ["fear1"]; },
   };
   let ringed = [];
   const draw = () => {
@@ -330,9 +330,9 @@ INIT["Sandbox"] = (el) => {
     const dEl = $("#sb-d", el);
     dEl.textContent = fr(r.d, 1);
     dEl.style.color = "#" + clearanceColor(r.d, M).getHexString();
-    $("#sb-state", el).textContent = r.d < 0 ? "overlap (depth)" : r.d < M ? "inside the margin" : "clear";
+    $("#sb-state", el).textContent = r.d < 0 ? "overlap (depth)" : r.d < M ? "in the margin" : "clear";
     const hitP = r.per.map((d, i) => [d, D.geometry.shell[i].name]).filter(([d]) => d < M).map(([d, n]) => `${n} ${fr(d, 1)}`);
-    $("#sb-info", el).innerHTML = `closest piece: ${D.geometry.shell[r.piece].name}<br>${hitP.length ? "within margin: " + hitP.join(", ") : "no piece within the margin"}<br>relative yaw ${fr(qr[5], 1)}° · ${fr(ms, 1)} ms for 7 pieces`;
+    $("#sb-info", el).innerHTML = `nearest piece: ${D.geometry.shell[r.piece].name}<br>${hitP.length ? "in the margin: " + hitP.join(", ") : "no piece in the margin"}<br>relative yaw ${fr(qr[5], 1)}° · ${fr(ms, 1)} ms for 7 pieces`;
     $("#sandbox-overlay", el).innerHTML = `pose relative to the body: ${fmtQ(qr)}`;
     return r;
   }
@@ -382,7 +382,7 @@ INIT["Sandbox"] = (el) => {
     tr = tracks[key];
     range.max = tr.Q.length - 1;
     const tt = tr.t.map((x) => x - tr.t[0]);
-    chart = lineChart($("#sb-chart", el), { w: 840, h: 96, pad: [18, 14, 20, 46], xlabel: "t [s]", ylabel: "clearance [mm], mesh", series: [{ x: tt, y: tr.d, color: WHITE, width: 1.4 }], hlines: [{ y: 5, color: AMBER, label: "5 mm" }] });
+    chart = lineChart($("#sb-chart", el), { w: 840, h: 96, pad: [18, 14, 20, 46], xlabel: "t [s]", ylabel: "gap [mm], mesh", series: [{ x: tt, y: tr.d, color: WHITE, width: 1.4 }], hlines: [{ y: 5, color: AMBER, label: "5 mm" }] });
     const k0 = tr.d.indexOf(Math.min(...tr.d));
     frameAt(k0);
   }
@@ -413,7 +413,7 @@ INIT["Sandbox"] = (el) => {
   setTimeout(() => {
     let worst = 0, npen = 0;
     for (const r of D.validation) { const c = model.clearance(r.q); worst = Math.max(worst, Math.abs(c.d - r.d)); if (r.d < 0) npen++; }
-    $("#sb-check", el).innerHTML = `Checked in this browser: ${D.validation.length} poses (${npen} overlapping) against coal, largest difference ${worst.toFixed(4)} mm.`;
+    $("#sb-check", el).innerHTML = `Check in this browser: ${D.validation.length} poses (${npen} with overlap) compared with coal, largest difference ${worst.toFixed(4)} mm.`;
     window.__distanceCheck = { n: D.validation.length, worst };
   }, 300);
 };
@@ -422,7 +422,7 @@ INIT["Sandbox"] = (el) => {
 const SL = D.slices;
 INIT["Strategy: per-axis limits"] = (el) => {
   const L = D.strategies.axis_limits;
-  $("#ax-lims", el).textContent = `x ${fr(L.x[0], 0)} to ${fr(L.x[1], 1)} mm, z ≥ ${fr(L.z[0], 1)} mm, roll ${fr(L.roll[0], 1)} to ${fr(L.roll[1], 1)}°, pitch ${fr(L.pitch[0], 1)} to ${fr(L.pitch[1], 1)}°; y and yaw reach the sweep ends`;
+  $("#ax-lims", el).textContent = `x ${fr(L.x[0], 0)} to ${fr(L.x[1], 1)} mm, z ≥ ${fr(L.z[0], 1)} mm, roll ${fr(L.roll[0], 1)} to ${fr(L.roll[1], 1)}°, pitch ${fr(L.pitch[0], 1)} to ${fr(L.pitch[1], 1)}°; y and yaw get to the ends of the sweep`;
   $("#ax-base", el).textContent = `x ${fr(SL.base[0])} y ${fr(SL.base[1])} z ${fr(SL.base[2])} mm, yaw ${fr(SL.base[5])}°`;
   heatmap($("#axis-heat", el), {
     xs: SL.roll, ys: SL.pitch, Z: SL.exact, M: 5, w: 520, h: 470, xlabel: "roll [°]", ylabel: "pitch [°]",
@@ -436,7 +436,7 @@ INIT["Strategy: per-axis limits"] = (el) => {
       }
     },
   });
-  verdict("#v-axis", `with these limits it misses ${ST.axis.missed_hits.length} of the 6 recorded hits (${ST.axis.missed_hits.join(", ")}), and flags downcast1 and waiting, which did not touch. ${ST.axis.labels_ok}/13 labels right.`);
+  verdict("#v-axis", `With these limits, it does not find ${ST.axis.missed_hits.length} of the 6 recorded hits (${ST.axis.missed_hits.join(", ")}). It flags downcast1 and waiting, which did not touch. ${ST.axis.labels_ok}/13 labels correct.`);
   impact("#i-axis", "axis");
 };
 
@@ -520,11 +520,11 @@ INIT["Strategy: tilt cone"] = (el) => {
   // text from the data
   const row = (z) => C5.tm[C5.z.indexOf(z)];
   const rng = (z) => `${fr(Math.min(...row(z)), 1)} to ${fr(Math.max(...row(z)), 1)}°`;
-  $("#cone-open", el).textContent = `It opens as the head rises: the largest tilt is ${rng(10)} at z = +10 mm, ${rng(0)} at z = 0, ${rng(-20)} at z = −20 mm, and 0° at z = −40 mm.`;
+  $("#cone-open", el).textContent = `It opens as the head goes up: the largest tilt is ${rng(10)} at z = +10 mm, ${rng(0)} at z = 0, ${rng(-20)} at z = −20 mm, and 0° at z = −40 mm.`;
   const r0 = row(0), v2 = D.strategies.cone_v2;
   const el0 = v2 ? v2.ellipse[v2.z.indexOf(0)] : null;
-  $("#cone-squash", el).textContent = `It is not round. At z = 0 the head can tilt ${fr(r0[6], 0)}° to its left and ${fr(r0[18], 0)}° to its right, but only ${fr(r0[0], 0)}° forward and ${fr(r0[12], 0)}° back. Seen from above, the shell opening is also narrower front to back than sideways. So the table already contains the squash along x` + (el0 ? `: an ellipse with semi-axes ${fr(el0[1], 1)}° (front-back) and ${fr(el0[2], 1)}° (sideways) fits it within 1.5° rms.` : ".");
-  verdict("#v-cone", `it ignores x, y and yaw. It misses ${ST.cone.missed_hits.join(", ")} and flags downcast1 and waiting. ${ST.cone.labels_ok}/13 labels right. The next slide tries x, y and yaw terms.`);
+  $("#cone-squash", el).textContent = `It is not round. At z = 0 the head can tilt ${fr(r0[6], 0)}° to its left and ${fr(r0[18], 0)}° to its right, but only ${fr(r0[0], 0)}° forward and ${fr(r0[12], 0)}° back. From above, the shell opening is also narrower from front to back than from side to side. Thus the table already contains the shorter axis along x` + (el0 ? `: an ellipse with semi-axes ${fr(el0[1], 1)}° (front-back) and ${fr(el0[2], 1)}° (sideways) fits it within 1.5° rms.` : ".");
+  verdict("#v-cone", `It ignores x, y and yaw. It does not find ${ST.cone.missed_hits.join(", ")}, and it flags downcast1 and waiting. ${ST.cone.labels_ok}/13 labels correct. The next slide tries x, y and yaw terms.`);
   impact("#i-cone", "cone");
   function frame(now) {
     raf = 0;
@@ -540,7 +540,7 @@ INIT["Strategy: tilt cone"] = (el) => {
     headAxisArrow(coneGroup, q, apex, 0xd9a441);
     view.render();
     $("#cone-zv", el).textContent = `${fr(z, 1)} mm`;
-    $("#cone-overlay", el).innerHTML = `z ${fr(z, 1)} mm · direction φ ${fr(phi, 0)}° · tilt at the limit ${fr(th, 1)}° · mesh clearance there ${fr(r.d, 1)} mm`;
+    $("#cone-overlay", el).innerHTML = `z ${fr(z, 1)} mm · direction φ ${fr(phi, 0)}° · tilt at the limit ${fr(th, 1)}° · mesh gap there ${fr(r.d, 1)} mm`;
     curCurve.setAttribute("d", curve(null, z) + "Z");
     const [dx, dy] = toScr((Rp * th) / tmax, phi);
     curDot.setAttribute("cx", dx); curDot.setAttribute("cy", dy);
@@ -565,11 +565,11 @@ INIT["Strategy: improved cone"] = (el) => {
     const d0 = model.clearance([0, 0, q[2], q[3], q[4], q[5]]).d, d00 = model.clearance([0, 0, q[2], q[3], q[4], 0]).d;
     const hit = isHit(m.label), right = m.flag === hit;
     let why;
-    if (!right && m.flag) why = `The plain cone flags it, but at its real position (x ${fr(q[0], 0)} mm) the head is clear. Moved to x = y = 0, the same tilt would be at ${fr(d0, 1)} mm.`;
-    else if (!right) why = d0 < 5 && d00 >= 5 ? `The plain cone passes it because it was built at yaw 0. At yaw 0 this pose is at ${fr(d00, 1)} mm; at its real yaw of ${fr(q[5], 0)}° it is at ${fr(d0, 1)} mm.` : `The plain cone passes it. Without its offsets (x = y = 0) the clearance would be ${fr(d0, 1)} mm; the offsets x ${fr(q[0], 0)}, y ${fr(q[1], 0)} mm bring it to ${fr(r.d, 1)} mm.`;
-    else why = m.flag ? "The plain cone flags it, and it did touch." : "The plain cone passes it, and it did not touch.";
+    if (!right && m.flag) why = `The plain cone flags it, but at its real position (x ${fr(q[0], 0)} mm) the head is clear. At x = y = 0, the same tilt would be at ${fr(d0, 1)} mm.`;
+    else if (!right) why = d0 < 5 && d00 >= 5 ? `The plain cone lets it through, because we made the cone at yaw 0. At yaw 0, this pose is at ${fr(d00, 1)} mm. At its real yaw of ${fr(q[5], 0)}°, it is at ${fr(d0, 1)} mm.` : `The plain cone lets it through. Without its offsets (x = y = 0), the gap would be ${fr(d0, 1)} mm. The offsets x ${fr(q[0], 0)}, y ${fr(q[1], 0)} mm change it to ${fr(r.d, 1)} mm.`;
+    else why = m.flag ? "The plain cone flags it, and it did touch." : "The plain cone lets it through, and it did not touch.";
     $("#cone2-explain", el).innerHTML = `<b>${n}</b> (${LABEL_EN[m.label]}): ${why}`;
-    $("#cone2-overlay", el).innerHTML = `<b>${n}</b> · tilt ${fr(m.tilt, 1)}° toward φ ${fr(m.phi, 0)}° · z ${fr(q[2], 0)} mm<br>mesh clearance: ${fr(r.d, 1)} mm at the real pose, ${fr(d0, 1)} with x = y = 0, ${fr(d00, 1)} with x = y = yaw = 0`;
+    $("#cone2-overlay", el).innerHTML = `<b>${n}</b> · tilt ${fr(m.tilt, 1)}° toward φ ${fr(m.phi, 0)}° · z ${fr(q[2], 0)} mm<br>mesh gap: ${fr(r.d, 1)} mm at the real pose, ${fr(d0, 1)} with x = y = 0, ${fr(d00, 1)} with x = y = yaw = 0`;
   }
   const b = $("#cone2-btns", el);
   for (const n of ["downcast1", "waiting", "dance2", "dance3", "fear1", "lonely1"]) button(b, n, isHit(C5.moves[n].label) ? "hit" : "nohit", null, { cone: n });
@@ -581,7 +581,7 @@ INIT["Strategy: improved cone"] = (el) => {
     const NAME = { v0: "plain cone θmax(φ, z)", a: "(a) + x, y terms", b: "(b) + x, y, yaw terms", c: "(c) ellipse + x, y, yaw", d: "(d) rich terms, 30 coef." };
     const OFF = { none: "no offset", "label-fitted": "offset fitted on the 6 hits", calibrated: "offset for zero false-safe" };
     const rows = [["v0", "none"], ["a", "label-fitted"], ["b", "label-fitted"], ["c", "label-fitted"]];
-    $("#cone2-table", el).innerHTML = `<tr><th>variant</th><th class="num">params</th><th class="num">Mac</th><th>offset</th><th class="num">labels</th><th>missed hits</th><th class="num">safe frames blocked</th><th class="num">unsafe frames passed</th></tr>` +
+    $("#cone2-table", el).innerHTML = `<tr><th>variant</th><th class="num">params</th><th class="num">Mac</th><th>offset</th><th class="num">labels</th><th>missed hits</th><th class="num">safe frames blocked</th><th class="num">unsafe frames let through</th></tr>` +
       rows.map(([k, o]) => { const v = V.variants[k], r = v.offsets[o]; return `<tr${k === "b" && o === "label-fitted" ? ' class="sel"' : ""}><td>${NAME[k]}</td><td class="num">${v.params}</td><td class="num">${fr(v.mac_us, 0)} µs</td><td>${OFF[o]} (${fr(r.delta, 1)}°)</td><td class="num">${r.labels_ok}/13</td><td>${r.missed_hits.join(", ") || "none"}</td><td class="num">${pct(r.false_unsafe)}</td><td class="num">${pct(r.missed_lib)}</td></tr>`; }).join("");
     const H = V.heldout, SP = V.split;
     const fsTxt = (x) => (x.fs ? `<span style="color:#e8867a">${x.fs.toLocaleString("en-US")}</span>, ${fr(x.worst_depth_below_margin, 1)} mm` : `<span style="color:#6ea37c">0</span>`);
@@ -591,12 +591,12 @@ INIT["Strategy: improved cone"] = (el) => {
         const h = H[`${k}|${o}`], spl = SP[`${k === "v0" ? "b" : k}|dance->emo`];
         const cand = (V.candidates || []).includes(`${k}|${o}`);
         const splTxt = k === "v0" || o === "calibrated" ? "–" : fsTxt(spl);
-        return `<tr><td>${NAME[k]}, ${o === "calibrated" ? "zero false-safe offset" : "offset on the 6 hits"}</td><td>${fsTxt(h.uniform)}</td><td>${fsTxt(h.band)}</td><td>${splTxt}</td><td class="num">${pct(h.uniform.fu)}</td><td>${cand ? `yes, but blocks ${pct(V.variants[k].offsets[o].false_unsafe, 0)} of safe library frames` : "no"}</td></tr>`;
+        return `<tr><td>${NAME[k]}, ${o === "calibrated" ? "zero false-safe offset" : "offset on the 6 hits"}</td><td>${fsTxt(h.uniform)}</td><td>${fsTxt(h.band)}</td><td>${splTxt}</td><td class="num">${pct(h.uniform.fu)}</td><td>${cand ? `yes, but it blocks ${pct(V.variants[k].offsets[o].false_unsafe, 0)} of safe library frames` : "no"}</td></tr>`;
       }).join("");
     const cal = ["v0", "a", "b", "c", "d"].map((k) => V.variants[k].offsets.calibrated.false_unsafe);
     const best = V.variants.b.offsets["label-fitted"];
     const hb = H["b|label-fitted"];
-    $("#v-cone2", el).innerHTML = `A variant counts as a candidate only if it misses no hit on the 13 runs and passes no held-out random pose under the margin. Variant (b) misses no hit (${best.labels_ok}/13), but it passes ${hb.uniform.fs.toLocaleString("en-US")} held-out poses that are under 5 mm on the mesh, the worst ${fr(hb.uniform.worst_depth_below_margin, 1)} mm under the margin, and ${pct(best.missed_lib)} of such library frames. Only the plain cone with the zero-false-safe offset passes the rule, and it blocks ${pct(V.variants.v0.offsets.calibrated.false_unsafe, 0)} of safe library frames. Ruled out: no closed-form cone is a usable candidate.`;
+    $("#v-cone2", el).innerHTML = `A variant is a candidate only if it finds all hits on the 13 runs and lets through no held-out random pose below the margin. Variant (b) finds all hits (${best.labels_ok}/13). But it lets through ${hb.uniform.fs.toLocaleString("en-US")} held-out poses that are below 5 mm on the mesh, the worst ${fr(hb.uniform.worst_depth_below_margin, 1)} mm below the margin, and ${pct(best.missed_lib)} of such library frames. Only the plain cone with the zero-false-safe offset passes the rule, and it blocks ${pct(V.variants.v0.offsets.calibrated.false_unsafe, 0)} of safe library frames. Ruled out: no closed-form cone is a usable candidate.`;
   }
   onSlideVisible(el, () => view.resize());
 };
@@ -613,7 +613,7 @@ INIT["Where safeshell sits"] = (el) => {
   };
   const arrow = (x1, y1, x2, y2) => svg("path", { d: `M${x1},${y1}L${x2},${y2}`, stroke: "#8a8a8a", "stroke-width": 1.6, fill: "none", "marker-end": "url(#arr3)" }, s);
   // inputs
-  box(10, 6, 290, 48, "Python app (SDK)", ["your app: set_target, goto_target"], SAGE);
+  box(10, 6, 290, 48, "Python app (SDK)", ["the app: set_target, goto_target"], SAGE);
   box(10, 62, 290, 64, "Other inputs", ["remote SDK, JS/WebRTC apps, dashboard,", "mobile app, REST, recorded moves"]);
   box(10, 134, 290, 48, "Joint-space commands", ["set_head_joints, goto_joint_positions"], null, "4 3");
   box(10, 190, 290, 48, "Raw motor packets", ["/api/move/ws/raw/write"], null, "2 4");
@@ -622,9 +622,9 @@ INIT["Where safeshell sits"] = (el) => {
   box(990, 40, 190, 120, "Motors", ["motor controller (Rust)", "joint limits"]);
   arrow(300, 30, 368, 80); arrow(300, 94, 368, 100); arrow(640, 100, 718, 100); arrow(910, 100, 988, 100);
   svg("path", { d: "M300,158 C650,190 900,190 928,112", stroke: "#8a8a8a", "stroke-width": 1.4, fill: "none", "stroke-dasharray": "4 3", "marker-end": "url(#arr3)" }, s);
-  svg("text", { x: 600, y: 196, "font-size": 11, fill: "#8a8a8a" }, s).textContent = "joint targets: IK skipped, enter before (c)";
+  svg("text", { x: 600, y: 196, "font-size": 11, fill: "#8a8a8a" }, s).textContent = "joint targets: no IK, they come in before (c)";
   svg("path", { d: "M300,214 C800,236 1060,236 1084,166", stroke: "#5a5a5a", "stroke-width": 1.2, fill: "none", "stroke-dasharray": "2 4", "marker-end": "url(#arr3)" }, s);
-  svg("text", { x: 820, y: 238, "font-size": 11, fill: "#6a6a6a" }, s).textContent = "straight to the motor bus";
+  svg("text", { x: 820, y: 238, "font-size": 11, fill: "#6a6a6a" }, s).textContent = "directly to the motor bus";
   const pin = (x, y, l, col) => { svg("circle", { cx: x, cy: y, r: 13, fill: col }, s); svg("text", { x, y: y + 5, "text-anchor": "middle", "font-size": 13, "font-weight": 800, fill: "#000" }, s).textContent = l; };
   pin(286, 24, "a", SAGE);
   pin(679, 100, "b", SAGE);
@@ -676,16 +676,16 @@ INIT["Strategy: 6D table"] = (el) => {
   });
   const note = document.createElement("p");
   note.className = "tiny";
-  note.textContent = "Grey sliders are fixed on this slice; the tick marks are the grid steps. Move roll and pitch to walk across the slice.";
+  note.textContent = "The grey sliders do not move on this slice. The tick marks are the grid steps. Move roll and pitch to go across the slice.";
   box.appendChild(note);
   const update = () => {
     AX.forEach(([n, , , , u], i) => (outs[i].textContent = `${fr(q[i], 1)} ${u}`));
     const r = view.setPose(q);
     mark.setAttribute("cx", hm.X(q[3])); mark.setAttribute("cy", hm.Y(q[4]));
-    $("#tab-text", el).textContent = `At roll ${fr(q[3], 1)}°, pitch ${fr(q[4], 1)}° the table reads ${fr(bil(q[3], q[4]) - T.delta, 1)} mm; the exact mesh distance is ${fr(r.d, 1)} mm. The table subtracts δ = ${fr(T.delta, 2)} mm, calibrated for zero false-safe, and flags ${pct(ST.table6_lin.flag_share)} of library frames (mesh: ${pct(ST.mesh.flag_share)}).`;
+    $("#tab-text", el).textContent = `At roll ${fr(q[3], 1)}°, pitch ${fr(q[4], 1)}°, the table reads ${fr(bil(q[3], q[4]) - T.delta, 1)} mm. The exact mesh distance is ${fr(r.d, 1)} mm. The table subtracts δ = ${fr(T.delta, 2)} mm, calibrated for zero false-safe. It flags ${pct(ST.table6_lin.flag_share)} of library frames (mesh: ${pct(ST.mesh.flag_share)}).`;
   };
   update();
-  $("#v-table", el).innerHTML = "Kept as a fallback, not as the check. It is no faster than GJK in Python (294 µs vs ~180 µs estimated on the robot) and has to be rebuilt after every geometry calibration. It stays an option for a native projection step.";
+  $("#v-table", el).innerHTML = "Kept as a fallback, not as the check. In Python, it is not faster than GJK (294 µs vs ~180 µs estimated on the robot). We must make it again after each geometry calibration. It stays an option for a native projection step.";
   $("#v-table", el).style.borderLeftColor = AMBER;
   impact("#i-table", "table6_lin");
   onSlideVisible(el, () => view.resize());
@@ -694,13 +694,13 @@ INIT["Strategy: 6D table"] = (el) => {
 INIT["Ruled out"] = (el) => {
   const P = D.geometry.plane, tops = D.geometry.shell_tops;
   const rows = [
-    ["plane", "Plane under the head", `It can't represent a rim. At neutral the bottom of the head (${fr(P.neutral_lowest_reduced, 0)} mm) is already below the highest rim top (${fr(Math.max(...tops), 0)} mm), so neutral is flagged (${fr(P.neutral_clearance, 1)} mm). Contacts are on the side anyway.`],
-    ["placo", "Placo shapes (Pollen's engine option: cylinder, discs, boxes)", `The shapes differ from the printed shell; they disagree with the labels on ${ST.placo.wrong.join(", ")}. Placo IK with collision costs 3.64 ms per tick on the robot, 18 % of a tick.`],
-    ["capsule", "Capsule + spheres", "The capsule fitted around the head is too cautious, so it blocks large parts of normal motion."],
-    ["table4", "Clearance table without x and y (4D)", "4D means the table keeps only z, roll, pitch and yaw and takes the worst case over x and y. x moves the limit by several degrees, so the worst case blocks most motion."],
-    ["table6_nn", "Clearance table, nearest cell (6D)", "It reads the smallest value at the corners of the grid cell around the pose, so a whole 5° cell is blocked as soon as one of its corners is close. It is the fastest check measured (31 µs on the robot)."],
+    ["plane", "Plane under the head", `It cannot represent a rim. At neutral, the bottom of the head (${fr(P.neutral_lowest_reduced, 0)} mm) is already below the highest rim top (${fr(Math.max(...tops), 0)} mm). Thus it flags neutral (${fr(P.neutral_clearance, 1)} mm). Also, the contacts are on the side.`],
+    ["placo", "Placo shapes (Pollen's engine option: cylinder, discs, boxes)", `The shapes are different from the printed shell. They do not agree with the labels on ${ST.placo.wrong.join(", ")}. Placo IK with collision costs 3.64 ms per tick on the robot, 18 % of a tick.`],
+    ["capsule", "Capsule + spheres", "The capsule around the head is too cautious, so it blocks large parts of normal motion."],
+    ["table4", "Clearance table without x and y (4D)", "4D: the table keeps only z, roll, pitch and yaw, and uses the worst case over x and y. x moves the limit by several degrees, so the worst case blocks most motion."],
+    ["table6_nn", "Clearance table, nearest cell (6D)", "It reads the smallest value at the corners of the grid cell around the pose. Thus it blocks a full 5° cell when one of its corners is near. It is the fastest check that we measured (31 µs on the robot)."],
   ];
-  $("#ro-table", el).innerHTML = `<tr><th>option</th><th>why it is out</th><th class="num">safe frames blocked</th><th class="num">labels</th></tr>` +
+  $("#ro-table", el).innerHTML = `<tr><th>option</th><th>why we ruled it out</th><th class="num">safe frames blocked</th><th class="num">labels</th></tr>` +
     rows.map(([k, n, why]) => { const r = ST[k]; return `<tr><td style="color:#fff;width:230px">${n}</td><td>${why}</td><td class="num" style="width:170px"><span class="impact"><span class="bar" style="width:${Math.max(2, Math.round(90 * r.false_unsafe))}px"></span></span>${pct(r.false_unsafe)}</td><td class="num">${r.labels_ok}/13</td></tr>`; }).join("");
 };
 
@@ -720,13 +720,13 @@ INIT["Strategy: GJK"] = (el) => {
     view.head.mesh.visible = mode === "full";
     red.visible = mode === "r32";
     view.render();
-    $("#gjk-overlay", el).innerHTML = `<b>${name}</b> · ${fmtQ(q)}<br>full head: <b>${fr(r.d, 1)} mm</b> (piece ${D.geometry.shell[r.piece].name}) · 32 vertices minus the 7.0 mm error: <b>${fr(r32.d - P.err, 1)} mm</b>`;
+    $("#gjk-overlay", el).innerHTML = `<b>${name}</b> · ${fmtQ(q)}<br>full head: <b>${fr(r.d, 1)} mm</b> (piece ${D.geometry.shell[r.piece].name}) · 32 vertices, minus the 7.0 mm error: <b>${fr(r32.d - P.err, 1)} mm</b>`;
   };
   radio(el, "gjk", (k) => { mode = k; update(); });
   const pre = $("#gjk-presets", el);
   for (const n of ["dance2", "dance3", "fear1", "lonely1", "dying1", "downcast1", "waiting", "amazed1"]) button(pre, n, isHit(D.runs[n].label) ? "hit" : "nohit", () => { q = worstQ(n); name = n; update(); });
   update();
-  verdict("#v-gjk", `${ST.gjk.labels_ok}/13 labels right; the only error is waiting, in the rest region that the margin map handles.`, true);
+  verdict("#v-gjk", `${ST.gjk.labels_ok}/13 labels correct. The only error is waiting, in the rest region, which the margin map handles.`, true);
   impact("#i-gjk", "gjk");
   onSlideVisible(el, () => view.resize());
 };
@@ -736,15 +736,15 @@ INIT["Strategy: GJK"] = (el) => {
 const missesAny = (k) => ST[k].missed_hits.length > 0 || (ST[k].missed_lib || 0) > 0.0005;
 const ROWS = [
   // key, name, mac, robot, robotEst, verdict
-  ["axis", "Per-axis limits (yaw limits: Pollen)", "–", "–", false, "misses 5 of 6 hits"],
+  ["axis", "Per-axis limits (yaw limits: Pollen)", "–", "–", false, "does not find 5 of 6 hits"],
   ["cone", "Tilt cone θmax(φ, z)", "13 µs", "–", false, "ignores x, y, yaw"],
-  ["cone2", "Improved cone (x, y, yaw terms)", "15 µs", "–", false, "passes 21 % of frames under 5 mm"],
-  ["plane", "Plane under the head (32 v.)", "5.3 µs", "~60 µs", true, "neutral already flagged"],
-  ["placo", "Placo shapes (Pollen, IK + collision)", "265 µs", "3.64 ms", false, "disagree with 3 labels, 18 % of a tick"],
+  ["cone2", "Improved cone (x, y, yaw terms)", "15 µs", "–", false, "lets through 21 % of frames below 5 mm"],
+  ["plane", "Plane under the head (32 v.)", "5.3 µs", "~60 µs", true, "flags neutral"],
+  ["placo", "Placo shapes (Pollen, IK + collision)", "265 µs", "3.64 ms", false, "does not agree with 3 labels, 18 % of a tick"],
   ["capsule", "Capsule + spheres", "30 µs", "320 µs", false, "capsule too cautious"],
   ["table6_nn", "Clearance table, nearest cell (6D)", "3.5 µs", "31 µs", false, "whole cells blocked"],
   ["table4", "Clearance table without x and y (4D)", "10 µs", "87 µs", false, "x moves the limit"],
-  ["table6_lin", "Clearance table (6D), multilinear", "38 µs", "294 µs", false, "33 MB, rebuilt per calibration"],
+  ["table6_lin", "Clearance table (6D), multilinear", "38 µs", "294 µs", false, "33 MB, made again at each calibration"],
   ["gjk", "GJK, full head vs 7 pieces", "16 µs", "~180 µs", true, "kept"],
 ];
 INIT["Comparison"] = (el) => {
@@ -767,7 +767,7 @@ INIT["Comparison"] = (el) => {
     return (v) => (v === null || Number.isNaN(v)) ? "" : (+v.toFixed(6) === uniq[0] ? "best" : (+v.toFixed(6) === uniq[1] ? "second" : ""));
   });
   const td = (ci, k, row, html, extra = "") => { const r = (safeOnly[ci] && missesAny(k)) ? "" : rankOf[ci](cols[ci](k, row)); return `<td class="num${extra}${r ? " " + r : ""}">${html}</td>`; };
-  $("#summary-table", el).innerHTML = `<tr><th>strategy</th><th class="num">Mac ↓</th><th class="num">robot (CM4) ↓</th><th class="num">library frames flagged ↓</th><th class="num">false-unsafe ↓</th><th class="num">labels ↑</th><th>missed hits ↓</th><th>why not / kept</th></tr><tr class="dir"><td></td><td class="num">time per check</td><td class="num">time per check</td><td class="num">closest to the 11.2 % floor</td><td class="num">safe frames blocked</td><td class="num">runs classified right</td><td>must be none</td><td></td></tr>` +
+  $("#summary-table", el).innerHTML = `<tr><th>strategy</th><th class="num">Mac ↓</th><th class="num">robot (CM4) ↓</th><th class="num">library frames flagged ↓</th><th class="num">false-unsafe ↓</th><th class="num">labels ↑</th><th>missed hits ↓</th><th>why not, or why kept</th></tr><tr class="dir"><td></td><td class="num">time per check</td><td class="num">time per check</td><td class="num">nearest to the 11.2 % minimum</td><td class="num">safe frames blocked</td><td class="num">runs with the correct class</td><td>must be none</td><td></td></tr>` +
     ROWS.map((row) => { const [k, n, mac, rob, est, why] = row; const r = ST[k]; return `<tr${k === "gjk" ? ' class="chosen"' : ""}><td>${n}</td>${td(0, k, row, mac)}${td(1, k, row, rob + (est ? " (est.)" : ""), est ? " est" : "")}${td(2, k, row, pct(r.flag_share))}${td(3, k, row, pct(r.false_unsafe, r.false_unsafe < 0.01 ? 2 : 1))}${td(4, k, row, r.labels_ok + "/13")}${td(5, k, row, r.missed_hits.join(", ") || "none", "").replace('class="num', 'class="')}<td>${why}</td></tr>`; }).join("") +
     `<tr class="ref"><td>reference: exact coal distance on the meshes</td><td class="num">31 µs</td><td class="num est">≈0.40 ms (est.)</td><td class="num">${pct(ST.mesh.flag_share)}</td><td class="num">0 %</td><td class="num">${ST.mesh.labels_ok}/13</td><td>none</td><td>same model as GJK</td></tr>`;
 };
@@ -780,16 +780,16 @@ INIT["Decision"] = (el) => {
     return [g1, g2, g3];
   };
   const cell = (ok, txt) => `<td><span class="tag ${ok ? "ok" : "bad"}">${ok ? "pass" : "fail"}</span> <span class="tiny">${txt}</span></td>`;
-  $("#gates-table", el).innerHTML = `<tr><th>strategy</th><th>no missed hit (13 runs)</th><th>no library frame under 5 mm passed</th><th>fits the tick budget</th></tr>` +
-    ROWS.map(([k, n, , rob]) => { const [g1, g2, g3] = gate(k); return `<tr><td>${n}</td>${cell(g1, g1 ? "" : `misses ${ST[k].missed_hits.length}`)}${cell(g2, g2 ? "" : pct(ST[k].missed_lib))}${cell(g3, rob === "–" ? "" : rob)}</tr>`; }).join("");
+  $("#gates-table", el).innerHTML = `<tr><th>strategy</th><th>finds all hits (13 runs)</th><th>lets through no library frame below 5 mm</th><th>fits in the tick budget</th></tr>` +
+    ROWS.map(([k, n, , rob]) => { const [g1, g2, g3] = gate(k); return `<tr><td>${n}</td>${cell(g1, g1 ? "" : `does not find ${ST[k].missed_hits.length}`)}${cell(g2, g2 ? "" : pct(ST[k].missed_lib))}${cell(g3, rob === "–" ? "" : rob)}</tr>`; }).join("");
   const left = ROWS.filter(([k]) => gate(k).every(Boolean)).map(([k, n]) => [k, n]).sort((a, b) => ST[a[0]].false_unsafe - ST[b[0]].false_unsafe);
   const extra = {
-    gjk: ["~180 µs (est.)", "not measured", "0.1 MB; coal via the Placo extra, or the native port", "margin map applies directly"],
-    table6_lin: ["294 µs", "2.6 ms (Python, 8 bisections)", "33 MB data file", "rebuild (108 s) per calibration"],
-    table6_nn: ["31 µs", "–", "33 + 33 MB", "rebuild per calibration"],
-    capsule: ["320 µs", "–", "20 KB", "refit the spheres"],
-    table4: ["87 µs", "–", "0.4 MB", "rebuild per calibration"],
-    plane: ["~60 µs (est.)", "–", "1 KB", "refit the plane"],
+    gjk: ["~180 µs (est.)", "not measured", "0.1 MB; coal through the Placo extra, or the native port", "the margin map applies directly"],
+    table6_lin: ["294 µs", "2.6 ms (Python, 8 bisections)", "33 MB data file", "make again (108 s) at each calibration"],
+    table6_nn: ["31 µs", "–", "33 + 33 MB", "make again at each calibration"],
+    capsule: ["320 µs", "–", "20 KB", "fit the spheres again"],
+    table4: ["87 µs", "–", "0.4 MB", "make again at each calibration"],
+    plane: ["~60 µs (est.)", "–", "1 KB", "fit the plane again"],
   };
   $("#rank-table", el).innerHTML = `<tr><th>#</th><th>strategy</th><th class="num">safe frames lost</th><th>check, robot</th><th>projection, robot</th><th>memory, packaging</th><th>calibration</th></tr>` +
     left.map(([k, n], i) => { const e = extra[k] || ["", "", "", ""]; return `<tr${k === "gjk" ? ' class="chosen"' : ""}><td>${i + 1}</td><td>${n}</td><td class="num">${pct(ST[k].false_unsafe, ST[k].false_unsafe < 0.01 ? 2 : 1)}</td><td>${e[0]}</td><td>${e[1]}</td><td>${e[2]}</td><td>${e[3]}</td></tr>`; }).join("");
@@ -812,7 +812,7 @@ INIT["Targets vs measured"] = (el) => {
   const select = (name) => {
     n = name;
     const r = D.runs[n];
-    chart = lineChart($("#ov-chart", el), { w: 520, h: 250, xlabel: "t [s]", ylabel: "clearance [mm]", series: [{ x: r.t, y: r.dt, color: PURPLE, dash: "5 3" }, { x: r.t, y: r.dm, color: WHITE }], hlines: [{ y: 5, label: "5 mm", color: AMBER }] });
+    chart = lineChart($("#ov-chart", el), { w: 520, h: 250, xlabel: "t [s]", ylabel: "gap [mm]", series: [{ x: r.t, y: r.dt, color: PURPLE, dash: "5 3" }, { x: r.t, y: r.dm, color: WHITE }], hlines: [{ y: 5, label: "5 mm", color: AMBER }] });
     pl.set(r.t.length);
     $("#ov-t", el).value = r.worst;
     frame(r.worst);
@@ -827,10 +827,10 @@ INIT["Targets vs measured"] = (el) => {
 
 INIT["Margin per region"] = (el) => {
   const view = new RobotView($("#rest-view", el), ctx, { visual: true, inflated: true, camera: [430, -560, 300], targetZ: 150 });
-  const poses = { sleep: ["SDK sleep pose", D.meta.sleep_q], waiting: ["waiting, worst measured frame (no hit)", worstQ("waiting")], fear1: ["fear1, worst measured frame (hit)", worstQ("fear1")], neutral: ["neutral", [0, 0, 0, 0, 0, 0]] };
+  const poses = { sleep: ["SDK sleep pose", D.meta.sleep_q], waiting: ["waiting, measured frame with the smallest gap (no hit)", worstQ("waiting")], fear1: ["fear1, measured frame with the smallest gap (hit)", worstQ("fear1")], neutral: ["neutral", [0, 0, 0, 0, 0, 0]] };
   const set = (k) => {
     const r = view.setPose(poses[k][1]);
-    $("#rest-overlay", el).innerHTML = `<b>${poses[k][0]}</b><br>${fmtQ(poses[k][1])}<br>model clearance: <b>${fr(r.d, 1)} mm</b>`;
+    $("#rest-overlay", el).innerHTML = `<b>${poses[k][0]}</b><br>${fmtQ(poses[k][1])}<br>model gap: <b>${fr(r.d, 1)} mm</b>`;
   };
   radio(el, "rest", set);
   $("#rest-inf", el).onchange = (e) => view.setInflated(e.target.checked);
@@ -841,9 +841,9 @@ INIT["Margin per region"] = (el) => {
 // ------------------------------------------------------------------ filter response
 const MODE_EN = { hold: "hold", project: "project + ramp", scale: "scale to neutral" };
 const MODE_DESC = {
-  hold: "When the target is under the margin, the output stays on the last safe output. The head freezes, then jumps when a distant target becomes safe again. The daemon already does this when IK fails.",
-  project: "The unsafe target is pushed along the clearance gradient until it reaches the margin, so the output slides along the boundary close to the request. When the request is safe again, the deviation shrinks along a ramp instead of jumping.",
-  scale: "The output is α·q with the largest α in [0, 1] that is safe (q in mm and degrees, toward the neutral pose at 21.8 mm). Always defined, but it shrinks the whole gesture toward neutral.",
+  hold: "When the target is below the margin, the output stays on the last safe output. The head stops, then jumps when a distant target becomes safe again. The daemon already does this when IK fails.",
+  project: "The filter pushes the unsafe target along the gap gradient until it gets to the margin. Thus the output slides along the boundary, near the request. When the request is safe again, the deviation decreases along a ramp and does not jump.",
+  scale: "The output is α·q with the largest α in [0, 1] that is safe (q in mm and degrees, toward the neutral pose at 21.8 mm). It always has a value, but it makes the full gesture smaller, toward neutral.",
 };
 INIT["Filter response"] = (el) => {
   const F = D.filter;
@@ -865,14 +865,14 @@ INIT["Filter response"] = (el) => {
   const redraw = (keep) => {
     const R = F.runs[n], O = R.modes[mode];
     $("#fl-mode-name", el).textContent = `· ${MODE_EN[mode]}`;
-    $("#fl-desc", el).innerHTML = MODE_DESC[mode] + (n === "fear1" ? `<div class="note red" style="margin-top:6px">fear1's targets never go under ${fr(Math.min(...R.d_req))} mm, so none of the three responses changes anything at 5 mm. On the robot the measured pose came within ${fr(Math.min(...R.d_meas))} mm and touched. The target numbers are unverified (body yaw substituted).</div>` : "");
+    $("#fl-desc", el).innerHTML = MODE_DESC[mode] + (n === "fear1" ? `<div class="note red" style="margin-top:6px">The targets of fear1 never go below ${fr(Math.min(...R.d_req))} mm, so none of the three responses changes them at 5 mm. On the robot, the measured pose came within ${fr(Math.min(...R.d_meas))} mm and touched. The target numbers are not verified (body yaw replaced).</div>` : "");
     const lo = Math.max(-40, Math.min(...R.d_req, ...O.seg) - 2);
     chart = lineChart($("#fl-chart", el), {
-      w: 760, h: 170, xlabel: "t [s]", ylabel: "clearance [mm]", ylim: [lo, Math.max(...R.d_req, ...R.d_meas) + 2],
+      w: 760, h: 170, xlabel: "t [s]", ylabel: "gap [mm]", ylim: [lo, Math.max(...R.d_req, ...R.d_meas) + 2],
       series: [{ x: R.t, y: R.d_meas, color: WHITE, width: 1.1, dash: "2 3" }, { x: R.t, y: R.d_req, color: PURPLE, dash: "5 3" }, { x: R.t, y: O.seg, color: "#666", width: 1.2 }, { x: R.t, y: O.d, color: SAGE, width: 2.2 }],
       hlines: [{ y: F.margin, label: "5 mm", color: AMBER }],
     });
-    const rows = [["ticks modified", (s) => `${s.mod_ticks} / ${s.n}`], ["largest deviation", (s) => `${fr(s.max_dev_mm)} mm / ${fr(s.max_dev_deg)}°`], ["lowest output clearance", (s) => `${fr(s.min_out, 2)} mm`], ["lowest on segments", (s) => `${fr(s.min_seg, 2)} mm`], ["jump at release (mm/° norm)", (s) => (s.release_jump ? `${fr(s.release_jump)} (request ${fr(s.release_jump_req)})` : "–")]];
+    const rows = [["ticks changed", (s) => `${s.mod_ticks} / ${s.n}`], ["largest deviation", (s) => `${fr(s.max_dev_mm)} mm / ${fr(s.max_dev_deg)}°`], ["smallest output gap", (s) => `${fr(s.min_out, 2)} mm`], ["smallest gap on segments", (s) => `${fr(s.min_seg, 2)} mm`], ["jump at release (mm/° norm)", (s) => (s.release_jump ? `${fr(s.release_jump)} (request ${fr(s.release_jump_req)})` : "–")]];
     $("#fl-stats", el).innerHTML = `<tr><th></th>${["hold", "project", "scale"].map((m) => `<th${m === mode ? ' style="color:#fff"' : ""}>${MODE_EN[m]}</th>`).join("")}</tr>` +
       rows.map(([lab, f]) => `<tr><td class="tiny">${lab}</td>${["hold", "project", "scale"].map((m) => `<td class="num" style="font-size:11.5px">${f(R.modes[m].stats)}</td>`).join("")}</tr>`).join("");
     if (!keep) { pl.set(R.t.length); const k0 = R.d_req.indexOf(Math.min(...R.d_req)); $("#fl-t", el).value = k0; frame(k0); }
@@ -888,9 +888,9 @@ INIT["Filter response"] = (el) => {
 
 INIT["Slack, gate, segment"] = (el) => {
   const S = D.segment;
-  lineChart($("#seg-chart", el), { w: 540, h: 250, xlabel: "position along the segment", ylabel: "clearance [mm]", series: [{ x: S.s, y: S.d, color: SAGE, width: 2.4 }], hlines: [{ y: 5, label: "5 mm", color: AMBER }], ylim: [3, 6.5] });
+  lineChart($("#seg-chart", el), { w: 540, h: 250, xlabel: "position along the segment", ylabel: "gap [mm]", series: [{ x: S.s, y: S.d, color: SAGE, width: 2.4 }], hlines: [{ y: 5, label: "5 mm", color: AMBER }], ylim: [3, 6.5] });
   const mn = Math.min(...S.d), dy = D.filter.runs.dying1.modes.project.stats;
-  $("#seg-text", el).innerHTML = `A straight line in pose (mm and degrees) between two poses at ${fr(S.d[0], 2)} and ${fr(S.d[S.d.length - 1], 2)} mm drops to ${fr(mn, 2)} mm. Pose A: ${fmtQ(S.a)}. Pose B: ${fmtQ(S.b)}. On dying1 the projection prototype keeps every output at ${fr(dy.min_out, 2)} mm or more, yet one segment between outputs drops to ${fr(dy.min_seg, 2)} mm.`;
+  $("#seg-text", el).innerHTML = `A straight line in pose (mm and degrees) between two poses at ${fr(S.d[0], 2)} and ${fr(S.d[S.d.length - 1], 2)} mm goes down to ${fr(mn, 2)} mm. Pose A: ${fmtQ(S.a)}. Pose B: ${fmtQ(S.b)}. On dying1, the projection prototype keeps every output at ${fr(dy.min_out, 2)} mm or more. But one segment between outputs goes down to ${fr(dy.min_seg, 2)} mm.`;
 };
 
 // ------------------------------------------------------------------ gentle contact (illustration)
@@ -922,7 +922,7 @@ INIT["Gentle contact"] = (el) => {
   }
   const SIM = { hard: simulate("hard"), damper: simulate("damper") };
   let mode = "hard", t0 = performance.now(), raf = 0;
-  const chartFor = (m) => lineChart($("#gc-chart", el), { w: 800, h: 130, pad: [20, 14, 22, 46], xlabel: "time", ylabel: "gap to the shell (illustration units)", ylim: [-10, 42], series: [{ x: SIM[m].map((p) => p.t), y: SIM[m].map((p) => p.rg), color: PURPLE, dash: "5 3" }, { x: SIM[m].map((p) => p.t), y: SIM[m].map((p) => p.gap), color: SAGE, width: 2 }], hlines: [{ y: 5, color: AMBER, label: "5 (hard margin)" }] });
+  const chartFor = (m) => lineChart($("#gc-chart", el), { w: 720, h: 130, pad: [20, 14, 22, 46], xlabel: "time", ylabel: "gap to the shell (illustration units)", ylim: [-10, 42], series: [{ x: SIM[m].map((p) => p.t), y: SIM[m].map((p) => p.rg), color: PURPLE, dash: "5 3" }, { x: SIM[m].map((p) => p.t), y: SIM[m].map((p) => p.gap), color: SAGE, width: 2 }], hlines: [{ y: 5, color: AMBER, label: "5 (hard margin)" }] });
   let chart = chartFor(mode);
   function draw(now) {
     raf = 0;
@@ -942,7 +942,7 @@ INIT["Gentle contact"] = (el) => {
     const touching = p.gap < 0.3;
     circ(p.gap, p.side, touching ? "rgba(232,134,122,0.35)" : "rgba(110,163,124,0.3)", touching ? "#e8867a" : "#6ea37c");
     ctx2.fillStyle = "#c9c9c9"; ctx2.font = "26px Archivo, sans-serif";
-    ctx2.fillText(mode === "hard" ? "hard margin: stops 5 units away, never touches" : "damper: slows down as the gap closes, touches, slides slowly", 30, H - 40);
+    ctx2.fillText(mode === "hard" ? "hard margin: stops 5 units away, never touches" : "damper: slower as the gap closes, touches, slides slowly", 30, H - 40);
     ctx2.fillStyle = "#8a8a8a"; ctx2.font = "22px ui-monospace, Menlo";
     ctx2.fillText(`gap ${p.gap.toFixed(1)}   approach speed ${Math.max(0, p.v).toFixed(1)}   purple = requested`, 30, 50);
     chart.cursor(tt);
@@ -958,7 +958,7 @@ INIT["Gentle contact"] = (el) => {
 INIT["Library study"] = (el) => {
   const L = D.library_study;
   const famOrder = ["emotion", "dance", "gesture (neutral)", "gesture (face down-left)", "gesture (face down-right)"];
-  $("#lib-fam", el).innerHTML = `<tr><th>family</th><th class="num">moves</th><th class="num">moves changed</th><th class="num">ticks modified</th></tr>` +
+  $("#lib-fam", el).innerHTML = `<tr><th>family</th><th class="num">moves</th><th class="num">moves changed</th><th class="num">ticks changed</th></tr>` +
     famOrder.map((f) => { const x = L.families[f]; return `<tr><td>${f}</td><td class="num">${x.moves}</td><td class="num">${x.touched}</td><td class="num">${pct(x.mod / x.ticks)}</td></tr>`; }).join("") +
     `<tr><td><b>emotions + dances</b></td><td class="num">${L.families.emotion.moves + L.families.dance.moves}</td><td class="num">${L.families.emotion.touched + L.families.dance.touched}</td><td class="num"><b>${pct(L.pooled.mod / L.pooled.ticks)}</b></td></tr>`;
   const cells = $("#lib-cells", el);
@@ -972,7 +972,7 @@ INIT["Library study"] = (el) => {
     for (const r of L.rows.filter((x) => x.family === f).sort((a, b) => b.share - a.share)) {
       const s = document.createElement("span");
       s.style.background = shareColor(r.share);
-      s.title = `${r.name}: ${pct(r.share)} of ticks modified`;
+      s.title = `${r.name}: ${pct(r.share)} of ticks changed`;
       s.onclick = () => open(r.name);
       c.appendChild(s);
     }
@@ -994,21 +994,21 @@ INIT["Library study"] = (el) => {
     const V = L.view[name];
     const row = L.rows.find((r) => r.name === name);
     $$("#lib-table tr", el).forEach((tr) => tr.classList.toggle("sel", tr.dataset.name === name));
-    if (!V) { $("#lib-overlay", el).innerHTML = `<b>${name}</b>: unchanged by the filter (lowest requested clearance ${fr(row.min_req)} mm)`; return; }
+    if (!V) { $("#lib-overlay", el).innerHTML = `<b>${name}</b>: the filter does not change it (smallest requested gap ${fr(row.min_req)} mm)`; return; }
     cur = name;
     const ts = V.R.map((_, i) => i * V.dt);
-    chart = lineChart($("#lib-chart", el), { w: 600, h: 150, pad: [22, 14, 22, 46], xlabel: "t [s]", ylabel: "clearance [mm]", series: [{ x: ts, y: V.d_req, color: PURPLE, dash: "5 3" }, { x: ts, y: V.d_out, color: SAGE, width: 2 }], hlines: [{ y: 5, color: AMBER, label: "5 mm" }] });
+    chart = lineChart($("#lib-chart", el), { w: 600, h: 150, pad: [22, 14, 22, 46], xlabel: "t [s]", ylabel: "gap [mm]", series: [{ x: ts, y: V.d_req, color: PURPLE, dash: "5 3" }, { x: ts, y: V.d_out, color: SAGE, width: 2 }], hlines: [{ y: 5, color: AMBER, label: "5 mm" }] });
     pl.set(V.R.length, 25);
     const k0 = V.d_req.indexOf(Math.min(...V.d_req));
     $("#lib-t", el).value = k0;
     frame(k0);
-    $("#lib-overlay", el).innerHTML = `<b>${name}</b> (${row.family}) · ${row.mod} of ${row.n} ticks modified · largest deviation ${fr(row.dev_mm)} mm / ${fr(row.dev_deg)}°` +
-      (name === "emo:fear1" ? "<br>fear1: the targets never go under 7.2 mm, so nothing changes, yet on the robot the measured pose came within 3.5 mm and touched." : "");
+    $("#lib-overlay", el).innerHTML = `<b>${name}</b> (${row.family}) · ${row.mod} of ${row.n} ticks changed · largest deviation ${fr(row.dev_mm)} mm / ${fr(row.dev_deg)}°` +
+      (name === "emo:fear1" ? "<br>fear1: the targets never go below 7.2 mm, so nothing changes. But on the robot, the measured pose came within 3.5 mm and touched." : "");
   }
   let sortKey = "share";
   const table = () => {
     const rows = [...L.rows].sort((a, b) => (sortKey === "min_req" ? a.min_req - b.min_req : b[sortKey] - a[sortKey]));
-    $("#lib-table", el).innerHTML = `<tr><th>move</th><th>family</th><th class="num">ticks mod.</th><th class="num">deviation</th><th class="num">lowest req.</th></tr>` +
+    $("#lib-table", el).innerHTML = `<tr><th>move</th><th>family</th><th class="num">ticks changed</th><th class="num">deviation</th><th class="num">smallest gap</th></tr>` +
       rows.map((r) => `<tr class="click" data-name="${r.name}"><td class="mono">${r.name.replace(/^(emo|dance|gesture):/, "")}</td><td class="tiny">${r.family.replace("gesture ", "g. ")}</td><td class="num">${pct(r.share, 0)}</td><td class="num">${fr(r.dev_mm)} mm / ${fr(r.dev_deg)}°</td><td class="num">${fr(r.min_req)} mm</td></tr>`).join("");
     $$("#lib-table tr.click", el).forEach((tr) => (tr.onclick = () => open(tr.dataset.name)));
   };
@@ -1038,20 +1038,20 @@ INIT["Animation checker"] = (el) => {
     n = name;
     const c = CK[n], s = c.stats;
     chart = lineChart($("#ck-chart", el), {
-      w: 760, h: 140, pad: [20, 14, 22, 46], xlabel: "t [s]", ylabel: "clearance [mm]", ylim: [Math.max(-40, Math.min(...c.d_req) - 2), Math.max(...c.d_req) + 2],
+      w: 760, h: 140, pad: [20, 14, 22, 46], xlabel: "t [s]", ylabel: "gap [mm]", ylim: [Math.max(-40, Math.min(...c.d_req) - 2), Math.max(...c.d_req) + 2],
       series: [{ x: c.t, y: c.d_req, color: PURPLE, dash: "5 3" }, { x: c.t, y: c.d_filtered, color: "#666", width: 1.2 }, { x: c.t, y: c.d_corrected, color: SAGE, width: 2 }],
       hlines: [{ y: 5, color: AMBER, label: "5 mm" }],
     });
     for (const [a, b] of s.spans) svg("rect", { x: chart.X(a), width: Math.max(2, chart.X(b) - chart.X(a)), y: 20, height: 98, fill: "#c96a45", opacity: 0.22 }, chart.svg);
     $("#ck-stats", el).innerHTML = [
-      ["risky ticks (target under 5 mm)", `${s.risky} of ${s.n}`],
-      ["lowest clearance as authored", `${fr(s.min_req)} mm`],
-      ["lowest after filtering", `${fr(s.min_filtered, 2)} mm`],
-      ["lowest after correction", `${fr(s.min_corrected, 2)} mm (segments ${fr(s.min_seg_corrected, 2)})`],
+      ["risky ticks (target below 5 mm)", `${s.risky} of ${s.n}`],
+      ["smallest gap as authored", `${fr(s.min_req)} mm`],
+      ["smallest gap after the filter", `${fr(s.min_filtered, 2)} mm`],
+      ["smallest gap after the correction", `${fr(s.min_corrected, 2)} mm (segments ${fr(s.min_seg_corrected, 2)})`],
       ["largest change to the move", `${fr(s.dev_mm)} mm / ${fr(s.dev_deg)}°`],
       ["peak acceleration: authored, filtered, corrected", `${fr(s.acc_req, 2)} / ${fr(s.acc_filtered, 2)} / ${fr(s.acc_corrected, 2)}`],
     ].map(([a, b]) => `<tr><td class="tiny">${a}</td><td class="num">${b}</td></tr>`).join("");
-    $("#ck-spans", el).textContent = `Risky spans: ${s.spans.slice(0, 6).map(([a, b, m]) => `${fr(a, 2)} to ${fr(b, 2)} s (lowest ${fr(m)} mm)`).join("; ")}${s.spans.length > 6 ? `; and ${s.spans.length - 6} more` : ""}.`;
+    $("#ck-spans", el).textContent = `Risky spans: ${s.spans.slice(0, 6).map(([a, b, m]) => `${fr(a, 2)} to ${fr(b, 2)} s (smallest gap ${fr(m)} mm)`).join("; ")}${s.spans.length > 6 ? `; and ${s.spans.length - 6} more` : ""}.`;
     const ex = $("#ck-export", el);
     ex.href = c.export;
     ex.setAttribute("download", c.export.split("/").pop());
@@ -1165,7 +1165,7 @@ INIT["Plan: tickets"] = (el) => {
       g.addEventListener("mouseleave", () => (tip.style.display = "none"));
     }
   }
-  $("#plan-cp", el).innerHTML = `Critical path: ${cp.slice(0, cp.indexOf("S3")).join(" → ")} → (S3 and E1 in parallel) → ${cp.slice(cp.indexOf("S4")).join(" → ")}. The four robot sessions set the pace, not the computing work.`;
+  $("#plan-cp", el).innerHTML = `Critical path: ${cp.slice(0, cp.indexOf("S3")).join(" → ")} → (S3 and E1 in parallel) → ${cp.slice(cp.indexOf("S4")).join(" → ")}. The four robot sessions set the schedule, not the computing work.`;
 };
 INIT["Plan: sessions and safety"] = (el) => {
   $("#sessions-table", el).innerHTML = `<tr><th>session</th><th>content (robot and operator)</th><th>needs</th></tr>` +
@@ -1180,7 +1180,7 @@ INIT["Cost and native path"] = (el) => {
   const rows = [
     ["Placo IK + self-collision", "a  Placo IK + self-collision constraint"],
     ["Placo IK + collision + compute_collision", "a+ Placo IK+collision + compute_collision(5mm)"],
-    ["Rust analytical IK (paid today)", "b  AnalyticalKinematics.ik (Rust, daemon default)"],
+    ["Rust analytical IK (cost paid today)", "b  AnalyticalKinematics.ik (Rust, daemon default)"],
     ["exact coal distance, Placo shapes", "x  exact coal distance, simple model", "≈0.27 ms (×13)"],
     ["exact coal distance, coarse meshes", "x  exact coal distance, mesh model", "≈0.40 ms (×13)"],
     ["clearance table (6D), multilinear (pure Python)", "c  table 6D x,y,z,r,p,yaw linear: check"],
@@ -1212,11 +1212,11 @@ INIT["Later: two rates"] = (el) => {
     svg("text", { x: x + 14, y: y + 24, "font-size": 14, "font-weight": 800, fill: "#fff", "font-family": "Archivo" }, s).textContent = t;
     lines.forEach((l, i) => (svg("text", { x: x + 14, y: y + 44 + i * 16, "font-size": 12, fill: "#c9c9c9" }, s).textContent = l));
   };
-  box(10, 10, 560, 112, "Motion and safety tier (50 Hz or less)", ["composes the final pose: moves, tracking, wobble", "checks it against the head/shell envelope, projects if needed", "runs IK and publishes timestamped, validated targets"], SAGE);
-  box(660, 10, 520, 112, "Low-level tier (about 100 Hz)", ["only interpolates between validated targets", "writes the motors", "in the daemon or in the Rust motor controller"], AMBER);
+  box(10, 10, 560, 112, "Motion and safety tier (50 Hz or less)", ["makes the final pose: moves, tracking, wobble", "checks it against the head/shell envelope, projects if necessary", "runs IK and publishes validated targets with timestamps"], SAGE);
+  box(660, 10, 520, 112, "Low-level tier (approximately 100 Hz)", ["only interpolates between validated targets", "writes the motors", "in the daemon or in the Rust motor controller"], AMBER);
   svg("path", { d: "M572,66L656,66", stroke: "#8a8a8a", "stroke-width": 1.8, "marker-end": "url(#arr2)" }, s);
   svg("text", { x: 614, y: 57, "text-anchor": "middle", "font-size": 11, fill: "#8a8a8a" }, s).textContent = "targets";
-  svg("text", { x: 10, y: 150, "font-size": 12.5, fill: "#8a8a8a" }, s).textContent = "The safety check gets a larger budget per validated pose, while the motors still receive a smooth high-rate command.";
+  svg("text", { x: 10, y: 150, "font-size": 12.5, fill: "#8a8a8a" }, s).textContent = "The safety check gets a larger budget per validated pose. The motors still get a smooth command at a high rate.";
 };
 
 // ------------------------------------------------------------------ start

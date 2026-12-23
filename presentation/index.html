@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Safe and expressive animations for Reachy Mini</title>
+<title>Safe and expressive moves for Reachy Mini</title>
 <link rel="icon" href="assets/brand/logo-mark-accent.svg">
 <link rel="stylesheet" href="assets/css/style.css">
 <script type="importmap">
@@ -21,93 +21,93 @@
     <svg viewBox="315 396 625 436" fill="currentColor" aria-hidden="true"><path d="M315 396 601 625 315 832V738L472 625 315 501Z"/><rect x="618" y="750" width="322" height="82" fill="#c96a45"/></svg>
     <span>PROTO<span class="slash">/</span>fish</span>
   </div>
-  <h1>Safe and expressive animations<br>for Reachy Mini</h1>
-  <div class="sub">Some animations make the head or the Stewart rods hit the shell. What we want instead, how a move reaches the motors, what this study tried, and where it stands. One robot, one shell, reachy_mini 1.15.1.</div>
+  <h1>Safe and expressive moves<br>for Reachy Mini</h1>
+  <div class="sub">Some moves make the head or the Stewart rods hit the shell. This deck shows what we want, how a move gets to the motors, what this study tried, and its status. One robot, one shell, reachy_mini 1.15.1.</div>
   <div class="sub" style="font-size:15px;margin-top:10px">Community project, not affiliated with or endorsed by Pollen Robotics. Reachy Mini, its design files, daemon and libraries are Pollen Robotics' work.</div>
-  <div class="meta"><span class="on">reachy_mini_collisions_study</span><span>product · engineering · the study · results</span><span>← → to move between slides</span><span>drag 3D views to rotate</span></div>
+  <div class="meta"><span class="on">reachy_mini_collisions_study</span><span>product · engineering · the study · results</span><span>← → to move between slides</span><span>drag a 3D view to turn it</span></div>
 </section>
 
 <!-- ================================================================ 1 product -->
 
 <section class="slide lead" data-title="Problem as perceived">
-  <h2><span class="kicker">1 · product</span>Some animations hit the shell, bang the rods on its lip, or scrape it</h2>
+  <h2><span class="kicker">1 · product</span>Some moves make the head hit the shell, the rods hit its lip, or the head scrape the rim</h2>
   <div class="two" style="gap:22px;margin-top:8px">
     <div class="col" style="gap:10px">
       <div class="card">
-        <h3 style="margin-top:0">The head hits the shell <span class="tag hit">impact</span></h3>
+        <h3 style="margin-top:0">The head hits the shell <span class="tag hit">hit</span></h3>
         <ul style="margin:0">
-          <li><b>dying1</b>: a heavy hit as the head slumps.</li>
+          <li><b>dying1</b>: the head falls and hits hard.</li>
           <li><b>fear1</b>, <b>headbanger_combo</b>: the back of the head hits hard.</li>
-          <li><b>dance3</b>: touches a lot.</li>
+          <li><b>dance3</b>: the head touches the shell many times.</li>
           <li><b>helpful1</b>, <b>irritated2</b>, <b>lonely1</b>: the right cheek touches the front of the rim.</li>
-          <li><b>scared1</b>, <b>side_peekaboo</b>: lighter touches.</li>
+          <li><b>scared1</b>, <b>side_peekaboo</b>: the head touches more lightly.</li>
         </ul>
       </div>
     </div>
     <div class="col" style="gap:10px">
       <div class="card">
-        <h3 style="margin-top:0">The Stewart rods hit the lip of the opening <span class="tag hit">impact</span></h3>
+        <h3 style="margin-top:0">The Stewart rods hit the lip of the opening <span class="tag hit">hit</span></h3>
         <ul style="margin:0">
-          <li><b>side_to_side_sway</b>: a pure sideways move, and the rods hit both sides.</li>
-          <li><b>dance2</b>: the shell, and a rod at the back.</li>
+          <li><b>side_to_side_sway</b>: a move only to the sides. The rods hit both sides.</li>
+          <li><b>dance2</b>: the head hits the shell, and a rod hits at the back.</li>
         </ul>
       </div>
       <div class="card">
-        <h3 style="margin-top:0">The head scrapes in the retract poses <span class="tag proto">scraping</span></h3>
+        <h3 style="margin-top:0">The head scrapes the rim in the retract poses <span class="tag proto">scrape</span></h3>
         <ul style="margin:0">
-          <li><b>waiting</b>, <b>mini-deep-sleep</b>: Pollen designed them to rest the head inside the shell. They touch slowly, which is fine, but sliding along the rim can scratch it.</li>
+          <li><b>waiting</b>, <b>mini-deep-sleep</b>: Pollen designed them to put the head down in the shell. They touch slowly, and that is fine. But if the head slides along the rim, it can scratch the rim.</li>
         </ul>
       </div>
-      <p class="tiny" style="margin-top:2px">First pass: the operator's eyes and ears, moves played at normal speed through the daemon, without any filter.</p>
+      <p class="tiny" style="margin-top:2px">First pass: the operator watched and listened. The moves played at normal speed through the daemon, with no filter.</p>
     </div>
   </div>
   <div class="src">docs/operator_session_2026-12-17.md (first sessions, "Without filter" column), docs/plan.md (Context: known hits on this unit). One robot, one shell.</div>
 </section>
 
 <section class="slide lead" data-title="Why it matters">
-  <h2><span class="kicker">1 · product</span>Hits wear the shells and spoil the moment</h2>
+  <h2><span class="kicker">1 · product</span>Hits cause wear on the shells and disturb the experience</h2>
   <div class="two" style="gap:22px">
     <div class="card">
       <h3 style="margin-top:0">Wear on the external shells</h3>
       <ul>
         <li>Four moves hit hard: dying1, dance3, fear1 and headbanger_combo.</li>
-        <li>In the retract poses the head rests on the rim. Sliding along the inner edge there can scratch it.</li>
+        <li>In the retract poses, the head rests on the rim. If it slides along the inner edge, it can scratch the edge.</li>
       </ul>
-      <p class="small">To be fair: after a test that left the head pressed on the back of the shell, the operator found no mark. The concern is repeated impacts and scraping, not a single touch.</p>
+      <p class="small">Note: one test left the head pressed on the back of the shell, and the operator found no mark after it. The risk is repeated hits and scraping, not one touch.</p>
     </div>
     <div class="card">
       <h3 style="margin-top:0">A disturbed experience</h3>
       <ul>
-        <li>A hit is heard: the operator describes a "clack" on helpful1 and headbanger_combo.</li>
-        <li>Moves jerk: where the IK can't reach a frame, the robot freezes, then jumps.</li>
-        <li>A crude fix is just as bad. Target clearance held waiting and mini-deep-sleep up, so the head rose when it should have stayed down. dying1 and side_peekaboo lost their sideways swing.</li>
+        <li>People hear a hit: the operator describes a "clack" on helpful1 and headbanger_combo.</li>
+        <li>Moves jerk: where the IK cannot reach a frame, the robot stops, then jumps.</li>
+        <li>A simple fix can be equally bad. Target clearance kept the head too high in waiting and mini-deep-sleep: the head went up when it had to stay down. dying1 and side_peekaboo lost their sideways swing.</li>
       </ul>
     </div>
   </div>
-  <div class="note sage" style="margin-top:16px;font-size:15px">So the goal isn't just fewer contacts. It's the contacts gone and the move intact.</div>
+  <div class="note sage" style="margin-top:16px;font-size:15px">Thus the goal is not only fewer contacts. The goal is no contact, and the move as it was.</div>
   <div class="src">docs/plan.md (Context, G1), docs/operator_session_2026-12-17.md (manual inspections, before/after at 1×), docs/filter_v2.md (unreachable frames: the original robot freezes, then jumps).</div>
 </section>
 
 <section class="slide lead" data-title="Definition">
-  <h2><span class="kicker">1 · product</span>What we're after: animations that are safe <i>and</i> expressive</h2>
+  <h2><span class="kicker">1 · product</span>What we want: moves that are safe <i>and</i> expressive</h2>
   <div class="two" style="gap:22px">
     <div class="card" style="border-color:var(--sage)">
       <h3 style="margin-top:0;font-size:20px">Safe</h3>
-      <p style="color:var(--ink);font-size:16px">No strong impact, no ripping against the shell.</p>
+      <p style="color:var(--ink);font-size:16px">No strong hit, and no hard rubbing against the shell.</p>
       <ul>
-        <li><b>Touching gently is allowed.</b> It's part of the definition: Pollen's retract poses (waiting, mini-deep-sleep, toc-toc-toc, the sleep pose) rest on the shell by design.</li>
-        <li>What makes a hit is the speed of arrival, not the distance alone. On the robot, every labelled rod hit came at the lip at 109–146 mm/s. Every rod that came close without a hit, at 29 mm/s or less.</li>
+        <li><b>A gentle touch is permitted.</b> It is part of the definition: Pollen's retract poses (waiting, mini-deep-sleep, toc-toc-toc, the sleep pose) rest on the shell by design.</li>
+        <li>The speed of arrival makes a hit, not only the gap. On the robot, every labelled rod hit arrived at the lip at 109–146 mm/s. Every rod that came near with no hit arrived at 29 mm/s or less.</li>
         <li>Both parts count: the head against the shell, and the rods against the lip.</li>
       </ul>
     </div>
     <div class="card" style="border-color:var(--sage)">
       <h3 style="margin-top:0;font-size:20px">Expressive</h3>
-      <p style="color:var(--ink);font-size:16px">Keep the amplitude and the speed the robot is capable of.</p>
+      <p style="color:var(--ink);font-size:16px">Keep the amplitude and the speed that the robot can do.</p>
       <ul>
         <li>A slow approach to the shell must stay possible.</li>
-        <li>So must a fast move that stays clear.</li>
-        <li>Moves that never come close should not change at all.</li>
-        <li>Measured per move against the original: amplitude per axis, velocity correlation, share of ticks changed.</li>
+        <li>A fast move that stays clear must also stay possible.</li>
+        <li>A move that never comes near the shell must not change at all.</li>
+        <li>We measure each move against the original: amplitude per axis, velocity correlation, and the percentage of ticks that change.</li>
       </ul>
     </div>
   </div>
@@ -115,94 +115,94 @@
 </section>
 
 <section class="slide" data-title="Gentle contact">
-  <h2><span class="kicker">1 · product</span>A gentle touch is safe: limit the speed of arrival, not the distance <span class="tag ok">done: Predictive clearance, checked on the robot</span></h2>
+  <h2><span class="kicker">1 · product</span>A gentle touch is safe: limit the speed of arrival, not the gap <span class="tag ok">done: Predictive clearance, checked on the robot</span></h2>
   <div class="row">
     <div class="col grow" style="gap:6px">
       <canvas id="gc-canvas" style="width:100%;height:330px;border:1px solid var(--rule);border-radius:14px;background:#070707"></canvas>
-      <div class="btns"><button data-gc="hard" class="on">hard 5 mm margin</button><button data-gc="damper">velocity damper, contact allowed</button><button id="gc-replay">replay</button></div>
+      <div class="btns"><button data-gc="hard" class="on">hard 5 mm margin</button><button data-gc="damper">velocity damper, touch permitted</button><button id="gc-replay">replay</button></div>
       <div id="gc-chart" class="chart"></div>
     </div>
     <div class="col" style="width:440px;flex:none">
-      <p>Some animations should come close to the shell or rest against it, without rubbing or hitting. A hard margin everywhere forbids that.</p>
-      <p>The proposal turns near-contact into a speed limit:</p>
+      <p>Some moves need to come near the shell or rest on it, with no rubbing and no hit. A hard margin everywhere prevents that.</p>
+      <p>The proposal changes a near contact into a speed limit:</p>
       <ul>
-        <li>Speed toward the shell is limited in proportion to the remaining clearance, so the head can only arrive slowly.</li>
-        <li>Inside a thin contact band, sideways speed is limited too, so the head does not rub.</li>
-        <li>Motor stiffness may be lowered in that band.</li>
-        <li>Speed decides, for every move. There is no list of move names. In SafeShell, a head within 6 mm of the shell may touch if it closes at 20 mm/s or less.</li>
+        <li>The filter limits the speed toward the shell in proportion to the remaining gap. Thus the head can only arrive slowly.</li>
+        <li>In a thin contact band, the filter also limits the sideways speed, so the head does not rub.</li>
+        <li>The motor stiffness can be lower in that band.</li>
+        <li>Speed decides, for every move. In SafeShell, a head within 6 mm of the shell can touch at 20 mm/s or less.</li>
       </ul>
-      <p class="small">The study's Python version of Predictive clearance applies it in three places. Retract poses, chosen by name: below 5 mm, an approach speed of at most 4/s times the clearance left, never under 3 mm/s; within 2 mm, at most 10 mm/s sideways (mini-deep-sleep perfect on the robot, waiting a slight tremor). Head, per region, and rods at the lip: the closer it gets, the slower it must come. A slow approach may touch lightly; a fast one is held off.</p>
-      <p class="tiny">The animation is an illustration with arbitrary units: a head pushed toward a wall at constant speed, then slid along it. The approach-speed limit is v ≤ k·d + v<sub>min</sub>, with d the remaining gap, so the head arrives at the small speed v<sub>min</sub>.</p>
+      <p class="small">The study's Python Predictive clearance applies it in three places. Retract poses, by name: below 5 mm, approach speed at most 4/s times the remaining gap, and never less than 3 mm/s. Within 2 mm, sideways speed at most 10 mm/s (mini-deep-sleep perfect on the robot, waiting with a slight tremor). Head, per region, and rods at the lip: the nearer, the slower. A slow approach can touch lightly. A fast approach stays away.</p>
+      <p class="tiny">Illustration, arbitrary units: a head approaches a wall at constant speed, then slides along it. Limit: v ≤ k·d + v<sub>min</sub> (d: remaining gap), so the head arrives at v<sub>min</sub>.</p>
     </div>
   </div>
   <div class="src">docs/plan.md ("Intentional gentle contact", G6), docs/filter_v2.md (what it does, item 6; limits: prototype values). Speed for every move: experiments/13_slow_contact/README.md, DR-0012, reachy-mini-safeshell CHANGELOG (0.1.0a3).</div>
 </section>
 
 <section class="slide lead" data-title="Scope">
-  <h2><span class="kicker">1 · product</span>Every animation should be safe to play, and authors should know early</h2>
+  <h2><span class="kicker">1 · product</span>We want every move to be safe to play, and authors to know early</h2>
   <div class="three" style="gap:16px">
     <div class="card">
-      <h3 style="margin-top:0">1. While designing</h3>
-      <p>Animators, or the genAI tools that generate moves, get the verdict as they work: which frames come too close, and a corrected version to review.</p>
-      <p class="small">Today: <span class="mono">python -m reachy_collision.check</span> lists the risky frames, and <span class="mono">--propose-fix</span> writes a correction that is never faster than the original.</p>
+      <h3 style="margin-top:0">1. During design</h3>
+      <p>Animators, or the genAI tools that make moves, get the result while they work: which frames come too near, and a corrected version to review.</p>
+      <p class="small">Today: <span class="mono">python -m reachy_collision.check</span> lists the risky frames. <span class="mono">--propose-fix</span> writes a correction that is never faster than the original.</p>
     </div>
     <div class="card">
       <h3 style="margin-top:0">2. At publication</h3>
-      <p>Every move of a library is checked before it ships, like a test in CI.</p>
-      <p class="small">First scan of Pollen's emotions and dances (107 moves, study geometry, 3 mm, retract poses allowed): 81 OK, 5 near the margin, 21 hit.</p>
+      <p>Each move of a library gets a check before its release, like a test in CI.</p>
+      <p class="small">First scan of Pollen's emotions and dances (107 moves, study geometry, 3 mm, retract poses permitted): 81 OK, 5 near the margin, 21 hit.</p>
     </div>
     <div class="card" style="border-color:var(--sage)">
       <h3 style="margin-top:0">3. At play time</h3>
-      <p>Whatever the source, the pose is filtered before it reaches the motors: apps, the dashboard, and the face tracking and speech wobble the daemon adds live.</p>
-      <p class="small">This is the safety net. It catches what no one checked in advance.</p>
+      <p>The filter changes the pose before it gets to the motors, from all sources: apps, the dashboard, and the face tracking and speech wobble that the daemon adds live.</p>
+      <p class="small">This is the safety net. It catches what nobody checked before.</p>
     </div>
   </div>
-  <div class="note sage" style="margin-top:16px;font-size:14px">A move fixed at design time plays as authored. The play-time filter only has to deal with what is live or unknown.</div>
+  <div class="note sage" style="margin-top:16px;font-size:14px">A move that is corrected during design plays as the author made it. The play-time filter only has to deal with what is live or unknown.</div>
   <div class="src">Owner's scope (#38). Checker: docs/plan.md (A5, library scan). Play-time position: docs/daemon_integration.md.</div>
 </section>
 
 <!-- ================================================================ 2 engineering -->
 
 <section class="slide" data-title="How animations play">
-  <h2><span class="kicker">2 · engineering</span>How an animation reaches the motors: app, SDK, daemon, IK, motors</h2>
+  <h2><span class="kicker">2 · engineering</span>How a move gets to the motors: app, SDK, daemon, IK, motors</h2>
   <div class="row" style="gap:16px">
     <div class="col" style="width:720px;flex:none">
-      <h3 style="margin-top:0">Every way in</h3>
+      <h3 style="margin-top:0">All the inputs</h3>
       <table class="inputs" style="font-size:11.5px">
-        <tr><th>input</th><th>how it reaches the daemon</th><th>what it sends</th><th>app-side filter</th></tr>
-        <tr><td>Python app through the SDK, on the robot (Wireless) or on the host (Lite)</td><td class="mono">/ws/sdk</td><td>poses (set_target, goto_target)</td><td><span class="tag ok">sees</span> <span class="tiny">its own moves only</span></td></tr>
-        <tr><td>The SDK from another computer</td><td class="mono">/ws/sdk</td><td>poses</td><td><span class="tag bad">blind</span></td></tr>
-        <tr><td>JS apps over WebRTC (Hugging Face Spaces)</td><td>data channel</td><td>poses, uploaded moves</td><td><span class="tag bad">blind</span></td></tr>
-        <tr><td>Dashboard, Reachy Mini Control, the mobile app</td><td>REST, data channel</td><td>poses, recorded moves</td><td><span class="tag bad">blind</span></td></tr>
-        <tr><td>REST: <span class="mono">/api/move/goto</span>, <span class="mono">set_target</span>, <span class="mono">play/recorded-move-dataset/{dataset}/{move}</span>, <span class="mono">play/wake_up</span>, <span class="mono">play/goto_sleep</span> (and <span class="mono">/api/move/ws/set_target</span>)</td><td>HTTP, WebSocket</td><td>poses</td><td><span class="tag bad">blind</span></td></tr>
-        <tr><td>Joint-space commands: <span class="mono">set_head_joints</span> (WebSocket, data channel), the daemon's <span class="mono">set_target_head_joint_positions</span> and <span class="mono">goto_joint_positions</span></td><td>WebSocket, data channel</td><td>joint angles, <b>IK is skipped</b></td><td><span class="tag bad">blind</span></td></tr>
-        <tr><td>Raw motor packets: <span class="mono">/api/move/ws/raw/write</span></td><td>WebSocket</td><td>serial packets, daemon loop and IK skipped</td><td><span class="tag bad">blind</span></td></tr>
-        <tr><td>Added by the daemon afterwards: face tracking and speech wobble (<span class="mono">/api/media/tracking</span>, <span class="mono">/api/media/wobbling</span>, <span class="mono">set_speech_offsets</span>)</td><td>inside the daemon</td><td>offsets on the final pose</td><td><span class="tag bad">blind</span></td></tr>
+        <tr><th>input</th><th>how it gets to the daemon</th><th>what it sends</th><th>app filter</th></tr>
+        <tr><td>Python app through the SDK, on the robot (Wireless) or on the host (Lite)</td><td class="mono">/ws/sdk</td><td>poses (set_target, goto_target)</td><td><span class="tag ok">sees</span> <span class="tiny">only its own moves</span></td></tr>
+        <tr><td>The SDK from another computer</td><td class="mono">/ws/sdk</td><td>poses</td><td><span class="tag bad">not seen</span></td></tr>
+        <tr><td>JS apps over WebRTC (Hugging Face Spaces)</td><td>data channel</td><td>poses, uploaded moves</td><td><span class="tag bad">not seen</span></td></tr>
+        <tr><td>Dashboard, Reachy Mini Control, the mobile app</td><td>REST, data channel</td><td>poses, recorded moves</td><td><span class="tag bad">not seen</span></td></tr>
+        <tr><td>REST: <span class="mono">/api/move/goto</span>, <span class="mono">set_target</span>, <span class="mono">play/recorded-move-dataset/{dataset}/{move}</span>, <span class="mono">play/wake_up</span>, <span class="mono">play/goto_sleep</span> (and <span class="mono">/api/move/ws/set_target</span>)</td><td>HTTP, WebSocket</td><td>poses</td><td><span class="tag bad">not seen</span></td></tr>
+        <tr><td>Joint-space commands: <span class="mono">set_head_joints</span> (WebSocket, data channel), the daemon's <span class="mono">set_target_head_joint_positions</span> and <span class="mono">goto_joint_positions</span></td><td>WebSocket, data channel</td><td>joint angles, <b>no IK</b></td><td><span class="tag bad">not seen</span></td></tr>
+        <tr><td>Raw motor packets: <span class="mono">/api/move/ws/raw/write</span></td><td>WebSocket</td><td>serial packets, no daemon loop and no IK</td><td><span class="tag bad">not seen</span></td></tr>
+        <tr><td>Added by the daemon after: face tracking and speech wobble (<span class="mono">/api/media/tracking</span>, <span class="mono">/api/media/wobbling</span>, <span class="mono">set_speech_offsets</span>)</td><td>inside the daemon</td><td>offsets on the final pose</td><td><span class="tag bad">not seen</span></td></tr>
       </table>
-      <p class="tiny" style="margin-top:4px">An app-side filter only sees the targets its own app sends, before the daemon adds tracking and wobble.</p>
+      <p class="tiny" style="margin-top:4px">An app filter only sees the targets that its own app sends, before the daemon adds tracking and wobble.</p>
     </div>
     <div class="col grow" style="gap:6px">
       <div class="card"><div class="st-h">App and SDK</div><p class="small" style="margin:0">The app sends head poses and a body yaw (<span class="mono">set_target</span>, <span class="mono">goto_target</span>), or plays a recorded move. The conversation app sends targets at 100 Hz.</p></div>
       <div class="arrow" style="text-align:center;color:var(--dim)">↓</div>
-      <div class="card"><div class="st-h">Daemon <span class="tag pollen">Pollen</span></div><p class="small" style="margin:0"><span class="mono">_update</span>, about 48.8 Hz. Adds face tracking and speech wobble to the target, then calls IK.</p></div>
+      <div class="card"><div class="st-h">Daemon <span class="tag pollen">Pollen</span></div><p class="small" style="margin:0"><span class="mono">_update</span>, approximately 48.8 Hz. It adds face tracking and speech wobble to the target, then calls IK.</p></div>
       <div class="arrow" style="text-align:center;color:var(--dim)">↓</div>
-      <div class="card"><div class="st-h">IK <span class="tag pollen">Pollen</span></div><p class="small" style="margin:0">AnalyticalKinematics (Rust) turns the pose into six motor angles and may change the body yaw to respect its yaw limits. An unreachable pose is held.</p></div>
+      <div class="card"><div class="st-h">IK <span class="tag pollen">Pollen</span></div><p class="small" style="margin:0">AnalyticalKinematics (Rust) changes the pose into six motor angles. It can change the body yaw to keep it in its yaw limits. When it cannot reach a pose, it keeps the previous joints.</p></div>
       <div class="arrow" style="text-align:center;color:var(--dim)">↓</div>
-      <div class="card"><div class="st-h">Motors <span class="tag pollen">Pollen</span></div><p class="small" style="margin:0">Six Stewart motors and the body motor, with joint limits. Joint-space commands and raw packets enter here, past the IK.</p></div>
+      <div class="card"><div class="st-h">Motors <span class="tag pollen">Pollen</span></div><p class="small" style="margin:0">Six Stewart motors and the body motor, with joint limits. Joint-space commands and raw packets come in here, and skip the IK.</p></div>
     </div>
   <div class="src">reachy_mini 1.15.1 code: io/protocol.py (commands), daemon/app/routers/move.py, media.py, sdk_ws.py, daemon/backend/abstract.py (set_head_joints, set_speech_offsets, goto_joint_positions), daemon/app/main.py (desktop and mobile apps); the robot daemon's OpenAPI (GET /openapi.json). WebSocket routes are not listed in OpenAPI. docs/daemon_integration.md, docs/future_work.md (100 Hz).</div>
 </section>
 
 <section class="slide" data-title="Head axes">
-  <h2><span class="kicker">2 · engineering</span>Seven numbers place the head: x, y, z, roll, pitch, yaw and body yaw</h2>
+  <h2><span class="kicker">2 · engineering</span>Seven numbers set the head position: x, y, z, roll, pitch, yaw and body yaw</h2>
   <div class="row">
     <div id="axes-view" class="view3d grow"><div class="overlay" id="axes-overlay"></div></div>
     <div class="panel" style="width:360px">
       <div class="btns" id="axes-btns"></div>
       <p id="axes-text" style="min-height:96px"></p>
-      <p class="small">The SDK gives the head pose in the world frame: x forward, y to the robot's left, z up, angles applied about fixed x, then y, then z. z = 0 is the neutral height, 177 mm above the base frame.</p>
-      <p class="small">Six motors under the head form a Stewart platform. They move together to produce one 6-DoF pose, so no axis has a joint of its own. The motor arms and rods are hidden here.</p>
-      <p class="small">The shell is attached to the turning body. Only the head pose relative to the body matters for a collision, so body_yaw only matters through relative yaw.</p>
+      <p class="small">The SDK gives the head pose in the world frame: x forward, y to the robot's left, z up. The angles turn about fixed x, then y, then z. z = 0 is the neutral height, 177 mm above the base frame.</p>
+      <p class="small">Six motors under the head make a Stewart platform. They move together to make one 6-DoF pose, so no axis has its own joint. This view does not show the motor arms and rods.</p>
+      <p class="small">The shell is attached to the body, which turns. For a collision, only the head pose relative to the body is important. Thus body_yaw is only important through the relative yaw.</p>
     </div>
   </div>
   <div class="src">Visual meshes from Pollen's robot.urdf in reachy_mini 1.15.1 (antennas at 0). Conventions: experiments/shared/common.py and the README.</div>
@@ -215,38 +215,38 @@
     <div class="panel" style="width:360px">
       <div class="btns" id="cm-btns"></div>
       <p id="cm-text" style="min-height:96px"></p>
-      <p class="small">1. These shapes come from Pollen's URDF in the reachy_mini package (the coarse collision meshes); this study did not draw them.</p>
-      <p class="small">2. They are convex, so the distance between two of them can be computed fast and exactly with GJK. The head is wrapped in one convex hull (70 vertices), which fills its hollows, and the shell is split into 7 convex blocks around the rim. They follow the real parts only roughly: the hull is larger than the head in its hollows, but the 1.15.1 head pokes out of it by up to 7 mm in places, and the blocks differ from the visual shell by 4.5 mm on average and up to 25 mm (part 3).</p>
-      <p class="small">3. Clearance is the shortest distance between the head shape and the nearest shell piece, negative when they overlap. Because the shapes differ from the real parts and the measured pose comes from the motor encoders, a negative value is a score, not a real penetration. At the SDK sleep pose, where the robot sits safely, it is <span id="cm-sleep"></span> mm.</p>
-      <p class="small">4. The study later refines the rim (part 3). The Stewart rods are the second contact pair: next slide.</p>
+      <p class="small">1. These shapes come from Pollen's URDF in the reachy_mini package (the coarse collision meshes). This study did not draw them.</p>
+      <p class="small">2. They are convex, so GJK can calculate the distance between two of them quickly and exactly. One convex hull (70 vertices) contains the head and fills its hollows. The shell is in 7 convex blocks around the rim. These shapes follow the real parts only approximately. The hull is larger than the head in its hollows, but the 1.15.1 head comes out of it by up to 7 mm at some points. The blocks are different from the visual shell by 4.5 mm on average and by up to 25 mm (part 3).</p>
+      <p class="small">3. The gap is the shortest distance between the head shape and the nearest shell piece. It is negative when they overlap. The shapes are different from the real parts, and the measured pose comes from the motor encoders. Thus a negative value is a score, not a real penetration. At the SDK sleep pose, where the robot rests safely, it is <span id="cm-sleep"></span> mm.</p>
+      <p class="small">4. Later, the study makes a more accurate rim model (part 3). The Stewart rods are the second contact pair: see the next slide.</p>
     </div>
   </div>
-  <div class="src">Pollen, reachy_mini 1.15.1: urdf/assets/collision/coarse (head_one_3dprint_collider_0, body_top_3dprint_collider_front_0..2, back_0..3), placed as in the commented-out block of robot_simple_collision.urdf (experiments/shared/common.py). Visual meshes: robot.urdf. Clearance: coal, recomputed live in JS.</div>
+  <div class="src">Pollen, reachy_mini 1.15.1: urdf/assets/collision/coarse (head_one_3dprint_collider_0, body_top_3dprint_collider_front_0..2, back_0..3), placed as in the commented-out block of robot_simple_collision.urdf (experiments/shared/common.py). Visual meshes: robot.urdf. Gap: coal, calculated again live in JS.</div>
 </section>
 
 <section class="slide lead" data-title="Rods">
-  <h2><span class="kicker">2 · engineering</span>Collision model, part 2: the Stewart rods against the shell's lip</h2>
+  <h2><span class="kicker">2 · engineering</span>Collision model, part 2: the Stewart rods against the lip of the shell</h2>
   <div class="row" style="gap:22px">
     <div class="col" style="width:520px;flex:none;gap:6px">
       <img src="assets/rods_section.svg" width="520" height="400" alt="Front section of the shell lip with the head moved 43 mm sideways: rod 2 passes 3.09 mm (centre line) from the left lip crest, rod 5 stays 26 mm from its lip">
-      <p class="tiny">To scale, from the study's geometry. Front section 5 mm behind the head centre, through rod 2's closest point on the lip; rods, horns and ball joints projected onto it. Pose: side_to_side_sway, measured, at rod 2's closest approach.</p>
+      <p class="tiny">To scale, study geometry. Front section 5 mm behind the head centre, through the point of rod 2 nearest to the lip, with the rods, horns and ball joints projected onto it. Pose: side_to_side_sway, measured, at the nearest approach of rod 2.</p>
       <div class="card" style="padding:8px 12px;margin-top:4px">
-        <p class="tiny" style="margin:0">Measured touches read c = 2.1&ndash;4.7 mm (the 2.5 mm shaft radius plus model error), but slow no-hits come as close (curious1, 2.2 mm). So the filter bounds the approach speed v toward the lip:</p>
+        <p class="tiny" style="margin:0">Measured touches read c = 2.1&ndash;4.7 mm (2.5 mm shaft radius plus model error). Slow moves with no hit come equally near (curious1, 2.2 mm). Thus the filter limits the approach speed v to the lip:</p>
         <p class="mono" style="margin:6px 0 2px;font-size:12px">c &ge; static + min(cap, &tau;&middot;(v &minus; v&#8320;)) + margin</p>
         <p class="mono tiny" style="margin:0">rod 2: 0 + min(8 mm, 0.15 s &times; (v &minus; 20 mm/s)) + 0.3 mm</p>
-        <p class="tiny" style="margin:4px 0 0">A rod may come close to the lip only slowly.</p>
+        <p class="tiny" style="margin:4px 0 0">A rod can come near the lip only slowly.</p>
       </div>
     </div>
     <div class="col grow">
       <h3 style="margin-top:0">What the rods are <span class="tag pollen">Pollen</span></h3>
-      <p class="small">Six rods, 85 mm between ball centres, a 5 mm shaft and 6 mm ball sockets, each driven by a 40 mm motor horn. Geometry from Pollen's URDF and meshes. Pollen's simplified collision file (the one Placo loads) and the MuJoCo model have no rod colliders.</p>
+      <p class="small">Six rods, 85 mm between ball centres, a 5 mm shaft and 6 mm ball sockets. A 40 mm motor horn moves each rod. The geometry comes from Pollen's URDF and meshes. Pollen's simplified collision file (the one that Placo loads) and the MuJoCo model have no rod colliders.</p>
       <h3>How the study models them</h3>
-      <p class="small">Each rod is a capsule from its horn ball to its head ball. The daemon doesn't report the rods with the default kinematics, so they're placed through the daemon's own IK from the head pose.</p>
+      <p class="small">Each rod is a capsule from its horn ball to its head ball. With the default kinematics, the daemon does not give the rod positions. Thus the study calculates them with the daemon's own IK, from the head pose.</p>
       <h3>Where they touch, on the robot</h3>
       <ul class="small">
-        <li>On the crest of the lip, mid-shaft, in every retest run. The horns stay at least 4.9 mm away.</li>
-        <li>Rods 3 and 4 at the back lip (dance2, dance3). Rods 2 and 5 on the side lips when the head is about ±43 mm sideways (side_to_side_sway).</li>
-        <li>The head can be 14–30 mm from the shell while a rod touches. A model with only the head misses these contacts.</li>
+        <li>On the crest of the lip, at mid-shaft, in all retest runs. The horns stay at least 4.9 mm away.</li>
+        <li>Rods 3 and 4 at the back lip (dance2, dance3). Rods 2 and 5 on the side lips when the head is approximately ±43 mm to the side (side_to_side_sway).</li>
+        <li>The head can be 14–30 mm from the shell while a rod touches. A model with only the head does not find these contacts.</li>
       </ul>
     </div>
   </div>
@@ -254,28 +254,28 @@
 </section>
 
 <section class="slide" data-title="Study animations">
-  <h2><span class="kicker">2 · engineering</span>The moves used to judge safety and expressiveness, and why each one</h2>
+  <h2><span class="kicker">2 · engineering</span>The moves that we use to judge safety and expressiveness, and why</h2>
   <table style="font-size:14px">
     <thead><tr><th style="width:190px">move</th><th style="width:360px">Original (no filter)</th><th>why it is in the study</th></tr></thead>
     <tbody>
-      <tr><td class="mono">dying1</td><td>heavy hit as the head slumps</td><td>The deepest dive into the shell. Tests sideways amplitude, and its end should rest down "as if dead".</td></tr>
-      <tr><td class="mono">fear1</td><td>the back of the head hits hard</td><td>The lag case: its targets read 7.9 mm, the same as downcast1, which never touches. Only a filter that predicts the real pose catches it.</td></tr>
-      <tr><td class="mono">headbanger_combo</td><td>the back of the head hits hard</td><td>A fast strike toward the back.</td></tr>
-      <tr><td class="mono">helpful1</td><td>right cheek, while the base turns</td><td>Body rotation, and the front-right region, where the tops of Pollen's coarse collision blocks sit below the crest of the visual shell.</td></tr>
-      <tr><td class="mono">lonely1</td><td>front-right cheek touches</td><td>Inside every per-axis range, yet at the edge of the shell.</td></tr>
-      <tr><td class="mono">side_peekaboo</td><td>a slight hit</td><td>Sideways amplitude and fluidity: the first casualty of a strict filter.</td></tr>
-      <tr><td class="mono">side_to_side_sway</td><td>the rods hit both sides</td><td>A pure sideways move. The reference case for the rods.</td></tr>
+      <tr><td class="mono">dying1</td><td>the head falls and hits hard</td><td>The deepest dive into the shell. It tests the sideways amplitude. At its end, the head is meant to rest down "as if dead".</td></tr>
+      <tr><td class="mono">fear1</td><td>the back of the head hits hard</td><td>The lag case: its targets read 7.9 mm, the same as downcast1, which never touches. Only a filter that predicts the real pose finds it.</td></tr>
+      <tr><td class="mono">headbanger_combo</td><td>the back of the head hits hard</td><td>A fast move toward the back.</td></tr>
+      <tr><td class="mono">helpful1</td><td>right cheek, while the base turns</td><td>Body turn, and the front-right region, where the tops of Pollen's coarse collision blocks are below the crest of the visual shell.</td></tr>
+      <tr><td class="mono">lonely1</td><td>front-right cheek touches</td><td>In every per-axis range, but at the edge of the shell.</td></tr>
+      <tr><td class="mono">side_peekaboo</td><td>a slight hit</td><td>Sideways amplitude and fluidity: a strict filter removes them first.</td></tr>
+      <tr><td class="mono">side_to_side_sway</td><td>the rods hit both sides</td><td>A move only to the sides. The reference case for the rods.</td></tr>
       <tr><td class="mono">dance2, dance3</td><td>shell, and rods at the back</td><td>Head and rods together, at dance speed.</td></tr>
-      <tr><td class="mono">waiting, mini-deep-sleep</td><td>rest on the shell, slowly</td><td>Retract poses by design. The head must go all the way down, gently.</td></tr>
-      <tr><td class="small">yes1, no1, curious1, cheerful1, welcoming2, laughing2, understanding2, thoughtful2, simple_nod, yeah_nod</td><td>no contact</td><td>Controls. A good filter leaves them alone.</td></tr>
+      <tr><td class="mono">waiting, mini-deep-sleep</td><td>rest on the shell, slowly</td><td>Retract poses by design. The head must go fully down, gently.</td></tr>
+      <tr><td class="small">yes1, no1, curious1, cheerful1, welcoming2, laughing2, understanding2, thoughtful2, simple_nod, yeah_nod</td><td>no contact</td><td>Controls. A good filter does not change them.</td></tr>
     </tbody>
   </table>
-  <p class="small" style="margin-top:8px">All come from Pollen's emotions and dances libraries. The whole library (107 moves) is used offline as well.</p>
+  <p class="small" style="margin-top:8px">All come from Pollen's emotions and dances libraries. We also use the full library (107 moves) offline.</p>
   <div class="src">docs/operator_session_2026-12-17.md (labels, interesting cases to keep), docs/plan.md (A1: fear1 and downcast1 both at 7.91 mm on targets), docs/filter_v2.md.</div>
 </section>
 
 <section class="slide" data-title="Sandbox">
-  <h2><span class="kicker">2 · engineering</span>Try it: play any recorded move, or set a pose, and watch the clearance</h2>
+  <h2><span class="kicker">2 · engineering</span>Try it: play a recorded move, or set a pose, and look at the gap</h2>
   <div class="row">
     <div class="col grow" style="gap:6px">
       <div id="sandbox-view" class="view3d grow"><div class="overlay" id="sandbox-overlay"></div></div>
@@ -296,30 +296,30 @@
       <div id="sb-sliders"></div>
       <div class="slider"><span>margin</span><input type="range" id="sb-margin" min="0" max="10" step="0.5" value="5"><output id="sb-margin-o">5 mm</output></div>
       <div>
-        <div class="tiny" style="margin-bottom:3px">Worst measured frame of each run (relative pose, body_yaw 0):</div>
+        <div class="tiny" style="margin-bottom:3px">Measured frame with the smallest gap, per run (relative pose, body_yaw 0):</div>
         <div class="btns" id="sb-presets"></div>
       </div>
-      <div><label class="chk"><input type="checkbox" id="sb-vis" checked>visual meshes</label><label class="chk"><input type="checkbox" id="sb-inf">shell grown by 5 mm</label><label class="chk"><input type="checkbox" id="sb-wit" checked>witness points</label></div>
-      <div class="tiny" id="sb-check">Checking the JS distance against coal…</div>
+      <div><label class="chk"><input type="checkbox" id="sb-vis" checked>visual meshes</label><label class="chk"><input type="checkbox" id="sb-inf">shell made 5 mm larger</label><label class="chk"><input type="checkbox" id="sb-wit" checked>nearest points</label></div>
+      <div class="tiny" id="sb-check">Comparison of the JS distance with coal…</div>
     </div>
   </div>
-  <div class="src">Distance computed in the browser (assets/js/geom.js): GJK when apart, minimum separating axis (faces and edge pairs, exact for polyhedra) when overlapping. Reference: coal via common.Clearance("mesh") on Pollen's coarse collision meshes. Shell pieces turn light red when they overlap the head and orange inside the margin.</div>
+  <div class="src">The browser calculates the distance (assets/js/geom.js): GJK when the shapes are apart, minimum separating axis (faces and edge pairs, exact for polyhedra) when they overlap. Reference: coal through common.Clearance("mesh") on Pollen's coarse collision meshes. A shell piece becomes light red when it overlaps the head, and orange in the margin.</div>
 </section>
 
 <section class="slide" data-title="Where safeshell sits">
   <h2><span class="kicker">2 · engineering</span>Where to filter: in the app, in the daemon before IK, or before the motors</h2>
   <div id="ss-diagram" style="height:250px"></div>
   <div class="three" style="margin-top:4px;gap:12px">
-    <div class="card" style="padding:8px 12px"><h3 style="margin-top:0">(a) In the app <span class="tag ok">available</span></h3><div class="pc"><div><h4>for</h4><ul><li>Works today, no daemon change</li><li>Can read the whole move ahead</li></ul></div><div><h4>against</h4><ul><li>Blind to tracking, wobble and other inputs</li><li>Protects one app only</li></ul></div></div></div>
-    <div class="card" style="padding:8px 12px;border-color:var(--sage)"><h3 style="margin-top:0">(b) In the daemon, before IK <span class="tag proto">prototype, on hold</span></h3><div class="pc"><div><h4>for</h4><ul><li>Sees the final pose of every input</li><li>One place for all apps</li></ul></div><div><h4>against</h4><ul><li>Needs Pollen to take a hook</li><li>No future: must fit the tick</li><li>Too slow on the CM4 for now (DR-0010)</li></ul></div></div></div>
-    <div class="card" style="padding:8px 12px"><h3 style="margin-top:0">(c) Before the motors</h3><div class="pc"><div><h4>for</h4><ul><li>Covers joint-space commands</li><li>Could live in the Rust controller</li></ul></div><div><h4>against</h4><ul><li>Joint space: FK every tick</li><li>Not built yet</li></ul></div></div></div>
+    <div class="card" style="padding:8px 12px"><h3 style="margin-top:0">(a) In the app <span class="tag ok">available</span></h3><div class="pc"><div><h4>for</h4><ul><li>Operates now, with no change to the daemon</li><li>Can use the full move before it starts</li></ul></div><div><h4>against</h4><ul><li>Does not see tracking, wobble and other inputs</li><li>Filters only one app</li></ul></div></div></div>
+    <div class="card" style="padding:8px 12px;border-color:var(--sage)"><h3 style="margin-top:0">(b) In the daemon, before IK <span class="tag proto">prototype, on hold</span></h3><div class="pc"><div><h4>for</h4><ul><li>Sees the final pose of every input</li><li>One place for all apps</li></ul></div><div><h4>against</h4><ul><li>Needs Pollen to accept a hook</li><li>No future targets: must fit in the tick</li><li>Too slow on the CM4 for now (DR-0010)</li></ul></div></div></div>
+    <div class="card" style="padding:8px 12px"><h3 style="margin-top:0">(c) Before the motors</h3><div class="pc"><div><h4>for</h4><ul><li>Covers joint-space commands</li><li>Can be in the Rust controller</li></ul></div><div><h4>against</h4><ul><li>Joint space: FK at every tick</li><li>Not built yet</li></ul></div></div></div>
   </div>
-  <p class="small" style="margin-top:8px">Lite and Wireless run the same daemon code, so (b) and (c) serve both. On Lite the daemon, and so the check, runs on the host computer. Raw motor packets (<span class="mono">/api/move/ws/raw/write</span>) skip all three.</p>
+  <p class="small" style="margin-top:8px">Lite and Wireless use the same daemon code, so (b) and (c) apply to both. On Lite, the daemon, and thus the check, runs on the host computer. Raw motor packets (<span class="mono">/api/move/ws/raw/write</span>) skip all three.</p>
   <div class="src">docs/plan.md (D1a, E1, E3, A1c), docs/filter_v2.md, docs/stewart_rods.md, docs/decisions/0010-defer-daemon-integration.md; reachy_mini 1.15.1 code and the daemon's OpenAPI (daemon status reports wireless_version and desktop_app_daemon from the same daemon).</div>
 </section>
 
 <section class="slide lead" data-title="Compute budget">
-  <h2><span class="kicker">2 · engineering</span>A live filter has to fit in a 20 ms tick, on the robot or on the host</h2>
+  <h2><span class="kicker">2 · engineering</span>A live filter must fit in a 20 ms tick, on the robot or on the host</h2>
   <div style="margin:4px 0 14px">
     <div class="tiny" style="margin-bottom:4px">one daemon tick at 50 Hz: 20 ms</div>
     <div style="display:flex;height:30px;border:1px solid var(--rule-strong);border-radius:8px;overflow:hidden;font-family:var(--mono);font-size:11.5px">
@@ -331,120 +331,120 @@
     <div class="card">
       <h3 style="margin-top:0">Reachy Mini Wireless: on the robot</h3>
       <ul class="small">
-        <li>The daemon runs on a Raspberry Pi CM4 (Cortex-A72), which also runs the apps.</li>
-        <li>The control loop runs at about 48.8 Hz. The filter shares the tick with everything else.</li>
-        <li>The CM4 is 7–9× slower than an M2 Pro Mac on the filter.</li>
-        <li>Target: filter p99 ≤ 5 ms per tick. Latest bench: SafeShell's live filter with the slow-contact rule, 14 moves, motors off: p99 4.4 ms, max 8.8 ms. Not measured inside the daemon loop.</li>
+        <li>The daemon runs on a Raspberry Pi CM4 (Cortex-A72). The CM4 also runs the apps.</li>
+        <li>The control loop runs at approximately 48.8 Hz. The filter shares the tick with all other tasks.</li>
+        <li>On the filter, the CM4 is 7–9× slower than an M2 Pro Mac.</li>
+        <li>Target: filter p99 ≤ 5 ms per tick. Latest bench: SafeShell's live filter with the slow-contact rule, 14 moves, motors off: p99 4.4 ms, max 8.8 ms. We did not measure it in the daemon loop.</li>
       </ul>
     </div>
     <div class="card">
       <h3 style="margin-top:0">Reachy Mini Lite: over USB, on the host</h3>
       <ul class="small">
-        <li>The daemon, and so the filter, runs on the user's computer.</li>
-        <li>On an M2 Pro Mac the live filter takes 0.92 ms p99 per tick (target ≤ 1 ms, met).</li>
-        <li>Slower host computers haven't been measured.</li>
+        <li>The daemon, and thus the filter, runs on the user's computer.</li>
+        <li>On an M2 Pro Mac, the live filter takes 0.92 ms p99 per tick (target ≤ 1 ms, met).</li>
+        <li>We did not measure slower host computers.</li>
       </ul>
     </div>
   </div>
   <h3 style="margin-top:14px">Why it costs more than one distance check</h3>
-  <p class="small">The robot lags its targets by 20–57 ms, so each tick predicts where the head and rods will really be over the next 140 ms (and checks the head up to 320 ms), and checks every predicted pose. Placing the rods takes an IK call each time.</p>
+  <p class="small">The robot is 20–57 ms late on its targets. Thus, at each tick, the filter predicts where the head and rods will really be in the next 140 ms (and the head up to 320 ms). Then it checks each predicted pose. Each rod position needs an IK call.</p>
   <div class="src">docs/filter_v2.md (native port: Mac and CM4 costs, tail checks), experiments/08_native_cost/results/v2_native_cm4_cascade.txt, experiments/13_slow_contact/results/cm4_before_after.txt (latest bench), docs/daemon_integration.md (50 Hz loop), docs/plan.md (lag model).</div>
 </section>
 
 <!-- ================================================================ 3 the study -->
 
 <section class="slide lead" data-title="Pollen and this study">
-  <h2><span class="kicker">3 · the study</span>What Pollen's stack already provides, and what this study adds</h2>
+  <h2><span class="kicker">3 · the study</span>What Pollen's stack already gives, and what this study adds</h2>
   <div class="two" style="flex:1;gap:22px">
     <div class="card">
       <h3><span class="tag pollen">Pollen</span> already in reachy_mini and its libraries</h3>
       <ul class="small attr">
-        <li>The meshes: visual meshes of the head, shell, rods and horns, and coarse collision meshes: one convex hull for the head and 7 convex shell blocks with gaps between them. Their placement is in a commented-out block of <span class="mono">robot_simple_collision.urdf</span>.</li>
-        <li>The kinematics: AnalyticalKinematics (Rust, <span class="mono">reachy_mini_rust_kinematics</span>), which this study also uses to place the rods.</li>
+        <li>The meshes: visual meshes of the head, shell, rods and horns, and coarse collision meshes. The collision meshes are one convex hull for the head and 7 convex shell blocks, with spaces between them. Their position is in a commented-out block of <span class="mono">robot_simple_collision.urdf</span>.</li>
+        <li>The kinematics: AnalyticalKinematics (Rust, <span class="mono">reachy_mini_rust_kinematics</span>). This study also uses it to calculate the rod positions.</li>
         <li>The only limit today: yaw clamps, 65° relative to the body, 160° for the body.</li>
-        <li>Holding the previous joints when IK fails.</li>
+        <li>The IK keeps the previous joints when it fails.</li>
         <li>The motor joint limits (the URDF limits, <span class="mono">hardware_config.yaml</span>).</li>
-        <li>A collision check, off by default: the Placo engine option on simplified shapes (<span class="mono">--check-collision</span>), 3.64 ms per tick on the robot, disagrees with the labels on 3 of the 13 runs.</li>
+        <li>A collision check, off by default: the Placo engine option on simplified shapes (<span class="mono">--check-collision</span>). It takes 3.64 ms per tick on the robot. It does not agree with the labels on 3 of the 13 runs.</li>
                 <li>The MuJoCo model (<span class="mono">mjcf/reachy_mini.xml</span>), which uses the same collision meshes.</li>
         <li>The emotions library (Hugging Face dataset) and the dances library (<span class="mono">reachy_mini_dances_library</span>).</li>
-        <li>Face tracking and speech wobble, added by the daemon after set_target.</li>
+        <li>Face tracking and speech wobble, which the daemon adds after set_target.</li>
               </ul>
     </div>
     <div class="card" style="border-color:var(--sage)">
       <h3>This study</h3>
       <ul class="small attr">
-        <li>Contact labels on one robot: 13 runs first, then before/after sessions with each filter.</li>
-        <li>The finding that contact is lateral, on the rim, and that the rods hit the lip too.</li>
-        <li>A finer rim model (60 convex pieces) and the exact head hull, with a report, being shared with Pollen, on the differences we measured between the coarse collision meshes and the visual meshes.</li>
+        <li>Contact labels on one robot: first 13 runs, then before/after sessions with each filter.</li>
+        <li>The result that contact is lateral, on the rim, and that the rods also hit the lip.</li>
+        <li>A more accurate rim model (60 convex pieces) and the exact head hull. A report, which we are sharing with Pollen, on the differences that we measured between the coarse collision meshes and the visual meshes.</li>
         <li>A lag model of the motors, fitted on the robot's logs.</li>
-        <li>Target clearance and Predictive clearance in Python and Rust; offline Whole-move optimisation.</li>
+        <li>Target clearance and Predictive clearance in Python and Rust; Whole-move optimisation, offline.</li>
         <li>The animation checker and the live operator UI, with the safety rules for physical tests.</li>
         <li>The reachy-mini-safeshell package and the daemon hook patch.</li>
         <li>Costs measured on the CM4.</li>
       </ul>
     </div>
   </div>
-  <div class="src">docs/plan.md (status), docs/stewart_rods.md; reachy_mini 1.15.1 package (descriptions/reachy_mini/urdf, mjcf), reachy_mini_rust_kinematics, reachy_mini_dances_library 0.2.1, pollen-robotics/reachy-mini-emotions-library. Placo itself is a separate open-source library that Pollen integrates as an engine.</div>
+  <div class="src">docs/plan.md (status), docs/stewart_rods.md; reachy_mini 1.15.1 package (descriptions/reachy_mini/urdf, mjcf), reachy_mini_rust_kinematics, reachy_mini_dances_library 0.2.1, pollen-robotics/reachy-mini-emotions-library. Placo is a separate open-source library. Pollen uses it as an engine.</div>
 </section>
 
 <section class="slide" data-title="Detection strategies">
-  <h2><span class="kicker">3 · the study</span>Detection: exact distances between convex pieces beat every cheaper check</h2>
+  <h2><span class="kicker">3 · the study</span>Detection: exact distances between convex pieces are better than all cheaper checks</h2>
   <table style="font-size:14px">
-    <thead><tr><th style="width:230px">check</th><th style="width:300px">idea</th><th>what it gave</th><th style="width:110px">verdict</th></tr></thead>
+    <thead><tr><th style="width:230px">check</th><th style="width:300px">idea</th><th>result</th><th style="width:110px">verdict</th></tr></thead>
     <tbody>
-      <tr><td>Per-axis limits</td><td>a range for each axis, as Pollen does for yaw</td><td>Misses lonely1: roll 23° and pitch 23° are inside every range.</td><td><span class="tag bad">ruled out</span></td></tr>
-      <tr><td>Tilt cone, then with x, y and yaw terms</td><td>a maximum tilt by direction and height</td><td>8/13 labels. The improved cone still passes up to ~1,300 of 20,000 held-out poses that sit under the margin.</td><td><span class="tag bad">ruled out</span></td></tr>
-      <tr><td>Plane, simple shapes</td><td>one plane under the head; Placo's boxes and cylinders</td><td>Placo's shapes disagree with the labels on 3 of the 13 runs and cost 3.64 ms per tick on the robot.</td><td><span class="tag bad">ruled out</span></td></tr>
-      <tr><td>6D clearance table</td><td>the clearance precomputed on a grid of head poses</td><td>12/13 labels, but a 33 MB table to rebuild at each calibration, and 294 µs per check on the robot in Python.</td><td><span class="tag bad">ruled out</span></td></tr>
-      <tr><td>GJK on Pollen's convex meshes</td><td>exact distance: head hull against 7 shell blocks</td><td>12/13 labels, 16 µs on a Mac. The blocks differ from the visual shell: their tops sit up to 25 mm below its crest at the front-right, and they reach 13.7 mm into the opening at the back. Pollen leaves them commented out in its URDF.</td><td><span class="tag">used for Target clearance</span></td></tr>
-      <tr class="chosen"><td>GJK on 60 rim pieces and the exact head hull</td><td>the same check on a finer model of the rim, built by this study</td><td>Mean gap to the real inner wall 0.56 mm (Pollen's blocks: 4.5 mm). The retract poses read −0.8 to −1.8 mm instead of −4.5 to −5.9. About 53 µs on a Mac.</td><td><span class="tag ok">chosen</span></td></tr>
+      <tr><td>Per-axis limits</td><td>a range for each axis, as Pollen does for yaw</td><td>Does not find lonely1: roll 23° and pitch 23° are in every range.</td><td><span class="tag bad">ruled out</span></td></tr>
+      <tr><td>Tilt cone, then with x, y and yaw terms</td><td>a maximum tilt for each direction and height</td><td>8/13 labels. The improved cone still lets through up to ~1,300 of 20,000 held-out poses that are below the margin.</td><td><span class="tag bad">ruled out</span></td></tr>
+      <tr><td>Plane, simple shapes</td><td>one plane under the head; Placo's boxes and cylinders</td><td>Placo's shapes do not agree with the labels on 3 of the 13 runs. They cost 3.64 ms per tick on the robot.</td><td><span class="tag bad">ruled out</span></td></tr>
+      <tr><td>6D clearance table</td><td>the gap calculated before use, on a grid of head poses</td><td>12/13 labels, but a 33 MB table to make again at each calibration, and 294 µs per check on the robot in Python.</td><td><span class="tag bad">ruled out</span></td></tr>
+      <tr><td>GJK on Pollen's convex meshes</td><td>exact distance: head hull against 7 shell blocks</td><td>12/13 labels, 16 µs on a Mac. The blocks are different from the visual shell. At the front right, their tops are up to 25 mm below its crest. At the back, they go 13.7 mm into the opening. Pollen keeps them commented out in its URDF.</td><td><span class="tag">used for Target clearance</span></td></tr>
+      <tr class="chosen"><td>GJK on 60 rim pieces and the exact head hull</td><td>the same check on a more accurate rim model, made by this study</td><td>Mean distance to the real inner wall 0.56 mm (Pollen's blocks: 4.5 mm). The retract poses read −0.8 to −1.8 mm, not −4.5 to −5.9. Approximately 53 µs on a Mac.</td><td><span class="tag ok">chosen</span></td></tr>
     </tbody>
   </table>
-  <p class="small" style="margin-top:10px">Labels: the 13 runs labelled hit or no hit on the robot, 5 mm margin, measured poses. The appendix has one slide per option, with the 3D views.</p>
+  <p class="small" style="margin-top:10px">Labels: the 13 runs with a hit or no-hit label from the robot, 5 mm margin, measured poses. The appendix has one slide for each option, with the 3D views.</p>
   <div class="src">Appendix strategy slides (build_assets.py, experiments/01_envelopes/results/tilt_cone_v2.txt, README.md, experiments/01_envelopes/results/bench_*.json), docs/plan.md (A1b refined rim geometry, E5), docs/filter_v2.md (front-right blocks).</div>
 </section>
 
 <section class="slide" data-title="Filtering strategies">
   <h2><span class="kicker">3 · the study</span>Filtering: predict where the robot will really be, then change as little as possible</h2>
-  <p style="max-width:1150px">The robot lags its targets: 20–48 ms of motor dead time, 57 ms for the body. A filter that only checks the target poses reacts too late at normal speed. fear1's targets read 7.9 mm, and it still hits. Hence three approaches: Target clearance checks the poses the app asks for; Predictive clearance checks where a tracking model says the robot will really be; Whole-move optimisation is an offline optimiser that adjusts the entire clip at once.</p>
+  <p style="max-width:1150px">The robot is late on its targets: 20–48 ms of motor dead time, 57 ms for the body. A filter that only checks the target poses reacts too late at normal speed. The targets of fear1 read 7.9 mm, and it still hits. Thus there are three methods. Target clearance checks the poses that the app asks for. Predictive clearance checks where a tracking model predicts the robot will really be. Whole-move optimisation is an offline optimiser that adjusts all of the clip together.</p>
   <table style="font-size:14px;margin-top:4px">
     <thead><tr><th style="width:250px">strategy</th><th>on the robot / offline</th><th style="width:150px">verdict</th></tr></thead>
     <tbody>
-      <tr><td><b>Target clearance</b>: per tick, on the target poses, Pollen's coarse meshes, 8 mm</td><td>Removes or reduces most contacts. Still hits on fear1 (hard), helpful1, headbanger_combo and dance2 (rods). Holds the retract poses up. Costs sideways amplitude on dying1 and side_peekaboo.</td><td><span class="tag">superseded</span></td></tr>
-      <tr class="chosen"><td><b>Predictive clearance</b>: per tick, on the motion predicted 140 ms ahead by the tracking (lag) model; margins per region; the rods; a gentle approach for the retract poses</td><td>On the robot: lonely1, fear1 and headbanger_combo fixed, mini-deep-sleep perfect. Offline: 16.4&nbsp;% of the library's ticks changed (Target clearance: 26.3&nbsp;%); dying1 keeps 0.78 of its sideways amplitude (Target clearance: 0.60).</td><td><span class="tag ok">chosen</span></td></tr>
-      <tr><td><b>Whole-move optimisation</b>: an offline optimiser adjusts the entire clip with one smooth correction</td><td>Keeps rhythm and peaks: dying1's velocity correlation is 0.92, against 0.65 per tick. But 196 s for dying1, no rods in the constraints, and the optimised dying1 still grazes slightly on the robot.</td><td><span class="tag proto">option for known moves</span></td></tr>
+      <tr><td><b>Target clearance</b>: per tick, on the target poses, Pollen's coarse meshes, 8 mm</td><td>Removes or decreases most contacts. Still hits on fear1 (hard), helpful1, headbanger_combo and dance2 (rods). Keeps the head too high in the retract poses. Removes sideways amplitude on dying1 and side_peekaboo.</td><td><span class="tag">replaced</span></td></tr>
+      <tr class="chosen"><td><b>Predictive clearance</b>: per tick, on the motion that the tracking (lag) model predicts 140 ms ahead; margins per region; the rods; a gentle approach for the retract poses</td><td>On the robot: lonely1, fear1 and headbanger_combo fixed, mini-deep-sleep perfect. Offline: 16.4&nbsp;% of the library's ticks change (Target clearance: 26.3&nbsp;%). dying1 keeps 0.78 of its sideways amplitude (Target clearance: 0.60).</td><td><span class="tag ok">chosen</span></td></tr>
+      <tr><td><b>Whole-move optimisation</b>: an offline optimiser adjusts all of the clip with one smooth correction</td><td>Keeps rhythm and peaks: the velocity correlation of dying1 is 0.92, against 0.65 per tick. But it takes 196 s for dying1, it has no rods in the constraints, and the optimised dying1 still touches slightly on the robot.</td><td><span class="tag proto">option for known moves</span></td></tr>
     </tbody>
   </table>
-  <div class="verdict kept" style="margin-top:12px">Choice: Predictive clearance, with the 60-piece rim. With preview, it reads ahead in recorded moves. In live (causal) mode it gets one call per tick, without future targets. Live mode runs in an app through SafeShell's <span class="mono">guard</span>, and the owner played it on the robot. In the daemon it is a prototype, on hold.</div>
+  <div class="verdict kept" style="margin-top:12px">Choice: Predictive clearance, with the 60-piece rim. In before mode, it reads the recorded move ahead. In live (causal) mode, it gets one call per tick, with no future targets. Live mode runs in an app through SafeShell's <span class="mono">guard</span>, and the owner played it on the robot. In the daemon it is a prototype, on hold.</div>
   <div class="src">docs/operator_session_2026-12-17.md, docs/filter_v2.md (what it does, evaluation, native port), docs/log.md (2026-12-17, end of day), docs/trajectory_optimisation.md via docs/plan.md (status). Live on the robot: experiments/13_slow_contact/results/robot_session.md. Daemon: DR-0010.</div>
 </section>
 
 <section class="slide lead" data-title="Rods at low cost">
-  <h2><span class="kicker">3 · the study</span>Adding the rods cheaply: a lip table and an approach-speed rule</h2>
+  <h2><span class="kicker">3 · the study</span>Rods at low cost: a lip table and an approach-speed rule</h2>
   <div class="three" style="gap:16px">
     <div class="card">
       <h3 style="margin-top:0">1. A table of the lip</h3>
-      <p class="small">The rods only reach the shell where they cross the rim, so the rim is stored once: one entry per degree of azimuth, the lip and the inner wall down to 25 mm, taken from Pollen's visual mesh.</p>
-      <p class="small">Per rod: one crossing, a few point-to-segment distances. It agrees with the mesh within 0.06 mm on the retest frames. In Python, 0.18 ms per pose against 0.85 ms for full capsules.</p>
+      <p class="small">The rods can only touch the shell where they cross the rim. Thus the study stores the rim one time: one entry per degree of azimuth, the lip and the inner wall down to 25 mm, from Pollen's visual mesh.</p>
+      <p class="small">Per rod: one crossing and some point-to-segment distances. It agrees with the mesh within 0.06 mm on the retest frames. In Python, it takes 0.18 ms per pose, against 0.85 ms for full capsules.</p>
     </div>
     <div class="card" style="border-color:var(--sage)">
-      <h3 style="margin-top:0">2. Speed, not distance</h3>
-      <p class="small">A distance threshold couldn't separate the labels: curious1 comes closer to the lip than dance2 does, without a hit, but slowly (27 against 146 mm/s).</p>
-      <p class="small">The rule: a rod may come close only slowly. It needs<br><span class="mono" style="color:var(--ink);white-space:nowrap;font-size:13px">c ≥ min(8 mm, 0.15 s × (v − 20 mm/s)) + 0.3 mm</span></p>
-      <p class="small">Calibrated on the robot's runs, it separates the 20 rod-hit runs from the 30 clear ones.</p>
+      <h3 style="margin-top:0">2. Speed, not gap</h3>
+      <p class="small">A gap limit could not separate the labels. curious1 comes nearer to the lip than dance2, with no hit, but slowly (27 against 146 mm/s).</p>
+      <p class="small">The rule: a rod can come near only slowly. It needs<br><span class="mono" style="color:var(--ink);white-space:nowrap;font-size:13px">c ≥ min(8 mm, 0.15 s × (v − 20 mm/s)) + 0.3 mm</span></p>
+      <p class="small">Calibrated on the robot's runs, it separates the 20 runs with a rod hit from the 30 runs with no rod hit.</p>
     </div>
     <div class="card">
-      <h3 style="margin-top:0">3. A second step only</h3>
-      <p class="small">The head is checked first. The rods correct the pose only when a rod is the binding constraint, under the same gate and speed rules.</p>
-      <p class="small">Typical moves don't change. The cost lands on the moves that need it: side_to_side_sway keeps 0.83 of its sideways amplitude, dance3 a velocity correlation of 0.85.</p>
+      <h3 style="margin-top:0">3. Only a second step</h3>
+      <p class="small">The filter checks the head first. The rods correct the pose only when a rod is the limiting constraint, with the same gate and speed rules.</p>
+      <p class="small">Typical moves do not change. The cost is only on the moves that need it: side_to_side_sway keeps 0.83 of its sideways amplitude, dance3 a velocity correlation of 0.85.</p>
     </div>
   </div>
-  <div class="note" style="margin-top:14px">The speed rule is the same idea as the gentle touch for the head: near the shell, limit how fast you arrive.</div>
+  <div class="note" style="margin-top:14px">The speed rule is the same idea as the gentle touch for the head: near the shell, limit the speed of arrival.</div>
   <div class="src">docs/filter_v2.md (rods: the operator's simple model, second update), docs/stewart_rods.md (filter v2 retest, second retest), docs/log.md (2026-12-17, late night).</div>
 </section>
 
 <section class="slide lead" data-title="CM4 cost">
-  <h2><span class="kicker">3 · the study</span>CM4: p99 per tick 13.9 → 6.8 ms, maxima 10.6–13.6 ms; target 5 ms</h2>
+  <h2><span class="kicker">3 · the study</span>CM4: p99 per tick 13.9 → 6.8 ms, maximum 10.6–13.6 ms; target 5 ms</h2>
   <div class="row" style="gap:24px">
     <div class="col" style="width:560px;flex:none;gap:8px">
       <h3 style="margin-top:0">Predictive clearance, live mode, CM4, p99 per tick</h3>
@@ -452,23 +452,23 @@
         <span>before the cascade</span><div style="display:flex;align-items:center;gap:8px"><div style="width:229px;height:16px;background:var(--terracotta);border-radius:3px"></div><b>13.9 ms</b></div>
         <span>head cascade</span><div style="display:flex;align-items:center;gap:8px"><div style="width:113px;height:16px;background:var(--amber);border-radius:3px"></div><b>6.9 ms</b></div>
         <span>+ rod cascade</span><div style="display:flex;align-items:center;gap:8px"><div style="width:112px;height:16px;background:var(--amber);border-radius:3px"></div><b>6.8 ms</b></div>
-        <span>whole library</span><div style="display:flex;align-items:center;gap:8px"><div style="width:101px;height:16px;background:var(--amber);border-radius:3px;opacity:.6"></div><b>6.1 ms</b></div>
+        <span>full library</span><div style="display:flex;align-items:center;gap:8px"><div style="width:101px;height:16px;background:var(--amber);border-radius:3px;opacity:.6"></div><b>6.1 ms</b></div>
         <span>target</span><div style="display:flex;align-items:center;gap:8px"><div style="width:82px;height:16px;border:2px solid var(--sage);border-radius:3px"></div><b>5 ms</b></div>
         <span>one tick</span><div style="display:flex;align-items:center;gap:8px"><div style="width:330px;height:16px;border:1px dashed var(--rule-strong);border-radius:3px"></div><b>20 ms</b></div>
       </div>
-      <p class="small" style="margin-top:6px">Labelled and typical moves unless noted. Standalone bench (<span class="mono">safeshell-bench</span>), not the hook in the control loop. Rod-cascade row and library: beside an idle daemon (motors on); the others: daemon stopped. The maxima with the rod cascade are 10.6 ms (labelled) and 13.6 ms (library). The median tick went from 3.9 to 1.6 ms. Pipelining the filter one tick ahead (+20 ms latency) takes it off the control loop; not yet measured inside the daemon. The ticks over budget are the ones that bisect or hold, with 5–7 gate evaluations each.</p>
+      <p class="small" style="margin-top:6px">Labelled and typical moves, if there is no other note. Standalone bench (<span class="mono">safeshell-bench</span>), not the hook in the control loop. Rod-cascade row and library: next to an idle daemon (motors on). The other rows: daemon stopped. With the rod cascade, the maximum is 10.6 ms (labelled) and 13.6 ms (library). The median tick went from 3.9 to 1.6 ms. If the filter runs one tick ahead (+20 ms latency), it is not in the control loop. We did not measure this in the daemon. The ticks over budget are the ticks that bisect or hold, with 5–7 gate evaluations each.</p>
     </div>
     <div class="col grow">
       <h3 style="margin-top:0">The cascade: a cheap bound before each exact query</h3>
       <ul class="small">
-        <li>Stage 1 bounds the distance to each rim piece from below, from spheres and the last separating axis. Stage 2 runs the exact GJK only when the bound can't decide.</li>
-        <li>The bound never exceeds the exact value (127,377 poses checked), so the decisions are identical. Only the cost changes.</li>
+        <li>Stage 1 calculates a lower bound of the distance to each rim piece, from spheres and the last separating axis. Stage 2 runs the exact GJK only when the bound cannot decide.</li>
+        <li>The bound is never more than the exact value (127,377 poses checked). Thus the decisions are the same. Only the cost changes.</li>
         <li>GJK calls per tick on the CM4, p99: 619 without the cascade, 150 with it.</li>
       </ul>
       <h3>Where the time goes now</h3>
-      <p class="small">The rod-lip search takes 33 %, the exact GJK 26 % and the forward kinematics of the predicted poses 23 % (about 270 IK per ordinary tick). Shares measured on the Mac.</p>
+      <p class="small">The rod-lip search takes 33 %, the exact GJK 26 % and the forward kinematics of the predicted poses 23 % (approximately 270 IK per ordinary tick). We measured these percentages on the Mac.</p>
       <h3>Since then</h3>
-      <p class="small">The rod cascade is done: 61 % of rod checks settle without the exact search, and the decisions are identical. It barely moves p99, because the slowest ticks are head GJK during gate retries. With the slow-contact rule, SafeShell's live filter measured p99 4.4 ms and max 8.8 ms (14 moves, motors off). The daemon path, with the filter one tick ahead, is on hold (DR-0010).</p>
+      <p class="small">The rod cascade is done: 61 % of rod checks end without the exact search, and the decisions are the same. It changes p99 very little, because the slowest ticks are head GJK during gate retries. With the slow-contact rule, SafeShell's live filter measured p99 4.4 ms and max 8.8 ms (14 moves, motors off). The daemon path, with the filter one tick ahead, is on hold (DR-0010).</p>
     </div>
   </div>
   <div class="src">experiments/08_native_cost/results/v2_native_cm4_cascade.txt, experiments/08_native_cost/results/v2_native_cm4_rodcascade.txt, docs/filter_v2.md (native port: cascade, CM4 measured with the cascade, where the remaining time goes, deployment options), docs/log.md (2026-12-18), experiments/13_slow_contact/results/cm4_before_after.txt, DR-0010.</div>
@@ -480,8 +480,8 @@
     <div class="card">
       <h3 style="margin-top:0">reachy-mini-safeshell <span class="tag">app developers</span></h3>
       <ul class="small">
-        <li><span class="mono">check</span> says whether a move is OK, near or hitting, and where. <span class="mono">adjust</span> returns a corrected copy of a whole move. <span class="mono">guard</span> filters live targets.</li>
-        <li>No mesh shipped: SafeShell reads Pollen's meshes from the user's <span class="mono">reachy_mini</span> install, because Pollen's design files are CC BY-NC-SA (version not stated by Pollen; 4.0 assumed pending confirmation).</li>
+        <li><span class="mono">check</span> says if a move is OK, near or hitting, and where. <span class="mono">adjust</span> returns a corrected copy of a full move. <span class="mono">guard</span> filters live targets.</li>
+        <li>No mesh in the package: SafeShell reads Pollen's meshes from the user's <span class="mono">reachy_mini</span> installation, because Pollen's design files are CC BY-NC-SA (version not stated by Pollen; 4.0 assumed pending confirmation).</li>
         <li>Wheels for Linux (robot and PC), macOS and Windows.</li>
       </ul>
       <p class="small"><b>State:</b> public, <a href="https://github.com/cpoisson/reachy-mini-safeshell">cpoisson/reachy-mini-safeshell</a>. On PyPI as <span class="mono">reachy-mini-safeshell</span> 0.1.0a3, a pre-release. A <a href="https://huggingface.co/spaces/cpoisson/reachy-mini-safeshell-explained">browser demo</a> shows four moves in 3D, simulated. Community project, not affiliated with or endorsed by Pollen Robotics.</p>
@@ -489,18 +489,18 @@
     <div class="card">
       <h3 style="margin-top:0">A guide and a prompt <span class="tag">app developers</span></h3>
       <ul class="small">
-        <li>A short guide plus a prompt for coding agents, so a developer, or their agent, can wire the package into an existing app.</li>
-        <li>To be tested end to end in the santa_factory app, with the prompt and a coding agent (#48, not run yet).</li>
+        <li>A short guide and a prompt for coding agents. With them, a developer, or their agent, can add the package to an existing app.</li>
+        <li>We will test them end to end in the santa_factory app, with the prompt and a coding agent (#48, not done yet).</li>
       </ul>
-      <p class="small"><b>State:</b> the prompt is written (package repository); next, an end-to-end test in the santa_factory app (D3 #48).</p>
-      <p class="small">An app only protects its own targets. That's why the next card matters.</p>
+      <p class="small"><b>State:</b> the prompt is written (package repository). Next: an end-to-end test in the santa_factory app (D3 #48).</p>
+      <p class="small">An app only protects its own targets. That is why the next card is important.</p>
     </div>
     <div class="card" style="border-color:var(--sage)">
       <h3 style="margin-top:0">A hook in the daemon <span class="tag proto">prototype, on hold</span></h3>
       <ul class="small">
         <li>85 added lines in 3 files, off by default, modes off, log and enforce. No safeshell code in the daemon.</li>
-        <li>Predictive clearance in live mode plugs in behind it and sees the final pose of every input, tracking and wobble included.</li>
-        <li>Two asks: pass the present pose and the playing move's name to the filter, and add the same hook at the motor write.</li>
+        <li>Predictive clearance in live mode connects behind it. It sees the final pose of every input, with tracking and wobble.</li>
+        <li>Two requests: give the present pose and the name of the move that plays to the filter, and add the same hook at the motor write.</li>
       </ul>
       <p class="small"><b>State:</b> patches for 1.15.1 and 1.16.0, run in Pollen's mockup simulation, not on the robot. On hold: too slow on the CM4 for now (DR-0010).</p>
     </div>
@@ -511,26 +511,26 @@
 <!-- ================================================================ 4 results -->
 
 <section class="slide" data-title="Visual assessment">
-  <h2><span class="kicker">4 · results</span>On the robot, Predictive clearance removed the hard hits on the moves retested; light touches remain, and dying1 loses its expressiveness</h2>
+  <h2><span class="kicker">4 · results</span>On the robot, Predictive clearance removed the hard hits on the retested moves; light touches remain, and dying1 loses its expressiveness</h2>
   <table style="font-size:13px">
-    <thead><tr><th style="width:150px">move</th><th>Original</th><th>Target clearance</th><th>Predictive clearance, latest retest</th><th style="width:130px">safe</th><th style="width:100px">expressive</th></tr></thead>
+    <thead><tr><th style="width:150px">move</th><th>Original</th><th>Target clearance</th><th>Predictive clearance, last retest</th><th style="width:130px">safe</th><th style="width:100px">expressive</th></tr></thead>
     <tbody>
       <tr><td class="mono">fear1</td><td>hits hard at the back</td><td>still hits hard</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
       <tr><td class="mono">headbanger_combo</td><td>the back of the head hits hard</td><td>a small clack</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
       <tr><td class="mono">lonely1</td><td>touches</td><td>touches less (right cheek)</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
-      <tr><td class="mono">mini-deep-sleep</td><td>touches slowly: fine</td><td>held up: not OK</td><td><span class="tag ok">perfect</span></td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
-      <tr><td class="mono">waiting</td><td>touches slowly: fine</td><td>held up: not OK</td><td><span class="tag ok">almost</span> a slight tremor going down</td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
-      <tr><td class="mono">dance2</td><td>shell and rod</td><td>mostly a rod</td><td><span class="tag proto">grazes</span> slightly, the cheek</td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
-      <tr><td class="mono">dance3</td><td>touches a lot</td><td>touches less</td><td><span class="tag proto">grazes</span> slightly, the cheek</td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
+      <tr><td class="mono">mini-deep-sleep</td><td>touches slowly: fine</td><td>too high: not OK</td><td><span class="tag ok">perfect</span></td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
+      <tr><td class="mono">waiting</td><td>touches slowly: fine</td><td>too high: not OK</td><td><span class="tag ok">almost</span> a slight tremor on the way down</td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
+      <tr><td class="mono">dance2</td><td>shell and rod</td><td>mostly a rod</td><td><span class="tag proto">touches</span> slightly, the cheek</td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
+      <tr><td class="mono">dance3</td><td>touches a lot</td><td>touches less</td><td><span class="tag proto">touches</span> slightly, the cheek</td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
       <tr><td class="mono">side_to_side_sway</td><td>rods hit both sides</td><td>–</td><td><span class="tag ok">perfect</span> after the coupled tracking model</td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
-      <tr><td class="mono">helpful1</td><td>right cheek</td><td>a clack: not OK</td><td><span class="tag proto">grazes</span> a little, right cheek corner, as the base turns</td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
-      <tr><td class="mono">side_peekaboo</td><td>a slight hit</td><td>no contact, less sideways swing</td><td><span class="tag proto">grazes</span> lightly, back of the head and eyes (the eye lenses likely stick out of the head model); expressive again</td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
-      <tr><td class="mono">dying1</td><td>hits strongly</td><td>far better, less sideways swing</td><td><span class="tag proto">not there</span> more expressive than Target clearance; Whole-move optimisation: very small touches</td><td><span class="tag">no verdict</span> <span class="tiny">contact not reported with Predictive clearance</span></td><td><span class="tag" style="color:var(--terracotta);border-color:var(--terracotta)">lost</span></td></tr>
-      <tr><td class="small">12 moves with no contact (yes1, no1, curious1…)</td><td>no contact</td><td>no visible change</td><td>offline only: 8 untouched, the rest ≤ 1 mm except around frames the IK can't reach</td><td><span class="tag">offline</span></td><td><span class="tag">offline</span></td></tr>
+      <tr><td class="mono">helpful1</td><td>right cheek</td><td>a clack: not OK</td><td><span class="tag proto">touches</span> a little, right cheek corner, when the base turns</td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
+      <tr><td class="mono">side_peekaboo</td><td>a slight hit</td><td>no contact, less sideways swing</td><td><span class="tag proto">touches</span> lightly, back of the head and eyes (the eye lenses probably come out of the head model); expressive again</td><td><span class="tag ok">yes</span></td><td><span class="tag ok">yes</span></td></tr>
+      <tr><td class="mono">dying1</td><td>hits hard</td><td>much better, less sideways swing</td><td><span class="tag proto">not achieved</span> more expressive than Target clearance; Whole-move optimisation: very small touches</td><td><span class="tag">no verdict</span> <span class="tiny">no contact report with Predictive clearance</span></td><td><span class="tag" style="color:var(--terracotta);border-color:var(--terracotta)">lost</span></td></tr>
+      <tr><td class="small">12 moves with no contact (yes1, no1, curious1…)</td><td>no contact</td><td>no visible change</td><td>offline only: 8 not changed, the others ≤ 1 mm, except near frames that the IK cannot reach</td><td><span class="tag">offline</span></td><td><span class="tag">offline</span></td></tr>
     </tbody>
   </table>
-  <p class="small" style="margin-top:4px">The operator's eyes and ears, 1× speed, one robot and one shell. Safe: no strong impact or scraping; a light graze counts as safe. Expressive: the operator's judgement of the filtered move against the original. The Predictive clearance column is the last retest of each move; side_to_side_sway, side_peekaboo, dance2 and dance3 after the coupled tracking model and the head approach-speed rule (2026-12-18). The remaining light touches are accepted by the operator for now, to keep the expressiveness. Predictive clearance here is the Python version in full mode. SafeShell's Rust live mode was played later (experiment 13): some moves still touch or lose fluidity live.</p>
-  <div class="note" style="margin-top:2px;font-size:14px"><b>One robot, one shell, nothing held out:</b> the margins are fitted on the labels of these same moves.</div>
+  <p class="small" style="margin-top:4px">The operator watched and listened, at 1× speed, one robot and one shell. Safe: no strong hit and no scraping; a light touch counts as safe. Expressive: the operator's opinion of the filtered move against the original. The Predictive clearance column is the last retest of each move. side_to_side_sway, side_peekaboo, dance2 and dance3: after the coupled tracking model and the head approach-speed rule (2026-12-18). The operator accepts the remaining light touches for now, to keep the expressiveness. Predictive clearance here is the Python version in before mode. SafeShell's Rust live mode was played later (experiment 13): some moves still touch or lose fluidity live.</p>
+  <div class="note" style="margin-top:2px;font-size:14px"><b>One robot, one shell, nothing held out:</b> we fitted the margins on the labels of these same moves.</div>
   <div class="src">docs/operator_session_2026-12-17.md (before/after at 1×, retests with v2), docs/filter_v2.md (unchanged moves, offline), experiments/13_slow_contact/README.md (session on the robot).</div>
 </section>
 
@@ -540,10 +540,10 @@
     <div>
       <h3 style="margin-top:0">On the robot</h3>
       <ul class="small">
-        <li><b>Light touches remain</b> on dance2 and dance3 (cheek) and side_peekaboo (back of the head and eyes; the eye lenses likely stick out of the head model). Accepted for now to keep the expressiveness; finer tuning or a better method later.</li>
-        <li><b>helpful1</b> still touches at the corner of the right cheek while the base turns.</li>
-        <li><b>Rod 5</b> is still predicted 1.4–2 mm optimistic, so it keeps its own stricter rule. SafeShell's Rust filter has the coupled tracking model; the study's own crate does not yet (#44).</li>
-        <li><b>dying1</b> doesn't end resting down "as if dead": the filter holds it off the shell. Its final rest should be treated as a retract pose, with the gentle approach.</li>
+        <li><b>Light touches remain</b> on dance2 and dance3 (cheek) and side_peekaboo (back of the head and eyes; the eye lenses probably come out of the head model). The operator accepts them for now, to keep the expressiveness. Better tuning or a better method can come later.</li>
+        <li><b>helpful1</b> still touches at the corner of the right cheek when the base turns.</li>
+        <li><b>Rod 5:</b> the prediction is still 1.4–2 mm optimistic, so rod 5 keeps its own stricter rule. SafeShell's Rust filter has the coupled tracking model. The study's own crate does not have it yet (#44).</li>
+        <li><b>dying1</b> does not end at rest down "as if dead": the filter keeps it off the shell. A possible solution: treat its final rest as a retract pose, with the gentle approach.</li>
         <li>waiting showed a slight tremor on the way down (retests of 2026-12-17).</li>
         <li>Live, the filter still stutters slightly on headbanger_combo (SafeShell #52).</li>
       </ul>
@@ -551,11 +551,11 @@
     <div>
       <h3 style="margin-top:0">In the system</h3>
       <ul class="small">
-        <li><b>CM4 budget:</b> SafeShell's live filter, standalone bench, motors off: p99 4.4 ms, max 8.8 ms, for a 20 ms loop. Not measured inside the daemon.</li>
+        <li><b>CM4 budget:</b> SafeShell's live filter, standalone bench, motors off: p99 4.4 ms, max 8.8 ms, for a 20 ms loop. We did not measure it in the daemon.</li>
         <li><b>Bypasses:</b> joint-space commands skip the IK and the hook. Raw motor packets (<span class="mono">/api/move/ws/raw/write</span>) skip everything.</li>
         <li><b>Daemon hook on hold</b> (DR-0010): an app filter does not see face tracking and speech wobble.</li>
-        <li><b>Speed, not force:</b> SafeShell does not limit how hard a slow move presses on the shell (DR-0012).</li>
-        <li><b>One robot, one shell.</b> The margins are fitted on the very labels they reproduce. Nothing is held out yet, and other units may differ.</li>
+        <li><b>Speed, not force:</b> SafeShell does not limit how hard a slow move pushes on the shell (DR-0012).</li>
+        <li><b>One robot, one shell.</b> We fitted the margins on the same labels that they reproduce. Nothing is held out yet, and other units can be different.</li>
       </ul>
     </div>
   </div>
@@ -563,48 +563,48 @@
 </section>
 
 <section class="slide" data-title="Available now">
-  <h2><span class="kicker">4 · results</span>What's available now</h2>
+  <h2><span class="kicker">4 · results</span>What is available now</h2>
   <table style="font-size:14px">
     <thead><tr><th style="width:240px">piece</th><th>what it does</th><th style="width:300px">state</th></tr></thead>
     <tbody>
-      <tr><td>Predictive clearance, Python, coupled tracking model (PR #45)</td><td>Full mode for known moves: lag prediction, regional margins, the rods, a gentle approach for retract poses.</td><td><span class="tag ok">validated on the robot</span> operator retests at 1×: side_to_side_sway perfect; side_peekaboo, dance2, dance3 light touches, accepted by the operator for now.</td></tr>
+      <tr><td>Predictive clearance, Python, coupled tracking model (PR #45)</td><td>Before mode for known moves: lag prediction, regional margins, the rods, a gentle approach for retract poses.</td><td><span class="tag ok">validated on the robot</span> operator retests at 1×: side_to_side_sway perfect; side_peekaboo, dance2, dance3 light touches, which the operator accepts for now.</td></tr>
       <tr><td>Predictive clearance, native (Rust), live mode</td><td>In SafeShell: one call per tick, the coupled tracking model, a slow touch decided by speed for every move.</td><td><span class="tag ok">played on the robot</span> by the owner, live, through <span class="mono">guard</span> at 50 Hz (experiment 13). Some moves still touch or lose fluidity live.</td></tr>
       <tr><td><span class="mono">reachy-mini-safeshell</span></td><td><span class="mono">check</span>, <span class="mono">adjust</span>, <span class="mono">guard</span>, <span class="mono">play</span>, <span class="mono">to_dataset</span> for app developers.</td><td>Public. On PyPI as 0.1.0a3, a pre-release. A browser demo on Hugging Face Spaces, simulated.</td></tr>
       <tr><td>Animation checker</td><td><span class="mono">python -m reachy_collision.check</span>: risky frames, and a proposed fix.</td><td>Merged.</td></tr>
       <tr><td>Daemon hook patch</td><td>A pose-filter hook before the IK, off / log / enforce, for 1.15.1 and 1.16.0.</td><td><span class="tag bad">never run on the robot</span> run in Pollen's mockup simulation only. A prototype, on hold (DR-0010).</td></tr>
-      <tr><td><span class="mono">safeshell-bench</span></td><td>Measures the filter's cost per tick class on any machine, the CM4 included.</td><td>Merged.</td></tr>
-      <tr><td>Live operator UI</td><td>Plays a move as Original, Target clearance, Predictive clearance or Whole-move optimisation, with STOP, logs and contact labels. Six limit sweeps.</td><td>In use on the robot. The six limit sweeps: <span class="tag">offline only</span>, not yet played.</td></tr>
-      <tr><td>Report on the coarse collision meshes</td><td>The differences we measured between the coarse collision meshes (commented out in Pollen's URDF) and the visual meshes, with the refined pieces offered.</td><td>Draft, being shared with Pollen; the licence to confirm with Pollen.</td></tr>
+      <tr><td><span class="mono">safeshell-bench</span></td><td>Measures the filter's cost per tick class on any machine, also on the CM4.</td><td>Merged.</td></tr>
+      <tr><td>Live operator UI</td><td>Plays a move as Original, Target clearance, Predictive clearance or Whole-move optimisation, with STOP, logs and contact labels. Six limit sweeps.</td><td>In use on the robot. The six limit sweeps: <span class="tag">offline only</span>, not played yet.</td></tr>
+      <tr><td>Report on the coarse collision meshes</td><td>The differences that we measured between the coarse collision meshes (commented out in Pollen's URDF) and the visual meshes, and the refined pieces that we offer.</td><td>Draft, which we are sharing with Pollen. The licence is to be confirmed with Pollen.</td></tr>
     </tbody>
   </table>
   <div class="src">docs/operator_session_2026-12-17.md (retest with PR #45), docs/filter_v2.md (native port, #44), experiments/08_native_cost/results/v2_native_cm4_rodcascade.txt, docs/log.md (2026-12-18), docs/plan.md (status: A5, E5, live UI, limit sweeps), docs/daemon_integration.md, experiments/13_slow_contact/README.md, DR-0010, reachy-mini-safeshell README and CHANGELOG (0.1.0a1, 0.1.0a3).</div>
 </section>
 
 <section class="slide lead" data-title="Next step: whole range">
-  <h2><span class="kicker">4 · next step</span>Next step: test moves that cover the robot's whole range, not only the library</h2>
+  <h2><span class="kicker">4 · next step</span>Next step: test moves that cover the full range of the robot, not only the library</h2>
   <div class="two" style="gap:22px">
     <div>
       <h3 style="margin-top:0">Why</h3>
-      <p class="small">The study's moves come from Pollen's libraries. They cover what animators did, not everything the robot can do. A set of primitives, typical moves along each axis at chosen amplitudes and speeds, toward each region of the rim and each rod, would test safety and expressiveness everywhere, slow and fast.</p>
+      <p class="small">The study's moves come from Pollen's libraries. They cover what animators made, not all that the robot can do. A set of primitives would test safety and expressiveness everywhere, slow and fast. A primitive is a typical move along one axis, at a chosen amplitude and speed, toward one region of the rim or one rod.</p>
       <h3>To define</h3>
       <ul class="small">
         <li>The primitive set: axes, directions, amplitudes, speeds.</li>
-        <li>What each one should do with the filter: untouched, slowed near the shell, or stopped short.</li>
+        <li>The expected result of each one with the filter: no change, slower near the shell, or a stop before the shell.</li>
         <li>How to score them on the robot.</li>
       </ul>
     </div>
     <div class="card">
       <h3 style="margin-top:0">First step: six limit sweeps <span class="tag">live UI</span></h3>
-      <p class="small">Slow moves requested beyond the boundary and always played through the filter, never raw:</p>
+      <p class="small">Slow moves that go past the boundary. They always play through the filter, never raw:</p>
       <ul class="small">
         <li>a 35° tilt circle at z = 0 and at −15 mm;</li>
         <li>the same with head yaw ±30°;</li>
         <li>sideways y ±50 mm, with and without a 15° roll;</li>
         <li>backward x −40 mm, then y ±30 mm;</li>
         <li>low, z −40 mm, with a 10° tilt circle;</li>
-        <li>body yaw ±60°, with the head holding its world yaw.</li>
+        <li>body yaw ±60°, with the head that keeps its world yaw.</li>
       </ul>
-      <p class="small">Offline with Predictive clearance, the head stays 5.7 mm or more from the shell; the rods ride about 0.3 mm from the lip on the sideways and backward sweeps. Waiting for the operator's visual check.</p>
+      <p class="small">Offline with Predictive clearance, the head stays 5.7 mm or more from the shell. The rods stay approximately 0.3 mm from the lip on the sideways and backward sweeps. The sweeps wait for the operator's visual check.</p>
     </div>
   </div>
   <div class="src">docs/plan.md (live UI limit sweeps, C4), docs/live_ui.md (limit sweeps), docs/log.md (2026-12-17, night).</div>
@@ -652,37 +652,37 @@
   <div class="two" style="gap:22px">
     <div>
       <h3 style="margin-top:0">Dev plan</h3>
-      <ul class="small"><li>What's next</li><li>Goals and validation questions (plan v3)</li><li>Tickets and dependencies (plan v3)</li><li>Robot sessions and the rules for physical tests</li></ul>
+      <ul class="small"><li>What is next</li><li>Goals and validation questions (plan v3)</li><li>Tickets and dependencies (plan v3)</li><li>Robot sessions and the rules for physical tests</li></ul>
       <h3>The first analysis</h3>
-      <ul class="small"><li>The 13 labelled runs</li><li>What drives contact</li></ul>
+      <ul class="small"><li>The 13 labelled runs</li><li>What causes contact</li></ul>
     </div>
     <div>
       <h3 style="margin-top:0">Strategies in detail</h3>
       <ul class="small"><li>How a filter could work, then per-axis limits, the tilt cone, the improved cone, the options ruled out, the 6D table and GJK</li><li>Comparison and decision</li></ul>
       <h3>Margins, the first filter and tools</h3>
-      <ul class="small"><li>Targets against measured poses, margins per region</li><li>Filter response, slack, gate and segment</li><li>Library study, animation checker</li><li>App side or daemon side, cost and the native path, a two-rate design</li></ul>
+      <ul class="small"><li>Targets against measured poses, margins per region</li><li>Filter response, slack, gate and segment</li><li>Library study, animation checker</li><li>App or daemon, cost and the native path, a two-rate design</li></ul>
     </div>
   </div>
-  <p class="small" style="margin-top:10px">These slides predate Predictive clearance. They show the study's first pass: the prototype filter and Pollen's coarse meshes.</p>
+  <p class="small" style="margin-top:10px">These slides are older than Predictive clearance. They show the first pass of the study: the prototype filter and Pollen's coarse meshes.</p>
 </section>
 
 <section class="slide" data-title="Plan: next">
-  <h2><span class="kicker">appendix</span>Dev plan: what's next</h2>
+  <h2><span class="kicker">appendix</span>Dev plan: what is next</h2>
   <table style="font-size:14px">
     <thead><tr><th style="width:110px">ticket</th><th>what</th><th style="width:330px">why</th></tr></thead>
     <tbody>
-      <tr><td class="mono">V3</td><td><b>Validation before claims.</b> One blind session with the config frozen at a commit: about 10 library moves never used in calibration plus the six limit sweeps, original and filtered in a random order, the operator blind to which; a confusion table; SafeShell's live filter on the robot (the daemon hook is on hold, DR-0010). A second unit if possible.</td><td>Nothing is held out today; this comes before any "safe" claim.</td></tr>
-      <tr><td class="mono">D3 #48</td><td>End-to-end test: integrate the package into the santa_factory app with the integration prompt and a coding agent, then play the risky moves before and after, on the robot.</td><td>Would prove the app integration path end to end, and test the README, the prompt and the wheels.</td></tr>
+      <tr><td class="mono">V3</td><td><b>Validation before claims.</b> One blind session with the configuration frozen at a commit: approximately 10 library moves never used in calibration, and the six limit sweeps. Each plays original and filtered in a random order, and the operator does not know which. A confusion table. SafeShell's live filter on the robot (the daemon hook is on hold, DR-0010). A second unit if possible.</td><td>Nothing is held out today. This comes before any "safe" claim.</td></tr>
+      <tr><td class="mono">D3 #48</td><td>End-to-end test: add the package to the santa_factory app with the integration prompt and a coding agent. Then play the risky moves before and after, on the robot.</td><td>It would prove the app integration path end to end, and test the README, the prompt and the wheels.</td></tr>
       <tr><td class="mono">S4</td><td>The daemon patch on the robot: log mode, then enforce, pipelined; loop rate and cost while moves and an app run.</td><td>The real CM4 budget. On hold (DR-0010).</td></tr>
-      <tr><td class="mono">#44</td><td>Port the coupled tracking model and the head approach-speed rule to Rust.</td><td>Native and Python differ until then.</td></tr>
+      <tr><td class="mono">#44</td><td>Port the coupled tracking model and the head approach-speed rule to Rust.</td><td>Native and Python are different until then.</td></tr>
       <tr><td class="mono">#46, #47</td><td>The eye lenses in the head model; the light cheek touches on dance2 and dance3.</td><td>The remaining light touches.</td></tr>
-      <tr><td class="mono">C4 #31</td><td>The operator plays the limit sweeps and compares with the predicted report.</td><td>First coverage beyond the library.</td></tr>
-      <tr><td class="mono">E1b #32</td><td>Full v2, with look-ahead, on the daemon's recorded-move path.</td><td>Better fidelity than causal mode for known moves. On hold with the daemon hook (DR-0010).</td></tr>
-      <tr><td class="mono">M1 #33</td><td>Contact detection from the motor tracking error.</td><td>IMU and microphone weren't conclusive.</td></tr>
+      <tr><td class="mono">C4 #31</td><td>The operator plays the limit sweeps and compares them with the predicted report.</td><td>First coverage outside the library.</td></tr>
+      <tr><td class="mono">E1b #32</td><td>Full v2, with look-ahead, on the daemon's recorded-move path.</td><td>For known moves, nearer to the original move than live mode. On hold with the daemon hook (DR-0010).</td></tr>
+      <tr><td class="mono">M1 #33</td><td>Contact detection from the motor tracking error.</td><td>IMU and microphone did not give a clear result.</td></tr>
       <tr><td class="mono">E3, E5</td><td>The daemon hook proposal and the collision-mesh report to Pollen.</td><td>CC BY-NC-SA (version not stated by Pollen; 4.0 assumed pending confirmation).</td></tr>
     </tbody>
   </table>
-  <p class="small" style="margin-top:8px">The next three slides show plan v3, the plan as it stood before Predictive clearance.</p>
+  <p class="small" style="margin-top:8px">The next three slides show plan v3, the plan before Predictive clearance.</p>
   <div class="src">docs/plan.md (status, tickets), docs/log.md, docs/stewart_rods.md (manual rod check), GitHub issues of the repository, DR-0010. D1d is done: reachy-mini-safeshell 0.1.0a3 is on PyPI (its CHANGELOG).</div>
 </section>
 
@@ -691,14 +691,14 @@
   <table id="goals-table" style="font-size:12px"></table>
   <div class="two" style="margin-top:8px">
     <div>
-      <h3>Three validation questions, kept separate</h3>
+      <h3>Three separate validation questions</h3>
       <table id="vq-table" style="font-size:12px"></table>
     </div>
     <div>
       <h3>G6: intentional gentle contact</h3>
-      <p class="small">Some animations should rest against the shell without rubbing or hitting. Approach speed limited by the remaining clearance, sideways speed limited in a contact band, optionally lower stiffness, allowed per animation. Designed and evaluated after S2.</p>
+      <p class="small">Some moves need to rest on the shell with no rubbing and no hit. The remaining gap limits the approach speed. A contact band limits the sideways speed. The stiffness can be lower. Each move must opt in. Designed and evaluated after S2.</p>
       <h3>L1 and A5</h3>
-      <p class="small">L1 runs each candidate filter over the whole library and reports per move and family. A5 proposes corrected animations once B exists. The library and checker slides are first passes of both.</p>
+      <p class="small">L1 runs each candidate filter on the full library and gives a report per move and per family. A5 proposes corrected moves when B exists. The library and checker slides are first passes of the two.</p>
     </div>
   </div>
   <div class="src">docs/plan.md v3. Data for these slides: assets/js/plan-data.js.</div>
@@ -707,23 +707,23 @@
 <section class="slide" data-title="Plan: tickets">
   <h2><span class="kicker">appendix · plan <span class="plan-version"></span></span>Tickets and their dependencies</h2>
   <div id="plan-graph" style="position:relative;height:470px"></div>
-  <div class="legend" style="margin-top:2px"><span><i style="background:var(--terracotta);height:4px"></i>critical path</span><span>orange border: robot session (robot and operator)</span><span>hover a ticket for its content</span><span style="color:#7fb08a">✓ done</span><span style="color:#d9a441">◐ partly</span><span style="color:#8a8a8a">○ open</span><span style="color:#5a5a5a">replaced (dashed)</span></div>
+  <div class="legend" style="margin-top:2px"><span><i style="background:var(--terracotta);height:4px"></i>critical path</span><span>orange border: robot session (robot and operator)</span><span>put the pointer on a ticket to see its content</span><span style="color:#7fb08a">✓ done</span><span style="color:#d9a441">◐ partly</span><span style="color:#8a8a8a">○ open</span><span style="color:#5a5a5a">replaced (dashed)</span></div>
   <p class="small" style="margin-top:4px" id="plan-cp"></p>
   <div class="src">Drawn from the "Depends on" column of docs/plan.md v3 (assets/js/plan-data.js). Status as of 2026-12-18, from the plan's Status section: B1a was replaced by margins calibrated on the labelled runs; S1's hand-guided contacts are still to do; S4 needs the daemon patch installed on the robot. Columns follow the longest path from A1.</div>
 </section>
 
 <section class="slide" data-title="Plan: sessions and safety">
-  <h2><span class="kicker">appendix · plan <span class="plan-version"></span></span>Four robot sessions set the pace; the rules for physical tests</h2>
+  <h2><span class="kicker">appendix · plan <span class="plan-version"></span></span>Four robot sessions set the schedule; the rules for physical tests</h2>
   <div class="row">
     <div class="col" style="width:600px;flex:none">
       <table id="sessions-table" style="font-size:12.5px"></table>
-      <p class="small" style="margin-top:8px">Alongside the critical path: A5, A3 and B2a right after A1; C1/C2, D1/D2 and A3b after B.</p>
+      <p class="small" style="margin-top:8px">In parallel with the critical path: A5, A3 and B2a immediately after A1; C1/C2, D1/D2 and A3b after B.</p>
       <h3>Risks</h3>
       <ul class="small">
-        <li>Mesh fidelity and unit-to-unit variation: calibration per region, validation split by region and session, recalibration on other units.</li>
-        <li>Non-default shells or head accessories: geometry profiles, no enforcement for an unknown profile.</li>
-        <li>SDK version skew (1.16.0 apps, 1.15.1 daemon): geometry diff in A1, version check in D1.</li>
-        <li>Changing the daemon on a live robot: branch, tested rollback, log mode first, enforce mode that fails safe.</li>
+        <li>Mesh accuracy and differences between units: calibration per region, validation split by region and session, a new calibration on other units.</li>
+        <li>Shells that are not the default, or head accessories: geometry profiles, no enforcement for an unknown profile.</li>
+        <li>Different SDK versions (1.16.0 apps, 1.15.1 daemon): geometry diff in A1, version check in D1.</li>
+        <li>Changes to the daemon on a live robot: branch, tested rollback, log mode first, an enforce mode that fails safe.</li>
       </ul>
     </div>
     <div class="col grow">
@@ -742,22 +742,22 @@
         <thead><tr><th>move</th><th>observed</th><th class="num">mesh [mm]</th><th class="num">Placo shapes [mm]</th><th>mesh @3 mm</th><th>mesh @5 mm</th></tr></thead>
         <tbody></tbody>
       </table>
-      <p class="small" style="margin-top:8px">Clearance is the smallest signed head-to-shell distance over the measured poses, in the frame of the turning body. A move is flagged when its clearance drops below the margin. Moves ran at normal speed with tracking and wobble off. One robot, one shell.</p>
+      <p class="small" style="margin-top:8px">The gap is the smallest signed head-to-shell distance over the measured poses, in the frame of the body, which turns. The model flags a move when its gap goes below the margin. The moves ran at normal speed with tracking and wobble off. One robot, one shell.</p>
     </div>
     <div class="col grow">
-      <h3>Worst measured clearance per move, mesh model</h3>
+      <h3>Smallest measured gap per move, mesh model</h3>
       <div id="labels-bars" class="chart"></div>
       <div class="legend"><span><i style="background:var(--hit)"></i>hit</span><span><i style="background:var(--nohit)"></i>no hit</span></div>
-      <p class="small" style="margin-top:6px">With a 5 mm margin the mesh model flags all 6 hits and passes 6 of the 7 no-hits. It gets <span class="mono">waiting</span> wrong (−4.8 mm): a low pose near the sleep pose, where the robot rests without damage.</p>
-      <p class="small">Clearances come from the collision model slides of the engineering section, which also explain what a negative value means.</p>
+      <p class="small" style="margin-top:6px">With a 5 mm margin, the mesh model flags all 6 hits and lets 6 of the 7 no-hits through. It is wrong on <span class="mono">waiting</span> (−4.8 mm): a low pose near the sleep pose, where the robot rests with no damage.</p>
+      <p class="small">The gaps come from the collision model slides of the engineering section. These slides also explain what a negative value means.</p>
     </div>
   </div>
   <div class="src">README.md (labels table), experiments/01_envelopes/results/real_eval_m3.txt, experiments/01_envelopes/results/real_eval_m5.txt. Bars recomputed by build_assets.py; they match to 0.1 mm.</div>
 </section>
 
 <section class="slide" data-title="What drives contact">
-  <h2><span class="kicker">appendix · the problem</span>The head's side hits the shell's inner edge, and angles alone can't predict it</h2>
-  <p style="margin:-4px 0 10px;max-width:1120px">Whether the head touches depends on its tilt (roll and pitch together), on where it sits (forward, back, sideways, height) and on its yaw. Two runs with nearly the same roll and pitch can end up on either side, so a limit on angles cannot work; the filter needs a geometric check.</p>
+  <h2><span class="kicker">appendix · the problem</span>The side of the head hits the inner edge of the shell, and the angles alone cannot predict it</h2>
+  <p style="margin:-4px 0 10px;max-width:1120px">A touch depends on the head tilt (roll and pitch together), on the head position (forward, back, sideways, height) and on its yaw. Two runs with almost the same roll and pitch can be on either side. Thus a limit on angles cannot work: the filter needs a geometric check.</p>
   <div class="row" style="gap:18px">
     <div class="col" style="width:652px;flex:none;gap:6px">
       <div class="btns" id="dc-pairs"><button data-pair="pos" class="on">same tilt, different position</button><button data-pair="yaw">same pose, different yaw</button></div>
@@ -769,66 +769,66 @@
         <div class="small" id="dc-a-c"></div>
         <div class="small" id="dc-b-c"></div>
       </div>
-      <p class="tiny" style="margin-top:2px">Worst measured frame of each run, relative to the body. Red pieces overlap the head, orange ones are within 5 mm. White line: closest points; arrow: contact normal, from the shell toward the head.</p>
+      <p class="tiny" style="margin-top:2px">Measured frame with the smallest gap in each run, relative to the body. Red pieces overlap the head, orange pieces are within 5 mm. White line: nearest points. Arrow: contact normal, from the shell toward the head.</p>
     </div>
     <div class="col grow">
       <div id="drivers-scatter" class="chart"></div>
       <div class="legend"><span><i style="background:var(--hit)"></i>hit</span><span><i style="background:var(--nohit)"></i>no hit</span><span>ring: the pair on the left</span></div>
-      <p class="small" style="margin-top:6px">Hits and no-hits overlap in roll and pitch: the angles alone don't separate them.</p>
+      <p class="small" style="margin-top:6px">Hits and no-hits overlap in roll and pitch: the angles alone do not separate them.</p>
     </div>
   </div>
-  <div class="src">Worst measured frames: data/played_2026-12-16/ (one robot, one shell); clearances computed live with the mesh model. At the worst frames of the hits the contact normal is 17 to 70° from vertical and the head point 5 to 33 mm above its lowest point (experiments/01_envelopes/results/plane_eval_m5.txt).</div>
+  <div class="src">Measured frames with the smallest gap: data/played_2026-12-16/ (one robot, one shell); gaps calculated live with the mesh model. At these frames of the hits, the contact normal is 17 to 70° from vertical, and the head point is 5 to 33 mm above its lowest point (experiments/01_envelopes/results/plane_eval_m5.txt).</div>
 </section>
 
 
 
 <section class="slide" data-title="How could we filter">
-  <h2><span class="kicker">appendix · the question</span>How could a filter handle these moves?</h2>
+  <h2><span class="kicker">appendix · the question</span>How can a filter handle these moves?</h2>
   <div class="row" style="gap:24px">
     <div class="col" style="width:560px;flex:none">
-      <h3>What a filter has to do</h3>
+      <h3>What a filter must do</h3>
       <ul>
-        <li>Detect a pose that comes too close to the shell, on every tick, after tracking and wobble.</li>
-        <li>Change that pose as little as possible, so the move still reads the same.</li>
-        <li>Never make the head jump, including when it leaves the unsafe region.</li>
+        <li>Find a pose that comes too near the shell, at every tick, after tracking and wobble.</li>
+        <li>Change that pose as little as possible, so that the move still looks the same.</li>
+        <li>Never make the head jump, also when it leaves the unsafe region.</li>
       </ul>
       <h3 style="margin-top:14px">How this study compares the options</h3>
       <table style="font-size:13px">
-        <tr><td style="color:#fff">misses no contact</td><td>flags all 6 hits of the 13 labelled runs</td></tr>
-        <tr><td style="color:#fff">motion it blocks</td><td>share of the 36,815 library frames it would block or modify</td></tr>
+        <tr><td style="color:#fff">finds all contacts</td><td>flags all 6 hits of the 13 labelled runs</td></tr>
+        <tr><td style="color:#fff">motion it blocks</td><td>percentage of the 36,815 library frames that it would block or change</td></tr>
         <tr><td style="color:#fff">cost per tick</td><td>time on the robot's CM4, against a 20 ms tick</td></tr>
-        <tr><td style="color:#fff">packaging</td><td>what has to be installed on the robot</td></tr>
-        <tr><td style="color:#fff">calibration</td><td>what changes when the margins are measured on the robot</td></tr>
+        <tr><td style="color:#fff">packaging</td><td>what we must install on the robot</td></tr>
+        <tr><td style="color:#fff">calibration</td><td>what changes when we measure the margins on the robot</td></tr>
       </table>
     </div>
     <div class="col grow">
       <h3>The options, from simplest to most exact</h3>
       <ol class="options">
         <li><b>Per-axis limits</b>: a range for each of x, y, z, roll, pitch and yaw.</li>
-        <li><b>Tilt cone</b>: a maximum tilt that depends on its direction and on z, then the same cone with x, y and yaw terms.</li>
-        <li><b>Options ruled out quickly</b>: a plane under the head, simple shapes (Placo's, or a capsule and spheres), and two cruder versions of the clearance table below.</li>
-        <li><b>Precomputed clearance table</b> (6D): the clearance computed in advance for a grid of head poses. The 6 dimensions are the 6 numbers of the head pose relative to the body: x, y, z for position and roll, pitch, yaw for orientation.</li>
+        <li><b>Tilt cone</b>: a maximum tilt that changes with its direction and with z. Then the same cone with x, y and yaw terms.</li>
+        <li><b>Options ruled out quickly</b>: a plane under the head, simple shapes (Placo's shapes, or a capsule and spheres), and two simpler versions of the clearance table below.</li>
+        <li><b>Precomputed clearance table</b> (6D): the gap calculated before use, for a grid of head poses. The 6 dimensions are the 6 numbers of the head pose relative to the body: x, y, z for position and roll, pitch, yaw for orientation.</li>
         <li><b>GJK on the convex meshes</b>: the exact distance between the head hull and the 7 shell pieces.</li>
       </ol>
-      <p class="small" style="margin-top:10px">The next slides take them in this order.</p>
+      <p class="small" style="margin-top:10px">The next slides show them in this order.</p>
     </div>
   </div>
   <div class="src">Criteria as used in README.md and docs/plan.md v3 (G1, G2). Library: experiments/01_envelopes/results/trajectories.npz.</div>
 </section>
 
 <section class="slide" data-title="Strategy: per-axis limits">
-  <h2><span class="kicker">appendix · strategy 1 of 4</span>Per-axis limits miss lonely1 at roll 23° and pitch 23°</h2>
+  <h2><span class="kicker">appendix · strategy 1 of 4</span>Per-axis limits do not find lonely1 at roll 23° and pitch 23°</h2>
   <div class="row">
     <div class="col" style="flex:none">
       <div id="axis-heat" class="chart"></div>
       <div class="legend"><span><i style="background:var(--terracotta)"></i>0 mm</span><span><i style="background:var(--amber)"></i>5 mm</span><span><i style="background:var(--sage)"></i>limits from single-axis sweeps</span></div>
     </div>
     <div class="col grow">
-      <p>Each axis gets its own range. Pollen's daemon does this today for yaw only <span class="tag pollen">Pollen</span>. Here the ranges come from the mesh: how far each axis can move alone from neutral before clearance falls under 5 mm (<span id="ax-lims" class="mono"></span>).</p>
-      <p>The map is one roll × pitch slice of the mesh model at lonely1's worst x, y, z and yaw (<span id="ax-base" class="mono"></span>). lonely1 is inside every range, yet it is at the edge of the shell. Shrinking the box to catch it would cut amazed1 (roll 29.5°) and waiting (pitch 31.1°), which did not touch.</p>
+      <p>Each axis gets its own range. Pollen's daemon does this today for yaw only <span class="tag pollen">Pollen</span>. Here the ranges come from the mesh: how far each axis can move alone from neutral before the gap goes below 5 mm (<span id="ax-lims" class="mono"></span>).</p>
+      <p>The map is one roll × pitch slice of the mesh model, at the x, y, z and yaw of the smallest gap of lonely1 (<span id="ax-base" class="mono"></span>). lonely1 is in every range, but it is at the edge of the shell. A smaller box that catches it would also block amazed1 (roll 29.5°) and waiting (pitch 31.1°), which did not touch.</p>
       <div class="pc card">
-        <div><h4>for</h4><ul><li>Trivial to compute and explain</li><li>Already how the daemon clamps yaw</li></ul></div>
-        <div><h4>against</h4><ul><li>The limit couples roll, pitch, z and x</li><li>Any box is too loose or too tight</li></ul></div>
+        <div><h4>for</h4><ul><li>Very easy to calculate and explain</li><li>Same as how the daemon clamps yaw</li></ul></div>
+        <div><h4>against</h4><ul><li>The limit couples roll, pitch, z and x</li><li>Each box is too loose or too tight</li></ul></div>
       </div>
       <div class="verdict" id="v-axis"></div>
       <div class="impact" id="i-axis"></div>
@@ -838,23 +838,23 @@
 </section>
 
 <section class="slide" data-title="Strategy: tilt cone">
-  <h2><span class="kicker">appendix · strategy 2 of 4</span>A tilt cone on the head axis: it opens as the head rises and is wider to the sides</h2>
+  <h2><span class="kicker">appendix · strategy 2 of 4</span>A tilt cone on the head axis: it opens as the head goes up, and it is wider to the sides</h2>
   <div class="row">
     <div class="col grow" style="gap:6px">
       <div id="cone-view" class="view3d" style="height:300px"><div class="overlay" id="cone-overlay"></div></div>
       <div class="timeline"><button id="cone-play">❚❚</button><span class="readout">z</span><input type="range" id="cone-z" min="-38" max="10" step="0.5" value="0"><span id="cone-zv" class="readout" style="width:70px"></span></div>
       <div class="two" style="gap:10px">
-        <div><div id="cone-polar" class="chart"></div><div class="tiny">Cone seen from above: the largest tilt in each direction, all z levels (thin) and the current z (thick).</div></div>
-        <div><div id="cone-shell" class="chart"></div><div class="tiny">The 7 shell pieces seen from above, same orientation (front up, robot's left on the left).</div></div>
+        <div><div id="cone-polar" class="chart"></div><div class="tiny">Cone from above: the largest tilt in each direction, all z levels (thin) and the current z (thick).</div></div>
+        <div><div id="cone-shell" class="chart"></div><div class="tiny">The 7 shell pieces from above, same orientation (front up, the robot's left on the left).</div></div>
       </div>
     </div>
     <div class="panel" style="width:410px">
-      <p class="small" style="margin:0">The cone is the set of directions the head's up axis may point to before the clearance drops under 5 mm. It was measured on the mesh with x = y = yaw = 0. In the view the head tilts to that limit while the direction turns.</p>
+      <p class="small" style="margin:0">The cone is the set of directions where the up axis of the head can point before the gap goes below 5 mm. We measured it on the mesh with x = y = yaw = 0. In the view, the head tilts to that limit while the direction turns.</p>
       <p class="small" id="cone-open"></p>
       <p class="small" id="cone-squash"></p>
       <div class="pc card">
-        <div><h4>for</h4><ul><li>One small table, about 13 µs per check in Python</li><li>No meshes at run time</li></ul></div>
-        <div><h4>against</h4><ul><li>Ignores x, y and yaw</li><li>Constants should come from measured contacts</li></ul></div>
+        <div><h4>for</h4><ul><li>One small table, approximately 13 µs per check in Python</li><li>No meshes at run time</li></ul></div>
+        <div><h4>against</h4><ul><li>Ignores x, y and yaw</li><li>The constants need measured contacts</li></ul></div>
       </div>
       <div class="verdict" id="v-cone"></div>
       <div class="impact" id="i-cone"></div>
@@ -864,14 +864,14 @@
 </section>
 
 <section class="slide" data-title="Strategy: improved cone">
-  <h2><span class="kicker">appendix · strategy 2 of 4, continued</span>Adding x, y and yaw terms to the cone does not make it safe</h2>
+  <h2><span class="kicker">appendix · strategy 2 of 4, continued</span>x, y and yaw terms do not make the cone safe</h2>
   <div class="row">
     <div id="cone2-view" class="view3d grow"><div class="overlay" id="cone2-overlay"></div></div>
     <div class="panel" style="width:680px;gap:5px">
       <div class="btns" id="cone2-btns"></div>
       <div id="cone2-explain" class="small" style="min-height:40px"></div>
       <table id="cone2-table" style="font-size:11px"></table>
-      <div class="tiny" style="margin-top:4px">Held-out checks, never used in the fit or the offsets: false-safe poses (mesh under 5 mm, cone passes), worst depth under the margin, and false-unsafe.</div>
+      <div class="tiny" style="margin-top:4px">Held-out checks, never used in the fit or the offsets: false-safe poses (mesh below 5 mm, the cone lets them through), the largest depth below the margin, and false-unsafe.</div>
       <table id="cone2-held" style="font-size:11px"></table>
       <div class="verdict" id="v-cone2" style="font-size:12px;margin-top:4px"></div>
     </div>
@@ -882,7 +882,7 @@
 <section class="slide" data-title="Ruled out">
   <h2><span class="kicker">appendix · ruled out</span>Options ruled out, and why</h2>
   <table id="ro-table" style="font-size:13.5px"></table>
-  <p class="small" style="margin-top:10px">Safe frames blocked: share of the library frames that the mesh puts at 5 mm or more but the option flags (false-unsafe, 36,815 emotion and dance frames). Labels: the 13 runs at 5 mm on measured poses, one robot, one shell. None of these options misses a recorded hit.</p>
+  <p class="small" style="margin-top:10px">Safe frames blocked: the percentage of library frames that the mesh puts at 5 mm or more, but that the option flags (false-unsafe, 36,815 emotion and dance frames). Labels: the 13 runs at 5 mm on measured poses, one robot, one shell. Each of these options finds all recorded hits.</p>
   <div class="src">docs/review_integration_options.md, experiments/01_envelopes/results/plane_eval_m5.txt, README.md, experiments/01_envelopes/results/bench_*.json. Library shares and labels: build_assets.py (build_strategies). Plane clearance at neutral: envelope.HullFilter.</div>
 </section>
 
@@ -895,15 +895,15 @@
     </div>
     <div class="col" style="flex:none">
       <div id="tab-heat" class="chart"></div>
-      <div class="legend"><span><i style="background:#fff"></i>exact 5 mm limit</span><span><i style="background:var(--sage)"></i>table's limit</span><span>dots: grid points</span></div>
+      <div class="legend"><span><i style="background:#fff"></i>exact 5 mm limit</span><span><i style="background:var(--sage)"></i>limit of the table</span><span>dots: grid points</span></div>
     </div>
     <div class="col grow">
-      <p>The head pose relative to the body is 6 numbers: x (forward/back), y (sideways), z (up/down), and roll, pitch and yaw relative to the body. For every combination of those 6 values on a grid (x every 8 mm, y every 10 mm, z every 5 mm, angles every 5°), the clearance is computed once in advance; at run time it is read back from the grid points around the pose.</p>
+      <p>The head pose relative to the body is 6 numbers: x (forward/back), y (sideways), z (up/down), and roll, pitch and yaw relative to the body. The table holds the gap for each combination of these 6 values on a grid (x every 8 mm, y every 10 mm, z every 5 mm, angles every 5°). It is calculated one time, before use. At run time, the filter reads it from the grid points around the pose.</p>
       <p class="small" id="tab-size"></p>
       <p class="small" id="tab-text"></p>
       <div class="pc card">
-        <div><h4>for</h4><ul><li>Close to the exact limit, 12/13 labels</li><li>Steps of a native projection would be sub-µs</li></ul></div>
-        <div><h4>against</h4><ul><li>294 µs per check on the robot in Python</li><li>33 MB, rebuilt after each calibration</li></ul></div>
+        <div><h4>for</h4><ul><li>Near the exact limit, 12/13 labels</li><li>Steps of a native projection would take less than 1 µs</li></ul></div>
+        <div><h4>against</h4><ul><li>294 µs per check on the robot in Python</li><li>33 MB, made again after each calibration</li></ul></div>
       </div>
       <div class="verdict" id="v-table"></div>
       <div class="impact" id="i-table"></div>
@@ -919,15 +919,15 @@
     <div class="panel" style="width:430px">
       <div class="btns"><button data-gjk="full" class="on">full head (70 vertices)</button><button data-gjk="r32">reduced (32)</button></div>
       <div class="btns" id="gjk-presets"></div>
-      <p class="small" style="margin:0">GJK finds the closest points of two convex shapes from their vertices; EPA gives the depth when they overlap. The shipped shell is already split into 7 convex pieces, so the check reproduces the mesh model.</p>
+      <p class="small" style="margin:0">GJK finds the nearest points of two convex shapes from their vertices. EPA gives the depth when they overlap. Pollen's shell is already in 7 convex pieces, so the check gives the same result as the mesh model.</p>
       <div class="kv">
         <span>cost, Mac p50 / p99</span><b>16 / 26 µs</b>
-        <span>robot</span><b class="est">~180 µs (estimate, Mac × 11), about 1 % of a tick</b>
+        <span>robot</span><b class="est">~180 µs (estimate, Mac × 11), approximately 1 % of a tick</b>
         <span>reduced to 32 vertices</span><b>13.4 % false-unsafe, 8/13 labels</b>
       </div>
       <div class="pc card">
         <div><h4>for</h4><ul><li>Same answers as the mesh model, no table</li><li>A calibration changes a margin, not a 33 MB file</li></ul></div>
-        <div><h4>against</h4><ul><li>Not yet measured on the robot</li><li>coal comes only through the Placo extra</li></ul></div>
+        <div><h4>against</h4><ul><li>Not measured on the robot yet</li><li>coal comes only through the Placo extra</li></ul></div>
       </div>
       <div class="verdict kept" id="v-gjk"></div>
       <div class="impact" id="i-gjk"></div>
@@ -939,35 +939,35 @@
 <section class="slide" data-title="Comparison">
   <h2><span class="kicker">appendix · synthesis</span>The strategies side by side</h2>
   <table id="summary-table"></table>
-  <p class="small" style="margin-top:8px">Library frames flagged: share of the 36,815 emotion and dance frames (targets as authored) that the check would block or modify at 5 mm. The mesh model itself flags <span id="sum-mesh"></span>, so that is the floor. False-unsafe: frames the mesh calls safe but the check flags. Labels: the 13 runs at 5 mm on measured poses, one robot, one shell. ↓ lower is better, ↑ higher is better. <b>Bold</b> = best in its column, <u>underlined</u> = second best (ties share the rank; flagged and false-unsafe are ranked only among checks that miss no hit and pass no library frame the mesh puts under 5 mm, since flagging less than the mesh floor means missing contacts; the reference row is not ranked). <span class="est">Purple = estimate</span> (Mac × the robot/Mac ratio of 8 to 14 seen on other candidates).</p>
+  <p class="small" style="margin-top:8px">Library frames flagged: the percentage of the 36,815 emotion and dance frames (targets as authored) that the check would block or change at 5 mm. The mesh model itself flags <span id="sum-mesh"></span>, so that is the minimum. False-unsafe: frames that the mesh calls safe, but that the check flags. Labels: the 13 runs at 5 mm on measured poses, one robot, one shell. ↓ lower is better, ↑ higher is better. <b>Bold</b> = best in its column, <u>underlined</u> = second best (equal values share the rank). We rank flagged and false-unsafe only for the checks that find all hits and let through no library frame that the mesh puts below 5 mm. A check that flags less than the mesh minimum does not find some contacts. We do not rank the reference row. <span class="est">Purple = estimate</span> (Mac × the robot/Mac ratio of 8 to 14 seen on other candidates).</p>
   <div class="src">Costs: README.md, docs/review_integration_options.md, experiments/01_envelopes/results/bench_*.json. Library shares and labels: build_assets.py (build_strategies).</div>
 </section>
 
 <section class="slide" data-title="Decision">
-  <h2><span class="kicker">appendix · decision</span>How this study chooses among the options that pass the hard gates</h2>
+  <h2><span class="kicker">appendix · decision</span>How this study chooses from the options that pass the hard gates</h2>
   <div class="row">
     <div class="col" style="width:560px;flex:none">
       <h3>1. Hard gates</h3>
       <table id="gates-table" style="font-size:12px"></table>
-      <p class="tiny" style="margin-top:4px">IK reachability is a property of the filter around the check (the acceptance gate in B2a), the same for every option, and not measured yet.</p>
+      <p class="tiny" style="margin-top:4px">IK reachability is a property of the filter around the check (the acceptance gate in B2a). It is the same for all options. We did not measure it yet.</p>
     </div>
     <div class="col grow">
-      <h3>2. Ranking of the options left</h3>
+      <h3>2. Ranking of the remaining options</h3>
       <table id="rank-table" style="font-size:12px"></table>
-      <div class="verdict kept" style="margin-top:10px">Choice: GJK between the full head hull and the 7 shell pieces. It loses the least motion and needs no table rebuild when the margins are calibrated.</div>
+      <div class="verdict kept" style="margin-top:10px">Choice: GJK between the full head hull and the 7 shell pieces. It loses the least motion. When we calibrate the margins, it needs no new table.</div>
       <h3>What would change the choice</h3>
       <ul class="small">
-        <li>The robot p99 (A2 in S1, A6 in S3) goes over budget even after the native port. Then the clearance table becomes worth it for the projection step.</li>
-        <li>Hand-guided contacts (S1) show errors a regional margin cannot absorb. Then the collision meshes need redrawing, whatever the check.</li>
-        <li>L1 shows that moves stop reading the same. That points at the response (projection, ramp), not at the check.</li>
+        <li>The robot p99 (A2 in S1, A6 in S3) is over budget, also after the native port. Then the clearance table becomes useful for the projection step.</li>
+        <li>Hand-guided contacts (S1) show errors that a regional margin cannot absorb. Then we must draw the collision meshes again, with any check.</li>
+        <li>L1 shows that moves do not look the same. Then the cause is the response (projection, ramp), not the check.</li>
       </ul>
     </div>
   </div>
-  <div class="src">Gates and ranking built from the comparison slide. Projection cost: README.md (clearance table, 8 bisections, unsafe ticks only). GJK projection cost is not measured yet.</div>
+  <div class="src">Gates and ranking built from the comparison slide. Projection cost: README.md (clearance table, 8 bisections, unsafe ticks only). We did not measure the GJK projection cost yet.</div>
 </section>
 
 <section class="slide" data-title="Targets vs measured">
-  <h2><span class="kicker">appendix · margins</span>The filter sees the targets; the robot overshoots them</h2>
+  <h2><span class="kicker">appendix · margins</span>The filter sees the targets; the robot goes past them</h2>
   <div class="row">
     <div class="col grow" style="gap:6px">
       <div id="ov-view" class="view3d" style="height:330px"><div class="overlay" id="ov-overlay"></div></div>
@@ -976,38 +976,38 @@
     </div>
     <div class="col" style="width:520px;flex:none">
       <div id="ov-chart" class="chart"></div>
-      <div class="legend"><span><i style="background:#fff"></i>measured poses</span><span><i style="background:var(--est)"></i>commanded targets (body yaw substituted)</span><span><i style="background:var(--amber)"></i>5 mm</span></div>
+      <div class="legend"><span><i style="background:#fff"></i>measured poses</span><span><i style="background:var(--est)"></i>commanded targets (body yaw replaced)</span><span><i style="background:var(--amber)"></i>5 mm</span></div>
       <table style="margin-top:6px">
-        <tr><th>run</th><th class="num">lowest measured</th><th class="num">lowest target <span class="tag est">unverified</span></th></tr>
+        <tr><th>run</th><th class="num">smallest gap, measured</th><th class="num">smallest gap, targets <span class="tag est">not verified</span></th></tr>
         <tr><td>fear1 (hit)</td><td class="num">3.5 mm</td><td class="num">7.8 mm</td></tr>
         <tr><td>downcast1 (no hit)</td><td class="num">7.5 mm</td><td class="num">7.9 mm</td></tr>
         <tr><td>relief1 (no hit)</td><td class="num">7.4 mm</td><td class="num">8.8 mm</td></tr>
       </table>
-      <div class="note">The target-side numbers are not verified. The recordings did not capture <span class="mono">target_body_yaw</span>, and <span class="mono">experiments/01_envelopes/real_eval.py</span> uses the measured yaw instead. Since then, A1 rebuilt the target yaw from <span class="mono">target_head_joints[0]</span>: fear1 (hit) and downcast1 (no hit) both read 7.91 mm on targets, so targets alone cannot separate them.</div>
+      <div class="note">The target numbers are not verified. The recordings did not record <span class="mono">target_body_yaw</span>, and <span class="mono">experiments/01_envelopes/real_eval.py</span> uses the measured yaw instead. After that, A1 calculated the target yaw again from <span class="mono">target_head_joints[0]</span>: fear1 (hit) and downcast1 (no hit) both read 7.91 mm on targets. Thus the targets alone cannot separate them.</div>
     </div>
   </div>
   <div class="src">experiments/01_envelopes/results/real_eval_m5.txt, docs/plan.md (v3, and A1 in the status). Curves and scene: build_assets.py, same conventions as experiments/01_envelopes/real_eval.py. Solid head: measured pose; purple ghost: target.</div>
 </section>
 
 <section class="slide" data-title="Margin per region">
-  <h2><span class="kicker">appendix · margins</span>One margin cannot be right everywhere: rest pose vs head up with roll</h2>
+  <h2><span class="kicker">appendix · margins</span>One margin cannot be correct everywhere: rest pose vs head up with roll</h2>
   <div class="row">
     <div id="rest-view" class="view3d grow"><div class="overlay" id="rest-overlay"></div></div>
     <div class="panel" style="width:440px">
       <div class="btns"><button data-rest="sleep" class="on">SDK sleep pose</button><button data-rest="waiting" class="nohit">waiting</button><button data-rest="fear1" class="hit">fear1</button><button data-rest="neutral">neutral</button></div>
-      <label class="chk"><input type="checkbox" id="rest-inf" checked>shell grown by 5 mm</label>
-      <h3>At rest the mesh is about 5 mm too cautious</h3>
+      <label class="chk"><input type="checkbox" id="rest-inf" checked>shell made 5 mm larger</label>
+      <h3>At rest, the mesh is approximately 5 mm too cautious</h3>
       <ul class="small">
         <li>−5.9 mm at the SDK sleep pose, where the robot physically rests.</li>
-        <li>−4.8 mm on <span class="mono">waiting</span>, a no-hit; 99 % of its measured frames are below 5 mm.</li>
+        <li>−4.8 mm on <span class="mono">waiting</span>, a no-hit. 99 % of its measured frames are below 5 mm.</li>
       </ul>
-      <h3>Head up with roll, it is at least 3.5 mm optimistic</h3>
-      <ul class="small"><li>fear1 hit the shell while the model still gives 3.5 mm. A 3 mm margin misses it, 5 mm catches it.</li></ul>
-      <h3>So the margin depends on the region</h3>
-      <p class="small">A margin map by tilt direction, z and x, fitted on hand-guided contacts (S1, then B1a) and finalised in B, with the rest region handled on its own. It is to be validated on contacts held out by region and by session (validation question 1); nothing is held out yet.</p>
+      <h3>With the head up and roll, it is at least 3.5 mm optimistic</h3>
+      <ul class="small"><li>fear1 hit the shell while the model still gives 3.5 mm. A 3 mm margin does not find it. A 5 mm margin finds it.</li></ul>
+      <h3>Thus the margin depends on the region</h3>
+      <p class="small">A margin map by tilt direction, z and x, fitted on hand-guided contacts (S1, then B1a) and finalised in B. The rest region gets its own rule. We must validate the map on contacts held out by region and by session (validation question 1). Nothing is held out yet.</p>
     </div>
   </div>
-  <div class="src">README.md (caveats), docs/plan.md v3. The grown shell is drawn for display (hull of each piece plus a sampled 5 mm sphere). Sleep pose: reachy_mini.reachy_mini.SLEEP_HEAD_POSE.</div>
+  <div class="src">README.md (caveats), docs/plan.md v3. The larger shell is only for display (hull of each piece plus a sampled 5 mm sphere). Sleep pose: reachy_mini.reachy_mini.SLEEP_HEAD_POSE.</div>
 </section>
 
 <section class="slide" data-title="Filter response">
@@ -1020,60 +1020,60 @@
       </div>
       <div class="timeline"><button id="fl-play">▶</button><input type="range" id="fl-t" min="0" max="1" step="1" value="0"><span id="fl-time" class="readout"></span></div>
       <div id="fl-chart" class="chart"></div>
-      <div class="legend"><span><i style="background:var(--est)"></i>requested</span><span><i style="background:var(--sage)"></i>filtered</span><span><i style="background:#666"></i>lowest point on the segment between outputs</span><span><i style="background:#fff"></i>measured (real, unfiltered run)</span></div>
+      <div class="legend"><span><i style="background:var(--est)"></i>requested</span><span><i style="background:var(--sage)"></i>filtered</span><span><i style="background:#666"></i>smallest gap on the segment between outputs</span><span><i style="background:#fff"></i>measured (real run, no filter)</span></div>
     </div>
     <div class="panel" style="width:390px">
       <div class="btns" id="fl-moves"></div>
       <div class="btns"><button data-flmode="hold">hold</button><button data-flmode="project" class="on">project + ramp</button><button data-flmode="scale">scale to neutral</button></div>
       <div id="fl-desc" class="small"></div>
       <table id="fl-stats"></table>
-      <p class="tiny">Offline, 5 mm margin, GJK on the meshes (coal), 1 mm counted like 1°. Projection: numerical gradient steps as in <span class="mono">envelope.gradient_project_q</span> (6 iterations), falling back to bisection toward the last output. Release ramp: the deviation shrinks by at most <span id="fl-ramp"></span> unit per tick. A tick is one recorded sample. IK and joint limits are not checked. Targets use the substituted body yaw.</p>
+      <p class="tiny">Offline, 5 mm margin, GJK on the meshes (coal), 1 mm counted as 1°. Projection: numerical gradient steps as in <span class="mono">envelope.gradient_project_q</span> (6 iterations). If they fail, bisection toward the last output. Release ramp: the deviation decreases by at most <span id="fl-ramp"></span> unit per tick. A tick is one recorded sample. No check of IK and joint limits. The targets use the replaced body yaw.</p>
     </div>
   </div>
   <div class="src">build_assets.py (build_filter), targets from data/played_2026-12-16/. Earlier study results on Placo shapes and tables at 3 mm: experiments/01_envelopes/results/project_simple.txt.</div>
 </section>
 
 <section class="slide" data-title="Slack, gate, segment">
-  <h2><span class="kicker">appendix · filter</span>Checking each pose is not enough: the path between two poses can still hit</h2>
+  <h2><span class="kicker">appendix · filter</span>A check of each pose is not sufficient: the path between two poses can still hit</h2>
   <div class="row">
     <div class="col" style="width:590px;flex:none">
       <div class="card">
-        <p style="font-size:18px;margin:2px 0 6px;color:var(--ink)" class="mono">s = clearance − regional margin</p>
+        <p style="font-size:18px;margin:2px 0 6px;color:var(--ink)" class="mono">s = gap − regional margin</p>
         <ul>
-          <li>From a safe start, s ≥ 0 on every output and on the segment leading to it.</li>
-          <li>From an unsafe start, such as the rest pose (−5.9 mm on the model), s never decreases until it is back to 0. The head is not snapped to the boundary.</li>
+          <li>From a safe start, s ≥ 0 on every output and on the segment that goes to it.</li>
+          <li>From an unsafe start, such as the rest pose (−5.9 mm on the model), s never decreases until it is back to 0. The filter does not move the head to the boundary in one step.</li>
         </ul>
       </div>
       <h3 style="margin-top:12px">Every output goes through one acceptance gate</h3>
-      <div class="gate"><span class="step">candidate (projection)</span><span class="arrow">→</span><span class="step">finite FK</span><span class="arrow">→</span><span class="step">joint limits</span><span class="arrow">→</span><span class="step">clearance: s ≥ 0</span><span class="arrow">→</span><span class="step">segment from the last output</span><span class="arrow">→</span><span class="step" style="border-color:var(--sage)">sent</span></div>
-      <p class="small" style="margin-top:6px">If any step fails, enforce mode keeps the last validated command. Automatic body yaw is resolved inside the candidate loop (B2a).</p>
-      <h3>Why holding is not enough</h3>
-      <p class="small">The daemon already holds the previous joints when IK fails. Holding freezes the head at the last accepted pose, then jumps when a distant target becomes valid again. In the study (Placo shapes, 3 mm), gradient sliding stayed within 2 to 8 mm and 3 to 6.5° of the request on most moves, up to 22 mm and 19° on dying1. Bisection toward the last safe pose stuck to the boundary up to 26 mm and 40° away.</p>
+      <div class="gate"><span class="step">candidate (projection)</span><span class="arrow">→</span><span class="step">finite FK</span><span class="arrow">→</span><span class="step">joint limits</span><span class="arrow">→</span><span class="step">gap: s ≥ 0</span><span class="arrow">→</span><span class="step">segment from the last output</span><span class="arrow">→</span><span class="step" style="border-color:var(--sage)">sent</span></div>
+      <p class="small" style="margin-top:6px">If a step fails, enforce mode keeps the last validated command. The candidate loop resolves the automatic body yaw (B2a).</p>
+      <h3>Why a hold is not sufficient</h3>
+      <p class="small">The daemon already holds the previous joints when IK fails. A hold stops the head at the last accepted pose. Then the head jumps when a distant target becomes valid again. In the study (Placo shapes, 3 mm), gradient sliding stayed within 2 to 8 mm and 3 to 6.5° of the request on most moves, and up to 22 mm and 19° on dying1. Bisection toward the last safe pose stayed on the boundary, up to 26 mm and 40° away.</p>
     </div>
     <div class="col grow">
       <h3>Two poses above the margin, a straight path between them below it</h3>
       <div id="seg-chart" class="chart"></div>
       <p class="small" id="seg-text"></p>
-      <p class="small">A cheap check samples a few points on the segment, a few times the cost of one GJK call, or bounds the displacement per tick against the margin. It has to follow the path the daemon actually interpolates, which is in joint space, not a straight line in pose.</p>
+      <p class="small">A cheap check samples some points on the segment, for a few times the cost of one GJK call. Or it limits the displacement per tick against the margin. It must follow the path that the daemon really interpolates, which is in joint space, not a straight line in pose.</p>
     </div>
   </div>
   <div class="src">docs/plan.md v3 (G1, B2a), docs/review_integration_options.md (points 3 and 4), experiments/01_envelopes/results/project_simple.txt, docs/future_work.md. Segment example: random search near frames of experiments/01_envelopes/results/trajectories.npz by build_assets.py.</div>
 </section>
 
 <section class="slide" data-title="Library study">
-  <h2><span class="kicker">appendix · expressiveness</span>What the prototype filter changes across the whole library <span class="tag proto">prototype filter, first pass</span></h2>
+  <h2><span class="kicker">appendix · expressiveness</span>What the prototype filter changes in the full library <span class="tag proto">prototype filter, first pass</span></h2>
   <div class="row" style="gap:14px">
     <div class="col" style="width:520px;flex:none;gap:6px">
       <table id="lib-fam" style="font-size:12px"></table>
       <div id="lib-cells"></div>
-      <div class="btns" id="lib-sort"><span class="tiny" style="align-self:center">sort by</span><button data-sort="share" class="on">ticks modified</button><button data-sort="dev_mm">deviation</button><button data-sort="min_req">lowest clearance</button></div>
+      <div class="btns" id="lib-sort"><span class="tiny" style="align-self:center">sort by</span><button data-sort="share" class="on">ticks changed</button><button data-sort="dev_mm">deviation</button><button data-sort="min_req">smallest gap</button></div>
       <div class="scroll" style="flex:1"><table id="lib-table" style="font-size:11.5px"></table></div>
     </div>
     <div class="col grow" style="gap:6px">
       <div id="lib-view" class="view3d" style="height:300px"><div class="overlay" id="lib-overlay"></div></div>
       <div class="timeline"><button id="lib-play">▶</button><input type="range" id="lib-t" min="0" max="1" step="1" value="0"><span id="lib-time" class="readout"></span></div>
       <div id="lib-chart" class="chart"></div>
-      <p class="tiny">Projection + ramp, GJK on the meshes, 5 mm, 50 Hz targets as authored (the dataset body yaw, not checked against IK or the daemon's automatic body yaw). Gestures: first 3 s of the 22 speech gestures, on the neutral anchor and on the two face-tracking anchors. Click a row or a square to open the move; solid head = filtered, purple ghost = requested.</p>
+      <p class="tiny">Projection + ramp, GJK on the meshes, 5 mm, 50 Hz targets as authored (the dataset body yaw, not checked against IK or the daemon's automatic body yaw). Gestures: the first 3 s of the 22 speech gestures, on the neutral anchor and on the two face-tracking anchors. Click a row or a square to open the move. Solid head = filtered, purple ghost = requested.</p>
     </div>
   </div>
   <div class="src">build_assets.py (build_library_study): every emotion (Pollen's dataset, revision pinned in experiments/shared/motions.py) and dance (Pollen's reachy_mini_dances_library) from experiments/01_envelopes/results/trajectories.npz, gestures composed as in experiments/01_envelopes/gestures_eval.py. Ticket L1.</div>
@@ -1090,42 +1090,42 @@
       </div>
       <div class="timeline"><button id="ck-play">▶</button><input type="range" id="ck-t" min="0" max="1" step="1" value="0"><span id="ck-time" class="readout"></span></div>
       <div id="ck-chart" class="chart"></div>
-      <div class="legend"><span><i style="background:var(--terracotta)"></i>risky span (target under 5 mm)</span><span><i style="background:var(--est)"></i>as authored</span><span><i style="background:#666"></i>filtered</span><span><i style="background:var(--sage)"></i>corrected</span></div>
+      <div class="legend"><span><i style="background:var(--terracotta)"></i>risky span (target below 5 mm)</span><span><i style="background:var(--est)"></i>as authored</span><span><i style="background:#666"></i>filtered</span><span><i style="background:var(--sage)"></i>corrected</span></div>
     </div>
     <div class="panel" style="width:370px">
-      <p class="small" style="margin:0">Ticket A5 gives animators the same check as CI. It lists the frames where the target comes within the margin, and, once the final filter (B) exists, proposes a corrected animation in the dataset format, to review and re-record.</p>
+      <p class="small" style="margin:0">Ticket A5 gives animators the same check as CI. It lists the frames where the target comes within the margin. When the final filter (B) exists, it also proposes a corrected move in the dataset format, to review and record again.</p>
       <table id="ck-stats" style="font-size:12px"></table>
       <div id="ck-spans" class="tiny"></div>
-      <a class="btn" id="ck-export" download>Download corrected JSON</a>
-      <p class="tiny">Correction: the projection + ramp prototype, then a Gaussian smoothing of the deviation (σ = 4 ticks at 50 Hz), re-projecting any tick the smoothing made unsafe. "Peak acceleration" is the largest second difference between ticks (mm or °). Not checked for IK and not validated on a robot.</p>
+      <a class="btn" id="ck-export" download>Download the corrected JSON</a>
+      <p class="tiny">Correction: the projection + ramp prototype, then a Gaussian smoothing of the deviation (σ = 4 ticks at 50 Hz). Each tick that the smoothing made unsafe gets a new projection. "Peak acceleration" is the largest second difference between ticks (mm or °). No check of IK, and no validation on a robot.</p>
     </div>
   </div>
   <div class="src">build_assets.py (build_checker). Inputs: Pollen's emotions dataset (revision pinned in experiments/shared/motions.py) and reachy_mini_dances_library 0.2.1 (4 cycles, default parameters). Exports in assets/export/.</div>
 </section>
 
 <section class="slide" data-title="Where to plug it">
-  <h2><span class="kicker">appendix · where it should go</span>Where the filter should go: app side or daemon side</h2>
+  <h2><span class="kicker">appendix · where to put it</span>Where to put the filter: app or daemon</h2>
   <div class="two" style="flex:1">
     <div class="card">
-      <h3>App side, in <span class="mono">MovementManager._issue_control_command</span> before <span class="mono">set_target</span></h3>
+      <h3>In the app, in <span class="mono">MovementManager._issue_control_command</span> before <span class="mono">set_target</span></h3>
       <ul class="small">
         <li>The daemon adds face tracking and wobble after set_target, so the app never sees the final pose.</li>
-        <li>With a tracking anchor of pitch +10° and yaw ±20°, 9 of the 22 gestures collide. Worst-case wobble removes another 10 to 20 mm (an upper bound).</li>
+        <li>With a tracking anchor of pitch +10° and yaw ±20°, 9 of the 22 gestures collide. The worst-case wobble removes 10 to 20 mm more (an upper bound).</li>
         <li>It protects only that app. Other apps, the dashboard, the recorded-move endpoints, SDK scripts and the joint-space paths go around it.</li>
-        <li>Version skew seen on the robot: apps venv 1.16.0, daemon 1.15.1.</li>
-        <li>Still useful as D1 (<span class="mono">SafePoseFilter</span>), with a note that tracking and wobble are invisible to it: turn them off or keep the documented margin. Version check, or a geometry-hash check once the daemon exposes one.</li>
+        <li>Different versions on the robot: apps venv 1.16.0, daemon 1.15.1.</li>
+        <li>Still useful as D1 (<span class="mono">SafePoseFilter</span>), with a note that it does not see tracking and wobble: turn them off or keep the documented margin. A version check, or a geometry-hash check when the daemon gives one.</li>
       </ul>
-      <div class="note sage">The MuJoCo model shipped with reachy_mini uses the same 7 shell pieces and the same coarse head. A filter test in simulation therefore reproduces the mesh model and its errors: it checks the plumbing (logs, no jumps, p99 time), not the margin.</div>
+      <div class="note sage">The MuJoCo model in reachy_mini uses the same 7 shell pieces and the same coarse head. Thus a filter test in simulation gives the same results as the mesh model, with its errors. It checks the software path (logs, no jumps, p99 time), not the margin.</div>
     </div>
     <div class="card" style="border-color:var(--sage)">
-      <h3>Daemon side, in <span class="mono">update_target_head_joints_from_ik</span>, after tracking and wobble, before IK (the target)</h3>
+      <h3>In the daemon, in <span class="mono">update_target_head_joints_from_ik</span>, after tracking and wobble, before IK (the target)</h3>
       <ul class="small">
         <li>Sees the final pose and uses the body yaw that IK returns.</li>
-        <li>Does not cover the joint-space paths (<span class="mono">set_target_head_joint_positions</span>, <span class="mono">goto_joint_positions</span>): they skip the IK and the hook, and need a last check before the motors, not built yet.</li>
-        <li>Geometry profiles: log by default, enforce opt-in per profile, and no enforcement for an unknown profile (another shell, a head accessory).</li>
+        <li>Does not cover the joint-space paths (<span class="mono">set_target_head_joint_positions</span>, <span class="mono">goto_joint_positions</span>): they skip the IK and the hook. They need a last check before the motors, which is not built yet.</li>
+        <li>Geometry profiles: log by default, enforce as an option per profile, and no enforcement for an unknown profile (another shell, a head accessory).</li>
       </ul>
       <table style="margin-top:6px"><thead><tr><th>mode</th><th>behaviour</th></tr></thead><tbody id="modes-table"></tbody></table>
-      <p class="tiny" style="margin-top:6px">This is the decided policy. Today's adapters still seed from the request at the first call and after a gap, which also clears a latch (DR-0006, "Open").</p>
+      <p class="tiny" style="margin-top:6px">This is the decided policy. The current adapters still start from the request at the first call and after a pause in the calls, which also clears a latch (DR-0006, "Open").</p>
     </div>
   </div>
   <div class="src">docs/review_integration_options.md (points 1, 5 and 7), experiments/01_envelopes/results/gestures.txt, docs/plan.md v3 (enforcement semantics, D1, E1).</div>
@@ -1136,16 +1136,16 @@
   <div class="row">
     <div class="col" style="width:640px;flex:none">
       <table id="bench-table" style="font-size:12px"></table>
-      <p class="tiny" style="margin-top:4px">Mac: Apple M2 Pro. Robot: Raspberry Pi CM4 (Cortex-A72) under the live daemon, <span class="mono">nice -n 19</span>. Single thread, Python, pose conversion included. The robot is 8 to 14 times slower than the Mac.</p>
+      <p class="tiny" style="margin-top:4px">Mac: Apple M2 Pro. Robot: Raspberry Pi CM4 (Cortex-A72) with the live daemon, <span class="mono">nice -n 19</span>. Single thread, Python, pose conversion included. The robot is 8 to 14 times slower than the Mac.</p>
     </div>
     <div class="col grow">
-      <div class="note sage">The G2 budgets are engineering targets, not measurements: native check ≤ 100 µs, worst filter tick ≤ 1 ms. They get measured per tick class on the CM4 (A2 in S1, A6 in S3).</div>
+      <div class="note sage">The G2 budgets are engineering targets, not measurements: native check ≤ 100 µs, worst filter tick ≤ 1 ms. We measure them per tick class on the CM4 (A2 in S1, A6 in S3).</div>
       <h3>Rust with parry3d, or C++ with coal</h3>
       <ul class="small">
-        <li>coal reaches the robot only through the optional Placo extra, with fragile pins: placo 0.9.14 is linked against urdfdom 4 and tinyxml2 10, and newer cmeel packages break the import.</li>
-        <li>Rust with parry3d builds through PyO3 and maturin into one abi3 aarch64 wheel (the robot venvs run Python 3.12). The daemon already depends on a Rust module, <span class="mono">reachy_mini_rust_kinematics</span>; extending it adds no dependency but needs its maintainers, a new small wheel does not.</li>
-        <li>Speed does not decide it: the exact check is already about 1 to 2 % of a tick (estimate). The native code pays off for projection, segment checks and the whole tick in one call (A3b), with no FFI cost per iteration.</li>
-        <li>parry's <span class="mono">distance</span> returns 0 when shapes overlap; the signed depth needs its contact query (EPA).</li>
+        <li>coal gets to the robot only through the optional Placo extra, with fragile pins: placo 0.9.14 is linked against urdfdom 4 and tinyxml2 10, and newer cmeel packages break the import.</li>
+        <li>Rust with parry3d builds through PyO3 and maturin into one abi3 aarch64 wheel (the robot venvs run Python 3.12). The daemon already uses a Rust module, <span class="mono">reachy_mini_rust_kinematics</span>. An extension of it adds no dependency, but needs its maintainers. A new small wheel does not.</li>
+        <li>Speed does not decide it: the exact check is already approximately 1 to 2 % of a tick (estimate). The native code is useful for projection, segment checks and the full tick in one call (A3b), with no FFI cost per iteration.</li>
+        <li>parry's <span class="mono">distance</span> returns 0 when shapes overlap. The signed depth needs its contact query (EPA).</li>
       </ul>
     </div>
   </div>
@@ -1159,19 +1159,19 @@
     <div>
       <h3>Measured</h3>
       <ul class="small">
-        <li>The daemon loop runs at about 48.8 Hz, longest interval 26.6 ms.</li>
-        <li>The conversation app sends set_target at 100 Hz, so about half its targets are unused.</li>
-        <li>The exact GJK check takes ~16 µs on a Mac, <span class="est">~180 µs on the robot (estimate)</span>. The 50 Hz tier has room for it; the split matters more for smooth motion and for heavier steps (segment checks, projection).</li>
+        <li>The daemon loop runs at approximately 48.8 Hz, longest interval 26.6 ms.</li>
+        <li>The conversation app sends set_target at 100 Hz, so the daemon does not use approximately half of its targets.</li>
+        <li>The exact GJK check takes ~16 µs on a Mac, <span class="est">~180 µs on the robot (estimate)</span>. The 50 Hz tier has time for it. The split is more important for smooth motion and for heavier steps (segment checks, projection).</li>
       </ul>
-      <p class="small">Not benchmarked in the study.</p>
+      <p class="small">The study did not benchmark this.</p>
     </div>
     <div>
       <h3>Open points</h3>
       <ul class="small">
-        <li>Interpolating between two safe poses can still hit the rim. The slow tier has to check the swept segment or bound the displacement per step.</li>
+        <li>An interpolation between two safe poses can still hit the rim. The slow tier must check the swept segment or limit the displacement per step.</li>
         <li>The fast tier must interpolate in the space that was checked. Joint interpolation on a Stewart platform does not give straight pose segments.</li>
-        <li>Up to one slow period of added delay (~20 ms at 50 Hz), which affects face tracking and speech-synced wobble.</li>
-        <li>The fast tier can live in the daemon's <span class="mono">_update</span> loop (Python, easy, jittery) or in the Rust motor controller (deterministic, its invariants need tests). Targets carry timestamps so it interpolates instead of extrapolating.</li>
+        <li>Up to one slow period of added delay (~20 ms at 50 Hz). This delay affects face tracking and the wobble that follows speech.</li>
+        <li>The fast tier can be in the daemon's <span class="mono">_update</span> loop (Python, easy, with jitter) or in the Rust motor controller (deterministic, its invariants need tests). Targets have timestamps, so it interpolates and does not extrapolate.</li>
       </ul>
     </div>
   </div>

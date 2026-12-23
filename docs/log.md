@@ -22,6 +22,8 @@ The study's lab notebook, newest entry first: what was done, measured and decide
 
 - `presentation/index.html`, `presentation/README.md`; `AGENTS.md`, `pages.yml` and `tests.yml` no longer say CI is
   paid because the repository is private; the rule stays (#77).
+- `presentation/`: the visible text of the deck in short, plain sentences, with one term for each thing (gap, touch,
+  hit, move, before and live), in a separate commit; no fact or number changed (#77).
 
 ## 2026-12-23: a speed rule instead of the list of resting moves (#73)
 
