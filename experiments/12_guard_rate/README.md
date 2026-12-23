@@ -68,7 +68,8 @@ handling of pauses and bursts on its own, without the rest of the elapsed-time c
 ## Reproduce
 
 SafeShell must be built from source at the stated commit, in a separate environment (Python 3.12, a Rust toolchain;
-`requirements-lock.txt` is the Mac's set). From the study's root:
+`requirements-lock.txt` is the Mac's set). `rate_experiment.py` also runs on later versions; the elapsed-time prototype
+exists only at its commit. From the study's root:
 
 ```sh
 git clone https://github.com/cpoisson/reachy-mini-safeshell ../safeshell

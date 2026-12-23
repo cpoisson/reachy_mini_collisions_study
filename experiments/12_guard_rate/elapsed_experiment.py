@@ -67,10 +67,9 @@ MIN_DT_S, GAP_S, RELEASE_MM_S, RELEASE_DEG_S, SPEED_FACTOR, SPEED_WINDOW_S = 0.0
 
 def direct_filter(rate: float | None):
     """The filter of SafePoseFilter: fixed ``rate`` or elapsed (None)."""
-    _, geo, rm = R._env()
     o = dict(max_queries=600, mode="enforce")
     o.update(dict(elapsed=True) if rate is None else dict(rate_hz=rate))
-    return R._env()[0].FilterV2(geo, rm, None, causal=True, overrides=json.dumps(o))
+    return R.predictive_filter(o)
 
 
 # ------------------------------------------------------------------------------------------- schedules
@@ -171,9 +170,7 @@ def run_guard(name: str, times: np.ndarray, rate: float | None, member: int = 0)
     g = safeshell.guard(Robot(heads[0], yaws[0]), rate)
     if rate is None and GRID_HZ[0]:
         # diagnostic only (--grid): the elapsed filter on another internal grid than the shipped 50 Hz
-        native, geo, rm = R._env()
-        g._f._f = native.FilterV2(geo, rm, None, causal=True, overrides=json.dumps(
-            dict(elapsed=True, rate_hz=GRID_HZ[0], max_queries=600, mode="enforce")))
+        g._f._f = R.predictive_filter(dict(elapsed=True, rate_hz=GRID_HZ[0], max_queries=600, mode="enforce"))
     f = g._f._f
     out, req, cls, flags, cost = [], [], [], [], []
     prev = world_to_body(heads[0], yaws[0])

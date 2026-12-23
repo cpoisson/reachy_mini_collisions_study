@@ -19,7 +19,7 @@ for n in ("waiting", "mini-deep-sleep", "toc-toc-toc", "wake-mini-up", "grid_sna
     ph, _, _ = pred(r["body_pose"])
     row = dict(protect=(vmax(r["target_head_mm"], al), vmax(ph, al)))
     for seeded in (True, False):
-        f = native.FilterV2(PROF.native(), RM, causal=True, overrides=json.dumps(dict(rate_hz=50.0, max_queries=600)))
+        f = PredictiveFilter(PROF.native(), RM, causal=True, overrides=json.dumps(dict(rate_hz=50.0, max_queries=600)))
         if seeded: f.seed_measured(np.ascontiguousarray(m.head[0], float), float(m.body_yaw[0]))
         og, al, body = [], [], []
         for k in range(len(m.t)):

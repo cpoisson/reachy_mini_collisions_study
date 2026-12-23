@@ -7,7 +7,7 @@ for T in (.6,1.0,1.7,3.0):
   for tagafter in ((None,'waiting') if main else (None,)):
     n=int(T*50); s=lambda x:x**3*(10-15*x+6*x*x)
     G=[L(w.head[-1],np.eye(4),s(k/n)) for k in range(1,n+1)]+[np.eye(4)]*200
-    f=native.FilterV2(PROF.native(),RM,causal=True,overrides=json.dumps(dict(rate_hz=50.,max_queries=600)))
+    f=PredictiveFilter(PROF.native(),RM,causal=True,overrides=json.dumps(dict(rate_hz=50.,max_queries=600)))
     f.seed_measured(np.ascontiguousarray(w.head[0],float),float(w.body_yaw[0]))
     for h,y in zip(w.head,w.body_yaw): f.step(np.ascontiguousarray(h,float),float(y),0.,'waiting')
     y0=float(w.body_yaw[-1]); o=[];cl=[];g=[]

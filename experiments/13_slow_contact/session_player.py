@@ -3,7 +3,7 @@
 Runs on the robot, so that Wi-Fi delays don't reach the motion. Standard library page on 127.0.0.1:7861:
     ssh -L 7861:127.0.0.1:7861 pollen@<robot> 'PYTHONPATH=<package> /venvs/apps_venv/bin/python session_player.py'
 
-live: every target goes through SafeShell's guard at 50 Hz. protect: the copy filtered ahead of time. original: the
+live: every target goes through SafeShell's guard at 50 Hz. adjust: the copy filtered ahead of time. original: the
 move itself is unfiltered. Getting to the first pose and back to neutral always goes through guard. "a > b" plays b
 after a short glide, live only. Each run writes what was asked, sent and measured, and the notes, in logs/.
 """
@@ -29,7 +29,7 @@ FIRST = ["waiting", "mini-deep-sleep", "toc-toc-toc", "wake-mini-up", "headbange
          "dying1", "grid_snap", "lonely1", "relief2", "side_peekaboo", "headbanger_combo", "fear1", "side_to_side_sway"]
 LIB = [n.split(":", 1)[1] for n in library_names()]
 MOVES = FIRST + sorted(n for n in LIB if n not in FIRST)
-MODES = {"live": "SafeShell live", "protect": "SafeShell protect", "original": "Original"}
+MODES = {"live": "SafeShell live", "adjust": "SafeShell adjust", "original": "Original"}
 NOTES = ["no contact", "gentle contact", "contact", "heavy contact", "rod contact", "tremor", "less expressive", "perfect"]
 HZ, NEUTRAL, REST = 50, np.eye(4), (-0.1745, 0.1745)
 stop, lock, state = threading.Event(), threading.Lock(), {"text": "Ready.", "run": None}
@@ -134,9 +134,9 @@ def play(move, mode):
             state["text"] = why
             return
         parts = [safeshell.load(m) for m in move.split(" > ")] if move else []
-        if mode == "protect":
-            state["text"] = f"{move}: preparing the protected copy"
-            parts = [safeshell.protect(p) for p in parts]
+        if mode == "adjust":
+            state["text"] = f"{move}: preparing the adjusted copy"
+            parts = [safeshell.adjust(p) for p in parts]
         with ReachyMini(host="127.0.0.1", port=DAEMON, connection_mode="network", media_backend="no_media") as mini:
             mini.stop_head_tracking()
             mini.disable_wobbling()
@@ -186,7 +186,7 @@ button,select,input{font:inherit;padding:18px;margin:5px 0;border:0;border-radiu
 #n{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#s{min-height:2.6em;font-size:1.15em}</style>
 <div class=r><button onclick="f('/wake')">Wake up</button><button onclick="f('/neutral')">Neutral</button><button onclick="f('/sleep')">Sleep</button></div>
 <select id=m>OPTIONS</select>
-<div class=r><button class=a onclick="p('live')">SafeShell live</button><button class=a onclick="p('protect')">SafeShell protect</button><button onclick="p('original')">Original</button></div>
+<div class=r><button class=a onclick="p('live')">SafeShell live</button><button class=a onclick="p('adjust')">SafeShell adjust</button><button onclick="p('original')">Original</button></div>
 <button id=stop onclick="f('/stop')">STOP</button><p id=s></p>
 <div id=n>NOTES</div><input id=c placeholder="Comment, then Enter" onkeydown="if(event.key=='Enter'){n(this.value);this.value=''}"><p id=l></p>
 <script>const $=i=>document.getElementById(i),f=u=>fetch(u,{method:'POST'}),p=v=>{$('l').textContent='';f('/play?'+encodeURIComponent($('m').value)+'&'+v)};

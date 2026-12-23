@@ -3,7 +3,7 @@ import sys,json,os
 import numpy as np
 exec(open(__import__('pathlib').Path(__file__).with_name('replay.py')).read().split("def main():")[0])
 def live(H,Y,T):
-    f=native.FilterV2(PROF.native(),RM,causal=True,overrides=json.dumps(dict(rate_hz=50.,max_queries=600,slow_rearm_s=T)))
+    f=PredictiveFilter(PROF.native(),RM,causal=True,overrides=json.dumps(dict(rate_hz=50.,max_queries=600,slow_rearm_s=T)))
     try: f.seed_measured(np.ascontiguousarray(H[0],float),float(Y[0]))
     except ValueError: pass
     r=dict(p=[],b=[],g=[],q=[],a=[],c=[],n=[])

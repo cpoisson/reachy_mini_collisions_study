@@ -157,11 +157,17 @@ def _env():
     return native, get_profile("pollen-fine").native(), str(reachy_mini_dir())
 
 
-def causal_filter(rate: float):
-    """The filter of ``SafePoseFilter`` (``guard``): causal v2, 600 queries per tick, enforce, no deadline."""
+def predictive_filter(overrides: dict):
+    """The package's live Predictive clearance: ``PredictiveFilter``, named ``FilterV2`` up to 0.1.0a3 and so in the
+    commits the README pins."""
     native, geo, rm = _env()
-    return native.FilterV2(geo, rm, None, causal=True,
-                           overrides=json.dumps(dict(rate_hz=rate, max_queries=600, mode="enforce")))
+    cls = getattr(native, "PredictiveFilter", None) or native.FilterV2
+    return cls(geo, rm, None, causal=True, overrides=json.dumps(overrides))
+
+
+def causal_filter(rate: float):
+    """The filter of ``SafePoseFilter`` (``guard``): live, 600 queries per tick, enforce, no deadline."""
+    return predictive_filter(dict(rate_hz=rate, max_queries=600, mode="enforce"))
 
 
 @lru_cache(maxsize=4)

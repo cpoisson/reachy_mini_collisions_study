@@ -15,7 +15,7 @@ for first in ("neutral", "dying1", "lonely1", "curious1", "mini-deep-sleep"):
     n0 = len(heads)
     H = np.array(heads + list(w.head)); Y = np.array(yaws + list(w.body_yaw))
     tr = Trajectory("seq", "x", np.arange(len(H)) * 0.02, H, Y)
-    f = native.FilterV2(PROF.native(), RM, causal=True, overrides=json.dumps(dict(rate_hz=50.0, max_queries=600)))
+    f = PredictiveFilter(PROF.native(), RM, causal=True, overrides=json.dumps(dict(rate_hz=50.0, max_queries=600)))
     f.seed_measured(np.ascontiguousarray(H[0], float), float(Y[0]))
     al, og = [], []
     for k in range(len(H)):
