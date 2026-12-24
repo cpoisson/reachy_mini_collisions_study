@@ -1,11 +1,8 @@
-# Draft issue for pollen-robotics/reachy_mini: coarse collision meshes vs the 1.15.1 visual meshes
+# Coarse collision meshes vs the Reachy Mini 1.15.1 visual meshes
 
-> Draft, never sent. **Not planned** (2026-12-23): only the MuJoCo simulation uses the coarse meshes. The robot does not, and Placo's optional check uses boxes and cylinders. Kept for its measurements. Suggested title: **Coarse collision meshes: observations on one unit, and an offer of a finer rim decomposition**
-> Tracked as E5 in [`docs/plan.md`](../plan.md).
+This experiment compares the coarse collision meshes and visual meshes published by Pollen Robotics for Reachy Mini 1.15.1. It tests how well the coarse meshes work as a per-tick clearance model for head and shell contact. The coarse meshes are used by MuJoCo, not by the robot's optional Placo collision check, which uses boxes and cylinders.
 
-Hello, and thank you for Reachy Mini and for publishing the URDF, the MuJoCo model and the collision meshes. That work is what made this comparison possible. We are studying head/shell contact on one Reachy Mini and used your coarse collision meshes as the starting point of a per-tick clearance check. While doing so we compared them with your visual meshes of the same release. Below are our observations, each with a command that reproduces it, and an offer to contribute what we built. Everything is offline geometry work on the released assets, run against `reachy_mini==1.15.1`.
-
-Scope: the numbers describe the 1.15.1 assets. The contact labels mentioned in (d) come from one robot unit, so they may not carry over to other units or revisions. We may well be misreading the intended use of these meshes. Please correct us where that is the case.
+The geometry comparison ran offline. The contact labels in section 2(d) come from one robot and may not apply to other units or revisions.
 
 ## 1. Context: what the coarse meshes are used for
 
@@ -80,12 +77,12 @@ The refined values are not zero. The remaining −0.8 to −1.8 mm comes from th
 
 For context, a threshold on this clearance would need to treat these poses as safe while flagging real contacts. On our unit, 6 of 13 recorded runs were labelled by us as touching the shell. With the coarse meshes, a margin that flags those also flags the retract poses. We take that as a sign that model error is a significant part of the −4.5 to −5.9 mm.
 
-## 3. What we can offer
+## 3. Refined geometry used in the study
 
-All of it is derived from your meshes. We did not draw any geometry of our own.
+The refined rim and head hull are derived from Pollen Robotics' visual meshes.
 
 - **Rim decomposition, 60 pieces** (`assets/meshes/shell_rim_60/`, `piece_00.stl` to `piece_59.stl`, plus `all_pieces.obj`; 556 KB). Frame: `body_down_3dprint`, metres, same placement as `body_top_3dprint`. Built by running CoACD (threshold 0.02, no remeshing) on the watertight `body_top_3dprint.stl`, keeping the part from the crest down to z = 65 mm, then re-hulling each piece so it is exactly convex and watertight (`experiments/02_convex_geometry/decompose.py`, about 7 s). A finer variant of 174 pieces (threshold 0.01) is in `assets/meshes/shell_rim_174/`.
-- **Exact head hull.** The convex hull of all outer head parts of 1.15.1, in the `xl_330` frame (`real_head_hull()` in `experiments/02_convex_geometry/geom.py`). It is not stored as a file yet; we would export it as an STL for a PR.
+- **Exact head hull.** The convex hull of all outer head parts of 1.15.1, in the `xl_330` frame (`real_head_hull()` in `experiments/02_convex_geometry/geom.py`). The experiment computes the hull from the released meshes.
 - **Fit numbers** (rim band, against the visual shell; `experiments/02_convex_geometry/results/fit_refined60_hull.txt`):
 
 | | Pollen coarse | refined 60 | refined 174 |
@@ -100,24 +97,4 @@ All of it is derived from your meshes. We did not draw any geometry of our own.
 - **Cost.** With `coal` on a Mac, a margin check takes a median of 20 µs for the coarse meshes and 53 µs for the refined model (full distance: 25 vs 105 µs). On the CM4 we estimate about 0.6 ms (Mac × 11; an estimate, we did not measure it). The refined model has 61 convex shapes against 8, so it would be heavier for a physics engine; we have only measured it for a distance check.
 - **Reproduce the pieces:** `PYTHONPATH=. python experiments/02_convex_geometry/decompose.py shell --threshold 0.02 --out assets/meshes/shell_rim_60`, then `PYTHONPATH=. python experiments/02_convex_geometry/fit.py --shell assets/meshes/shell_rim_60 --head hull`.
 
-**Licensing.**
-
-- Your repository is licensed under Apache 2.0, and its README says "Hardware design files are licensed under Creative Commons BY-SA-NC". The source meshes (`body_top_3dprint.stl`, `head_*_3dprint.stl`) are part of the hardware design under that second statement, as we read it. We have not found a separate licence file for the mesh assets.
-- The pieces are derived from those meshes, so we would treat them under the same terms as the source meshes (BY-SA-NC as stated in your README), and ask you to confirm which licence you want for them if they go in your repository.
-- The study repository (cpoisson/reachy_mini_collisions_study) does not yet carry a licence file. The scripts will get one before anything is offered; the derived pieces would follow your terms as above.
-- CoACD is an open-source library (MIT, to our knowledge) used as a tool; it adds no terms to the output.
-
-**Files we would offer** (all in this repository):
-
-- `assets/meshes/shell_rim_60/piece_00.stl` … `piece_59.stl`, `all_pieces.obj`
-- the exact head hull as an STL (to be exported)
-- optionally `assets/meshes/shell_rim_174/`
-- `experiments/02_convex_geometry/decompose.py`, `experiments/02_convex_geometry/fit.py`, `experiments/02_convex_geometry/compare_to_pollen.py` (scripts and numbers)
-
-## 4. Questions
-
-1. Is the commented-out placement in `robot_simple_collision.urdf` intended to stay commented, with the coarse meshes mainly serving MuJoCo? Or would you like them back in the URDF?
-2. Which head revision does `head_one_3dprint_collider_0` target? Is it expected to enclose the 1.15.1 head parts?
-3. Would you like the pieces as a pull request on the URDF assets (for example as a `collision/rim` folder next to `coarse`, without replacing it), or would you rather keep the coarse meshes as they are and only use this report? Which licence should the pieces carry?
-
-Thank you for your time. We can adapt the format, split the work into smaller PRs, or re-run the comparison on another revision if that helps.
+See the [mesh licence](../../assets/meshes/LICENSE.md) for attribution and terms for the derived pieces. The study scripts are covered by the repository's [Apache 2.0 licence](../../LICENSE).

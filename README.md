@@ -1,23 +1,16 @@
 # Reachy Mini head/shell collision study
 
-**Every animation played on a Reachy Mini should be safe and stay expressive, without its author having to think about it.** ([vision](docs/vision.md))
-
-Some Reachy Mini animations bang the head against the body shell, knock the Stewart rods on the lip of the opening, or scrape the shell on the way down. This study measures the problem on a real robot, compares ways to prevent it within the robot's compute budget, and builds a filter that changes the motion as little as possible.
-
-Community project, not affiliated with or endorsed by Pollen Robotics. Reachy Mini, its design files, daemon and libraries are Pollen Robotics' work; what this study adds is listed [below](#prior-work-at-pollen-and-what-this-study-adds).
+Some Reachy Mini animations can strike or scrape the body shell with the head, or knock the Stewart rods against the rim. In this independent study, I measured those contacts on one robot and compared ways to avoid them while keeping the motion as close as possible to the original. See the [study goals](docs/vision.md).
 
 - **The deck:** <https://charlespoisson.com/reachy_mini_collisions_study/> (interactive slides, 3D views of the head and shell; online once Pages is enabled, or run it locally, see [The deck](#the-deck)).
 - **The package for apps:** `reachy-mini-safeshell` lives in its own repository, [cpoisson/reachy-mini-safeshell](https://github.com/cpoisson/reachy-mini-safeshell), which builds and releases it. This repository builds and publishes no package.
 - **The decisions and why:** [docs/decisions/](docs/decisions/index.md). All the docs: [docs/index.md](docs/index.md).
-- **Key docs:** [Predictive clearance](docs/filter_v2.md), [Stewart rods](docs/stewart_rods.md), [daemon integration](docs/daemon_integration.md), [report on the coarse collision meshes](docs/upstream/collision_model_report.md) (draft, being shared with Pollen), [plan and safety rules](docs/plan.md), [lab notebook](docs/log.md).
+- **Key docs:** [Predictive clearance](docs/filter_v2.md), [Stewart rods](docs/stewart_rods.md), [daemon-hook experiment](docs/daemon_integration.md), [comparison of the coarse collision meshes](docs/upstream/collision_model_report.md), [plan and safety rules](docs/plan.md), [lab notebook](docs/log.md).
 
-## Who this is for
+## Where to start
 
-| You are | You want to | Go to |
-|---|---|---|
-| A Reachy Mini user or app developer | know whether a move hits the shell, and protect your app | the [animation checker](docs/animation_checker.md) (`reachy-collision-check <move>`), then the [package](https://github.com/cpoisson/reachy-mini-safeshell) |
-| A Pollen Robotics engineer | see the differences we measured between the coarse collision meshes and the visual meshes, and how a check fits the daemon | the [mesh report](docs/upstream/collision_model_report.md), [daemon integration](docs/daemon_integration.md), [DR-0005](docs/decisions/0005-integration-positions.md) |
-| Interested in the method | know what was tried, measured and decided | the [deck](https://charlespoisson.com/reachy_mini_collisions_study/), the [decisions](docs/decisions/index.md), the results below |
+- To check a move or try filtering in an app, see the [animation checker](docs/animation_checker.md) and [SafeShell package](https://github.com/cpoisson/reachy-mini-safeshell).
+- To compare collision-avoidance strategies, start with the results below or the [deck](https://charlespoisson.com/reachy_mini_collisions_study/). The [experiments](experiments/README.md) include scripts and instructions to reproduce the measurements.
 
 ## In short
 
@@ -26,7 +19,6 @@ Community project, not affiliated with or endorsed by Pollen Robotics. Reachy Mi
 - **The robot lags its targets** by 20–57 ms, so the filter checks the pose the robot will reach, not only the command ([DR-0003](docs/decisions/0003-predict-the-lag.md)). The rods get a cheap second test and may not approach the lip fast ([DR-0004](docs/decisions/0004-rods-as-a-second-step.md)).
 - **Predictive clearance, on the robot:** in Python, with the coupled tracking model (PR #45), it removed or reduced the contacts on the moves the operator retested, with light touches left that the operator accepted for now. What was validated where is in the table below.
 - **Predictive clearance, native (Rust) port:** offline only. On a standalone bench on the CM4 beside an idle daemon (motors on), it costs 6.1–6.8 ms p99 per tick against a 5 ms target ([study](docs/filter_v2.md)).
-- **Proposal to Pollen:** a hook in the daemon just before the IK, so that, once enabled, every app's pose commands are protected without changing the app; joint-space commands skip the IK and need a last check before the motors, not built yet ([daemon integration](docs/daemon_integration.md)).
 - Every finding comes from **one robot with one shell**, and nothing is held out: the margins are fitted on the labels they reproduce.
 
 ## What has been validated on the robot
@@ -38,7 +30,9 @@ Community project, not affiliated with or endorsed by Pollen Robotics. Reachy Mi
 | **Offline only** | the study's own Rust port of Predictive clearance (live mode), which still uses the earlier lag models (#44); the study's own `SafePoseFilter` (Target clearance on rim60 at 3 mm); the six limit sweeps, not yet played | [Predictive clearance](docs/filter_v2.md), [live UI](docs/live_ui.md) |
 | **Never run on the robot** | the daemon hook | run in Pollen's mockup simulation only ([daemon integration](docs/daemon_integration.md)) |
 
-## Prior work at Pollen and what this study adds
+## What Reachy Mini provides and what this study adds
+
+Reachy Mini, its design files, daemon and libraries are the work of Pollen Robotics. This community study is not affiliated with or endorsed by Pollen Robotics.
 
 The study is offline against the URDF collision geometry (reachy_mini 1.15.1), plus labelled real-world runs on a robot. The daemon (1.15.1) uses `AnalyticalKinematics` (Rust) with no collision check: only relative head-body yaw (65°) and body yaw (160°) are clamped. The optional Placo engine (`--kinematics-engine Placo --check-collision`) has a self-collision constraint on simplified primitives.
 
@@ -68,9 +62,9 @@ Added by this study:
 - The native (Rust) filter with its CM4 timings, and the first version of the `reachy-mini-safeshell` package (now in [its own repository](https://github.com/cpoisson/reachy-mini-safeshell)).
 - The margin calibration plan (`docs/plan.md`, `robot/record_limits.py`).
 - The animation checker ([docs/animation_checker.md](docs/animation_checker.md)).
-- The refined rim geometry (`geometry/`, `rim60`) and a [report](docs/upstream/collision_model_report.md) on the differences we measured between the coarse collision meshes and the visual meshes. Those collision meshes are commented out in Pollen's `robot_simple_collision.urdf`; the report is a draft, being shared with Pollen.
+- The refined rim geometry ([`rim60`](assets/meshes/README.md)) and a [comparison](docs/upstream/collision_model_report.md) of the coarse collision meshes used in MuJoCo with the visual meshes.
 - The safety protocol for physical tests (`docs/plan.md`).
-- The integration proposals: a daemon hook patch (`upstream/`, [docs/daemon_integration.md](docs/daemon_integration.md)) and the [integration review](docs/review_integration_options.md).
+- A [comparison of where filtering can run](docs/review_integration_options.md), including a daemon-hook prototype tested in simulation.
 
 ## Real-world labels (13 moves, observed contact)
 
@@ -254,9 +248,9 @@ Conventions: the SDK world frame is x forward, y left, z up; positive yaw turns 
 - **x/y coupling:** x shifts the tilt limit by several degrees. Keep x in any reduced model.
 - **Robot benchmarks:** these were taken under live daemon load. The exact-coal robot numbers are scaled from the Mac, not measured.
 
-## Integration
+## Where filtering can run
 
-Three positions ([DR-0005](docs/decisions/0005-integration-positions.md)): the package in the app now; a hook in the daemon between face tracking and speech wobble and the IK, the main proposal to Pollen ([docs/daemon_integration.md](docs/daemon_integration.md), `experiments/09_daemon_hook/upstream/*.patch`); and a last check on joint targets before the motors. Enforce mode fails safe, log mode fails open ([DR-0006](docs/decisions/0006-enforce-fail-safe-log-fail-open.md)).
+Apps can use the separate SafeShell package today. The study also tested [a daemon hook](docs/daemon_integration.md) in simulation. It sees pose commands after face tracking and speech wobble, before inverse kinematics (IK). Joint-space commands bypass the hook; a separate check before the motors was considered but not built. The daemon hook remains a research prototype. [Deployment is deferred](docs/decisions/0010-defer-daemon-integration.md).
 
 ## Future work
 

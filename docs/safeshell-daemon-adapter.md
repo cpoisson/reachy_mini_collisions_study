@@ -1,11 +1,11 @@
 # The daemon hook
 
-For Pollen and daemon maintainers. `reachy_mini_safeshell.daemon_hook` adapts safeshell to a pose-filter hook in
+`reachy_mini_safeshell.daemon_hook` adapts safeshell to a pose-filter hook in
 the reachy_mini daemon. The hook sits just before IK, after face tracking and speech wobble have been added, so
 the filter sees the pose the motors will be asked to reach. Every pose-space command goes through it, from every
 app. **It has never run in the daemon on the robot**: everything below is tested offline.
 
-## The hook (not in Pollen's daemon)
+## The experimental hook
 
 The [1.16.0 patch](../experiments/09_daemon_hook/upstream/daemon_pose_filter_hook.patch) and the
 [1.15.1 patch](../experiments/09_daemon_hook/upstream/daemon_pose_filter_hook_v1.15.1.patch) hold the same change, adapted to each tag. Each applies with `git apply` to Pollen's `reachy_mini` tag (checked with `git apply --check`). It adds
