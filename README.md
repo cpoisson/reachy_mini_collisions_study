@@ -34,7 +34,8 @@ Community project, not affiliated with or endorsed by Pollen Robotics. Reachy Mi
 | | what | evidence |
 |---|---|---|
 | **Validated on the robot** | Predictive clearance (Python, with preview), with the coupled tracking model and the head approach-speed rule (PR #45) | Operator retests at 1×, 2026-12-18: side_to_side_sway perfect; side_peekaboo, dance2 and dance3 with light touches, accepted by the operator for now ([session](docs/operator_session_2026-12-17.md)). Earlier Python v2 versions were retested on fear1, headbanger_combo and lonely1 (OK), mini-deep-sleep (perfect), waiting (a slight tremor) and helpful1 (still touches a little). |
-| **Offline only** | Predictive clearance (Rust, live mode), which still uses the earlier lag models (#44); the app filter (`SafePoseFilter`, Target clearance on rim60 at 3 mm); the six limit sweeps, not yet played | [Predictive clearance](docs/filter_v2.md), [live UI](docs/live_ui.md) |
+| **Played on the robot** | SafeShell's Predictive clearance (Rust), live through `guard` at 50 Hz | Operator runs, 2026-12-23: the moves that rest on the shell are "perfect" to the owner; other moves still touch or lose fluidity ([experiment 13](experiments/13_slow_contact/README.md)) |
+| **Offline only** | the study's own Rust port of Predictive clearance (live mode), which still uses the earlier lag models (#44); the study's own `SafePoseFilter` (Target clearance on rim60 at 3 mm); the six limit sweeps, not yet played | [Predictive clearance](docs/filter_v2.md), [live UI](docs/live_ui.md) |
 | **Never run on the robot** | the daemon hook | run in Pollen's mockup simulation only ([daemon integration](docs/daemon_integration.md)) |
 
 ## Prior work at Pollen and what this study adds

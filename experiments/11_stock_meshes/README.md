@@ -21,7 +21,8 @@ collision meshes, coarse and fine. Is one of them good enough?
 | Inputs | the emotions library in the Hugging Face cache, the dances library, `reachy_mini` 1.16.0 |
 | Outputs | `results/library.txt`, `results/visual_mesh.txt` |
 
-SafeShell at commit `4bbbf0b` has both shapes; later versions have only the fine meshes. In a separate environment:
+SafeShell at commit `4bbbf0b` has both shapes; later versions have only the fine meshes. The scripts therefore keep that
+commit's names (`rim60`, `_native.FilterV2`) and do not run on a later version. In a separate environment:
 
 ```sh
 pip install "reachy-mini-safeshell[geometry] @ git+https://github.com/cpoisson/reachy-mini-safeshell@4bbbf0b" reachy_mini==1.16.0

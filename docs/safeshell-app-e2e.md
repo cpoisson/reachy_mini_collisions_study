@@ -3,36 +3,28 @@
 Operator checklist for [study issue #48](https://github.com/cpoisson/reachy_mini_collisions_study/issues/48), not a test result.
 Only the operator moves the robot. An app forked from Pollen's conversation app is integrated with the
 [SafeShell integration prompt](https://github.com/cpoisson/reachy-mini-safeshell/blob/main/docs/integrate-prompt.md),
-then plays protected versions of risky moves on a Reachy Mini
+then plays risky moves through SafeShell on a Reachy Mini
 Wireless (Linux aarch64, Python 3.12, apps venv `/venvs/apps_venv`, `reachy_mini` 1.15.1 daemon). The package is
 installed from PyPI, as any user would install it. Commands are run on the robot unless stated otherwise.
 
 ## Prerequisites
 
-1. **Final SafeShell code merged** on `main`, with the versions set ([release instructions](https://github.com/cpoisson/reachy-mini-safeshell/blob/main/docs/development.md#releases)).
-2. **Trusted publisher registered** on test.pypi.org and pypi.org for `reachy-mini-safeshell` (one project), and
-   the GitHub environments `testpypi` and `pypi` created ([publishing guide](https://github.com/cpoisson/reachy-mini-safeshell/blob/main/docs/publishing.md)).
-3. **TestPyPI dry run.** Tag `v0.1.0a1` on `main` and run `wheels.yml` on the tag with `publish-testpypi`.
-   Expected: every job is green, and the project on test.pypi.org shows 0.1.0a1 with an aarch64 manylinux wheel.
-4. **Smoke install on the robot, from TestPyPI, in a throwaway venv** (the apps venv is not touched):
+1. **SafeShell released.** 0.1.0a3 is on [PyPI](https://pypi.org/project/reachy-mini-safeshell/)
+   ([publishing guide](https://github.com/cpoisson/reachy-mini-safeshell/blob/main/docs/publishing.md)).
+2. **Smoke install on the robot, in a throwaway venv** (the apps venv is not touched):
 
    ```sh
    python3.12 -m venv /tmp/safeshell-smoke && . /tmp/safeshell-smoke/bin/activate
-   pip install --index-url https://pypi.org/simple/ --extra-index-url https://test.pypi.org/simple/ \
-       "reachy-mini-safeshell==0.1.0a1" "reachy_mini==1.15.1"
+   pip install "reachy-mini-safeshell==0.1.0a3" "reachy_mini==1.15.1"
    safeshell-check dying1; echo $?                     # "Verdict: hits the model (plain move)", then 1
-   python -c "import reachy_mini_safeshell as s; f = s.SafePoseFilter(); print(f.filter, f.backend)"   # v2 native
-   safeshell-bench                                     # causal cost per tick on the CM4
+   python -c "import reachy_mini_safeshell as s; f = s.SafePoseFilter(); print(f.filter, f.backend)"   # predictive native
+   safeshell-bench                                     # live cost per tick on the CM4
    deactivate
    ```
 
-   The [previous CM4 run](../experiments/08_native_cost/results/cm4_bench_0.1.0a1.txt) measured 2.0 / 8.1 / 20.7 ms (p50 / p99 / max).
-   PyPI is the main index (the dependencies), TestPyPI the extra one. Pin the version: `--extra-index-url` lets
-   pip take a same-named package from either index. Delete `/tmp/safeshell-smoke`
-   afterwards.
-5. **PyPI publish.** Set the repository variable `PYPI_PUBLISH_ENABLED=true` and run `wheels.yml` with
-   `publish-pypi`.
-6. **App integrated**, on the development machine, with the prompt. Its tests pass, including the new
+   The [CM4 run of 0.1.0a1](../experiments/08_native_cost/results/cm4_bench_0.1.0a1.txt) measured 2.0 / 8.1 / 20.7 ms (p50 / p99 / max).
+   Delete `/tmp/safeshell-smoke` afterwards.
+3. **App integrated**, on the development machine, with the prompt. Its tests pass, including the new
    `check()` test, and the agent's report lists what stays uncovered.
 
 ## Install into the apps venv, without upgrading what is there
@@ -49,9 +41,9 @@ dependencies that are missing, and it refuses rather than changing anything alre
 
 ```sh
 $P/python -c "import reachy_mini_safeshell as s; f = s.SafePoseFilter(); print(s.__version__, f.filter, f.backend)"
-# 0.1.0a1 v2 native
-$P/python -c "import reachy_mini_safeshell as s; t = s.protect('dying1'); print(t.meta['filter'], t.meta['geometry'])"
-# v2 pollen-fine
+# 0.1.0a3 predictive native
+$P/python -c "import reachy_mini_safeshell as s; t = s.adjust('dying1'); print(t.meta['filter'], t.meta['geometry'])"
+# predictive pollen-fine
 ```
 
 To roll back, uninstall the package and the `>` lines of the diff.
@@ -70,10 +62,11 @@ note what you see and hear. Risky moves from the study (`dying1`, `dance2`, `dan
 | Live motion (`move_head`, `sweep_look`, idle breathing) | Smooth; no stalls or jerks at 60 Hz |
 | While speaking with face tracking on | Note any contact. Tracking and wobble are added by the daemon, after the app's filter, so they are not covered (expected gap) |
 | Sleep and wake-up | Unchanged: they run in the daemon |
-| App log | No safeshell warning; if the agent logs `SafePoseFilter.last`, classes other than `ordinary` and `allowed` only near the shell; no `NoSafeOutput` after the first ticks |
-| Sleep-family moves played by the app (`waiting`, tagged) | Reach their end pose, resting gently on the shell; not held up at the margin |
+| App log | No safeshell error (`guard` did not load) and no loop-rate warning. "The head holds" (over 0.5 s) only near the shell |
+| Slow moves that rest on the shell (`waiting`, `mini-deep-sleep`), started near their first pose | Reach their end pose, resting gently on the shell; not held up at the margin |
 | CPU | The app keeps its loop rate (`top`: no core pinned at 100 % by the app) |
 
 Write the results in study issue #48: each move with its outcome, what stays uncovered, and the installed
-versions (`pip list | grep -i -E "safeshell|numpy|reachy"`). What this test covers for the first time: the Rust
-live Predictive clearance (the app filter) on the robot; until then it has run offline only.
+versions (`pip list | grep -i -E "safeshell|numpy|reachy"`). What this test covers for the first time:
+SafeShell inside a real app. Its live filter has run on the robot only from the study's own pages
+([experiment 11](../experiments/11_stock_meshes/README.md), [experiment 13](../experiments/13_slow_contact/README.md)).

@@ -6,7 +6,7 @@ s=lambda x:x**3*(10-15*x+6*x*x); main='main' in sys.executable
 rng=np.random.default_rng(1); bad={}; N={}; lag=[]
 def scan(kind,H,Y,tag):
     for T in (.5,1.,2.,3.,5.):
-        f=native.FilterV2(PROF.native(),RM,causal=True,overrides=json.dumps(dict(rate_hz=50.,max_queries=600)))
+        f=PredictiveFilter(PROF.native(),RM,causal=True,overrides=json.dumps(dict(rate_hz=50.,max_queries=600)))
         try: f.seed_measured(np.ascontiguousarray(H[0],float),float(Y[0]))
         except ValueError: pass
         for h,y in zip(H,Y): p=f.step(np.ascontiguousarray(h,float),float(y),0.,tag)[0]

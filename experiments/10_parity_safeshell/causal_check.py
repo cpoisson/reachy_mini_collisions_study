@@ -1,7 +1,7 @@
 """Independent safety check of the package's causal mode (cpoisson/reachy-mini-safeshell#20).
 
 ``SafePoseFilter`` (defaults) gets each of the 45 parity moves one target at a time, as an app sends them, with the
-move's name as tag. What it sends is judged by this study's Python only: the daemon's IK resolves the body yaw,
+move's name as tag (ignored since 0.1.0a3). What it sends is judged by this study's Python only: the daemon's IK resolves the body yaw,
 ``predict_move`` predicts the measured poses, and coal measures the clearances. Nothing the package predicts or
 reports about its own output enters the verdict. The unfiltered moves go through the same judge.
 
@@ -10,7 +10,7 @@ criterion is. Two shells: ``pollen-fine``, the one the package filters with, and
 
     pip install <checkout of reachy-mini-safeshell>
     HF_HUB_OFFLINE=1 python experiments/10_parity_safeshell/causal_check.py               # -> results/causal_check.{txt,json}
-    HF_HUB_OFFLINE=1 python experiments/10_parity_safeshell/causal_check.py --golden OUT  # and the package's test values
+    HF_HUB_OFFLINE=1 python experiments/10_parity_safeshell/causal_check.py --golden OUT  # and the package's test values (its tests/data/causal_reference.json)
 """
 
 from __future__ import annotations

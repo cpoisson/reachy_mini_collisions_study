@@ -13,14 +13,14 @@ for mode in ("live", "protect"):
     for n in MOVES:
         m = load_move(n)
         if mode == "live":
-            f = native.FilterV2(PROF.native(), RM, causal=True, overrides=json.dumps(dict(rate_hz=50.0, max_queries=600)))
+            f = PredictiveFilter(PROF.native(), RM, causal=True, overrides=json.dumps(dict(rate_hz=50.0, max_queries=600)))
             f.seed_measured(np.ascontiguousarray(m.head[0], float), float(m.body_yaw[0]))
             cc, qq = [], []
             for k in range(len(m.t)):
                 f.step(np.ascontiguousarray(m.head[k], float), float(m.body_yaw[k]), 0.0)
                 cc.append(f.last["cost_s"]); qq.append(f.last["queries"])
         else:
-            f = native.FilterV2(PROF.native(), RM, overrides=json.dumps({"rate_hz": 50.0}))
+            f = PredictiveFilter(PROF.native(), RM, overrides=json.dumps({"rate_hz": 50.0}))
             r = f.run(np.ascontiguousarray(m.head, float), [float(x) for x in m.body_yaw], n)
             cc, qq = list(r["cost_s"]), list(r["queries"])
         per[n] = [float(np.percentile(cc, 50) * 1e6), float(np.percentile(cc, 99) * 1e6), float(np.max(cc) * 1e6), float(np.max(qq))]

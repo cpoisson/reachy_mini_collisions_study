@@ -4,12 +4,13 @@ The package is Rust only; this study keeps the Python filter as the reference. T
 in an environment that has this study's requirements, its native crate (for the parry geometry of the Python
 filter, as experiments/08_native_cost/v2_parity.py) and the package from the branch under test::
 
-    pip install "reachy-mini-safeshell @ git+https://github.com/cpoisson/reachy-mini-safeshell@feat/3-rust-first"
-    (cd native && maturin develop --release)
+    pip install <checkout of reachy-mini-safeshell>
+    pip install ./experiments/08_native_cost
     HF_HUB_OFFLINE=1 python experiments/10_parity_safeshell/parity_safeshell.py               # -> experiments/10_parity_safeshell/results/parity_safeshell.{txt,json}
-    HF_HUB_OFFLINE=1 python experiments/10_parity_safeshell/parity_safeshell.py --golden OUT  # only the golden vectors the package pins
+    HF_HUB_OFFLINE=1 python experiments/10_parity_safeshell/parity_safeshell.py --golden OUT  # only the golden vectors the package pins (its crates/safeshell/tests/data/golden_predictive.json)
 
-Both sides use the same rim60 pieces (assets/meshes/shell_rim_60), the same parameter file
+Both sides use the same rim60 pieces (assets/meshes/shell_rim_60; the package ships no such shape, ``rim60_profile``
+hands it the pieces), the same parameter file
 (reachy_collision/filter_v2_config.json) and the same coupled tracking model (experiments/03_lag_tracking/results/tracking_model.json, passed
 inline). The package can saturate the targets at the joint limits before the tracking model (``saturate_targets``,
 as the motors do); the Python filter does not. The main comparison runs the package's default (no saturation, as
@@ -34,6 +35,8 @@ import os
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import replace
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -41,7 +44,6 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 # the study at the end of the path, so that nothing in the checkout shadows the installed package
 sys.path[:] = [p for p in sys.path if Path(p or ".").resolve() not in (ROOT, Path(__file__).resolve().parent)] + [str(ROOT)]
-os.environ.setdefault("REACHY_SAFESHELL_REFERENCE_GEOMETRY", str(ROOT / "assets/meshes"))
 
 TOL_MM, TOL_DEG = 0.1, 0.1
 LIBRARY = ["proud3", "relief1", "irritated1", "scared1", "sad2", "furious1", "enthusiastic2", "calming1",
@@ -49,12 +51,23 @@ LIBRARY = ["proud3", "relief1", "irritated1", "scared1", "sad2", "furious1", "en
 CONFIG = ROOT / "reachy_collision/filter_v2_config.json"
 
 
+@lru_cache(maxsize=1)
+def rim60_profile():
+    """The study's rim60 pieces as a geometry of the package, which uses Pollen's fine meshes: its own exact head hull
+    and frames, with the shell replaced."""
+    from reachy_mini_safeshell._core.geometry import Piece, get_profile
+
+    pieces = sorted((ROOT / "assets/meshes/shell_rim_60").glob("piece_*.stl"))
+    assert len(pieces) == 60, pieces
+    return replace(get_profile("pollen-fine"), name="rim60", shell=[Piece(p.stem, [p], np.eye(4)) for p in pieces],
+                   sha256="", description="the study's rim60 pieces", _native=None)
+
+
 def rust(rate_hz: float, saturate: bool = False):
-    """The package's filter v2 (full mode) on the study's parameter file and tracking model."""
+    """The package's Predictive clearance (whole move known) on the study's parameter file and tracking model."""
     import reachy_mini_safeshell as ss
     from reachy_mini_safeshell._core._cache import reachy_mini_dir
     from reachy_mini_safeshell._core._ext import native
-    from reachy_mini_safeshell._core.geometry import get_profile
 
     from reachy_collision.filter_v2 import V2Config, load_track_model
 
@@ -62,7 +75,8 @@ def rust(rate_hz: float, saturate: bool = False):
     cfg = V2Config()
     over = dict(rate_hz=rate_hz, saturate_targets=saturate, track_model=load_track_model(cfg.track_model),
                 track_model_rods=load_track_model(cfg.track_model_rods))
-    return native.FilterV2(get_profile("rim60").native(), str(reachy_mini_dir()), str(CONFIG), overrides=json.dumps(over))
+    return native.PredictiveFilter(rim60_profile().native(), str(reachy_mini_dir()), str(CONFIG),
+                                   overrides=json.dumps(over))
 
 
 def safety_rs(f_py, nf, body_poses):
@@ -243,7 +257,7 @@ def golden(path, geometry):
     c = load_track_model(V2Config().track_model)["coupled"]
     G = coupled_step_response(c["A"], c["B"], c["d"], 0.02, 40)
     doc = dict(_doc="Golden vectors of the study's Python filter v2 (reachy_collision/filter_v2.py), written by the "
-                    "study's experiments/10_parity_safeshell/parity_safeshell.py --golden; see crates/safeshell/tests/filter_v2.rs.",
+                    "study's experiments/10_parity_safeshell/parity_safeshell.py --golden; see crates/safeshell/tests/predictive.rs.",
                geometry=geometry,
                study_commit=os.popen(f"git -C {ROOT} rev-parse --short HEAD").read().strip(),
                step_response=dict(dt=0.02, n=40, G=G.transpose(2, 0, 1).tolist()), moves=moves)

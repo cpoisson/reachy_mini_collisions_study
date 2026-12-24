@@ -1,5 +1,5 @@
 # ruff: noqa
-"""Replay the 107 library moves through Predictive clearance, whole move (protect) and live (SafePoseFilter's native
+"""Replay the 107 library moves through Predictive clearance, whole move (protect, now adjust) and live (SafePoseFilter's native
 filter at 50 Hz, max_queries 600, seeded on the move's first pose, untagged), and dump per-move figures.
 
     python replay.py OUT.json [--tagged-baseline BASE.json] [--only name,name]
@@ -22,6 +22,8 @@ from reachy_mini_safeshell._core.check import library_names  # noqa: E402
 from reachy_mini_safeshell._core.geometry import get_profile  # noqa: E402
 from reachy_mini_safeshell._core.moves import load_move  # noqa: E402
 
+# named FilterV2 up to 0.1.0a3, and so in the "before" build
+PredictiveFilter = getattr(native, "PredictiveFilter", None) or native.FilterV2
 THREE = ("waiting", "mini-deep-sleep", "toc-toc-toc")
 PROF = get_profile("pollen-fine")
 RM = str(reachy_mini_dir())
@@ -43,7 +45,7 @@ def stats(x):
 
 
 def pred(body):
-    p = native.FilterV2(PROF.native(), RM).predict_move(np.asarray(body, float))
+    p = PredictiveFilter(PROF.native(), RM).predict_move(np.asarray(body, float))
     rod = np.asarray(p["rod_c"]) - np.clip(0.1 * (np.asarray(p["rod_v"]) - 20.0), 0.0, 8.0)
     return np.asarray(p["head"], float), np.asarray(p["head_rule"], float), np.nanmin(rod, axis=1)
 
@@ -66,7 +68,7 @@ def summary(m, pose, body, req_gap, out_gap, allowed, cost, queries):
 
 def protect_run(m, tag):
     rate = 1.0 / float(np.median(np.diff(m.t)))
-    f = native.FilterV2(PROF.native(), RM, overrides=json.dumps({"rate_hz": rate}))
+    f = PredictiveFilter(PROF.native(), RM, overrides=json.dumps({"rate_hz": rate}))
     t0 = time.perf_counter()
     r = f.run(np.ascontiguousarray(m.head, float), [float(x) for x in m.body_yaw], tag)
     wall = time.perf_counter() - t0
@@ -77,7 +79,7 @@ def protect_run(m, tag):
 
 
 def live_run(m, tag, seeded=True):
-    f = native.FilterV2(PROF.native(), RM, causal=True, overrides=json.dumps(dict(rate_hz=50.0, max_queries=600)))
+    f = PredictiveFilter(PROF.native(), RM, causal=True, overrides=json.dumps(dict(rate_hz=50.0, max_queries=600)))
     if seeded:
         try:
             f.seed_measured(np.ascontiguousarray(m.head[0], float), float(m.body_yaw[0]))
