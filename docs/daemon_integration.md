@@ -2,7 +2,7 @@
 
 **Deployment: no-go for now.** This page documents the prototype and its simulation results, not a deployment recipe. See [DR-0010](decisions/0010-defer-daemon-integration.md) for the CM4 timing and the late/gap replay blockers.
 
-**Hook feasibility.** Pollen's daemon composes the final head pose in one function, `Backend.update_target_head_joints_from_ik`. That function adds face tracking and the speech wobble to the target, then calls IK. The function is the same in 1.15.1 and 1.16.0, and every pose-space command reaches the motors through it, from the control-loop thread only. A filter placed just before the IK call sees what the motors will be asked to do, offsets included. That is position (b): inputs → daemon (+tracking/wobble) → **safeshell** → IK → motors. The upstream change is 85 added lines in 3 files, with nothing removed, and the hook is off by default. It was run in Pollen's mockup simulation on a Mac, in log mode and then in enforce mode, with both versions. The robot was not used.
+**Hook feasibility.** Pollen's daemon composes the final head pose in one function, `Backend.update_target_head_joints_from_ik`. That function adds face tracking and the speech wobble to the target, then calls IK. The function is the same in 1.15.1 and 1.16.0, and every pose-space command reaches the motors through it, from the control-loop thread only. A filter placed just before the IK call sees what the motors will be asked to do, offsets included. That is position (b): inputs → daemon (+tracking/wobble) → **safeshell** → IK → motors. The prototype patch adds 85 lines in 3 files, with nothing removed, and the hook is off by default. It was run in Pollen's mockup simulation on a Mac, in log mode and then in enforce mode, with both versions. The robot was not used.
 
 ## Where the hook goes
 
@@ -92,9 +92,6 @@ The results are in `experiments/09_daemon_hook/results/e1_daemon_sim_v1.15.1/rep
 - **Targets, not measured poses.** v1 checks the commanded pose. Measured overshoot (fear1, downcast1) needs the margin, or v2's prediction.
 - **Version skew.** The patch is per version. The adapter imports the daemon's own `reachy_mini` kinematics data, so it follows the installed version.
 
-## What to propose to Pollen (E3)
+## Limits and open design questions
 
-1. The hook as above: generic, off by default, about 85 lines, with no safeshell code in the daemon. Ask whether they prefer a Python entry-point group (`reachy_mini.pose_filters`) to a `module:factory` flag. Ask also for a config-file key, so the desktop app and the systemd unit can set it.
-2. Two inputs to the filter: the present head pose and body yaw, for seeding, and the name of the playing move, for retract allowlists and logs. Both are already available in the backend.
-3. A matching joint-space hook at the motor write (position (c)), or routing `set_head_joints` through FK, so no path bypasses the check.
-4. Tests against their mockup backend (log, enforce, failing filter, restart). This prototype checked the same cases by hand.
+The prototype uses a `module:factory` flag. A Python entry-point group and a config-file key are other configuration options. The backend already has the measured head pose, body yaw and move name. Passing these to the filter could improve seeding and let it identify retract moves. Joint-space commands still bypass the hook. Log mode, enforce mode, filter failure and restart were checked by hand in simulation.

@@ -311,7 +311,7 @@
   <div id="ss-diagram" style="height:250px"></div>
   <div class="three" style="margin-top:4px;gap:12px">
     <div class="card" style="padding:8px 12px"><h3 style="margin-top:0">(a) In the app <span class="tag ok">available</span></h3><div class="pc"><div><h4>for</h4><ul><li>Operates now, with no change to the daemon</li><li>Can use the full move before it starts</li></ul></div><div><h4>against</h4><ul><li>Does not see tracking, wobble and other inputs</li><li>Filters only one app</li></ul></div></div></div>
-    <div class="card" style="padding:8px 12px;border-color:var(--sage)"><h3 style="margin-top:0">(b) In the daemon, before IK <span class="tag proto">prototype, on hold</span></h3><div class="pc"><div><h4>for</h4><ul><li>Sees the final pose of every input</li><li>One place for all apps</li></ul></div><div><h4>against</h4><ul><li>Needs Pollen to accept a hook</li><li>No future targets: must fit in the tick</li><li>Too slow on the CM4 for now (DR-0010)</li></ul></div></div></div>
+    <div class="card" style="padding:8px 12px;border-color:var(--sage)"><h3 style="margin-top:0">(b) In the daemon, before IK <span class="tag proto">prototype, on hold</span></h3><div class="pc"><div><h4>for</h4><ul><li>Sees the final pose of every input</li><li>One place for all apps</li></ul></div><div><h4>against</h4><ul><li>Requires a change to the daemon</li><li>No future targets: must fit in the tick</li><li>Too slow on the CM4 for now (DR-0010)</li></ul></div></div></div>
     <div class="card" style="padding:8px 12px"><h3 style="margin-top:0">(c) Before the motors</h3><div class="pc"><div><h4>for</h4><ul><li>Covers joint-space commands</li><li>Can be in the Rust controller</li></ul></div><div><h4>against</h4><ul><li>Joint space: FK at every tick</li><li>Not built yet</li></ul></div></div></div>
   </div>
   <p class="small" style="margin-top:8px">Lite and Wireless use the same daemon code, so (b) and (c) apply to both. On Lite, the daemon, and thus the check, runs on the host computer. Raw motor packets (<span class="mono">/api/move/ws/raw/write</span>) skip all three.</p>
@@ -574,7 +574,7 @@
       <tr><td>Daemon hook patch</td><td>A pose-filter hook before the IK, off / log / enforce, for 1.15.1 and 1.16.0.</td><td><span class="tag bad">never run on the robot</span> run in Pollen's mockup simulation only. A prototype, on hold (DR-0010).</td></tr>
       <tr><td><span class="mono">safeshell-bench</span></td><td>Measures the filter's cost per tick class on any machine, also on the CM4.</td><td>Merged.</td></tr>
       <tr><td>Live operator UI</td><td>Plays a move as Original, Target clearance, Predictive clearance or Whole-move optimisation, with STOP, logs and contact labels. Six limit sweeps.</td><td>In use on the robot. The six limit sweeps: <span class="tag">offline only</span>, not played yet.</td></tr>
-      <tr><td>Report on the coarse collision meshes</td><td>The differences that we measured between the coarse collision meshes (commented out in Pollen's URDF) and the visual meshes, and the refined pieces.</td><td>Draft. We do not plan to send it: the coarse meshes affect only the MuJoCo simulation, not the robot.</td></tr>
+      <tr><td>Report on the coarse collision meshes</td><td>The differences that we measured between the coarse collision meshes (commented out in Pollen's URDF) and the visual meshes, and the refined pieces.</td><td>Offline geometry comparison. The coarse meshes affect only the MuJoCo simulation, not the robot.</td></tr>
     </tbody>
   </table>
   <div class="src">docs/operator_session_2026-12-17.md (retest with PR #45), docs/filter_v2.md (native port, #44), experiments/08_native_cost/results/v2_native_cm4_rodcascade.txt, docs/log.md (2026-12-18), docs/plan.md (status: A5, E5, live UI, limit sweeps), docs/daemon_integration.md, experiments/13_slow_contact/README.md, DR-0010, reachy-mini-safeshell README and CHANGELOG (0.1.0a1, 0.1.0a3).</div>
@@ -679,7 +679,7 @@
       <tr><td class="mono">C4 #31</td><td>The operator plays the limit sweeps and compares them with the predicted report.</td><td>First coverage outside the library.</td></tr>
       <tr><td class="mono">E1b #32</td><td>Full v2, with look-ahead, on the daemon's recorded-move path.</td><td>For known moves, nearer to the original move than live mode. On hold with the daemon hook (DR-0010).</td></tr>
       <tr><td class="mono">M1 #33</td><td>Contact detection from the motor tracking error.</td><td>IMU and microphone did not give a clear result.</td></tr>
-      <tr><td class="mono">E3</td><td>The daemon hook proposal to Pollen.</td><td>CC BY-NC-SA (version not stated by Pollen; 4.0 assumed pending confirmation).</td></tr>
+      <tr><td class="mono">E3</td><td>Daemon integration is deferred.</td><td>The hook remains a simulation prototype (DR-0010).</td></tr>
     </tbody>
   </table>
   <p class="small" style="margin-top:8px">The next three slides show plan v3, the plan before Predictive clearance.</p>

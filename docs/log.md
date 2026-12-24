@@ -9,6 +9,10 @@ tags: [notebook, journal, history, log]
 
 The study's lab notebook, newest entry first: what was done, measured and decided, and what was open. Each day ends with the changes made to the docs. This file merges the former `dev_notes.md` (the notebook) and `log.md` (the docs changes). The roadmap and ticket states live in [plan.md](plan.md); decisions taken here are also recorded in [decisions/](decisions/index.md).
 
+## 2026-12-24: present the study as independent research (#49)
+
+- The README and linked docs now present the collision-avoidance findings and experiments for anyone working with Reachy Mini motion. The daemon hook remains a simulation prototype; no integration proposal is planned at this stage.
+
 ## 2026-12-23: SafeShell's current names (#78)
 
 ### Docs changes

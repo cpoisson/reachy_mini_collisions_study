@@ -20,7 +20,7 @@ need a last check before the motors, not built. Records: [daemon integration](..
 | Runtime (Mac M2 Pro) | about 2 min per run (three modes: off, log, enforce) |
 | Outputs | `results/e1_daemon_sim_{v1.15.1,v1.16.0,v2causal,v2pipelined}/`: `report.txt`, `summary.json`, `marks.json`, the daemon logs, `filter.json`; the raw per-tick `*.npz` are not in git (rebuild with `run`) |
 
-`upstream/` holds the patches proposed to Pollen Robotics: generic, off by default, about 85 lines in 3 files, with no
+`upstream/` holds the prototype patches used in simulation: generic, off by default, about 85 lines in 3 files, with no
 code from this study in the daemon. Nothing has been filed.
 
 ## Reproduce

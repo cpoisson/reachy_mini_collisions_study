@@ -11,7 +11,7 @@ scripts, the committed results and how to reproduce each of them.
 
 # Start here
 
-* [vision](vision.md) - The goal (safe and expressive animations), the three integration steps and the guiding principle.
+* [vision](vision.md) - The goal (safe and expressive animations) and where filtering can run.
 * [plan](plan.md) - Roadmap v4: status per ticket, goals, safety rules for physical tests, where the filter sits.
 * [decisions](decisions/index.md) - Decision records: GJK on convex pieces, filter modes, lag prediction, rods, integration, failure modes, CM4 budget, Rust-first core.
 * [log](log.md) - The lab notebook: dated entries, newest first, with the reasoning, the state of play and the changes to the docs.
@@ -43,7 +43,7 @@ scripts, the committed results and how to reproduce each of them.
 
 # Integration
 
-* [SafeShell daemon adapter](safeshell-daemon-adapter.md) - Rust adapter, proposed Pollen patches, fail-safe modes and CM4 timings.
+* [SafeShell daemon adapter](safeshell-daemon-adapter.md) - Rust adapter, prototype patches, fail-safe modes and CM4 timings.
 * [SafeShell app test protocol](safeshell-app-e2e.md) - Operator checklist for validating the released package on a robot.
 * [Python/Rust parity report](../experiments/10_parity_safeshell/results/parity_safeshell.txt) - Offline comparison on 45 moves ([experiment 10](../experiments/10_parity_safeshell/README.md)).
 * [daemon integration](daemon_integration.md) - Where the hook goes in Pollen's daemon, live Predictive clearance (`v2-causal`), pipelined or not, simulation results.
@@ -55,7 +55,6 @@ scripts, the committed results and how to reproduce each of them.
 * [operator session 2026-12-17](operator_session_2026-12-17.md) - Manual inspections and before/after contact labels with Target clearance (v1).
 * [live operator console](live_ui.md) - Play moves with or without the filter, limit sweeps, contact labelling.
 
-# Upstream
+# Geometry reference
 
-* [upstream items](upstream/README.md) - What we plan to send to Pollen Robotics, and its state.
-* [collision model report](upstream/collision_model_report.md) - Draft issue: Pollen's coarse collision meshes against the 1.15.1 visual meshes.
+* [collision model report](upstream/collision_model_report.md) - Measurements comparing the coarse collision meshes in MuJoCo with the 1.15.1 visual meshes.

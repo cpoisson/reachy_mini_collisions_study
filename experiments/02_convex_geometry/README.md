@@ -8,8 +8,7 @@ affordable cost?
 blocks to 0.56 / 1.0 mm with 60 refined pieces, never optimistic. The rest-pose error drops from about 5 mm to under
 2 mm; fear1 stays a missed hit (+2.7 mm). rim60 plus the exact head hull became the study's model, at about 0.6 ms on
 the CM4 (estimated). Records: [DR-0001](../../docs/decisions/0001-gjk-on-convex-pieces.md) (item 2), the
-[report on the coarse collision meshes](../../docs/upstream/collision_model_report.md) (draft, being shared with
-Pollen).
+[report on the coarse collision meshes](../../docs/upstream/collision_model_report.md).
 
 | | |
 |---|---|

@@ -6,7 +6,7 @@ Read this before deciding scope, priorities or trade-offs in the study or in the
 
 ## The problem
 
-Some animations bang the head against the shell, knock the Stewart rods on the lip of the opening, or scrape the shell on the way down. That wears the shells and spoils the moment: a knock, a jerky stop, an unpleasant feel. Nothing in Pollen's stack prevents it today. The collision check is off, and only yaw is clamped.
+Some animations bang the head against the shell, knock the Stewart rods on the lip of the opening, or scrape the shell on the way down. That wears the shells and spoils the moment: a knock, a jerky stop, an unpleasant feel. In the default configuration tested for this study, the daemon clamps yaw and does not check for shell contact.
 
 ## Safe and expressive
 
@@ -21,17 +21,17 @@ It applies to Pollen's library, community apps and AI-generated animations alike
 - **at publication:** the animation is checked before it's shared;
 - **at playback:** a live safety net.
 
-## Three steps
+## Where filtering can run
 
 1. **Now, in the app:** the `reachy-mini-safeshell` package and a prompt any developer, or their coding agent, can use to fix an app. An end-to-end test in a real app (santa_factory) checks that path (#48).
 2. **Daemon integration — deferred:** the pre-IK hook remains a prototype. See the [no-go decision and criteria for revisiting it](decisions/0010-defer-daemon-integration.md).
-3. **Last resort, just before the motors,** for commands that bypass the IK.
+3. **Before the motors — not built:** a separate check would be needed for commands that bypass IK.
 
 ## What the project delivers
 
 - **A study** that documents the problem, the methods tried and the measurements on the robot (this repository).
 - **A clean, reusable package** in its own repository (`cpoisson/reachy-mini-safeshell`).
-- **An integration proposal to Pollen,** with a report on their collision meshes.
+- **Reproducible experiments,** including a collision-mesh comparison and a simulation-only daemon-hook prototype.
 
 Everything is open source under Apache 2.0, as a community project. What Pollen provides is always kept clearly apart from what this project adds.
 
